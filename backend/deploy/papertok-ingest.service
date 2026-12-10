@@ -1,0 +1,9 @@
+[Unit]
+Description=PaperTok ingest (fetch Hot / Trending / New papers into SQLite)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/papertok
+EnvironmentFile=%h/.papertok.env
+ExecStart=%h/papertok/backend/.venv/bin/python -m backend.ingest run

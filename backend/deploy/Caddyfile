@@ -1,0 +1,7 @@
+# PaperTok API behind HTTPS. Caddy gets the certificate automatically.
+# Run as root with the host set, e.g.:
+#   PAPERTOK_API_HOST=api.example.com caddy run --config Caddyfile
+{$PAPERTOK_API_HOST} {
+	encode gzip
+	reverse_proxy 127.0.0.1:8787
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=PaperTok API (FastAPI, 127.0.0.1:8787)
+After=network.target
+
+[Service]
+WorkingDirectory=%h/papertok
+ExecStart=%h/papertok/backend/.venv/bin/uvicorn backend.api.app:app --host 127.0.0.1 --port 8787 --workers 2 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
