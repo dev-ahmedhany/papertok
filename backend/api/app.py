@@ -12,7 +12,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import chaos
@@ -81,6 +81,8 @@ class Store:
         self.db_path = data_dir / "papertok.db"
         self.reels_dir = data_dir / "reels"
         self.chaos_path = data_dir / "chaos.json"
+        self.audio_dir = data_dir / "audio"
+        self._audio_index = (None, {})  # (mtime_ns, {paper_id: {"<i>": ms}})
         self.validate = _load_validator()
         self._cache = {}  # path -> (mtime_ns, reel or None)
 
@@ -120,8 +122,40 @@ class Store:
         self._cache[path] = (mtime, reel)
         return reel
 
+    def audio_index(self) -> dict:
+        """audio/index.json, re-read whenever its mtime changes. Missing/broken -> {}."""
+        path = self.audio_dir / "index.json"
+        try:
+            mtime = path.stat().st_mtime_ns
+        except OSError:
+            self._audio_index = (None, {})
+            return {}
+        if self._audio_index[0] != mtime:
+            try:
+                data = json.loads(path.read_text())
+                if not isinstance(data, dict):
+                    data = {}
+            except (OSError, ValueError):
+                data = {}
+            self._audio_index = (mtime, data)
+        return self._audio_index[1]
+
+    def add_audio(self, reel: dict) -> dict:
+        """Give each original scene its audio path + duration (before chaos inserts anything)."""
+        entry = self.audio_index().get(reel.get("paper_id"))
+        if not isinstance(entry, dict) or not entry:
+            return reel
+        pid, scenes = reel["paper_id"], []
+        for i, scene in enumerate(reel["scenes"]):
+            ms = entry.get(str(i))
+            if isinstance(ms, int) and not isinstance(ms, bool):
+                scene = {**scene, "audio": f"audio/{pid}/{i}.mp3", "audio_ms": ms}
+            scenes.append(scene)
+        return {**reel, "scenes": scenes}
+
     def serve(self, reel: dict, abstract: str) -> dict:
-        """What clients get: the stored reel, plus the chaos scene when the switch is on."""
+        """What clients get: the stored reel + audio, plus the chaos scene when the switch is on."""
+        reel = self.add_audio(reel)
         if chaos.is_on(self.chaos_path):
             return chaos.add_quote_scene(reel, abstract)
         return reel
@@ -204,6 +238,8 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         resp.headers["Access-Control-Allow-Origin"] = "*"
         if resp.status_code != 200:
             resp.headers["Cache-Control"] = "no-store"
+        elif request.url.path.startswith("/v1/audio/"):
+            resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         elif request.url.path.startswith("/v1/reel/"):
             resp.headers["Cache-Control"] = "public, max-age=3600"  # a reel never changes
         else:
@@ -272,6 +308,17 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         if found is None:
             return not_found()
         return store.serve(found, store.abstract(paper_id))
+
+    @app.get("/v1/audio/{paper_id}/{name}")
+    def audio(paper_id: str, name: str):
+        # name must be exactly "<scene index>.mp3": no slashes, dots or leading zeros
+        if not ID_RE.match(paper_id) or not re.fullmatch(r"(0|[1-9]\d{0,2})\.mp3", name):
+            return not_found()
+        root = store.audio_dir.resolve()
+        path = (root / paper_id / name).resolve()
+        if not path.is_relative_to(root) or not path.is_file():
+            return not_found()
+        return FileResponse(path, media_type="audio/mpeg")
 
     return app
 

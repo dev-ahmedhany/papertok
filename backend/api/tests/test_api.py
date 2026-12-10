@@ -165,3 +165,79 @@ def test_pick_sentence_does_not_split_on_abbreviations():
     assert chaos.pick_sentence(text).startswith("Scores improve (41.73 vs. 39.92)") or \
         chaos.pick_sentence(text) == "We also release the data for everyone to use."
     assert not chaos.pick_sentence(text).startswith("39.92")
+
+
+# ---- audio (Kokoro MP3s per scene) ----
+def make_audio(data_dir, index=True):
+    d = data_dir / "audio" / "1111.00001"
+    d.mkdir(parents=True)
+    (d / "0.mp3").write_bytes(b"ID3fake-mp3")
+    (d / "5.mp3").write_bytes(b"ID3fake-mp3-why")
+    if index:
+        (data_dir / "audio" / "index.json").write_text(
+            json.dumps({"1111.00001": {"0": 3100, "5": 4200}}))
+
+
+def test_no_index_means_no_audio_fields(client):
+    scenes = client.get("/v1/reel/1111.00001").json()["scenes"]
+    assert all("audio" not in s and "audio_ms" not in s for s in scenes)
+
+
+def test_audio_fields_on_reel_and_feed(client, data_dir):
+    make_audio(data_dir)
+    for reel in (client.get("/v1/reel/1111.00001").json(),
+                 client.get("/v1/feed/hot").json()["items"][0]):
+        by_i = dict(enumerate(reel["scenes"]))
+        assert by_i[0]["audio"] == "audio/1111.00001/0.mp3" and by_i[0]["audio_ms"] == 3100
+        assert by_i[5]["audio_ms"] == 4200 and by_i[5]["type"] == "why"
+        assert "audio" not in by_i[1]
+    other = client.get("/v1/reel/1111.00002").json()  # not in the index
+    assert all("audio" not in s for s in other["scenes"])
+
+
+def test_audio_indices_survive_chaos(client, data_dir):
+    make_audio(data_dir)
+    chaos.set_chaos(True, data_dir / "chaos.json")
+    scenes = client.get("/v1/reel/1111.00001").json()["scenes"]
+    t = [s["type"] for s in scenes]
+    q = t.index("quote")
+    assert t[q + 1] == "why" and "audio" not in scenes[q]
+    assert scenes[q + 1]["audio"] == "audio/1111.00001/5.mp3"  # still the stored index 5, not 6
+    assert scenes[0]["audio"] == "audio/1111.00001/0.mp3"
+
+
+def test_index_reloads_on_change_and_survives_garbage(client, data_dir):
+    make_audio(data_dir)
+    assert client.get("/v1/reel/1111.00001").json()["scenes"][0]["audio_ms"] == 3100
+    idx = data_dir / "audio" / "index.json"
+    idx.write_text(json.dumps({"1111.00001": {"0": 999}}))
+    import os
+    os.utime(idx, ns=(1, 2_000_000_000_000))  # force a new mtime
+    assert client.get("/v1/reel/1111.00001").json()["scenes"][0]["audio_ms"] == 999
+    idx.write_text("{not json")
+    os.utime(idx, ns=(1, 3_000_000_000_000))
+    assert "audio" not in client.get("/v1/reel/1111.00001").json()["scenes"][0]
+    idx.unlink()
+    assert client.get("/v1/reel/1111.00001").status_code == 200
+
+
+def test_audio_route(client, data_dir):
+    make_audio(data_dir)
+    r = client.get("/v1/audio/1111.00001/0.mp3")
+    assert r.status_code == 200 and r.content == b"ID3fake-mp3"
+    assert r.headers["content-type"] == "audio/mpeg"
+    assert r.headers["cache-control"] == "public, max-age=31536000, immutable"
+    assert r.headers["access-control-allow-origin"] == "*"
+
+
+def test_audio_404_and_no_escape(client, data_dir):
+    make_audio(data_dir)
+    (data_dir / "secret.mp3").write_bytes(b"secret")
+    (data_dir / "audio" / "index.json").write_text("{}")
+    for path in ("/v1/audio/1111.00001/9.mp3", "/v1/audio/9999.99999/0.mp3",
+                 "/v1/audio/1111.00001/00.mp3", "/v1/audio/1111.00001/0.wav",
+                 "/v1/audio/1111.00001/..%2F..%2Fsecret.mp3", "/v1/audio/..%2F/0.mp3",
+                 "/v1/audio/../secret.mp3", "/v1/audio/1111.00001/index.json",
+                 "/v1/audio/..%2Fx/0.mp3"):
+        r = client.get(path)
+        assert r.status_code == 404 and r.json() == {"error": "not_found"}, path

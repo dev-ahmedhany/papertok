@@ -65,3 +65,10 @@ Script: each client loads feeds+tracks, then pages a feed (limit 10) and opens 3
 The high p95 comes from the first ~5 s, when 100 clients connect at once (TLS handshakes plus cold connections). Steady state is fast.
 The same run against 127.0.0.1 gave p50 7 ms, p95 16 ms after the first 5 s. Fixes made on the way: no fsync in the limiter db, cache warm-up at startup, uvicorn `--timeout-keep-alive 30` (one client saw a dropped idle keep-alive connection with the 5 s default).
 If real use is heavier than ~3000 requests/min from the venue IP, raise it: add `Environment=PAPERTOK_RATE_LIMIT=10000` to `papertok-api.service`.
+
+## Audio (Kokoro MP3 per scene)
+- Files: `backend/data/audio/{paper_id}/{i}.mp3` (i = scene index in the stored reel) + `backend/data/audio/index.json` = `{"<paper_id>": {"<i>": <ms>}}`. Already gitignored via `backend/data/`.
+- Every original scene with an index entry gets `"audio": "audio/<id>/<i>.mp3"` (relative to `/v1`) and `"audio_ms"`, in feeds and `/v1/reel/{id}`. Added before chaos, so the `quote` scene gets none and later scenes keep their stored index.
+- `GET /v1/audio/{paper_id}/{i}.mp3` → `audio/mpeg`, `Cache-Control: public, max-age=31536000, immutable`, CORS `*`; 404 JSON if missing or the name is not exactly `<digits>.mp3`.
+- `index.json` is re-read when its mtime changes (no restart). Missing or broken → reels are served exactly as before.
+- Note: `/v1/reel/*` is cached 1 h by clients, so a reel fetched before its audio landed will not show audio until that cache expires. Feeds refresh within 60 s.
