@@ -146,13 +146,11 @@ class AccountsApi {
     token: token,
   );
 
-  // NOTE: likes and for-you were not in backend/accounts when this was written;
-  // these paths are the assumed contract (see app/NOTES-accounts.md).
   Future<List<String>> getLikes(String token) async =>
       _ids(await _call('GET', '/me/likes', token: token));
 
   Future<void> like(String token, String paperId) =>
-      _call('PUT', '/me/likes/${Uri.encodeComponent(paperId)}', token: token);
+      _call('POST', '/me/likes/${Uri.encodeComponent(paperId)}', token: token);
 
   Future<void> unlike(String token, String paperId) => _call(
     'DELETE',

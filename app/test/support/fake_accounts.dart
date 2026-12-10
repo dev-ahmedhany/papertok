@@ -60,8 +60,9 @@ class FakeAccountsServer {
     if (req.headers['authorization'] != 'Bearer $token' || !sessionValid) {
       return fail(401, 'bad_session');
     }
-    if (path == '/me' && req.method == 'GET')
+    if (path == '/me' && req.method == 'GET') {
       return ok({'account': accountJson});
+    }
     if (path == '/me' && req.method == 'DELETE') {
       if (failDelete) return fail(502, 'upstream');
       deleted = true;
@@ -86,7 +87,7 @@ class FakeAccountsServer {
     if (path.startsWith('/me/likes/')) {
       if (failLikes) return fail(502, 'upstream');
       final id = Uri.decodeComponent(path.substring('/me/likes/'.length));
-      req.method == 'PUT' ? likes.add(id) : likes.remove(id);
+      req.method == 'POST' ? likes.add(id) : likes.remove(id);
       return ok({'ok': true});
     }
     return fail(404, 'not_found');

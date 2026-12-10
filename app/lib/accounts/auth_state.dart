@@ -13,17 +13,25 @@ class AuthState extends ChangeNotifier {
     AccountsApi? api,
     SessionStore? store,
     SocialSignIn? social,
-    this.saved,
+    SavedStore? saved,
   }) : api = api ?? AccountsApi(),
        store = store ?? SecureSessionStore(),
        social = social ?? PlatformSocialSignIn() {
-    saved?.onChanged = _pushSaved;
+    if (saved != null) attachSaved(saved);
+  }
+
+  /// The store whose changes are synced while signed in.
+  SavedStore? saved;
+
+  void attachSaved(SavedStore store) {
+    saved?.onChanged = null;
+    saved = store;
+    store.onChanged = _pushSaved;
   }
 
   final AccountsApi api;
   final SessionStore store;
   final SocialSignIn social;
-  final SavedStore? saved;
 
   Session? _session;
   Set<String> _likes = {};

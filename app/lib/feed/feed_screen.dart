@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../accounts/account_sheet.dart';
+import '../accounts/auth_state.dart';
 import '../api/client.dart';
 import '../api/models.dart';
 import '../player/reel_keyboard.dart';
@@ -14,16 +16,27 @@ import 'saved_store.dart';
 
 /// Full-screen vertical PageView of reels, with feed tabs and track chips on top.
 class FeedScreen extends StatefulWidget {
-  const FeedScreen({super.key, this.api});
+  const FeedScreen({super.key, this.api, this.auth});
   final PaperApi? api;
+  final AuthState? auth;
 
   @override
   State<FeedScreen> createState() => _FeedScreenState();
 }
 
+const _forYouId = 'foryou';
+
 class _FeedScreenState extends State<FeedScreen> {
+  /// The tabs; "For you" only exists while signed in.
+  List<FeedInfo> get _feeds => [
+    ...defaultFeeds,
+    if (_auth.signedIn)
+      const FeedInfo(_forYouId, 'For you', 'Picked from your likes'),
+  ];
+
   late final PaperApi _api = widget.api ?? PaperApi();
   final SavedStore _saved = SavedStore();
+  late final AuthState _auth = widget.auth ?? AuthState();
   PageController _pages = PageController();
   final ReelController _ctl = ReelController();
   List<TrackInfo> _tracks = defaultTracks;
@@ -45,6 +58,9 @@ class _FeedScreenState extends State<FeedScreen> {
   void initState() {
     super.initState();
     _saved.load();
+    _auth.attachSaved(_saved);
+    _auth.addListener(_onAuthChanged);
+    _auth.restore();
     _api.tracks().then((t) {
       if (mounted) setState(() => _tracks = t);
     });
@@ -57,7 +73,7 @@ class _FeedScreenState extends State<FeedScreen> {
       _reels = [];
       _page = 0;
     });
-    final page = await _api.feed(_feed, track: _track);
+    final page = await _fetch(0);
     if (!mounted) return;
     _pages.dispose();
     _pages = PageController();
@@ -68,10 +84,21 @@ class _FeedScreenState extends State<FeedScreen> {
     });
   }
 
+  Future<FeedPage> _fetch(int cursor) async {
+    if (_feed == _forYouId) {
+      try {
+        return await _auth.forYou(cursor: cursor);
+      } catch (_) {
+        return const FeedPage([], null); // shows the empty state with Retry
+      }
+    }
+    return _api.feed(_feed, track: _track, cursor: cursor);
+  }
+
   Future<void> _more() async {
     if (_next == null || _loadingMore) return;
     _loadingMore = true;
-    final page = await _api.feed(_feed, track: _track, cursor: _next!);
+    final page = await _fetch(_next!);
     if (!mounted) return;
     setState(() {
       _reels = [..._reels, ...page.items];
@@ -80,8 +107,21 @@ class _FeedScreenState extends State<FeedScreen> {
     _loadingMore = false;
   }
 
+  /// Sign-in / sign-out changes which tabs exist; leaving "For you" when signed out.
+  void _onAuthChanged() {
+    if (!mounted) return;
+    if (!_auth.signedIn && _feed == _forYouId) {
+      _feed = 'hot';
+      _reload();
+    } else {
+      setState(() {});
+    }
+  }
+
   @override
   void dispose() {
+    _auth.removeListener(_onAuthChanged);
+    if (widget.auth == null) _auth.dispose();
     _pages.dispose();
     _saved.dispose();
     super.dispose();
@@ -154,15 +194,15 @@ class _FeedScreenState extends State<FeedScreen> {
     child: Row(
       children: [
         const SizedBox(
-          width: 48,
-        ), // balances the Saved button so the tabs stay centred
+          width: 96,
+        ), // balances the You + Saved buttons so the tabs stay centred
         Expanded(
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (final f in defaultFeeds)
+                for (final f in _feeds)
                   Semantics(
                     button: true,
                     selected: f.id == _feed,
@@ -214,11 +254,23 @@ class _FeedScreenState extends State<FeedScreen> {
           ),
         ),
         LabelledIconButton(
+          label: _auth.signedIn
+              ? 'You, signed in as ${_auth.account!.label}'
+              : 'You (sign in)',
+          icon: Icon(
+            _auth.signedIn
+                ? Icons.account_circle_rounded
+                : Icons.account_circle_outlined,
+          ),
+          onPressed: () => showAccountSheet(context, _auth),
+        ),
+        LabelledIconButton(
           label: 'Saved reels',
           icon: const Icon(Icons.bookmarks_outlined),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => SavedScreen(api: _api, saved: _saved),
+              builder: (_) =>
+                  SavedScreen(api: _api, saved: _saved, auth: _auth),
             ),
           ),
         ),
@@ -232,7 +284,7 @@ class _FeedScreenState extends State<FeedScreen> {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       children: [
-        _chip('For you', null),
+        _chip('All', null),
         for (final t in _tracks) _chip(t.title, t.id),
       ],
     ),
@@ -346,6 +398,7 @@ class _FeedScreenState extends State<FeedScreen> {
               reel: _reels[i],
               active: i == _page,
               saved: _saved,
+              auth: _auth,
               controller: _ctl,
             ),
           ),
