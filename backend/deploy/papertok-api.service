@@ -4,8 +4,10 @@ After=network.target
 
 [Service]
 WorkingDirectory=%h/papertok
-ExecStart=%h/papertok/backend/.venv/bin/uvicorn backend.api.app:app --host 127.0.0.1 --port 8787 --workers 2 --proxy-headers --forwarded-allow-ips 127.0.0.1
+ExecStart=%h/papertok/backend/.venv/bin/uvicorn backend.api.app:app --host 127.0.0.1 --port 8787 --workers 2 --timeout-keep-alive 30 --proxy-headers --forwarded-allow-ips 127.0.0.1
 Restart=always
+# Environment=PAPERTOK_RATE_LIMIT=3000  (per IP per minute)
+# Environment=PAPERTOK_GLOBAL_LIMIT=30000  (all IPs together)
 RestartSec=2
 
 [Install]

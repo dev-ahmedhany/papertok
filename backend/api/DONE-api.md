@@ -2,13 +2,13 @@
 
 ## What works
 - `backend/api/app.py` — FastAPI app, SPEC §5: `/v1/healthz`, `/feeds`, `/tracks`, `/feed/{feed}` (track, cursor, limit 1..20, clamped), `/reel/{id}`.
-  CORS `*`, `Cache-Control: public, max-age=60` on 200s, JSON 404 `{"error":"not_found"}`, bad params → 400 `{"error":"bad_request"}`.
+  CORS `*`, `Cache-Control: public, max-age=60` on 200s (**`/v1/reel/{id}`: `max-age=3600`**; note a chaos flip is therefore visible on `/reel` only after clients' cache expires — the feeds show it within 60 s), JSON 404 `{"error":"not_found"}`, bad params → 400 `{"error":"bad_request"}`.
 - Feeds only contain papers whose reel file passes `backend.reels.validate.validate_reel` (cached per file mtime). Trending items get `upvotes`, all items `feed_rank`.
-- Rate limit 120 req/min per IP → 429 `{"error":"rate_limited"}`. The counter lives in `backend/data/ratelimit.db`, so both workers share it
-  (verified: 130 requests → 120×200 then 10×429). Real IP from `X-Forwarded-For` only when the peer is 127.0.0.1 (Caddy).
+- Rate limit per IP: env `PAPERTOK_RATE_LIMIT`, default **3000/min** (venue Wi-Fi = one IP). Global safety cap: env `PAPERTOK_GLOBAL_LIMIT`, default 30000/min over all IPs. Over either → 429 `{"error":"rate_limited"}`. The counter lives in `backend/data/ratelimit.db`, so both workers share it
+  (shared by both workers, no fsync per request). Real IP from `X-Forwarded-For` only when the peer is 127.0.0.1 (Caddy).
 - Chaos: `backend/.venv/bin/python -m backend.api.chaos on|off|status` (file `backend/data/chaos.json`). When on, each served reel gets a
   `quote` scene before `why` (real abstract sentence ≤120 chars, `by` = first author, 4000 ms). Stored reel files are never modified. `healthz.chaos` reflects it.
-- Tests: `backend/.venv/bin/python -m pytest backend/api -q` → 11 passed (temp db, fixtures, chaos on/off, rate limit).
+- Tests: `backend/.venv/bin/python -m pytest backend/api -q` → 14 passed (temp db, fixtures, chaos on/off, rate limit).
 - Deploy: `backend/deploy/` has `papertok-api.service` (uvicorn, 2 workers, Restart=always), `papertok-ingest.service` + `.timer` (hourly `python -m backend.ingest run`),
   `Caddyfile` (`caddy validate` OK), `README.md`. Services are installed in `~/.config/systemd/user` and running; the timer is enabled.
 
@@ -30,3 +30,15 @@
 - Install `backend/deploy/Caddyfile` as root and pick the public host (`PAPERTOK_API_HOST`); see `backend/deploy/README.md`. No sudo here, so public HTTPS is not live.
 - `backend/requirements.txt` is shared; I added `fastapi` and `uvicorn`.
 - Reels need no restart: the API picks up new files and chaos changes immediately (clients cache 60 s).
+
+## Load test (review #1) — 100 clients, one IP, through https://papertok-api.91-98-12-214.sslip.io/v1, 60 s
+Script: each client loads feeds+tracks, then pages a feed (limit 10) and opens 3 reels per page, with a pause between swipes. Cache disabled on the client.
+
+| Run | Pace per client | Requests | Result |
+|---|---|---|---|
+| Heavy (swipe every 0.5–1.5 s) | ~58 req/min each, 5,800/min total | 5,877 | 3000 × 200, then 2877 × 429. This is the 3000/min per-IP cap working as designed. It is about 5× real use. |
+| Realistic (swipe every 3–7 s) | ~12 req/min each, ~1,200/min total | 1,504 | **0 errors, all 200.** p50 17 ms, p95 1162 ms, p99 1824 ms. After the first 5 s: p50 15 ms, p95 33 ms, p99 406 ms. |
+
+The high p95 comes from the first ~5 s, when 100 clients connect at once (TLS handshakes plus cold connections). Steady state is fast.
+The same run against 127.0.0.1 gave p50 7 ms, p95 16 ms after the first 5 s. Fixes made on the way: no fsync in the limiter db, cache warm-up at startup, uvicorn `--timeout-keep-alive 30` (one client saw a dropped idle keep-alive connection with the 5 s default).
+If real use is heavier than ~3000 requests/min from the venue IP, raise it: add `Environment=PAPERTOK_RATE_LIMIT=10000` to `papertok-api.service`.

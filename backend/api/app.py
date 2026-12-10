@@ -18,7 +18,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from . import chaos
 
 DATA_DIR = Path(os.environ.get("PAPERTOK_DATA", Path(__file__).resolve().parents[1] / "data"))
-RATE_LIMIT = 120          # requests per IP per window
+# Venue Wi-Fi: ~100 people share one public IP, so the per-IP default is generous.
+RATE_LIMIT = int(os.environ.get("PAPERTOK_RATE_LIMIT", "3000"))         # per IP per window
+GLOBAL_LIMIT = int(os.environ.get("PAPERTOK_GLOBAL_LIMIT", "30000"))    # all IPs together (safety cap)
 RATE_WINDOW = 60.0        # seconds
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]*$")
 
@@ -135,17 +137,21 @@ class RateLimiter:
     (Separate from papertok.db, which the API only reads.)
     """
 
-    def __init__(self, path: Path, limit=RATE_LIMIT, window=RATE_WINDOW):
+    def __init__(self, path: Path, limit=RATE_LIMIT, window=RATE_WINDOW, global_limit=GLOBAL_LIMIT):
         self.path, self.limit, self.window = path, limit, window
+        self.global_limit = global_limit
         path.parent.mkdir(parents=True, exist_ok=True)
         con = self._connect()
         con.execute("PRAGMA journal_mode=WAL")
         con.execute("CREATE TABLE IF NOT EXISTS hits (ip TEXT NOT NULL, ts REAL NOT NULL)")
         con.execute("CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, ts)")
+        con.execute("CREATE INDEX IF NOT EXISTS hits_ts ON hits (ts)")
         con.close()
 
     def _connect(self):
-        return sqlite3.connect(self.path, timeout=5, isolation_level=None)
+        con = sqlite3.connect(self.path, timeout=5, isolation_level=None)
+        con.execute("PRAGMA synchronous=OFF")  # disposable counters: skip the fsync per request
+        return con
 
     def allow(self, ip: str, now: float = None) -> bool:
         now = time.time() if now is None else now
@@ -154,7 +160,8 @@ class RateLimiter:
             con.execute("BEGIN IMMEDIATE")  # one worker at a time, so the count is exact
             con.execute("DELETE FROM hits WHERE ts <= ?", (now - self.window,))
             (n,) = con.execute("SELECT COUNT(*) FROM hits WHERE ip = ?", (ip,)).fetchone()
-            ok = n < self.limit
+            (total,) = con.execute("SELECT COUNT(*) FROM hits").fetchone()
+            ok = n < self.limit and total < self.global_limit
             if ok:
                 con.execute("INSERT INTO hits VALUES (?, ?)", (ip, now))
             con.execute("COMMIT")
@@ -175,10 +182,17 @@ def client_ip(request: Request) -> str:
     return peer
 
 
-def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT) -> FastAPI:
+def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_limit: int = GLOBAL_LIMIT) -> FastAPI:
     app = FastAPI(title="PaperTok API", docs_url=None, redoc_url=None, openapi_url=None)
     store = Store(Path(data_dir))
-    limiter = RateLimiter(Path(data_dir) / "ratelimit.db", limit=rate_limit)
+    limiter = RateLimiter(Path(data_dir) / "ratelimit.db", limit=rate_limit, global_limit=global_limit)
+
+    @app.on_event("startup")
+    def warm_cache():
+        # Validate every reel once now, so the first visitors do not pay for it.
+        if store.reels_dir.is_dir():
+            for path in store.reels_dir.glob("*.json"):
+                store.reel(path.stem)
 
     @app.middleware("http")
     async def common(request: Request, call_next):
@@ -188,7 +202,12 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT) -> FastA
         else:
             resp = await call_next(request)
         resp.headers["Access-Control-Allow-Origin"] = "*"
-        resp.headers["Cache-Control"] = "public, max-age=60" if resp.status_code == 200 else "no-store"
+        if resp.status_code != 200:
+            resp.headers["Cache-Control"] = "no-store"
+        elif request.url.path.startswith("/v1/reel/"):
+            resp.headers["Cache-Control"] = "public, max-age=3600"  # a reel never changes
+        else:
+            resp.headers["Cache-Control"] = "public, max-age=60"
         return resp
 
     @app.exception_handler(StarletteHTTPException)

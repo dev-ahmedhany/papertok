@@ -141,3 +141,19 @@ def test_rate_limiter_is_per_ip_and_expires(tmp_path):
     assert rl.allow("a", now=0) and not rl.allow("a", now=1)
     assert rl.allow("b", now=1)          # another IP has its own budget
     assert rl.allow("a", now=61)         # window slid past the first hit
+
+
+def test_reel_cache_is_one_hour(client):
+    assert client.get("/v1/reel/1111.00001").headers["cache-control"] == "public, max-age=3600"
+    assert client.get("/v1/feed/hot").headers["cache-control"] == "public, max-age=60"
+    assert client.get("/v1/reel/nope").headers["cache-control"] == "no-store"
+
+
+def test_global_cap(data_dir):
+    c = TestClient(create_app(data_dir, rate_limit=100, global_limit=3))
+    assert [c.get("/v1/healthz").status_code for _ in range(4)] == [200, 200, 200, 429]
+
+
+def test_default_limits_are_venue_sized():
+    from backend.api import app as a
+    assert a.RATE_LIMIT == 3000 and a.GLOBAL_LIMIT > a.RATE_LIMIT
