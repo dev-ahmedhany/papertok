@@ -119,13 +119,21 @@ class _ReelPlayerState extends State<ReelPlayer>
     if (_scenes.isEmpty || !Voice.instance.enabled.value) return;
     final seq = ++_sceneSeq; // each speak() call is its own generation
     _speechPending = true;
-    Voice.instance.speak(speakableText(_scenes[_index]), owner: this).then((_) {
-      if (!mounted || seq != _sceneSeq) return;
-      // Finished, failed or muted: the scene no longer waits for speech. (Pause, a
-      // newer scene or a newer speak() changed _sceneSeq, so we returned above.)
-      _speechPending = false;
-      if (_progress.isCompleted && _canAdvance) _next();
-    });
+    final scene = _scenes[_index];
+    Voice.instance
+        .speak(
+          speakableText(scene),
+          owner: this,
+          audioUrl: audioUrl(scene),
+          audioMs: scene.audioMs,
+        )
+        .then((_) {
+          if (!mounted || seq != _sceneSeq) return;
+          // Finished, failed or muted: the scene no longer waits for speech. (Pause, a
+          // newer scene or a newer speak() changed _sceneSeq, so we returned above.)
+          _speechPending = false;
+          if (_progress.isCompleted && _canAdvance) _next();
+        });
   }
 
   bool get _canAdvance => widget.active && !_held && !_paused && !_finished;

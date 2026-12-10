@@ -1,14 +1,34 @@
 /// Tolerant models for reel JSON (SPEC §4). Missing/odd fields never throw here —
 /// unknown scene types parse fine; the *player* decides what to do with them.
 class Scene {
-  const Scene({required this.type, required this.ms, this.data = const {}});
+  const Scene({
+    required this.type,
+    required this.ms,
+    this.data = const {},
+    this.audio,
+    this.audioMs,
+  });
 
   final String type;
   final int ms;
   final Map<String, dynamic> data;
 
-  factory Scene.fromJson(Map<String, dynamic> j) =>
-      Scene(type: _s(j['type']), ms: _i(j['ms'], 4000), data: j);
+  /// Optional pre-generated voice-over, relative to the API base
+  /// (e.g. "audio/2401.00001/0.mp3"), and its length in ms.
+  final String? audio;
+  final int? audioMs;
+
+  factory Scene.fromJson(Map<String, dynamic> j) {
+    final a = _s(j['audio']);
+    final am = j['audio_ms'];
+    return Scene(
+      type: _s(j['type']),
+      ms: _i(j['ms'], 4000),
+      data: j,
+      audio: a.isEmpty ? null : a,
+      audioMs: am is num ? am.toInt() : int.tryParse('$am'),
+    );
+  }
 
   String str(String key) => _s(data[key]);
 

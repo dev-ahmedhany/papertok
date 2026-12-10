@@ -3,7 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../api/client.dart' show apiBase;
 import '../api/models.dart';
+import 'audio_out.dart';
+import 'audio_out_stub.dart'
+    if (dart.library.js_interop) 'audio_out_web.dart'
+    as platform;
 
 /// What the voice-over reads for a scene: only the main line, not every field.
 String speakableText(Scene s) {
@@ -112,10 +117,17 @@ class Voice {
   Object? _owner;
   Completer<void>? _done;
   Future<void>? _ready;
+  AudioOut? _audio;
+  AudioOut get audio => _audio ??= platform.createAudioOut();
+  set audio(AudioOut a) => _audio = a;
 
   void toggle() {
     enabled.value = !enabled.value;
-    if (!enabled.value) stop();
+    if (enabled.value) {
+      audio.prime(); // inside the tap: keeps mobile browsers' audio unlocked
+    } else {
+      stop();
+    }
   }
 
   Future<void> _prepare() => _ready ??= () async {
@@ -134,12 +146,32 @@ class Voice {
 
   /// Speaks [text]; completes when the speech has ended. true = finished naturally,
   /// false = cancelled (mute, pause, newer scene) or failed.
-  Future<bool> speak(String text, {Object? owner}) async {
+  ///
+  /// With [audioUrl] the pre-generated clip is played; if it errors, [text] is spoken
+  /// by the browser voice instead.
+  Future<bool> speak(
+    String text, {
+    Object? owner,
+    String? audioUrl,
+    int? audioMs,
+  }) async {
     final gen = ++_gen;
     _owner = owner;
     _finish();
-    if (!enabled.value || text.isEmpty) return false;
+    _audio?.stop();
+    if (!enabled.value || (text.isEmpty && audioUrl == null)) return false;
     try {
+      if (audioUrl != null) {
+        final limit = Duration(milliseconds: (audioMs ?? 60000) + 5000);
+        final r = await audio
+            .play(audioUrl)
+            .timeout(limit, onTimeout: () => AudioResult.ended);
+        if (gen != _gen || !enabled.value) return false; // muted / newer scene
+        if (r == AudioResult.ended) return true;
+        if (r == AudioResult.stopped) return false;
+        // failed: fall through to the browser voice
+      }
+      if (text.isEmpty) return false;
       await _prepare();
       if (gen != _gen || !enabled.value) return false;
       await engine.stop();
@@ -162,6 +194,7 @@ class Voice {
     if (owner != null && !identical(owner, _owner)) return;
     _gen++;
     _finish();
+    _audio?.stop();
     try {
       await engine.stop();
     } catch (_) {}
@@ -172,4 +205,12 @@ class Voice {
     if (d != null && !d.isCompleted) d.complete();
     _done = null;
   }
+}
+
+/// Full URL of a scene's pre-generated voice-over, or null if it has none.
+String? audioUrl(Scene s) {
+  final a = s.audio;
+  if (a == null) return null;
+  if (a.startsWith('http')) return a;
+  return '$apiBase/${a.startsWith('/') ? a.substring(1) : a}';
 }
