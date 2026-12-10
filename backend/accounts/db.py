@@ -42,6 +42,14 @@ CREATE TABLE IF NOT EXISTS saved (
 CREATE TABLE IF NOT EXISTS devices (
   fcm_token TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   platform TEXT NOT NULL, tz TEXT NOT NULL, created_at TEXT NOT NULL, last_push_day TEXT);
+CREATE TABLE IF NOT EXISTS likes (
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  paper_id TEXT NOT NULL, liked_at REAL NOT NULL, PRIMARY KEY (account_id, paper_id));
+CREATE TABLE IF NOT EXISTS topics (
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  track TEXT NOT NULL, PRIMARY KEY (account_id, track));
+CREATE TABLE IF NOT EXISTS embeddings (          -- public paper data, not tied to any account
+  paper_id TEXT PRIMARY KEY, model TEXT NOT NULL, dim INTEGER NOT NULL, vec BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS hits (k TEXT NOT NULL, ts REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS hits_k ON hits (k, ts);
 CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account_id);
@@ -175,7 +183,7 @@ class Db:
         """Hard delete: the account and everything hanging off it."""
         con = self._tx()
         try:
-            for table in ("sessions", "devices", "saved", "identities"):
+            for table in ("sessions", "devices", "saved", "likes", "topics", "identities"):
                 con.execute(f"DELETE FROM {table} WHERE account_id=?", (account_id,))
             con.execute("DELETE FROM email_codes WHERE email_hash=?", (email_hash,))
             con.execute("DELETE FROM accounts WHERE id=?", (account_id,))
@@ -231,3 +239,76 @@ class Db:
         con = self.connect()
         con.execute("UPDATE devices SET last_push_day=? WHERE fcm_token=?", (day, fcm_token))
         con.close()
+
+    # ---- likes + topics (For you) --------------------------------------------------------------
+    def like(self, account_id: str, paper_id: str, ts: float, max_likes: int) -> bool:
+        """Idempotent; liking again refreshes the time. False if the account is at its like limit."""
+        con = self._tx()
+        try:
+            known = con.execute("SELECT 1 FROM likes WHERE account_id=? AND paper_id=?", (account_id, paper_id)).fetchone()
+            (n,) = con.execute("SELECT COUNT(*) FROM likes WHERE account_id=?", (account_id,)).fetchone()
+            if not known and n >= max_likes:
+                con.execute("ROLLBACK")
+                return False
+            con.execute("INSERT INTO likes VALUES (?,?,?) ON CONFLICT(account_id, paper_id) DO UPDATE SET liked_at=?",
+                        (account_id, paper_id, ts, ts))
+            con.execute("COMMIT")
+            return True
+        finally:
+            con.close()
+
+    def unlike(self, account_id: str, paper_id: str):
+        con = self.connect()
+        con.execute("DELETE FROM likes WHERE account_id=? AND paper_id=?", (account_id, paper_id))
+        con.close()
+
+    def get_likes(self, account_id: str) -> list:
+        """[(paper_id, liked_at)] newest first."""
+        con = self.connect()
+        try:
+            return [(r["paper_id"], r["liked_at"]) for r in con.execute(
+                "SELECT paper_id, liked_at FROM likes WHERE account_id=? ORDER BY liked_at DESC, paper_id", (account_id,))]
+        finally:
+            con.close()
+
+    def set_topics(self, account_id: str, tracks: list):
+        con = self._tx()
+        try:
+            con.execute("DELETE FROM topics WHERE account_id=?", (account_id,))
+            con.executemany("INSERT INTO topics VALUES (?,?)", [(account_id, t) for t in tracks])
+            con.execute("COMMIT")
+        finally:
+            con.close()
+
+    def get_topics(self, account_id: str) -> list:
+        con = self.connect()
+        try:
+            return [r["track"] for r in con.execute("SELECT track FROM topics WHERE account_id=? ORDER BY rowid", (account_id,))]
+        finally:
+            con.close()
+
+    # ---- embeddings ----------------------------------------------------------------------------
+    def put_embeddings(self, model: str, rows: list):
+        """rows: [(paper_id, dim, blob)]"""
+        con = self.connect()
+        con.executemany("INSERT OR REPLACE INTO embeddings VALUES (?,?,?,?)", [(p, model, d, b) for p, d, b in rows])
+        con.close()
+
+    def get_embeddings(self, model: str, paper_ids: list) -> dict:
+        """{paper_id: (dim, blob)} for ids that have a vector of this model."""
+        out, con = {}, self.connect()
+        try:
+            for i in range(0, len(paper_ids), 500):
+                chunk = paper_ids[i:i + 500]
+                q = f"SELECT paper_id, dim, vec FROM embeddings WHERE model=? AND paper_id IN ({','.join('?' * len(chunk))})"
+                out.update({r["paper_id"]: (r["dim"], r["vec"]) for r in con.execute(q, [model, *chunk])})
+            return out
+        finally:
+            con.close()
+
+    def embedded_ids(self, model: str) -> set:
+        con = self.connect()
+        try:
+            return {r[0] for r in con.execute("SELECT paper_id FROM embeddings WHERE model=?", (model,))}
+        finally:
+            con.close()

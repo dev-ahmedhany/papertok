@@ -3,3 +3,5 @@ uvicorn
 httpx
 pytest
 pyjwt[crypto]
+fastembed
+numpy
