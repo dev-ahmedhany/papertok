@@ -247,7 +247,7 @@ class _ReelPlayerState extends State<ReelPlayer>
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: 150,
+                bottom: 236, // above the "swipe up" prompt (bottom: 150) so they never overlap
                 child: IgnorePointer(
                   child: Semantics(
                     liveRegion: true,

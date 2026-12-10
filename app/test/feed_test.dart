@@ -228,4 +228,21 @@ void main() {
     await closeFeed(tester);
     handle.dispose();
   });
+
+  testWidgets('Paused pill and swipe-up prompt never overlap', (tester) async {
+    await openFeed(tester);
+    // Jump to the last scene, then pause.
+    for (var i = 0; i < 6; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight); // end of reel
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump(const Duration(milliseconds: 300));
+    final prompt = tester.getRect(find.text('Swipe up for the next paper'));
+    final pill = tester.getRect(find.text('Paused'));
+    expect(prompt.overlaps(pill), isFalse);
+    await closeFeed(tester);
+  });
 }
