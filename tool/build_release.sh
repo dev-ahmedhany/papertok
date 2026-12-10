@@ -48,9 +48,24 @@ fi
 : "${ASC_ISSUER_ID:?ASC_ISSUER_ID is required}"
 : "${ASC_KEY_PATH:?ASC_KEY_PATH is required}"
 
+# Everything below is logged, and on failure the real errors are printed as GitHub annotations
+# (so they can be read without downloading the job log).
+mkdir -p build/ios
+xclog=build/ios/xcodebuild.log
+: > "$xclog"
+logged() { "$@" 2>&1 | tee -a "$xclog"; }   # pipefail makes this fail when the command fails
+annotate_failure() {
+  [ -n "${GITHUB_ACTIONS:-}" ] || return 0
+  grep -E "error:|\*\* (ARCHIVE|EXPORT|BUILD) FAILED|No profile|No signing|requires a development team|rovisioning|entitlement" "$xclog" \
+    | sort -u | head -8 | while IFS= read -r l; do echo "::error::${l:0:400}"; done || true
+  echo "::error::last lines: $(tail -n 12 "$xclog" | tr '\n' '|' | cut -c1-900)"
+}
+# shellcheck disable=SC2154
+trap 'rc=$?; [ $rc -ne 0 ] && annotate_failure; exit $rc' EXIT
+
 # 1. Flutter build (no signing): compiles Dart obfuscated and writes the obfuscation
 #    options into ios/Flutter/Generated.xcconfig, which the archive below reuses.
-flutter build ios --no-codesign "${flags[@]}"
+logged flutter build ios --no-codesign "${flags[@]}"
 
 auth=(
   -allowProvisioningUpdates
@@ -61,7 +76,7 @@ auth=(
 
 # 2. Archive with automatic signing through the App Store Connect API key.
 rm -rf build/ios/Runner.xcarchive build/ios/ipa
-xcodebuild archive \
+logged xcodebuild archive \
   -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
   -archivePath build/ios/Runner.xcarchive \
   DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
@@ -79,7 +94,7 @@ cat > build/ios/ExportOptions.plist <<PLIST
   <key>uploadSymbols</key><true/>
 </dict></plist>
 PLIST
-xcodebuild -exportArchive \
+logged xcodebuild -exportArchive \
   -archivePath build/ios/Runner.xcarchive \
   -exportPath build/ios/ipa \
   -exportOptionsPlist build/ios/ExportOptions.plist \
