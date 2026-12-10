@@ -56,6 +56,7 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   sentry_dart_plugin: ^3.6.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -109,3 +110,15 @@ sentry:
   upload_debug_symbols: true
   upload_source_maps: true
   project: papertok
+
+# App icons: `dart run flutter_launcher_icons` (sources in assets/brand/, not bundled in the app).
+flutter_launcher_icons:
+  image_path: assets/brand/icon-1024.png # legacy Android icon + iOS master
+  android: true
+  adaptive_icon_foreground: assets/brand/android-foreground-1024.png
+  adaptive_icon_background: assets/brand/android-background-1024.png
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/brand/web-512.png
