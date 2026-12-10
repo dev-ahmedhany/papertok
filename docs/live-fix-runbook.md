@@ -13,6 +13,7 @@ curl -s https://papertok-api.91-98-12-214.sslip.io/v1/healthz        # "chaos": 
 curl -s https://papertok.dev-ahmedhany.workers.dev/version.json      # note the version
 cd ~/papertok && git status && git pull                              # clean main
 cd app && flutter analyze && flutter test                            # all green
+git -C /home/demo/papertok-livefix rebase main || { git -C /home/demo/papertok-livefix rebase --abort; echo "STOP: backup does not rebase cleanly, tell the presenter"; }   # the backup branch falls behind every time main gets a commit; it must apply cleanly, if not STOP and tell the presenter
 cd /home/demo/papertok-livefix/app && flutter pub get && flutter analyze && flutter test   # backup branch tests: must be green too
 cd ~/papertok && git log --oneline main..live-fix-backup            # the backup is still one commit ahead of main
 claude mcp list                                                      # sentry connected? (or check Antigravity)
