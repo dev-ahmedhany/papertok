@@ -4,6 +4,8 @@ Everything you need to rebuild the PaperTok Flutter app in about 90 minutes with
 (Google Antigravity). The backend is already live; you build the app.
 
 ## Setup (≈10 min)
+Install video (2 min, Windows notes included): https://youtu.be/pEbgP0qpBNc
+
 Run these in one parent folder (the clone and your project sit side by side):
 ```bash
 flutter doctor                        # ✗ Android / Visual Studio lines are fine today — we only need Chrome
