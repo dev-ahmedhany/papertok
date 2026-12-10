@@ -7,8 +7,21 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 target="${1:-all}"
+# Accounts: ACCOUNTS_BASE has a default; the Google client ids are optional (no id = no Google button).
+# Push: Firebase is switched on only when the platform config files exist (they come from the presenter).
+firebase=false
+if [[ -f android/app/google-services.json && -f ios/Runner/GoogleService-Info.plist ]]; then
+  firebase=true
+else
+  echo "note: Firebase config files missing -> building WITHOUT push notifications" >&2
+fi
+
 defines=(
   --dart-define=API_BASE=https://papertok.dev-ahmedhany.workers.dev/v1
+  --dart-define=ACCOUNTS_BASE="${ACCOUNTS_BASE:-https://papertok.dev-ahmedhany.workers.dev/v1}"
+  --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}"
+  --dart-define=GOOGLE_IOS_CLIENT_ID="${GOOGLE_IOS_CLIENT_ID:-}"
+  --dart-define=FIREBASE_ENABLED="$firebase"
   --dart-define=SENTRY_DSN="${SENTRY_DSN:-}"
   --dart-define=SENTRY_RELEASE="${SENTRY_RELEASE:-}"
 )

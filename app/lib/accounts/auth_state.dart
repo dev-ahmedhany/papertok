@@ -146,7 +146,11 @@ class AuthState extends ChangeNotifier {
 
   // --- sign out / delete ---------------------------------------------------------------
 
+  /// Set by the push service: unregisters this device before the session goes away.
+  Future<void> Function()? onBeforeSignOut;
+
   Future<void> signOut() async {
+    await onBeforeSignOut?.call();
     await _clearLocal();
     notifyListeners();
   }

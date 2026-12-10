@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../accounts/account_sheet.dart';
 import '../accounts/auth_state.dart';
+import '../accounts/push_service.dart';
 import '../api/client.dart';
 import '../api/models.dart';
 import '../player/reel_keyboard.dart';
@@ -16,9 +17,10 @@ import 'saved_store.dart';
 
 /// Full-screen vertical PageView of reels, with feed tabs and track chips on top.
 class FeedScreen extends StatefulWidget {
-  const FeedScreen({super.key, this.api, this.auth});
+  const FeedScreen({super.key, this.api, this.auth, this.pushBackend});
   final PaperApi? api;
   final AuthState? auth;
+  final PushBackend? pushBackend; // tests pass a fake
 
   @override
   State<FeedScreen> createState() => _FeedScreenState();
@@ -37,6 +39,7 @@ class _FeedScreenState extends State<FeedScreen> {
   late final PaperApi _api = widget.api ?? PaperApi();
   final SavedStore _saved = SavedStore();
   late final AuthState _auth = widget.auth ?? AuthState();
+  PushService? _push;
   PageController _pages = PageController();
   final ReelController _ctl = ReelController();
   List<TrackInfo> _tracks = defaultTracks;
@@ -60,7 +63,7 @@ class _FeedScreenState extends State<FeedScreen> {
     _saved.load();
     _auth.attachSaved(_saved);
     _auth.addListener(_onAuthChanged);
-    _auth.restore();
+    _auth.restore().then((_) => _startPush());
     _api.tracks().then((t) {
       if (mounted) setState(() => _tracks = t);
     });
@@ -107,6 +110,65 @@ class _FeedScreenState extends State<FeedScreen> {
     _loadingMore = false;
   }
 
+  /// Daily-notification setup. Does nothing in builds without Firebase config.
+  void _startPush() {
+    if (!mounted) return;
+    _push = PushService(
+      auth: _auth,
+      backend: widget.pushBackend,
+      explain: _explainPush,
+      openPaper: _openPaper,
+    )..start();
+  }
+
+  /// Plain-language explanation BEFORE the system permission prompt.
+  Future<bool> _explainPush() async {
+    if (!mounted) return false;
+    return await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Get the daily top paper?'),
+            content: const Text(
+              'PaperReels can send one notification a day with the top paper. '
+              'Your phone will ask for permission next. You can turn it off any time in system settings.',
+            ),
+            actions: [
+              Tooltip(
+                message: 'Not now',
+                child: TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('Not now'),
+                ),
+              ),
+              Tooltip(
+                message: 'Turn on daily notification',
+                child: TextButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('Turn on'),
+                ),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  /// A tapped notification: open that paper's reel.
+  Future<void> _openPaper(String id) async {
+    final reel = await _api.reel(id);
+    if (reel == null || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReelScreen(
+          reel: reel,
+          saved: _saved,
+          auth: _auth,
+          backLabel: 'Back to feed',
+        ),
+      ),
+    );
+  }
+
   /// Sign-in / sign-out changes which tabs exist; leaving "For you" when signed out.
   void _onAuthChanged() {
     if (!mounted) return;
@@ -121,6 +183,7 @@ class _FeedScreenState extends State<FeedScreen> {
   @override
   void dispose() {
     _auth.removeListener(_onAuthChanged);
+    _push?.dispose();
     if (widget.auth == null) _auth.dispose();
     _pages.dispose();
     _saved.dispose();
