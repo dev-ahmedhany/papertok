@@ -50,7 +50,7 @@ Artifacts of a public repo can be downloaded by any signed-in GitHub user, and t
 4. Android: ~10 min (the AAB is also kept as the `android-release-<n>` artifact for 7 days). iOS: ~20 min, then App Store Connect processes the build (10–30 min) before it shows in TestFlight.
 
 What the jobs do:
-- Android: Flutter 3.50.2 + Java 17, write the keystore and `app/android/key.properties` (gitignored; `build.gradle.kts` falls back to the debug key when the file is missing, so local builds still work), `tool/build_release.sh android` (`--obfuscate --split-debug-info`), upload Dart symbols to Sentry (`sentry-cli debug-files upload`), upload the AAB and R8 `mapping.txt` to Play, then delete the signing files.
+- Android: Flutter 3.50.2 + Java 21, write the keystore and `app/android/key.properties` (gitignored; `build.gradle.kts` falls back to the debug key when the file is missing, so local builds still work), `tool/build_release.sh android` (`--obfuscate --split-debug-info`), upload Dart symbols to Sentry (`sentry-cli debug-files upload`), upload the AAB and R8 `mapping.txt` to Play, then delete the signing files.
 - iOS: Flutter 3.50.2, API key to `~/.appstoreconnect/private_keys`, `tool/build_release.sh ios` (obfuscated build, `xcodebuild archive` and `-exportArchive` with `-allowProvisioningUpdates` and the API key), upload dSYMs + Dart symbols to Sentry, `xcrun altool --upload-app` to TestFlight.
 - Sentry release is `papertok@<version>+<build>`. Symbols match by debug id, so the name only matters for grouping.
 
