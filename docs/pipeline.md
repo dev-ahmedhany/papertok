@@ -1,6 +1,8 @@
 # PaperTok pipeline: Sentry, CI, Cloudflare
 
 Push to `main` → GitHub Actions tests, builds the web app and deploys it to Cloudflare (Workers static assets).
+Live app: **https://papertok.dev-ahmedhany.workers.dev**
+
 Crashes in the live app land in Sentry, and an AI agent can read them and open a fix PR.
 
 ```
@@ -18,7 +20,7 @@ users hit a bug ─► Sentry issue ─► Sentry MCP ─► AI agent ─► fai
 
 ## 2. Cloudflare (Workers static assets)
 
-PaperTok is deployed as a Worker named `papertok` that serves the Flutter build as static assets (Pages is no longer used). The config is `tool/wrangler.jsonc`: assets directory `../app/build/web`, single-page-app fallback, `compatibility_date` 2026-12-01. There is nothing to create by hand: the first `wrangler deploy` creates the Worker, and it is served at `https://papertok.<your-subdomain>.workers.dev`.
+PaperTok is deployed as a Worker named `papertok` that serves the Flutter build as static assets (Pages is no longer used). The config is `tool/wrangler.jsonc`: assets directory `../app/build/web`, single-page-app fallback, `compatibility_date` 2026-12-01. There is nothing to create by hand: the first `wrangler deploy` creates the Worker, and it is served at `https://papertok.dev-ahmedhany.workers.dev` (first deployed by hand from `/home/demo/papertok-web`).
 
 1. Account id: dashboard sidebar or the URL. → secret `CLOUDFLARE_ACCOUNT_ID`.
 2. API token: My Profile → API Tokens → Create Token → start from the **Edit Cloudflare Workers** template. → secret `CLOUDFLARE_API_TOKEN`.
@@ -103,6 +105,8 @@ After you merge the PR, `deploy-web.yml` ships the fix automatically, and the is
 ### Demo: the planned bug
 
 1. Turn chaos on (API agent's switch: `backend/data/chaos.json` → `{"new_scene_type": true}`). The API now sends a `quote` scene that app v1 doesn't know.
-2. Open the live site and swipe to a reel: it crashes with `Unsupported operation: Unknown scene type: quote`.
+2. Open https://papertok.dev-ahmedhany.workers.dev and swipe to a reel: it crashes with `Unsupported operation: Unknown scene type: quote`.
 3. The issue appears in Sentry within seconds. Run the prompt above. The fix adds a `quote` scene widget plus a safe fallback for unknown types.
 4. Merge → CI → Cloudflare deploy → reload the site: the reel plays.
+
+Full stage script with fallbacks: [live-fix-runbook.md](live-fix-runbook.md).
