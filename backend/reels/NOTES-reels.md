@@ -208,3 +208,7 @@ abstract reports, often with its own number. Old line -> new line:
 | 2612.13701 | Consistent shared worlds for games, VR meetups and AI training. | The twin stores object poses, so a change by one person persists for others. |
 
 Not rewritten (backed by the abstract or review #1 already fixed them): the remaining why scenes, incl. 2612.12967, 2612.05657.
+
+## New papers batch (67 reels)
+
+Written after the accuracy sweep, with the same rules: every number comes from the abstract (the validator checks stat digits), "why" lines restate what the abstract reports, and nothing is promised beyond it. Where the abstract was long I used only the parts I read in full. Workflow for later batches: when the coordinator says "new papers", run `python -m backend.reels todo` and write whatever is missing.
