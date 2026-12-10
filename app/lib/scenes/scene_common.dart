@@ -10,10 +10,16 @@ abstract class SceneBase extends StatelessWidget {
   final Color accent;
 }
 
-bool reduceMotion(BuildContext context) => MediaQuery.disableAnimationsOf(context);
+bool reduceMotion(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context);
 
 /// Applies [effects] — or, when the user asked for less motion, just a quick fade.
-Widget animateIn(BuildContext context, Widget child, List<Effect<dynamic>> effects, {Duration delay = Duration.zero}) {
+Widget animateIn(
+  BuildContext context,
+  Widget child,
+  List<Effect<dynamic>> effects, {
+  Duration delay = Duration.zero,
+}) {
   if (reduceMotion(context)) {
     return child.animate().fadeIn(duration: 250.ms, delay: delay);
   }
@@ -21,47 +27,63 @@ Widget animateIn(BuildContext context, Widget child, List<Effect<dynamic>> effec
 }
 
 /// Accessibility wrapper: announces the scene text when it appears.
-Widget liveRegion(String label, Widget child) => Semantics(liveRegion: true, label: label, child: child);
+Widget liveRegion(String label, Widget child) =>
+    Semantics(liveRegion: true, label: label, child: child);
 
 /// Soft glow blob behind a scene, in the reel's accent colour.
 class Glow extends StatelessWidget {
-  const Glow({super.key, required this.color, this.size = 420, this.alignment = Alignment.center});
+  const Glow({
+    super.key,
+    required this.color,
+    this.size = 420,
+    this.alignment = Alignment.center,
+  });
   final Color color;
   final double size;
   final Alignment alignment;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: Align(
-          alignment: alignment,
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [color.withValues(alpha: 0.35), color.withValues(alpha: 0)]),
-            ),
+    child: Align(
+      alignment: alignment,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [color.withValues(alpha: 0.35), color.withValues(alpha: 0)],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Standard padding + alignment for scene content. If the content is taller than the
 /// space left between the header and footer (small phones), it scales down instead of overflowing.
 class SceneBody extends StatelessWidget {
-  const SceneBody({super.key, required this.child, this.align = Alignment.centerLeft});
+  const SceneBody({
+    super.key,
+    required this.child,
+    this.align = Alignment.centerLeft,
+  });
   final Widget child;
   final Alignment align;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(28, 96, 28, 170),
-        child: LayoutBuilder(
-          builder: (context, c) => FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: align,
-            child: SizedBox(width: c.maxWidth, child: child),
-          ),
+    padding: const EdgeInsets.fromLTRB(28, 100, 28, 150),
+    child: LayoutBuilder(
+      // Align fills the free space, so the content is centred vertically (not stuck at the top).
+      builder: (context, c) => Align(
+        alignment: align,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: align,
+          child: SizedBox(width: c.maxWidth, child: child),
         ),
-      );
+      ),
+    ),
+  );
 }

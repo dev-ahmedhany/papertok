@@ -14,29 +14,51 @@ class OutroScene extends SceneBase {
     final text = scene.str('text');
     final pill = Container(
       padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 18),
-      decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(40)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(text, style: display(26, color: Colors.black)))),
-        const SizedBox(width: 10),
-        const Icon(Icons.arrow_outward_rounded, color: Colors.black, size: 28),
-      ]),
+      decoration: BoxDecoration(
+        color: accent,
+        borderRadius: BorderRadius.circular(40),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(text, style: display(26, color: Colors.black)),
+            ),
+          ),
+          const SizedBox(width: 10),
+          const Icon(
+            Icons.arrow_outward_rounded,
+            color: Colors.black,
+            size: 28,
+          ),
+        ],
+      ),
     );
     return liveRegion(
       text,
-      Stack(children: [
-        Glow(color: accent, size: 600),
-        SceneBody(
-          align: Alignment.center,
-          child: ExcludeSemantics(
-            child: reduceMotion(context)
-                ? pill
-                : pill
-                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .scale(begin: const Offset(1, 1), end: const Offset(1.08, 1.08), duration: 900.ms, curve: Curves.easeInOut)
-                    .shimmer(duration: 1800.ms, color: Colors.white54),
+      Stack(
+        children: [
+          Glow(color: accent, size: 600),
+          SceneBody(
+            align: Alignment.center,
+            child: ExcludeSemantics(
+              child: reduceMotion(context)
+                  ? pill
+                  : pill
+                        .animate(onPlay: (c) => c.repeat(reverse: true))
+                        .scale(
+                          begin: const Offset(1, 1),
+                          end: const Offset(1.08, 1.08),
+                          duration: 900.ms,
+                          curve: Curves.easeInOut,
+                        )
+                        .shimmer(duration: 1800.ms, color: Colors.white54),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

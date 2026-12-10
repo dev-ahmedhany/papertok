@@ -66,8 +66,27 @@ ThemeData buildTheme() {
 }
 
 /// Big, confident display type used by every scene.
-TextStyle display(double size, {Color color = Colors.white, FontWeight weight = FontWeight.w700, double height = 1.1}) =>
-    GoogleFonts.spaceGrotesk(fontSize: size, fontWeight: weight, color: color, height: height, letterSpacing: -size * 0.02);
+TextStyle display(
+  double size, {
+  Color color = Colors.white,
+  FontWeight weight = FontWeight.w700,
+  double height = 1.1,
+}) => GoogleFonts.spaceGrotesk(
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+  height: height,
+  letterSpacing: -size * 0.02,
+);
 
-TextStyle body(double size, {Color color = Colors.white, FontWeight weight = FontWeight.w500, double height = 1.35}) =>
-    GoogleFonts.inter(fontSize: size, fontWeight: weight, color: color, height: height);
+TextStyle body(
+  double size, {
+  Color color = Colors.white,
+  FontWeight weight = FontWeight.w500,
+  double height = 1.35,
+}) => GoogleFonts.inter(
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+  height: height,
+);

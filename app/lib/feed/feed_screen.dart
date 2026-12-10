@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/client.dart';
 import '../api/models.dart';
+import '../player/reel_keyboard.dart';
 import '../player/reel_player.dart';
+import '../theme/labelled_icon_button.dart';
 import '../theme/theme.dart';
+import 'saved_screen.dart';
 import 'saved_store.dart';
 
 /// Full-screen vertical PageView of reels, with feed tabs and track chips on top.
@@ -20,6 +25,13 @@ class _FeedScreenState extends State<FeedScreen> {
   late final PaperApi _api = widget.api ?? PaperApi();
   final SavedStore _saved = SavedStore();
   PageController _pages = PageController();
+  final ReelController _ctl = ReelController();
+  List<TrackInfo> _tracks = defaultTracks;
+  // Wheel handling: one flick = one reel. Decisions use the *event* timestamps (immune to a busy UI thread).
+  Duration _wheelLastStamp = const Duration(days: -1);
+  Duration _wheelActedStamp = const Duration(days: -1);
+  bool _wheelBlockNative = false;
+  bool _animatingPage = false; // a PageView animation ignores pointers inside it, so we also listen outside
 
   String _feed = 'hot';
   String? _track;
@@ -33,6 +45,9 @@ class _FeedScreenState extends State<FeedScreen> {
   void initState() {
     super.initState();
     _saved.load();
+    _api.tracks().then((t) {
+      if (mounted) setState(() => _tracks = t);
+    });
     _reload();
   }
 
@@ -76,64 +91,149 @@ class _FeedScreenState extends State<FeedScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Column(children: [
-          _tabs(),
-          _chips(),
-          if (_api.offline)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text('Offline demo — showing sample reels', style: body(12, color: Colors.white54)),
-            ),
-          Expanded(child: _content()),
-        ]),
+        child: ReelKeyboard(
+          controller: _ctl,
+          onNextReel: () => _goto(_page + 1),
+          onPrevReel: () => _goto(_page - 1),
+          child: Column(
+            children: [
+              _tabs(),
+              _chips(),
+              if (_api.offline)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    'Offline demo — showing sample reels',
+                    style: body(12, color: Colors.white54),
+                  ),
+                ),
+              Expanded(child: _content()),
+            ],
+          ),
+        ),
       ),
     );
   }
 
+  void _goto(int i) {
+    if (!_pages.hasClients || i < 0 || i >= _reels.length) return;
+    _animatingPage = true;
+    _pages
+        .animateToPage(
+          i,
+          duration: const Duration(milliseconds: 380),
+          curve: Curves.easeOutCubic,
+        )
+        .whenComplete(() => _animatingPage = false);
+  }
+
+  /// One flick of the wheel = one reel. A new flick starts only when the wheel was quiet for 250 ms
+  /// and the previous page change had 550 ms to finish; trackpad inertia events are ignored.
+  void _onWheel(PointerScrollEvent e) {
+    if (e.scrollDelta.dy == 0) return;
+    final t = e.timeStamp;
+    final quiet = t - _wheelLastStamp > const Duration(milliseconds: 250);
+    final settled = t - _wheelActedStamp > const Duration(milliseconds: 550);
+    _wheelLastStamp = t;
+    if (!quiet || !settled) return;
+    _wheelActedStamp = t;
+    _goto(_page + (e.scrollDelta.dy > 0 ? 1 : -1));
+  }
+
+  /// Called while the pointer event is being dispatched, before the PageView sees it:
+  /// we handle the wheel ourselves, so the PageView must not also scroll.
+  void _onWheelSignal(PointerSignalEvent e) {
+    if (e is! PointerScrollEvent) return;
+    _wheelBlockNative = true;
+    scheduleMicrotask(() => _wheelBlockNative = false);
+    _onWheel(e);
+  }
+
   Widget _tabs() => Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          for (final f in defaultFeeds)
-            Semantics(
-              button: true,
-              selected: f.id == _feed,
-              label: f.subtitle,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () {
-                  if (f.id == _feed) return;
-                  _feed = f.id;
-                  _reload();
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(f.title, style: display(20, color: f.id == _feed ? Colors.white : Colors.white38)),
-                    const SizedBox(height: 4),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: f.id == _feed ? 24 : 0,
-                      height: 3,
-                      decoration: BoxDecoration(color: const Color(0xFF8B5CF6), borderRadius: BorderRadius.circular(2)),
+    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+    child: Row(
+      children: [
+        const SizedBox(
+          width: 48,
+        ), // balances the Saved button so the tabs stay centred
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final f in defaultFeeds)
+                  Semantics(
+                    button: true,
+                    selected: f.id == _feed,
+                    label: '${f.title}, ${f.subtitle}',
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () {
+                        if (f.id == _feed) return;
+                        _feed = f.id;
+                        _reload();
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              f.title,
+                              style: display(
+                                20,
+                                color: f.id == _feed
+                                    ? Colors.white
+                                    : Colors.white38,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              width: f.id == _feed ? 24 : 0,
+                              height: 3,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF8B5CF6),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ]),
-                ),
-              ),
+                  ),
+              ],
             ),
-        ]),
-      );
+          ),
+        ),
+        LabelledIconButton(
+          label: 'Saved reels',
+          icon: const Icon(Icons.bookmarks_outlined),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => SavedScreen(api: _api, saved: _saved),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _chips() => SizedBox(
-        height: 44,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          children: [
-            _chip('For you', null),
-            for (final t in defaultTracks) _chip(t.title, t.id),
-          ],
-        ),
-      );
+    height: 44,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      children: [
+        _chip('For you', null),
+        for (final t in _tracks) _chip(t.title, t.id),
+      ],
+    ),
+  );
 
   Widget _chip(String label, String? id) {
     final on = _track == id;
@@ -153,8 +253,31 @@ class _FeedScreenState extends State<FeedScreen> {
           child: Container(
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(color: on ? Colors.white : Colors.white10, borderRadius: BorderRadius.circular(20)),
-            child: Text(label, style: body(13, color: on ? Colors.black : Colors.white70, weight: FontWeight.w700)),
+            decoration: BoxDecoration(
+              color: on ? Colors.white : Colors.white10,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (on) ...[
+                  const Icon(
+                    Icons.check_rounded,
+                    size: 16,
+                    color: Colors.black,
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  label,
+                  style: body(
+                    13,
+                    color: on ? Colors.black : Colors.white70,
+                    weight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -164,20 +287,64 @@ class _FeedScreenState extends State<FeedScreen> {
   Widget _content() {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_reels.isEmpty) {
-      return Center(child: Text('No reels here yet.', style: body(16, color: Colors.white60)));
+      return Center(
+        child: Text(
+          'No reels here yet.',
+          style: body(16, color: Colors.white60),
+        ),
+      );
     }
-    return ScrollConfiguration(
-      behavior: ScrollConfiguration.of(context).copyWith(dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.trackpad}),
-      child: PageView.builder(
-        controller: _pages,
-        scrollDirection: Axis.vertical,
-        itemCount: _reels.length,
-        onPageChanged: (i) {
-          setState(() => _page = i);
-          if (i >= _reels.length - 3) _more();
-        },
-        itemBuilder: (_, i) => ReelPlayer(key: ValueKey('${_feed}_${_track}_${_reels[i].paperId}'), reel: _reels[i], active: i == _page, saved: _saved),
+    return Listener(
+      onPointerSignal: (e) {
+        // Same flick bookkeeping, also while the page animates (see _animatingPage).
+        if (e is PointerScrollEvent) _onWheel(e);
+      },
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(
+          dragDevices: {
+            PointerDeviceKind.touch,
+            PointerDeviceKind.mouse,
+            PointerDeviceKind.trackpad,
+          },
+        ),
+        child: PageView.builder(
+          controller: _pages,
+          scrollDirection: Axis.vertical,
+          // While a wheel flick is being handled, the PageView ignores further wheel input.
+          physics: _WheelLockPhysics(() => _wheelBlockNative || _animatingPage),
+          itemCount: _reels.length,
+          onPageChanged: (i) {
+            setState(() => _page = i);
+            if (i >= _reels.length - 3) _more();
+          },
+          // The wheel listener sits *inside* the page, so it runs before the PageView's own scrolling.
+          itemBuilder: (_, i) => Listener(
+            onPointerSignal: _onWheelSignal,
+            child: ReelPlayer(
+              key: ValueKey('${_feed}_${_track}_${_reels[i].paperId}'),
+              reel: _reels[i],
+              active: i == _page,
+              saved: _saved,
+              controller: _ctl,
+            ),
+          ),
+        ),
       ),
     );
   }
+}
+
+/// Page snapping physics that refuses input while [isLocked] is true (used to keep the mouse wheel
+/// from scrolling the PageView natively — drag and touch are unaffected).
+class _WheelLockPhysics extends PageScrollPhysics {
+  const _WheelLockPhysics(this.isLocked, {super.parent});
+  final bool Function() isLocked;
+
+  @override
+  _WheelLockPhysics applyTo(ScrollPhysics? ancestor) =>
+      _WheelLockPhysics(isLocked, parent: buildParent(ancestor));
+
+  @override
+  bool shouldAcceptUserOffset(ScrollMetrics position) =>
+      !isLocked() && super.shouldAcceptUserOffset(position);
 }

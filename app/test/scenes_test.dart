@@ -3,15 +3,55 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:papertok/api/models.dart';
 import 'package:papertok/scenes/scene_view.dart';
 
-Widget host(Scene s) => MaterialApp(home: Scaffold(body: SizedBox(width: 390, height: 780, child: buildScene(s, Colors.purple))));
+Widget host(Scene s) => MaterialApp(
+  home: Scaffold(
+    body: SizedBox(
+      width: 390,
+      height: 780,
+      child: buildScene(s, Colors.purple),
+    ),
+  ),
+);
 
 void main() {
   final scenes = <Scene>[
-    const Scene(type: 'hook', ms: 3500, data: {'text': 'What if a tiny model could win?'}),
-    const Scene(type: 'point', ms: 5000, data: {'icon': 'psychology', 'title': 'The trick', 'text': 'It learns from mistakes.'}),
-    const Scene(type: 'stat', ms: 4000, data: {'value': '98.5%', 'label': 'accuracy on maths'}),
-    const Scene(type: 'compare', ms: 5000, data: {'before_label': 'Before', 'before': 'Big model', 'after_label': 'Now', 'after': 'Tiny model'}),
-    const Scene(type: 'steps', ms: 5000, data: {'title': 'How it works', 'items': ['Try', 'Check', 'Learn']}),
+    const Scene(
+      type: 'hook',
+      ms: 3500,
+      data: {'text': 'What if a tiny model could win?'},
+    ),
+    const Scene(
+      type: 'point',
+      ms: 5000,
+      data: {
+        'icon': 'psychology',
+        'title': 'The trick',
+        'text': 'It learns from mistakes.',
+      },
+    ),
+    const Scene(
+      type: 'stat',
+      ms: 4000,
+      data: {'value': '98.5%', 'label': 'accuracy on maths'},
+    ),
+    const Scene(
+      type: 'compare',
+      ms: 5000,
+      data: {
+        'before_label': 'Before',
+        'before': 'Big model',
+        'after_label': 'Now',
+        'after': 'Tiny model',
+      },
+    ),
+    const Scene(
+      type: 'steps',
+      ms: 5000,
+      data: {
+        'title': 'How it works',
+        'items': ['Try', 'Check', 'Learn'],
+      },
+    ),
     const Scene(type: 'why', ms: 4500, data: {'text': 'Reasoning on a phone.'}),
     const Scene(type: 'outro', ms: 3000, data: {'text': 'Read the paper'}),
   ];
@@ -27,10 +67,12 @@ void main() {
 
   testWidgets('reduced motion still renders every scene', (tester) async {
     for (final s in scenes) {
-      await tester.pumpWidget(MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
-        child: host(s),
-      ));
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: host(s),
+        ),
+      );
       await tester.pump(const Duration(seconds: 3));
       expect(tester.takeException(), isNull);
     }
@@ -45,7 +87,13 @@ void main() {
   test('v1 planned bug: unknown scene type throws a stable message', () {
     expect(
       () => buildScene(const Scene(type: 'quote', ms: 4000), Colors.purple),
-      throwsA(isA<UnsupportedError>().having((e) => e.message, 'message', 'Unknown scene type: quote')),
+      throwsA(
+        isA<UnsupportedError>().having(
+          (e) => e.message,
+          'message',
+          'Unknown scene type: quote',
+        ),
+      ),
     );
   });
 }

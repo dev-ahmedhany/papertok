@@ -5,7 +5,10 @@ import 'package:http/http.dart' as http;
 
 import 'models.dart';
 
-const String apiBase = String.fromEnvironment('API_BASE', defaultValue: 'http://127.0.0.1:8787/v1');
+const String apiBase = String.fromEnvironment(
+  'API_BASE',
+  defaultValue: 'http://127.0.0.1:8787/v1',
+);
 
 const List<FeedInfo> defaultFeeds = [
   FeedInfo('hot', 'Hot', 'Hot on alphaXiv'),
@@ -25,7 +28,8 @@ const List<TrackInfo> defaultTracks = [
 /// Talks to the PaperTok API; if it is unreachable, serves the bundled sample feed
 /// (offline / demo mode) so the app is never an empty screen.
 class PaperApi {
-  PaperApi({http.Client? client, this.base = apiBase}) : _client = client ?? http.Client();
+  PaperApi({http.Client? client, this.base = apiBase})
+    : _client = client ?? http.Client();
 
   final http.Client _client;
   final String base;
@@ -33,15 +37,26 @@ class PaperApi {
   /// True once we had to fall back to the bundled sample data.
   bool offline = false;
 
-  Future<FeedPage> feed(String feed, {String? track, int cursor = 0, int limit = 10}) async {
+  Future<FeedPage> feed(
+    String feed, {
+    String? track,
+    int cursor = 0,
+    int limit = 10,
+  }) async {
     final q = {'cursor': '$cursor', 'limit': '$limit', 'track': ?track};
     try {
       final uri = Uri.parse('$base/feed/$feed').replace(queryParameters: q);
       final res = await _client.get(uri).timeout(const Duration(seconds: 8));
-      if (res.statusCode != 200) throw http.ClientException('HTTP ${res.statusCode}');
-      final page = FeedPage.fromJson(jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>);
+      if (res.statusCode != 200) {
+        throw http.ClientException('HTTP ${res.statusCode}');
+      }
+      final page = FeedPage.fromJson(
+        jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
+      );
       // Nothing written yet (fresh server)? Show the bundled samples instead of a blank screen.
-      if (page.items.isEmpty && cursor == 0 && track == null) throw http.ClientException('empty feed');
+      if (page.items.isEmpty && cursor == 0 && track == null) {
+        throw http.ClientException('empty feed');
+      }
       offline = false;
       return page;
     } catch (_) {
@@ -50,18 +65,63 @@ class PaperApi {
     }
   }
 
-  Future<FeedPage> _sample(String? track) async {
+  Future<FeedPage> _loadSample() async {
     final raw = await rootBundle.loadString('assets/sample-feed.json');
-    final page = FeedPage.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    return FeedPage.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  }
+
+  /// Track chips from `/v1/tracks`; the fixed list from SPEC §2 is the fallback.
+  Future<List<TrackInfo>> tracks() async {
+    try {
+      final res = await _client
+          .get(Uri.parse('$base/tracks'))
+          .timeout(const Duration(seconds: 5));
+      if (res.statusCode != 200) return defaultTracks;
+      final list = jsonDecode(utf8.decode(res.bodyBytes));
+      final out = <TrackInfo>[
+        if (list is List)
+          for (final t in list)
+            if (t is Map && t['id'] != null)
+              TrackInfo(t['id'].toString(), (t['title'] ?? t['id']).toString()),
+      ];
+      return out.isEmpty ? defaultTracks : out;
+    } catch (_) {
+      return defaultTracks;
+    }
+  }
+
+  /// Loads saved reels by id (API first, bundled samples as fallback). Unknown ids are skipped.
+  Future<List<Reel>> reelsByIds(Iterable<String> ids) async {
+    final out = <Reel>[];
+    FeedPage? sample;
+    for (final id in ids) {
+      var r = await reel(id);
+      if (r == null) {
+        sample ??= await _loadSample();
+        for (final s in sample.items) {
+          if (s.paperId == id) r = s;
+        }
+      }
+      if (r != null) out.add(r);
+    }
+    return out;
+  }
+
+  Future<FeedPage> _sample(String? track) async {
+    final page = await _loadSample();
     if (track == null) return page;
     return FeedPage(page.items.where((r) => r.track == track).toList(), null);
   }
 
   Future<Reel?> reel(String id) async {
     try {
-      final res = await _client.get(Uri.parse('$base/reel/$id')).timeout(const Duration(seconds: 8));
+      final res = await _client
+          .get(Uri.parse('$base/reel/$id'))
+          .timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return null;
-      return Reel.fromJson(jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>);
+      return Reel.fromJson(
+        jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
+      );
     } catch (_) {
       return null;
     }

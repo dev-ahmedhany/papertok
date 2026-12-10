@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:papertok/api/models.dart';
 
 void main() {
-  final json = jsonDecode(File('../fixtures/sample-feed.json').readAsStringSync()) as Map<String, dynamic>;
+  final json = jsonDecode(
+    File('../fixtures/sample-feed.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
 
   test('parses the sample feed', () {
     final page = FeedPage.fromJson(json);

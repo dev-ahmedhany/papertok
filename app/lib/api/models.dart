@@ -7,15 +7,14 @@ class Scene {
   final int ms;
   final Map<String, dynamic> data;
 
-  factory Scene.fromJson(Map<String, dynamic> j) => Scene(
-        type: _s(j['type']),
-        ms: _i(j['ms'], 4000),
-        data: j,
-      );
+  factory Scene.fromJson(Map<String, dynamic> j) =>
+      Scene(type: _s(j['type']), ms: _i(j['ms'], 4000), data: j);
 
   String str(String key) => _s(data[key]);
 
-  List<String> get items => data['items'] is List ? [for (final e in data['items'] as List) _s(e)] : const [];
+  List<String> get items => data['items'] is List
+      ? [for (final e in data['items'] as List) _s(e)]
+      : const [];
 }
 
 class Reel {
@@ -52,12 +51,16 @@ class Reel {
   }
 
   factory Reel.fromJson(Map<String, dynamic> j) {
-    final links = j['links'] is Map ? Map<String, dynamic>.from(j['links'] as Map) : const <String, dynamic>{};
+    final links = j['links'] is Map
+        ? Map<String, dynamic>.from(j['links'] as Map)
+        : const <String, dynamic>{};
     final id = _s(j['paper_id']);
     return Reel(
       paperId: id,
       title: _s(j['title']),
-      authors: j['authors'] is List ? [for (final a in j['authors'] as List) _s(a)] : const [],
+      authors: j['authors'] is List
+          ? [for (final a in j['authors'] as List) _s(a)]
+          : const [],
       moreAuthors: _i(j['more_authors'], 0),
       track: _s(j['track'], 'science'),
       category: _s(j['category']),
@@ -65,7 +68,10 @@ class Reel {
       accent: _s(j['accent'], 'violet'),
       emoji: _s(j['emoji'], '📄'),
       scenes: j['scenes'] is List
-          ? [for (final s in j['scenes'] as List) if (s is Map) Scene.fromJson(Map<String, dynamic>.from(s))]
+          ? [
+              for (final s in j['scenes'] as List)
+                if (s is Map) Scene.fromJson(Map<String, dynamic>.from(s)),
+            ]
           : const [],
       arxivUrl: _s(links['arxiv'], 'https://arxiv.org/abs/$id'),
       pdfUrl: _s(links['pdf'], 'https://arxiv.org/pdf/$id'),
@@ -82,11 +88,14 @@ class FeedPage {
   final int? nextCursor;
 
   factory FeedPage.fromJson(Map<String, dynamic> j) => FeedPage(
-        j['items'] is List
-            ? [for (final r in j['items'] as List) if (r is Map) Reel.fromJson(Map<String, dynamic>.from(r))]
-            : const [],
-        j['next_cursor'] is num ? (j['next_cursor'] as num).toInt() : null,
-      );
+    j['items'] is List
+        ? [
+            for (final r in j['items'] as List)
+              if (r is Map) Reel.fromJson(Map<String, dynamic>.from(r)),
+          ]
+        : const [],
+    j['next_cursor'] is num ? (j['next_cursor'] as num).toInt() : null,
+  );
 }
 
 class FeedInfo {
@@ -99,5 +108,6 @@ class TrackInfo {
   final String id, title;
 }
 
-String _s(Object? v, [String fallback = '']) => v == null ? fallback : v.toString();
+String _s(Object? v, [String fallback = '']) =>
+    v == null ? fallback : v.toString();
 int _i(Object? v, int fallback) => v is num ? v.toInt() : fallback;

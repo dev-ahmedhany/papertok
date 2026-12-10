@@ -1,17 +1,32 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api/models.dart';
 import '../feed/saved_store.dart';
 import '../scenes/scene_view.dart';
+import '../theme/labelled_icon_button.dart';
 import '../theme/theme.dart';
 import 'voice.dart';
+
+/// Lets the screen around a player (keyboard shortcuts) drive the reel that is on screen.
+class ReelController {
+  VoidCallback? next, prev, togglePause;
+  Object? _owner;
+}
 
 /// One full-screen reel: story-style progress bars, auto-advancing scenes,
 /// tap right/left = next/previous, long-press or space = pause.
 class ReelPlayer extends StatefulWidget {
-  const ReelPlayer({super.key, required this.reel, required this.active, required this.saved});
+  const ReelPlayer({
+    super.key,
+    required this.reel,
+    required this.active,
+    required this.saved,
+    this.controller,
+  });
+  final ReelController? controller;
   final Reel reel;
   final bool active; // only the page on screen plays
   final SavedStore saved;
@@ -20,9 +35,10 @@ class ReelPlayer extends StatefulWidget {
   State<ReelPlayer> createState() => _ReelPlayerState();
 }
 
-class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateMixin {
-  late final AnimationController _progress = AnimationController(vsync: this)..addStatusListener(_onStatus);
-  final FocusNode _focus = FocusNode();
+class _ReelPlayerState extends State<ReelPlayer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _progress = AnimationController(vsync: this)
+    ..addStatusListener(_onStatus);
   int _index = 0;
   bool _held = false; // long-press
   bool _paused = false; // space bar / pause button
@@ -34,7 +50,31 @@ class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    if (widget.active) _startScene();
+    if (widget.active) {
+      _bind();
+      _startScene();
+    }
+  }
+
+  void _bind() {
+    final c = widget.controller;
+    if (c == null) return;
+    c
+      .._owner = this
+      ..next = _next
+      ..prev = _prev
+      ..togglePause = _togglePause;
+  }
+
+  void _unbind() {
+    final c = widget.controller;
+    if (c != null && identical(c._owner, this)) {
+      c
+        .._owner = null
+        ..next = null
+        ..prev = null
+        ..togglePause = null;
+    }
   }
 
   @override
@@ -43,9 +83,10 @@ class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateM
     if (widget.active && !old.active) {
       _index = 0;
       _finished = false;
+      _bind();
       _startScene();
-      _focus.requestFocus();
     } else if (!widget.active && old.active) {
+      _unbind();
       _progress.stop();
       Voice.instance.stop();
     }
@@ -61,9 +102,15 @@ class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateM
     if (_held || _paused) _progress.stop();
   }
 
-  String _speakable(Scene s) => [s.str('title'), s.str('text'), s.str('value'), s.str('label'), s.str('before'), s.str('after'), ...s.items]
-      .where((e) => e.isNotEmpty)
-      .join('. ');
+  String _speakable(Scene s) => [
+    s.str('title'),
+    s.str('text'),
+    s.str('value'),
+    s.str('label'),
+    s.str('before'),
+    s.str('after'),
+    ...s.items,
+  ].where((e) => e.isNotEmpty).join('. ');
 
   void _onStatus(AnimationStatus status) {
     if (status == AnimationStatus.completed && widget.active) _next();
@@ -107,8 +154,8 @@ class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    _unbind();
     _progress.dispose();
-    _focus.dispose();
     super.dispose();
   }
 
@@ -117,9 +164,16 @@ class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateM
   }
 
   Future<void> _share() async {
-    await Clipboard.setData(ClipboardData(text: '${widget.reel.title} — ${widget.reel.arxivUrl}'));
+    await Clipboard.setData(
+      ClipboardData(text: '${widget.reel.title} — ${widget.reel.arxivUrl}'),
+    );
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied'), duration: Duration(seconds: 2)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Link copied'),
+          duration: Duration(seconds: 2),
+        ),
+      );
     }
   }
 
@@ -127,16 +181,9 @@ class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     final reel = widget.reel;
     final accent = _accent;
-    return Focus(
-      focusNode: _focus,
-      autofocus: widget.active,
-      onKeyEvent: (_, e) {
-        if (e is KeyDownEvent && e.logicalKey == LogicalKeyboardKey.space) {
-          _togglePause();
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
+    return Semantics(
+      container: true,
+      label: 'Paper: ${reel.title}. ${reel.authorLine}',
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -145,50 +192,98 @@ class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateM
             colors: [Color.lerp(inkBlack, accent, 0.14)!, inkBlack],
           ),
         ),
-        child: Stack(children: [
-          // Scene content, with tap zones.
-          Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (d) {
-                final w = context.size?.width ?? 400;
-                d.localPosition.dx < w / 3 ? _prev() : _next();
-              },
-              onLongPressStart: (_) => _setHeld(true),
-              onLongPressEnd: (_) => _setHeld(false),
-              child: _scenes.isEmpty
-                  ? const SizedBox.shrink()
-                  : AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 250),
-                      child: KeyedSubtree(key: ValueKey('${reel.paperId}-$_index'), child: buildScene(_scenes[_index], accent)),
-                    ),
-            ),
-          ),
-          // Top: progress bars + header.
-          Positioned(top: 8, left: 14, right: 14, child: _topBar(reel, accent)),
-          // Bottom: title, authors, actions.
-          Positioned(left: 0, right: 0, bottom: 0, child: _footer(reel, accent)),
-          if (_finished) _swipePrompt(accent),
-          if (_held || _paused)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 150,
-              child: IgnorePointer(
-                child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.pause_rounded, size: 18, color: Colors.white),
-                      const SizedBox(width: 6),
-                      Text('Paused', style: body(13, weight: FontWeight.w700)),
-                    ]),
-                  ),
+        child: Stack(
+          children: [
+            // Scene content, with tap zones.
+            Positioned.fill(
+              child: Semantics(
+                // Screen-reader users get the tap zones as actions.
+                customSemanticsActions: {
+                  const CustomSemanticsAction(label: 'Next scene'): _next,
+                  const CustomSemanticsAction(label: 'Previous scene'): _prev,
+                  CustomSemanticsAction(label: _paused ? 'Play' : 'Pause'):
+                      _togglePause,
+                },
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) {
+                    final w = context.size?.width ?? 400;
+                    d.localPosition.dx < w / 3 ? _prev() : _next();
+                  },
+                  onLongPressStart: (_) => _setHeld(true),
+                  onLongPressEnd: (_) => _setHeld(false),
+                  child: _scenes.isEmpty
+                      ? const SizedBox.shrink()
+                      : AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          child: KeyedSubtree(
+                            key: ValueKey('${reel.paperId}-$_index'),
+                            child: Semantics(
+                              container: true,
+                              label: 'Scene ${_index + 1} of ${_scenes.length}',
+                              child: buildScene(_scenes[_index], accent),
+                            ),
+                          ),
+                        ),
                 ),
               ),
             ),
-        ]),
+            // Top: progress bars + header.
+            Positioned(
+              top: 8,
+              left: 14,
+              right: 14,
+              child: _topBar(reel, accent),
+            ),
+            // Bottom: title, authors, actions.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: _footer(reel, accent),
+            ),
+            if (_finished) _swipePrompt(accent),
+            if (_held || _paused)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 150,
+                child: IgnorePointer(
+                  child: Semantics(
+                    liveRegion: true,
+                    label: 'Paused',
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.pause_rounded,
+                              size: 18,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Paused',
+                              style: body(13, weight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -197,133 +292,267 @@ class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateM
     final badge = reel.upvotes != null
         ? '▲ ${reel.upvotes}'
         : reel.feedRank != null
-            ? 'Hot on alphaXiv #${reel.feedRank! + 1}'
-            : null;
-    return Column(children: [
-      Row(children: [
-        for (var i = 0; i < _scenes.length; i++)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(3),
-                child: i < _index || _finished
-                    ? _bar(1, accent)
-                    : i == _index
-                        ? AnimatedBuilder(animation: _progress, builder: (_, _) => _bar(_progress.value, accent))
-                        : _bar(0, accent),
+        ? 'Hot on alphaXiv #${reel.feedRank! + 1}'
+        : null;
+    return Column(
+      children: [
+        Semantics(
+          label: 'Scene ${_index + 1} of ${_scenes.length}',
+          excludeSemantics: true,
+          child: Row(
+            children: [
+              for (var i = 0; i < _scenes.length; i++)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: i < _index || _finished
+                          ? _bar(1, accent)
+                          : i == _index
+                          ? AnimatedBuilder(
+                              animation: _progress,
+                              builder: (_, _) => _bar(_progress.value, accent),
+                            )
+                          : _bar(0, accent),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            ExcludeSemantics(
+              child: Text(reel.emoji, style: const TextStyle(fontSize: 24)),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                _trackTitle(reel.track),
+                style: body(13, color: accent, weight: FontWeight.w700),
               ),
             ),
-          ),
-      ]),
-      const SizedBox(height: 12),
-      Row(children: [
-        Text(reel.emoji, style: const TextStyle(fontSize: 24)),
-        const SizedBox(width: 8),
-        Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(color: accent.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
-            child: Text(_trackTitle(reel.track), style: body(13, color: accent, weight: FontWeight.w700)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                badge ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: body(12, color: Colors.white70, weight: FontWeight.w600),
+              ),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: Voice.instance.enabled,
+              builder: (_, on, _) => LabelledIconButton(
+                compact: true,
+                label: on ? 'Voice on' : 'Voice off',
+                onPressed: () {
+                  Voice.instance.toggle();
+                  if (Voice.instance.enabled.value && _scenes.isNotEmpty) {
+                    Voice.instance.speak(_speakable(_scenes[_index]));
+                  }
+                },
+                icon: Icon(
+                  on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                  color: on ? accent : Colors.white70,
+                ),
+              ),
+            ),
+            LabelledIconButton(
+              compact: true,
+              label: _paused ? 'Play' : 'Pause',
+              onPressed: _togglePause,
+              icon: Icon(
+                _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                color: Colors.white70,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(badge ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: body(12, color: Colors.white70, weight: FontWeight.w600)),
-        ),
-        ValueListenableBuilder<bool>(
-          valueListenable: Voice.instance.enabled,
-          builder: (_, on, _) => IconButton(
-            visualDensity: VisualDensity.compact,
-            tooltip: on ? 'Voice on' : 'Voice off',
-            onPressed: () {
-              Voice.instance.toggle();
-              if (Voice.instance.enabled.value && _scenes.isNotEmpty) Voice.instance.speak(_speakable(_scenes[_index]));
-            },
-            icon: Icon(on ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: on ? accent : Colors.white70),
-          ),
-        ),
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          tooltip: _paused ? 'Play' : 'Pause',
-          onPressed: _togglePause,
-          icon: Icon(_paused ? Icons.play_arrow_rounded : Icons.pause_rounded, color: Colors.white70),
-        ),
-      ]),
-    ]);
+      ],
+    );
   }
 
   Widget _bar(double v, Color accent) => SizedBox(
-        height: 4,
-        child: LinearProgressIndicator(value: v, minHeight: 4, backgroundColor: Colors.white24, valueColor: AlwaysStoppedAnimation(accent)),
-      );
+    height: 4,
+    child: LinearProgressIndicator(
+      value: v,
+      minHeight: 4,
+      backgroundColor: Colors.white24,
+      valueColor: AlwaysStoppedAnimation(accent),
+    ),
+  );
 
   Widget _footer(Reel reel, Color accent) {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 40, 18, 14),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xE60A0A0F)]),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.transparent, Color(0xE60A0A0F)],
+        ),
       ),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(reel.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: display(18, height: 1.2)),
-        const SizedBox(height: 4),
-        Text(reel.authorLine, maxLines: 1, overflow: TextOverflow.ellipsis, style: body(13, color: Colors.white60)),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: _action(Icons.menu_book_rounded, 'arXiv', 'Read on arXiv', () => _open(reel.arxivUrl), accent, filled: true)),
-          const SizedBox(width: 8),
-          Expanded(child: _action(Icons.forum_rounded, 'alphaXiv', 'Discuss on alphaXiv', () => _open(reel.alphaxivUrl), accent)),
-          const SizedBox(width: 8),
-          ValueListenableBuilder<Set<String>>(
-            valueListenable: widget.saved,
-            builder: (_, ids, _) {
-              final on = ids.contains(reel.paperId);
-              return _iconAction(on ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, on ? 'Unsave' : 'Save', () => widget.saved.toggle(reel.paperId), on ? accent : Colors.white);
-            },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            reel.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: display(18, height: 1.2),
           ),
-          const SizedBox(width: 4),
-          _iconAction(Icons.ios_share_rounded, 'Share', _share, Colors.white),
-        ]),
-      ]),
+          const SizedBox(height: 4),
+          Text(
+            reel.authorLine,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: body(13, color: Colors.white60),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _action(
+                  Icons.menu_book_rounded,
+                  'arXiv',
+                  'Read on arXiv',
+                  () => _open(reel.arxivUrl),
+                  accent,
+                  filled: true,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _action(
+                  Icons.forum_rounded,
+                  'alphaXiv',
+                  'Discuss on alphaXiv',
+                  () => _open(reel.alphaxivUrl),
+                  accent,
+                ),
+              ),
+              const SizedBox(width: 8),
+              ValueListenableBuilder<Set<String>>(
+                valueListenable: widget.saved,
+                builder: (_, ids, _) {
+                  final on = ids.contains(reel.paperId);
+                  return _iconAction(
+                    on ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                    on ? 'Unsave' : 'Save',
+                    () => widget.saved.toggle(reel.paperId),
+                    on ? accent : Colors.white,
+                  );
+                },
+              ),
+              const SizedBox(width: 4),
+              _iconAction(
+                Icons.ios_share_rounded,
+                'Share',
+                _share,
+                Colors.white,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _action(IconData icon, String label, String semantic, VoidCallback onTap, Color accent, {bool filled = false}) => Semantics(
-        button: true,
-        label: semantic,
-        child: Material(
-          color: filled ? accent : Colors.white.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(14),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icon, size: 18, color: filled ? Colors.black : Colors.white),
-                const SizedBox(width: 6),
-                Text(label, style: body(14, color: filled ? Colors.black : Colors.white, weight: FontWeight.w700)),
-              ]),
-            ),
+  Widget _action(
+    IconData icon,
+    String label,
+    String semantic,
+    VoidCallback onTap,
+    Color accent, {
+    bool filled = false,
+  }) => Semantics(
+    button: true,
+    label: semantic,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: Material(
+      color: filled ? accent : Colors.white.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: filled ? Colors.black : Colors.white),
+              const SizedBox(width: 6),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: body(
+                      14,
+                      color: filled ? Colors.black : Colors.white,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 
-  Widget _iconAction(IconData icon, String tooltip, VoidCallback onTap, Color color) =>
-      IconButton(tooltip: tooltip, onPressed: onTap, icon: Icon(icon, color: color, size: 26));
+  Widget _iconAction(
+    IconData icon,
+    String tooltip,
+    VoidCallback onTap,
+    Color color,
+  ) => LabelledIconButton(
+    label: tooltip,
+    onPressed: onTap,
+    icon: Icon(icon, color: color, size: 26),
+  );
 
   Widget _swipePrompt(Color accent) => Positioned(
-        left: 0,
-        right: 0,
-        bottom: 150,
-        child: IgnorePointer(
-          child: Column(children: [
+    left: 0,
+    right: 0,
+    bottom: 150,
+    child: IgnorePointer(
+      child: Semantics(
+        liveRegion: true,
+        label: 'End of reel. Swipe up for the next paper',
+        child: Column(
+          children: [
             Icon(Icons.keyboard_arrow_up_rounded, color: accent, size: 40),
-            Text('Swipe up for the next paper', style: body(15, color: Colors.white70, weight: FontWeight.w600)),
-          ]),
+            Text(
+              'Swipe up for the next paper',
+              style: body(15, color: Colors.white70, weight: FontWeight.w600),
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 
   String _trackTitle(String id) {
-    for (final t in const {'ai': 'AI', 'security': 'Security', 'cloud': 'Cloud', 'apps': 'Apps & Software', 'robotics': 'Robotics', 'science': 'Science'}.entries) {
+    for (final t in const {
+      'ai': 'AI',
+      'security': 'Security',
+      'cloud': 'Cloud',
+      'apps': 'Apps & Software',
+      'robotics': 'Robotics',
+      'science': 'Science',
+    }.entries) {
       if (t.key == id) return t.value;
     }
     return id;
