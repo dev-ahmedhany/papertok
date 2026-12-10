@@ -130,24 +130,39 @@ class Store:
 
 
 class RateLimiter:
-    """Sliding window per IP, in memory (each uvicorn worker counts on its own)."""
+    """Sliding window per IP, shared by all uvicorn workers through a tiny SQLite file.
 
-    def __init__(self, limit=RATE_LIMIT, window=RATE_WINDOW):
-        self.limit, self.window = limit, window
-        self.hits = defaultdict(deque)
+    (Separate from papertok.db, which the API only reads.)
+    """
+
+    def __init__(self, path: Path, limit=RATE_LIMIT, window=RATE_WINDOW):
+        self.path, self.limit, self.window = path, limit, window
+        path.parent.mkdir(parents=True, exist_ok=True)
+        con = self._connect()
+        con.execute("PRAGMA journal_mode=WAL")
+        con.execute("CREATE TABLE IF NOT EXISTS hits (ip TEXT NOT NULL, ts REAL NOT NULL)")
+        con.execute("CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, ts)")
+        con.close()
+
+    def _connect(self):
+        return sqlite3.connect(self.path, timeout=5, isolation_level=None)
 
     def allow(self, ip: str, now: float = None) -> bool:
-        now = time.monotonic() if now is None else now
-        q = self.hits[ip]
-        while q and q[0] <= now - self.window:
-            q.popleft()
-        if len(q) >= self.limit:
-            return False
-        q.append(now)
-        if len(self.hits) > 10000:  # forget idle IPs
-            for k in [k for k, v in self.hits.items() if not v or v[-1] <= now - self.window]:
-                del self.hits[k]
-        return True
+        now = time.time() if now is None else now
+        con = self._connect()
+        try:
+            con.execute("BEGIN IMMEDIATE")  # one worker at a time, so the count is exact
+            con.execute("DELETE FROM hits WHERE ts <= ?", (now - self.window,))
+            (n,) = con.execute("SELECT COUNT(*) FROM hits WHERE ip = ?", (ip,)).fetchone()
+            ok = n < self.limit
+            if ok:
+                con.execute("INSERT INTO hits VALUES (?, ?)", (ip, now))
+            con.execute("COMMIT")
+            return ok
+        except sqlite3.Error:
+            return True  # never take the API down because of the limiter
+        finally:
+            con.close()
 
 
 def client_ip(request: Request) -> str:
@@ -163,7 +178,7 @@ def client_ip(request: Request) -> str:
 def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT) -> FastAPI:
     app = FastAPI(title="PaperTok API", docs_url=None, redoc_url=None, openapi_url=None)
     store = Store(Path(data_dir))
-    limiter = RateLimiter(limit=rate_limit)
+    limiter = RateLimiter(Path(data_dir) / "ratelimit.db", limit=rate_limit)
 
     @app.middleware("http")
     async def common(request: Request, call_next):

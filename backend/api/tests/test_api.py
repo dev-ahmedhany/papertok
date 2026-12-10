@@ -135,9 +135,9 @@ def test_rate_limit(data_dir):
     assert r.json() == {"error": "rate_limited"} and r.headers["access-control-allow-origin"] == "*"
 
 
-def test_rate_limiter_is_per_ip_and_expires():
+def test_rate_limiter_is_per_ip_and_expires(tmp_path):
     from backend.api.app import RateLimiter
-    rl = RateLimiter(limit=1, window=60)
+    rl = RateLimiter(tmp_path / "rl.db", limit=1, window=60)
     assert rl.allow("a", now=0) and not rl.allow("a", now=1)
     assert rl.allow("b", now=1)          # another IP has its own budget
     assert rl.allow("a", now=61)         # window slid past the first hit
