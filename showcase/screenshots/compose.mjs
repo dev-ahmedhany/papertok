@@ -13,11 +13,14 @@ const ICON = 'data:image/png;base64,' + fs.readFileSync(path.resolve(here, '../.
 const SIZES = { play: [1080, 1920], appstore: [1290, 2796], 'appstore-6.9': [1320, 2868], 'appstore-6.5': [1284, 2778] };
 
 const CAPTIONS = [
-  { name: 'feed',    caption: 'Research, as reels.',            hue: '#7C5CFF', hue2: '#2B1B6B' },
-  { name: 'hook',    caption: 'A hook in the first second.', hue: '#FF5C8A', hue2: '#6B1B3A' },
-  { name: 'stat',    caption: 'The one number that matters.',    hue: '#FFB020', hue2: '#6B4A0A' },
-  { name: 'compare', caption: 'Before and now, at a glance.',   hue: '#2EC4B6', hue2: '#0B4A44' },
-  { name: 'badge',   caption: 'Hot, trending, brand new.', hue: '#4DA3FF', hue2: '#123A6B' },
+  { name: 'feed',    caption: 'Research, as reels.',              hue: '#8B5CF6', hue2: '#2B1B6B' },
+  { name: 'physics', caption: 'Real papers, from physics to AI.', hue: '#F43F5E', hue2: '#6B1B3A' },
+  { name: 'compare', caption: 'Before and now, at a glance.',     hue: '#FFB020', hue2: '#6B4A0A' },
+  { name: 'space',   caption: 'Science, from space to maths.',    hue: '#8B5CF6', hue2: '#2B1B6B' },
+  { name: 'steps',   caption: 'Hot, trending, brand new.',        hue: '#4DA3FF', hue2: '#123A6B' },
+  { name: 'voice',   caption: 'Listen with natural voice.',       hue: '#2EC4B6', hue2: '#0B4A44' },
+  { name: 'saved',   caption: 'Save papers for later.',           hue: '#FF5C8A', hue2: '#6B1B3A' },
+  { name: 'account', caption: 'Optional account. Picks for you.', hue: '#8B5CF6', hue2: '#2B1B6B' },
 ];
 
 function html([W, H], c, imgUrl) {
