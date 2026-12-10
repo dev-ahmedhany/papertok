@@ -5,9 +5,11 @@ import 'package:http/http.dart' as http;
 
 import 'models.dart';
 
+/// Defaults to the public API so a build made without flags still works.
+/// Local development: --dart-define=API_BASE=http://127.0.0.1:8787/v1
 const String apiBase = String.fromEnvironment(
   'API_BASE',
-  defaultValue: 'http://127.0.0.1:8787/v1',
+  defaultValue: 'https://papertok-api.91-98-12-214.sslip.io/v1',
 );
 
 const List<FeedInfo> defaultFeeds = [

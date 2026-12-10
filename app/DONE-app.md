@@ -4,7 +4,8 @@
 ```bash
 export PATH=$HOME/flutter/bin:$PATH
 cd app
-flutter run -d chrome                                   # API_BASE defaults to http://127.0.0.1:8787/v1
+flutter run -d chrome                                   # API_BASE defaults to the public API (https://papertok-api.91-98-12-214.sslip.io/v1)
+flutter run -d chrome --dart-define=API_BASE=http://127.0.0.1:8787/v1   # local API
 flutter run -d chrome --dart-define=API_BASE=https://<host>/v1
 flutter test && flutter analyze
 flutter build web --release --dart-define=API_BASE=https://<host>/v1
