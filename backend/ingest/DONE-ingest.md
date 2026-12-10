@@ -6,18 +6,21 @@
 - `new` — newest 30 per arXiv category over 24 categories, then the newest 15 per track (90 entries).
 - Metadata (title, authors, abstract, categories, published) for alphaXiv and HF ids comes from the arXiv API `id_list` in batches of ≤ 50. Only ids not already in the DB are looked up.
 - SQLite `backend/data/papertok.db` with the SPEC §3 schema. Each feed is replaced in one transaction. A failed feed keeps its previous rows. A failing source is logged and the others still run.
-- Disk cache in `backend/data/cache/` (1 h TTL). arXiv requests are paced at ≥ 3 s apart (`config.MIN_INTERVAL`).
+- Disk cache in `backend/data/cache/`, valid for **15 min** (`config.CACHE_TTL`). It is shorter than the hourly timer, so each hourly run fetches fresh data. A manual re-run within 15 min reuses the responses.
+- arXiv requests are paced at ≥ 3 s apart (`config.MIN_INTERVAL`). Only real network requests are paced; cache hits are not.
+- On HTTP 429 or 503 a request waits (the `Retry-After` header if sent, else 20 s, doubled per retry) and retries up to 4 times. The wait is printed to stderr.
+- `new` is all-or-nothing. If any of the 24 category queries still fails, the New feed keeps its previous rows, so a partial feed cannot drop whole tracks.
 
 ## How to run (repo root)
 ```
 backend/.venv/bin/python -m backend.ingest run              # all feeds, one summary line per feed
 backend/.venv/bin/python -m backend.ingest run --no-cache   # ignore cached responses
 backend/.venv/bin/python -m backend.ingest pending [--limit N]   # ids with no reel, priority hot → trending → new
-backend/.venv/bin/python -m backend.ingest stats
+backend/.venv/bin/python -m backend.ingest stats            # per feed: entries / with reel / missing reel / last run
 backend/.venv/bin/python -m pytest backend/ingest/tests -q     # offline, uses recorded fixtures
 ```
 `ALPHAXIV_API_KEY` is read from the environment, or from `~/.papertok.env` if it is not set. It is never printed.
-A full fresh `run --no-cache` takes about 75 s (the arXiv pacing dominates). A cached run takes about 0.3 s.
+A full fresh run takes about 75 s without rate limiting (the arXiv pacing dominates). A run inside the cache window takes about 0.3 s.
 
 ## Decisions
 - **arXiv wins for metadata.** HF's title/summary/authors are not stored. HF is used for the id, rank and upvotes. Using arXiv avoids HF's markdown and keeps one source of truth.
@@ -27,18 +30,27 @@ A full fresh `run --no-cache` takes about 75 s (the arXiv pacing dominates). A c
 - `backend/.gitignore` already covers `backend/data/` and `backend/.venv/`, so no `.gitignore` change was needed.
 - `backend/requirements.txt` is new: `httpx`, `pytest`.
 
-## Live evidence (2026-12-10, final run `run --no-cache`)
+## Review #1 fixes (2026-12-10, 02:36 UTC)
+- **Stale data bug.** The cache TTL was 1 h, so the 02:00 timer run read responses from 01:23–01:25 (35 min old) and stamped them as fresh. The TTL is now 15 min, below the hourly interval.
+- **arXiv rate limit.** A run with fresh responses hit HTTP 429 on 15 of 24 categories. The pipeline then published `new` from 9 categories, which dropped whole tracks. Two fixes: 429/503 are retried with backoff, and `new` is replaced only when all 24 categories answered.
+- **Pacing check.** The 3 s gap applies to every real arXiv request, retries included (`backend/ingest/tests/test_net.py`). Cache hits are not paced.
+- **stats** now prints one row per feed: entries, with reel, missing reel, last run.
+
+## Live evidence (final run, after the fixes)
 ```
-hot       ok        96 entries  (5 non-arXiv ids skipped)
+$ python -m backend.ingest run      # cache older than 15 min, so fully refetched
+export.arxiv.org answered 429; waiting 20s before retry
+hot       ok        97 entries  (4 non-arXiv ids skipped)
 trending  ok       100 entries
 new       ok        90 entries  (24/24 categories answered)
-papers      257   ai 143 · security 16 · cloud 15 · apps 15 · robotics 40 · science 28
-feed hot        96 entries   last run 2026-12-10T01:25:20+00:00
-feed trending  100 entries   last run 2026-12-10T01:25:20+00:00
-feed new        90 entries   last run 2026-12-10T01:25:20+00:00
-reels        30 on disk   227 of 256 feed papers pending
+real 3m41s
+$ python -m backend.ingest stats
+feed       entries  with reel  missing reel   last run (UTC)
+hot             97         85            12   2026-12-10T02:36:36+00:00
+trending       100        100             0   2026-12-10T02:36:36+00:00
+new             90         34            56   2026-12-10T02:36:36+00:00
+$ pytest backend/ingest/tests -q  ->  29 passed
 ```
-Tests: `21 passed`.
 
 ## Left / known limits
 - Papers with no arXiv record (for example, an id that was withdrawn) are dropped from `hot` and `trending`. The run logs how many were affected.

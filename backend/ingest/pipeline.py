@@ -58,21 +58,25 @@ def run(net, conn, api_key: str | None, log: Callable[[str], None] = print) -> l
 
     # 3. New: newest per arXiv category, with full metadata.
     candidates: dict[str, dict] = {}
-    answered = 0
+    failed_categories: list[str] = []
     for category in NEW_CATEGORIES:
         try:
             for record in arxiv.search_category(net, category, NEW_FETCH_PER_CATEGORY):
                 candidates.setdefault(record["id"], record)
-            answered += 1
         except Exception as exc:
+            failed_categories.append(category)
             log(f"new ({category}): {type(exc).__name__}: {exc}")
     for record in candidates.values():
         record["track"] = track_of(record["primary_category"])
     new_selected = newest_per_track(list(candidates.values()), NEW_PER_TRACK)
-    if answered:
-        results["new"] = FeedResult("new", True, note=f"{answered}/{len(NEW_CATEGORIES)} categories answered")
+    # A partial New feed would silently drop whole tracks, so it is all or nothing.
+    if failed_categories:
+        names = ", ".join(failed_categories[:3]) + (" …" if len(failed_categories) > 3 else "")
+        results["new"] = FeedResult(
+            "new", False,
+            note=f"{len(failed_categories)} of {len(NEW_CATEGORIES)} categories failed ({names})")
     else:
-        results["new"] = FeedResult("new", False, note="no arXiv category answered")
+        results["new"] = FeedResult("new", True, note=f"{len(NEW_CATEGORIES)}/{len(NEW_CATEGORIES)} categories answered")
 
     # 4. Metadata for alphaXiv and Hugging Face ids we have not stored yet.
     known = db.known_paper_ids(conn)

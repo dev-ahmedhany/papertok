@@ -1,9 +1,10 @@
-"""Read-only views of the database: the `pending` list and the `stats` summary."""
+"""Read-only views of the database: the `pending` list and the per-feed `stats` table."""
 
 from collections import defaultdict
 
-from .config import REELS_DIR, TRACKS
+from .config import REELS_DIR
 
+FEEDS = ("hot", "trending", "new")
 INF = float("inf")
 
 
@@ -23,34 +24,26 @@ def pending(conn, limit: int | None = None, reels_dir=REELS_DIR) -> list[str]:
     return todo[:limit] if limit else todo
 
 
-def stats(conn, reels_dir=REELS_DIR) -> dict:
-    papers = conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0]
-    by_track = {row["track"]: row["n"] for row in conn.execute(
-        "SELECT track, COUNT(*) AS n FROM papers GROUP BY track")}
-    feeds = {row["feed"]: {"entries": row["n"], "fetched_at": row["last"]} for row in conn.execute(
-        "SELECT feed, COUNT(*) AS n, MAX(fetched_at) AS last FROM feed_entries GROUP BY feed")}
-    in_feeds = conn.execute("SELECT COUNT(DISTINCT paper_id) FROM feed_entries").fetchone()[0]
-    reels = len(list(reels_dir.glob("*.json"))) if reels_dir.exists() else 0
-    return {
-        "papers": papers,
-        "by_track": {t: by_track.get(t, 0) for t, _ in TRACKS},
-        "feeds": feeds,
-        "papers_in_feeds": in_feeds,
-        "pending": len(pending(conn, reels_dir=reels_dir)),
-        "reels": reels,
-    }
-
-
-def format_stats(s: dict) -> str:
-    tracks = " · ".join(f"{t} {n}" for t, n in s["by_track"].items())
-    lines = [
-        f"papers    {s['papers']:>5}   {tracks}",
-    ]
-    for feed in ("hot", "trending", "new"):
-        info = s["feeds"].get(feed)
-        if info:
-            lines.append(f"feed {feed:<9}{info['entries']:>4} entries   last run {info['fetched_at']}")
+def feed_stats(conn, reels_dir=REELS_DIR) -> list[dict]:
+    """Per feed: entries, how many have a reel file, how many are missing one, last run."""
+    have_reel = {p.stem for p in reels_dir.glob("*.json")} if reels_dir.exists() else set()
+    stats = {f: {"feed": f, "entries": 0, "with_reel": 0, "missing_reel": 0, "last_run": None}
+             for f in FEEDS}
+    for row in conn.execute("SELECT feed, paper_id, fetched_at FROM feed_entries"):
+        s = stats[row["feed"]]
+        s["entries"] += 1
+        if row["paper_id"] in have_reel:
+            s["with_reel"] += 1
         else:
-            lines.append(f"feed {feed:<9}   0 entries   never run")
-    lines.append(f"reels     {s['reels']:>5} on disk   {s['pending']} of {s['papers_in_feeds']} feed papers pending")
+            s["missing_reel"] += 1
+        if s["last_run"] is None or row["fetched_at"] > s["last_run"]:
+            s["last_run"] = row["fetched_at"]
+    return [stats[f] for f in FEEDS]
+
+
+def format_feed_stats(rows: list[dict]) -> str:
+    lines = [f"{'feed':<10}{'entries':>8}{'with reel':>11}{'missing reel':>14}   last run (UTC)"]
+    for r in rows:
+        last = r["last_run"] or "never"
+        lines.append(f"{r['feed']:<10}{r['entries']:>8}{r['with_reel']:>11}{r['missing_reel']:>14}   {last}")
     return "\n".join(lines)

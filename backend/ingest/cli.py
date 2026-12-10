@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "stats":
-        print(status.format_stats(status.stats(conn)))
+        print(status.format_feed_stats(status.feed_stats(conn)))
         return 0
 
     return 2

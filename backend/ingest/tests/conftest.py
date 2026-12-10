@@ -35,8 +35,10 @@ class FakeWeb:
         self.hf = read_fixture("hf_daily.json")
         self.failing_hosts: set[str] = set()
         self.primary_of: dict[str, str] = {}  # arXiv id -> primary category for lookups (default cs.AI)
+        self.calls = 0  # real requests that reached the fake web
 
     def handler(self, request: httpx.Request) -> httpx.Response:
+        self.calls += 1
         host = request.url.host
         if host in self.failing_hosts:
             return httpx.Response(500, text="boom")

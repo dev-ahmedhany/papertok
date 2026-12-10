@@ -24,8 +24,14 @@ ARXIV_BATCH = 50
 
 # Seconds between two requests to the same host (arXiv asks for 3 s).
 MIN_INTERVAL = {"export.arxiv.org": 3.0}
-# Repeated runs inside this window reuse the cached responses.
-CACHE_TTL = 3600
+# Cached responses older than this are fetched again. Must stay well under the
+# hourly timer interval, or the timer would stamp last hour's data as fresh.
+# A manual re-run within 15 minutes still reuses the responses.
+CACHE_TTL = 15 * 60
+# When a host answers 429 (rate limit) or 503, wait and retry this many times.
+# The wait is Retry-After if the host sends it, else BACKOFF_SECONDS doubled per retry.
+RETRY_LIMIT = 4
+BACKOFF_SECONDS = 20
 
 TRACKS = [
     ("ai", "AI"),
