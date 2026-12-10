@@ -43,6 +43,7 @@ dependencies:
   google_fonts: ^9.0.0
   sentry_flutter: ^10.7.0
   web: ^1.1.2
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:
@@ -54,6 +55,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  sentry_dart_plugin: ^3.6.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -99,3 +101,11 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Uploads debug symbols + source maps after an obfuscated release build:
+#   dart run sentry_dart_plugin
+# Secrets are NOT stored here. Set SENTRY_ORG, SENTRY_AUTH_TOKEN and SENTRY_RELEASE in the environment.
+sentry:
+  upload_debug_symbols: true
+  upload_source_maps: true
+  project: papertok

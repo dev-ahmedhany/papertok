@@ -8,6 +8,7 @@ import '../api/models.dart';
 import 'audio_out.dart';
 import 'audio_out_stub.dart'
     if (dart.library.js_interop) 'audio_out_web.dart'
+    if (dart.library.io) 'audio_out_io.dart'
     as platform;
 
 /// What the voice-over reads for a scene: only the main line, not every field.
