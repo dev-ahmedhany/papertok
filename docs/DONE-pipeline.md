@@ -15,5 +15,5 @@
 - Create the Cloudflare Pages project `papertok` (Direct Upload) once.
 - Not tested for real: the workflows have never run on GitHub, and the Antigravity MCP config syntax follows its docs from memory.
 
-## Known issue (not mine)
-`app/test/scenes_test.dart` (agent 4) had 5 failing tests when I ran the suite (RenderFlex overflow), so CI `flutter test` fails until that is fixed. `flutter analyze` shows one deprecation info from that file too.
+## Status at finish
+`flutter analyze`: no issues. `flutter test`: 17 passed (after agent 4's overflow fix).
