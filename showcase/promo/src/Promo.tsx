@@ -39,34 +39,37 @@ const Title: React.FC = () => {
   );
 };
 
-const Phone: React.FC<{ file: string; from: number; hue: string }> = ({ file, from, hue }) => {
+const Phone: React.FC<{ file: string; from: number; hue: string; wide?: boolean }> = ({ file, from, hue, wide }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({ frame: f, fps, config: { damping: 14 } });
-  const W = 620, H = Math.round(W * 844 / 390), bez = 20;
+  const H0 = wide ? 940 : 0;
+  const W = wide ? Math.round(H0 * 390 / 844) : 620, H = Math.round(W * 844 / 390), bez = wide ? 14 : 20;
   return (
     <div style={{
-      position: 'absolute', left: (1080 - W) / 2, top: 530 + (1 - enter) * 400, width: W, height: H, borderRadius: 96, padding: bez,
+      position: 'absolute', left: ((wide ? 1920 : 1080) - W) / 2, top: wide ? 70 + (1 - enter) * 300 : 530 + (1 - enter) * 400, width: W, height: H, borderRadius: wide ? 64 : 96, padding: bez,
       background: '#101018', boxShadow: `0 0 0 4px #3a3a48, 0 60px 160px #000a, 0 0 200px ${hue}55`,
     }}>
-      <div style={{ width: '100%', height: '100%', borderRadius: 96 - bez, overflow: 'hidden', background: '#000' }}>
+      <div style={{ width: '100%', height: '100%', borderRadius: (wide ? 64 : 96) - bez, overflow: 'hidden', background: '#000' }}>
         <OffthreadVideo src={staticFile(file)} startFrom={s(from)} muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
       </div>
     </div>
   );
 };
 
-const ClipScene: React.FC<(typeof CLIPS)[number]> = ({ file, from, caption, hue }) => {
+const ClipScene: React.FC<(typeof CLIPS)[number] & { wide?: boolean }> = ({ file, from, caption, hue, wide }) => {
   const f = useCurrentFrame();
   const cap = interpolate(f, [0, 14], [0, 1], { extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) });
   const out = interpolate(f, [CLIP - 8, CLIP], [1, 0], { extrapolateLeft: 'clamp' });
   return (
     <AbsoluteFill style={{ fontFamily: font, color: '#fff', opacity: out }}>
       <Backdrop hue={hue} />
-      <div style={{ position: 'absolute', top: 150, left: 70, right: 70, textAlign: 'center', fontSize: 92, fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', opacity: cap, transform: `translateY(${(1 - cap) * 40}px)` }}>
+      <div style={wide
+        ? { position: 'absolute', top: 0, bottom: 0, left: 110, width: 600, display: 'flex', alignItems: 'center', fontSize: 84, fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', opacity: cap, transform: `translateX(${(1 - cap) * -60}px)` }
+        : { position: 'absolute', top: 150, left: 70, right: 70, textAlign: 'center', fontSize: 92, fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', opacity: cap, transform: `translateY(${(1 - cap) * 40}px)` }}>
         {caption}
       </div>
-      <Phone file={file} from={from} hue={hue} />
+      <Phone file={file} from={from} hue={hue} wide={wide} />
     </AbsoluteFill>
   );
 };
@@ -84,12 +87,21 @@ const EndCard: React.FC = () => {
   );
 };
 
-export const Promo: React.FC = () => (
+export const Promo: React.FC<{ wide?: boolean }> = ({ wide }) => (
   <AbsoluteFill style={{ background: '#0B0B14' }}>
     <Sequence from={0} durationInFrames={TITLE}><Title /></Sequence>
     {CLIPS.map((c, i) => (
-      <Sequence key={i} from={TITLE + i * CLIP} durationInFrames={CLIP}><ClipScene {...c} /></Sequence>
+      <Sequence key={i} from={TITLE + i * CLIP} durationInFrames={CLIP}><ClipScene {...c} wide={wide} /></Sequence>
     ))}
     <Sequence from={TITLE + CLIP * 4} durationInFrames={END}><EndCard /></Sequence>
+  </AbsoluteFill>
+);
+
+// 6-second silent loop of the app playing one reel, for a slide background (16:9).
+export const LOOP_FRAMES = s(6);
+export const Loop: React.FC = () => (
+  <AbsoluteFill>
+    <Backdrop hue="#7C5CFF" />
+    <Phone file="clips/reel.mp4" from={1.0} hue="#7C5CFF" wide />
   </AbsoluteFill>
 );

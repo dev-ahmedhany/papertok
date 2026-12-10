@@ -28,3 +28,11 @@ npx remotion render src/index.ts Promo ../out/papertok-promo.mp4
 ## Licence note
 Remotion is free for individuals and companies of up to 3 people; bigger companies need a Remotion licence
 (https://www.remotion.dev/license).
+
+## Slide videos (16:9)
+```bash
+cd promo
+npx remotion render src/index.ts Promo16x9 ../out/papertok-promo-16x9.mp4   # 1920x1080, 25 s, captions beside the phone
+npx remotion render src/index.ts Loop ../out/papertok-loop.mp4              # 6 s silent loop, slide background
+npx remotion render src/index.ts Loop ../out/papertok-loop.webm --codec=vp9
+```
