@@ -43,6 +43,10 @@ class _ReelPlayerState extends State<ReelPlayer>
   bool _held = false; // long-press
   bool _paused = false; // space bar / pause button
   bool _finished = false;
+  int _sceneSeq =
+      0; // changes with every scene, so late speech callbacks can be ignored
+  bool _speechPending =
+      false; // voice is on and this scene's speech has not ended yet
 
   List<Scene> get _scenes => widget.reel.scenes;
   Color get _accent => accentFor(widget.reel.accent);
@@ -88,7 +92,9 @@ class _ReelPlayerState extends State<ReelPlayer>
     } else if (!widget.active && old.active) {
       _unbind();
       _progress.stop();
-      Voice.instance.stop();
+      _sceneSeq++;
+      _speechPending = false;
+      Voice.instance.stop(owner: this);
     }
   }
 
@@ -98,22 +104,48 @@ class _ReelPlayerState extends State<ReelPlayer>
     _progress
       ..duration = Duration(milliseconds: scene.ms)
       ..forward(from: 0);
-    Voice.instance.speak(_speakable(scene));
-    if (_held || _paused) _progress.stop();
+    _sceneSeq++;
+    _speechPending = false;
+    if (_held || _paused) {
+      _progress.stop();
+    } else {
+      _speak();
+    }
   }
 
-  String _speakable(Scene s) => [
-    s.str('title'),
-    s.str('text'),
-    s.str('value'),
-    s.str('label'),
-    s.str('before'),
-    s.str('after'),
-    ...s.items,
-  ].where((e) => e.isNotEmpty).join('. ');
+  /// Reads the current scene aloud (if voice is on). The scene then lasts until the
+  /// speech has ended: see [_onStatus] and the `.then` below.
+  void _speak() {
+    if (_scenes.isEmpty || !Voice.instance.enabled.value) return;
+    final seq = ++_sceneSeq; // each speak() call is its own generation
+    _speechPending = true;
+    Voice.instance.speak(speakableText(_scenes[_index]), owner: this).then((_) {
+      if (!mounted || seq != _sceneSeq) return;
+      // Finished, failed or muted: the scene no longer waits for speech. (Pause, a
+      // newer scene or a newer speak() changed _sceneSeq, so we returned above.)
+      _speechPending = false;
+      if (_progress.isCompleted && _canAdvance) _next();
+    });
+  }
+
+  bool get _canAdvance => widget.active && !_held && !_paused && !_finished;
+
+  /// Voice button: on = read the scene now; off = silence, and don't wait for speech.
+  void _toggleVoice() {
+    Voice.instance.toggle();
+    if (Voice.instance.enabled.value) {
+      if (!_held && !_paused && !_finished) _speak();
+    } else {
+      _speechPending = false;
+      if (_progress.isCompleted && _canAdvance) _next();
+    }
+  }
 
   void _onStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed && widget.active) _next();
+    if (status != AnimationStatus.completed || !widget.active) return;
+    // With voice on, a scene lasts until its speech has finished (max of both).
+    if (_speechPending && Voice.instance.enabled.value) return;
+    _next();
   }
 
   void _next() {
@@ -156,8 +188,14 @@ class _ReelPlayerState extends State<ReelPlayer>
   void _syncPause() {
     if (_held || _paused) {
       _progress.stop();
-    } else if (widget.active && !_finished && !_progress.isCompleted) {
-      _progress.forward();
+      _sceneSeq++; // a speech that is cancelled by this must not advance the reel
+      _speechPending = false;
+      Voice.instance.stop(owner: this);
+    } else if (widget.active && !_finished) {
+      // Resume: the scene is spoken again from its start.
+      if (!_progress.isCompleted) _progress.forward();
+      _speak();
+      if (_progress.isCompleted && !_speechPending) _next();
     }
     setState(() {});
   }
@@ -165,6 +203,7 @@ class _ReelPlayerState extends State<ReelPlayer>
   @override
   void dispose() {
     _unbind();
+    Voice.instance.stop(owner: this);
     _progress.dispose();
     super.dispose();
   }
@@ -363,12 +402,7 @@ class _ReelPlayerState extends State<ReelPlayer>
               builder: (_, on, _) => LabelledIconButton(
                 compact: true,
                 label: on ? 'Voice on' : 'Voice off',
-                onPressed: () {
-                  Voice.instance.toggle();
-                  if (Voice.instance.enabled.value && _scenes.isNotEmpty) {
-                    Voice.instance.speak(_speakable(_scenes[_index]));
-                  }
-                },
+                onPressed: _toggleVoice,
                 icon: Icon(
                   on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
                   color: on ? accent : Colors.white70,
