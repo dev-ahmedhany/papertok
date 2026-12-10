@@ -1,7 +1,13 @@
 name: Release mobile
 
-# Manual: Actions -> Release mobile -> Run workflow (run it from main).
+# Two ways to start it:
+#  - push a tag:  git tag paperreels-1.0.1 && git push origin paperreels-1.0.1   (works from any branch)
+#    -> builds Android (and iOS when the ASC_* secrets exist) as the "internal" track.
+#  - Actions -> Release mobile -> Run workflow (GitHub only offers this from the default branch).
+# Play upload happens only when the repo variable PLAY_UPLOAD is 'true' (the first bundle goes up by hand).
 on:
+  push:
+    tags: ['paperreels-*']
   workflow_dispatch:
     inputs:
       track:
@@ -29,8 +35,28 @@ env:
   SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
 jobs:
+  # Secrets cannot be tested in a job `if`, so this job turns "do the iOS secrets exist?" into an output.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      has_asc: ${{ steps.asc.outputs.has_asc }}
+    steps:
+      - id: asc
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            echo "has_asc=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_asc=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::iOS skipped: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 and APPLE_TEAM_ID are not all set."
+          fi
+
   android:
-    if: inputs.platforms == 'android' || inputs.platforms == 'both'
+    if: github.event_name == 'push' || inputs.platforms == 'android' || inputs.platforms == 'both'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -68,11 +94,14 @@ jobs:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: tool/build_release.sh android
 
-      - name: Keep the AAB (needed for the very first manual upload to Play)
+      - name: Keep the AAB, mapping and symbols as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-release-aab
-          path: app/build/app/outputs/bundle/release/app-release.aab
+          name: android-release-${{ github.run_number }}
+          path: |
+            app/build/app/outputs/bundle/release/app-release.aab
+            app/build/app/outputs/mapping/release/mapping.txt
+            app/build/symbols/android
           retention-days: 7
 
       - name: Upload debug symbols to Sentry
@@ -80,14 +109,15 @@ jobs:
           npm install -g @sentry/cli@2
           sentry-cli debug-files upload --include-sources app/build/symbols/android
 
-      - name: Upload to Google Play
+      - name: Upload to Google Play (only when repo variable PLAY_UPLOAD is 'true')
+        if: vars.PLAY_UPLOAD == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.zadcode.paperreels
           releaseFiles: app/build/app/outputs/bundle/release/app-release.aab
           mappingFile: app/build/app/outputs/mapping/release/mapping.txt
-          track: ${{ inputs.track }}
+          track: ${{ inputs.track || 'internal' }}
           # production stays a draft: a human presses "Start rollout" in Play Console.
           status: ${{ inputs.track == 'production' && 'draft' || 'completed' }}
 
@@ -96,7 +126,8 @@ jobs:
         run: rm -f app/android/upload-keystore.jks app/android/key.properties
 
   ios:
-    if: inputs.platforms == 'ios' || inputs.platforms == 'both'
+    needs: check
+    if: needs.check.outputs.has_asc == 'true' && (github.event_name == 'push' || inputs.platforms == 'ios' || inputs.platforms == 'both')
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -126,6 +157,15 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: tool/build_release.sh ios
+
+      - name: Keep the ipa and symbols as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-release-${{ github.run_number }}
+          path: |
+            app/build/ios/ipa/*.ipa
+            app/build/symbols/ios
+          retention-days: 7
 
       - name: Upload dSYMs and debug symbols to Sentry
         run: |

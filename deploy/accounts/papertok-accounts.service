@@ -1,0 +1,23 @@
+# PaperReels accounts service (FastAPI, 127.0.0.1:8791). systemd USER unit.
+#
+# Install (as the user that owns ~/papertok):
+#   mkdir -p ~/.config/systemd/user
+#   cp deploy/accounts/papertok-accounts.service ~/.config/systemd/user/
+#   cp deploy/accounts/accounts.env.example ~/.papertok-accounts.env && chmod 600 ~/.papertok-accounts.env   # then fill it in
+#   backend/.venv/bin/pip install -r backend/accounts/requirements.txt
+#   systemctl --user daemon-reload && systemctl --user enable --now papertok-accounts
+#   loginctl enable-linger "$USER"        # keep it running after logout / reboot
+[Unit]
+Description=PaperReels accounts (FastAPI, 127.0.0.1:8791)
+After=network.target
+
+[Service]
+WorkingDirectory=%h/papertok
+EnvironmentFile=%h/.papertok-accounts.env
+# One worker on purpose: SQLite (accounts.db) is the only store.
+ExecStart=%h/papertok/backend/.venv/bin/uvicorn backend.accounts.app:create_app --factory --host 127.0.0.1 --port 8791 --workers 1 --timeout-keep-alive 30
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

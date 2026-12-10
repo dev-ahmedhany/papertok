@@ -31,12 +31,23 @@ keytool -genkeypair -v -keystore upload-keystore.jks -alias upload -keyalg RSA -
 
 ## 2. Run a release
 
+**Option A, push a tag (works from any branch, including `store`):**
+
+```bash
+git tag paperreels-1.0.1 && git push origin paperreels-1.0.1
+```
+
+The tag builds Android (internal track) and, if all of `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID` exist, iOS; otherwise iOS is skipped with a notice. The signed `.aab`, `mapping.txt` and Dart symbols are **always** kept as a workflow artifact (7 days). Upload to Play happens **only if the repo variable `PLAY_UPLOAD` is `true`**: leave it unset until the first bundle has gone up by hand (section 3), then set it. Symbols go to Sentry in every run.
+Artifacts of a public repo can be downloaded by any signed-in GitHub user, and they include the mapping and symbols that undo obfuscation; delete the run's artifacts if that matters (`retention-days` is 7).
+
+**Option B, manual run** (GitHub only shows *Run workflow* for the default branch):
+
 1. Bump `version:` in `app/pubspec.yaml` (`1.0.1+2`). **The number after `+` must be higher than every upload so far**, on both stores, or the upload is rejected.
 2. Merge to `main`.
-3. GitHub → Actions → **Release mobile** → Run workflow on `main`:
+3. GitHub → Actions → **Release mobile** → Run workflow:
    - `track`: `internal` (testers, no review) or `production`. Production uploads as a **draft**: open Play Console → Production → press *Start rollout*. iOS ignores `track` and always goes to TestFlight.
    - `platforms`: `android`, `ios` or `both`.
-4. Android: ~10 min (the AAB is also kept as the `app-release-aab` artifact for 7 days). iOS: ~20 min, then App Store Connect processes the build (10–30 min) before it shows in TestFlight.
+4. Android: ~10 min (the AAB is also kept as the `android-release-<n>` artifact for 7 days). iOS: ~20 min, then App Store Connect processes the build (10–30 min) before it shows in TestFlight.
 
 What the jobs do:
 - Android: Flutter 3.50.2 + Java 17, write the keystore and `app/android/key.properties` (gitignored; `build.gradle.kts` falls back to the debug key when the file is missing, so local builds still work), `tool/build_release.sh android` (`--obfuscate --split-debug-info`), upload Dart symbols to Sentry (`sentry-cli debug-files upload`), upload the AAB and R8 `mapping.txt` to Play, then delete the signing files.
@@ -51,7 +62,7 @@ Local obfuscated build (no signing, Android): `tool/build_release.sh android`.
 1. Create the app (name PaperReels, default language, free).
 2. Complete the app content: privacy policy URL, data safety form (the app has email sign-in and push, so declare account info and device ids), content rating questionnaire, target audience (not for children), ads declaration, news/government declarations.
 3. Store listing: short and full description, 512×512 icon, 1024×500 feature graphic, ≥ 2 phone screenshots (1080×1920 ones are in `showcase/screenshots/`).
-4. Play App Signing: accept the default (Google holds the app key; our keystore is only the *upload* key). The very first AAB must go in by hand: run the workflow with `platforms: android` (the Play upload step will fail until step 5 is done, that is fine), download the `app-release-aab` artifact from the run page, then Testing → Internal testing → Create release → upload it. After that the workflow can upload by itself.
+4. Play App Signing: accept the default (Google holds the app key; our keystore is only the *upload* key). The very first AAB must go in by hand: push a tag (`PLAY_UPLOAD` is not set, so nothing is sent to Play), download the `android-release-<n>` artifact from the run page, then Testing → Internal testing → Create release → upload it. After that, finish steps 5–6 and set the repo variable `PLAY_UPLOAD` to `true`: from then on the workflow uploads by itself.
 5. API access: Setup → API access → link a Google Cloud project, create a **service account**, grant it *Release manager* (or release to testing + production) on the app, create a JSON key → secret `PLAY_SERVICE_ACCOUNT_JSON`. It can take a few hours for the permission to propagate.
 6. Internal testing: add tester emails (a list), copy the opt-in link.
 7. New personal developer accounts must run a closed test with 12 testers for 14 days before production access. Plan for it.

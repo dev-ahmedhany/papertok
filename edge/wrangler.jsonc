@@ -1,0 +1,28 @@
+{
+  // PROPOSED config for the edge Worker (not used by any workflow yet; tool/wrangler.jsonc is what deploys today).
+  // Serves the Flutter build AND routes /v1/*: accounts vs feed API, with Cache API caching on a custom domain.
+  // Paths are relative to this file. Deploy (by hand, later): npx wrangler deploy --config edge/wrangler.jsonc
+  "$schema": "https://workers.cloudflare.com/wrangler-config-schema.json",
+  "name": "papertok",
+  "main": "papertok-worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../app/build/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Only /v1/* runs the Worker; everything else is served straight from the assets.
+    "run_worker_first": ["/v1/*"]
+  },
+  "vars": {
+    "API_ORIGIN": "https://papertok-api.91-98-12-214.sslip.io",
+    "ACCOUNTS_ORIGIN": "https://papertok-accounts.91-98-12-214.sslip.io"
+  }
+  // Secret (never in this file):  npx wrangler secret put EDGE_SECRET --config edge/wrangler.jsonc
+  //
+  // Caching only works on a zone custom domain. Plan once zadcode.com is on this Cloudflare account:
+  // "routes": [
+  //   { "pattern": "papertok.zadcode.com", "custom_domain": true },      // app + /v1/*
+  //   { "pattern": "api.papertok.zadcode.com", "custom_domain": true }   // API only, for the store apps (API_BASE)
+  // ]
+  // Until then the Worker answers on https://papertok.dev-ahmedhany.workers.dev with caching skipped.
+}
