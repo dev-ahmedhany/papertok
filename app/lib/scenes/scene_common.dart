@@ -46,7 +46,8 @@ class Glow extends StatelessWidget {
       );
 }
 
-/// Standard padding + centring for scene content.
+/// Standard padding + alignment for scene content. If the content is taller than the
+/// space left between the header and footer (small phones), it scales down instead of overflowing.
 class SceneBody extends StatelessWidget {
   const SceneBody({super.key, required this.child, this.align = Alignment.centerLeft});
   final Widget child;
@@ -54,7 +55,13 @@ class SceneBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(28, 120, 28, 200),
-        child: Align(alignment: align, child: child),
+        padding: const EdgeInsets.fromLTRB(28, 96, 28, 170),
+        child: LayoutBuilder(
+          builder: (context, c) => FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: align,
+            child: SizedBox(width: c.maxWidth, child: child),
+          ),
+        ),
       );
 }

@@ -16,7 +16,7 @@ class OutroScene extends SceneBase {
       padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 18),
       decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(40)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(text, style: display(26, color: Colors.black)),
+        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(text, style: display(26, color: Colors.black)))),
         const SizedBox(width: 10),
         const Icon(Icons.arrow_outward_rounded, color: Colors.black, size: 28),
       ]),

@@ -39,8 +39,11 @@ class PaperApi {
       final uri = Uri.parse('$base/feed/$feed').replace(queryParameters: q);
       final res = await _client.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) throw http.ClientException('HTTP ${res.statusCode}');
+      final page = FeedPage.fromJson(jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>);
+      // Nothing written yet (fresh server)? Show the bundled samples instead of a blank screen.
+      if (page.items.isEmpty && cursor == 0 && track == null) throw http.ClientException('empty feed');
       offline = false;
-      return FeedPage.fromJson(jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>);
+      return page;
     } catch (_) {
       offline = true;
       return _sample(track);
