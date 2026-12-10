@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@600;800;900&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hidden;font-family:"Noto Sans",Arial,sans-serif}
+.top{position:absolute;left:0;right:0;top:0;height:104px;display:flex;align-items:center;gap:22px;padding:0 64px;background:#04151a}
+.n{width:58px;height:58px;border-radius:14px;background:#f4c24f;color:#04151a;font-weight:900;font-size:32px;display:grid;place-items:center}
+.t{color:#fff;font-weight:900;font-size:42px}
+.brand{margin-left:auto;color:rgba(255,255,255,.55);font-weight:800;font-size:22px;letter-spacing:.04em}
+.bot{position:absolute;left:0;right:0;bottom:0;min-height:96px;display:flex;align-items:center;gap:18px;padding:12px 64px;background:#0a5a4c;color:#fff;font-weight:700;font-size:27px;line-height:1.3;box-sizing:border-box}
+.bot b{color:#f4c24f}
+.ic{flex:none;width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:26px;font-weight:900}
+.win{display:grid;grid-template-columns:11px 11px;gap:2px}.win i{width:11px;height:11px;background:#fff;display:block}
+.card{position:absolute;inset:0;background:#04151a;display:flex;flex-direction:column;justify-content:center;padding:0 140px;color:#fff}
+.card .k{font:600 30px "JetBrains Mono",monospace;color:#f4c24f}
+.card h1{font-size:92px;font-weight:900;line-height:1.05;margin:22px 0}
+.card p{font-size:36px;color:rgba(255,255,255,.8);font-weight:600;margin:0}
+.card ul{margin:34px 0 0;padding:0;list-style:none;display:flex;gap:16px;flex-wrap:wrap}
+.card li{font:600 26px "JetBrains Mono",monospace;color:#7cc4ff;border:2px solid rgba(124,196,255,.45);border-radius:12px;padding:10px 16px}
+</style></head><body><div id="root"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const kind = q.get('kind');
+const root = document.getElementById('root');
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+if (kind === 'step') {
+  const note = esc(q.get('note')).replace(/^(Windows[^:]*:|Mac:)/, '<b>$1</b>').replace(/\s{2}(.+?)\s{2}/g, ' <b>$1</b> ');
+  root.innerHTML = `<div class="top"><div class="n">${q.get('n')}</div><div class="t">${esc(q.get('title'))}</div><div class="brand">PaperTok workshop · setup</div></div>
+  <div class="bot"><div class="ic">${q.get('note').startsWith('Windows') ? '<span class="win"><i></i><i></i><i></i><i></i></span>' : 'i'}</div><div>${note}</div></div>`;
+} else if (kind === 'intro') {
+  root.innerHTML = `<div class="card"><div class="k">Before the workshop · ~10 minutes</div><h1>Install Flutter +<br>Google Antigravity</h1><p>Recorded on Linux. Every step that differs on Windows has a note at the bottom.</p>
+  <ul><li>Flutter 3.50</li><li>Chrome</li><li>agy (Antigravity CLI)</li><li>Flutter plugin</li></ul></div>`;
+} else {
+  root.innerHTML = `<div class="card"><div class="k">You're ready</div><h1>See you at the workshop</h1><p>Bring your laptop charged, and sign in with a personal Google account.</p>
+  <ul><li>github.com/dev-ahmedhany/papertok</li></ul></div>`;
+}
+</script></body></html>

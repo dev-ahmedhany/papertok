@@ -1,0 +1,10 @@
+{
+  "check":    { "n": 1, "title": "Check the basics", "note": "Windows: install Git (git-scm.com) and Google Chrome first, then use PowerShell for every command." },
+  "download": { "n": 2, "title": "Download Flutter", "note": "Windows: download the Flutter .zip from docs.flutter.dev/install and extract it to C:\\src\\flutter — not Program Files." },
+  "path":     { "n": 3, "title": "Add Flutter to your PATH", "note": "Windows: Start → “Edit environment variables for your account” → Path → New → C:\\src\\flutter\\bin. Then open a NEW PowerShell window." },
+  "doctor":   { "n": 4, "title": "Check everything: flutter doctor", "note": "Red lines for Android Studio or Visual Studio are fine today — the workshop only needs Chrome." },
+  "create":   { "n": 5, "title": "Create a test app", "note": "On your laptop run  flutter run -d chrome  — the counter app opens in Chrome. (This server has no screen, so we build it instead.)" },
+  "agy":      { "n": 6, "title": "Install the Antigravity CLI", "note": "Windows (PowerShell):  irm https://antigravity.google/cli/install.ps1 | iex  — then open a new window. Mac: the same curl command." },
+  "signin":   { "n": 7, "title": "Sign in to Antigravity", "note": "Use a PERSONAL Google account — university or company (Workspace) accounts don't include Antigravity." },
+  "plugin":   { "n": 8, "title": "Add the Flutter plugin", "note": "Same command on Windows, Mac and Linux. You're ready for the workshop." }
+}

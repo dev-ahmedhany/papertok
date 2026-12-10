@@ -1,0 +1,12 @@
+{
+  "intro": "أهلًا بيكم. في الفيديو ده هنجهّز الأدوات اللي هنحتاجها في ورشة PaperTok: Flutter و Google Antigravity. التسجيل على Linux، وأي خطوة مختلفة على Windows هتلاقي ملاحظتها في الشريط اللي تحت.",
+  "check": "أول حاجة نتأكد إن Git و Google Chrome موجودين. على Windows نزّلهم من مواقعهم الرسمية، واستخدم PowerShell في كل الأوامر.",
+  "download": "بعد كده ننزّل Flutter. على Linux بأمر curl، وعلى Windows تنزّل ملف الـ zip من docs.flutter.dev وتفكّه في C:\\src\\flutter — مش جوه Program Files.",
+  "path": "دلوقتي نضيف Flutter للـ PATH، عشان أمر flutter يشتغل من أي مكان. على Windows: من Start افتح «Edit environment variables for your account»، ضيف C:\\src\\flutter\\bin للـ Path، وافتح PowerShell جديد.",
+  "doctor": "flutter doctor بيكشف على كل حاجة. لو شفت سطور حمرا عن Android Studio أو Visual Studio، مش مشكلة النهارده — إحنا محتاجين Chrome بس.",
+  "create": "نعمل تطبيق تجربة بـ flutter create. على اللابتوب بتاعك شغّله بـ flutter run -d chrome وهيفتح في Chrome. السيرفر ده مفيهوش شاشة، فعملنا build بدل كده.",
+  "agy": "ننزّل Antigravity CLI بأمر واحد. على Windows، في PowerShell، الأمر اللي ظاهر تحت، وبعدها افتح نافذة جديدة.",
+  "signin": "أول مرة تشغّل agy هيطلب تسجيل دخول بحساب Google. استخدم حساب Gmail شخصي — حسابات الجامعة أو الشركة مش بتشمل Antigravity.",
+  "plugin": "آخر خطوة: الـ plugin الرسمي بتاع Flutter، بيدّي الـ agent مهارات Flutter و Dart. كده إنت جاهز — نشوفك في الورشة.",
+  "outro": "لو حاجة وقفت معاك، تعالى الورشة بدري شوية ونحلّها سوا."
+}
