@@ -9,7 +9,7 @@ import 'models.dart';
 /// Local development: --dart-define=API_BASE=http://127.0.0.1:8787/v1
 const String apiBase = String.fromEnvironment(
   'API_BASE',
-  defaultValue: 'https://papertok-api.91-98-12-214.sslip.io/v1',
+  defaultValue: 'https://papertok.dev-ahmedhany.workers.dev/v1', // Cloudflare proxy to cx53; firewalls that intercept sslip.io still pass it
 );
 
 const List<FeedInfo> defaultFeeds = [

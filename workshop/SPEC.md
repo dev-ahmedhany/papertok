@@ -6,7 +6,7 @@ each animated with Flutter (no video files). Flutter web first; Android/iOS also
 
 ## Data (live — do NOT build a backend)
 GET {API}/feed/{feed}?limit=10&cursor={next_cursor}
-  API  = https://papertok-api.91-98-12-214.sslip.io/v1
+  API  = https://papertok.dev-ahmedhany.workers.dev/v1     (through Cloudflare: works on campus firewalls)
   feed = hot | trending | new
 → { "items": [Reel, …], "next_cursor": 10 }        (next_cursor is null at the end)
 
