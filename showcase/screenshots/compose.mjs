@@ -2,13 +2,15 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(here, '../out');
 // Brand: the store app is "PaperReels" (logo from app/assets/brand/).
 const ICON = 'data:image/png;base64,' + fs.readFileSync(path.resolve(here, '../../app/assets/brand/icon-1024.png')).toString('base64');
-const SIZES = { play: [1080, 1920], appstore: [1290, 2796] };
+// play: Google Play phone; appstore: 6.7"; appstore-6.9 / appstore-6.5: the sizes App Store Connect asks for.
+const SIZES = { play: [1080, 1920], appstore: [1290, 2796], 'appstore-6.9': [1320, 2868], 'appstore-6.5': [1284, 2778] };
 
 const CAPTIONS = [
   { name: 'feed',    caption: 'Research, as reels.',            hue: '#7C5CFF', hue2: '#2B1B6B' },
@@ -52,6 +54,9 @@ for (const [store, size] of Object.entries(SIZES)) {
     await page.setContent(html(size, c, img), { waitUntil: 'load' });
     const file = path.join(OUT, store, `${String(i + 1).padStart(2, '0')}-${c.name}.png`);
     await page.screenshot({ path: file });
+    // Both stores reject transparency: re-encode as 24-bit RGB (no alpha).
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, '-pix_fmt', 'rgb24', file + '.tmp.png']);
+    fs.renameSync(file + '.tmp.png', file);
     console.log('wrote', path.relative(OUT, file));
   }
 }
