@@ -15,7 +15,8 @@ flutter create papertok_live && cd papertok_live && git init
 flutter pub add http flutter_animate url_launcher
 cp ../papertok/workshop/{SPEC.md,AGENTS.md,sample-feed.json} .
 git add -A && git commit -m "start"   # first time on this machine? git config --global user.name/user.email first
-flutter run -d chrome                 # the counter app = you're ready  (no Chrome? flutter run -d web-server --web-port 8080)
+flutter run -d chrome                 # the counter app = you're ready
+                                      # Chrome won't start ("Missing X server", remote machine)? flutter run -d web-server --web-port 8080, then open the URL
 ```
 Windows (PowerShell) copy line: `copy ..\papertok\workshop\SPEC.md, ..\papertok\workshop\AGENTS.md, ..\papertok\workshop\sample-feed.json .`
 (in cmd.exe: run three separate `copy` commands).
