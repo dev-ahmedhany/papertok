@@ -1,10 +1,10 @@
-# PaperTok pipeline: Sentry, CI, Cloudflare Pages
+# PaperTok pipeline: Sentry, CI, Cloudflare
 
-Push to `main` → GitHub Actions tests, builds the web app and deploys it to Cloudflare Pages.
+Push to `main` → GitHub Actions tests, builds the web app and deploys it to Cloudflare (Workers static assets).
 Crashes in the live app land in Sentry, and an AI agent can read them and open a fix PR.
 
 ```
-push to main ─► ci + deploy-web ─► Cloudflare Pages (papertok) ─► users
+push to main ─► ci + deploy-web ─► Cloudflare Worker (papertok) ─► users
                                      └─► Sentry release + source maps
 users hit a bug ─► Sentry issue ─► Sentry MCP ─► AI agent ─► failing test + fix + PR ─► push ─► (again)
 ```
@@ -16,11 +16,14 @@ users hit a bug ─► Sentry issue ─► Sentry MCP ─► AI agent ─► fai
 3. Create an **auth token** (Settings → Developer Settings → Custom Integration, or User Auth Tokens) with scopes `project:releases` and `org:read`. → secret `SENTRY_AUTH_TOKEN`.
 4. Note your org slug and project slug (they are in the Sentry URL). They are not secret, so they go in GitHub **variables**: `SENTRY_ORG`, `SENTRY_PROJECT`.
 
-## 2. Create the Cloudflare Pages project
+## 2. Cloudflare (Workers static assets)
 
-1. Cloudflare dashboard → Workers & Pages → Create → Pages → **Direct Upload**, project name **`papertok`** (the workflow deploys to this name).
-2. Account id: dashboard sidebar or the URL. → secret `CLOUDFLARE_ACCOUNT_ID`.
-3. API token: My Profile → API Tokens → Create Token → custom, permission **Account → Cloudflare Pages → Edit**. → secret `CLOUDFLARE_API_TOKEN`.
+PaperTok is deployed as a Worker named `papertok` that serves the Flutter build as static assets (Pages is no longer used). The config is `tool/wrangler.jsonc`: assets directory `../app/build/web`, single-page-app fallback, `compatibility_date` 2026-12-01. There is nothing to create by hand: the first `wrangler deploy` creates the Worker, and it is served at `https://papertok.<your-subdomain>.workers.dev`.
+
+1. Account id: dashboard sidebar or the URL. → secret `CLOUDFLARE_ACCOUNT_ID`.
+2. API token: My Profile → API Tokens → Create Token → start from the **Edit Cloudflare Workers** template. → secret `CLOUDFLARE_API_TOKEN`.
+
+Manual deploy: `cd app && flutter build web --release --pwa-strategy=none --dart-define=API_BASE=https://…/v1 && cd .. && npx wrangler deploy --config tool/wrangler.jsonc`.
 
 ## 3. GitHub repo, secrets, variables
 
@@ -28,7 +31,7 @@ Repo: `dev-ahmedhany/papertok` (public). Settings → Secrets and variables → 
 
 | Kind | Name | Value |
 |---|---|---|
-| secret | `CLOUDFLARE_API_TOKEN` | Pages:Edit token |
+| secret | `CLOUDFLARE_API_TOKEN` | Workers deploy token |
 | secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account id |
 | secret | `SENTRY_AUTH_TOKEN` | Sentry auth token |
 | secret | `SENTRY_DSN` | Sentry DSN |
@@ -41,7 +44,7 @@ Repo: `dev-ahmedhany/papertok` (public). Settings → Secrets and variables → 
 - `.github/workflows/ci.yml`: on every PR and push, `flutter pub get`, `flutter analyze`, `flutter test` (Flutter 3.50 stable, working directory `app`).
 - `.github/workflows/deploy-web.yml`: on push to `main`, same checks, then
   `flutter build web --release --pwa-strategy=none --source-maps` with `API_BASE`, `SENTRY_DSN`, `SENTRY_RELEASE` as `--dart-define`s,
-  `tool/check_web_size.sh` (fails if any file is over 25 MiB, the Pages limit), deploy with `wrangler-action`, and upload source maps to Sentry.
+  `tool/check_web_size.sh` (fails if any file is over 25 MiB, the Cloudflare static-asset limit), `wrangler deploy --config tool/wrangler.jsonc` via `wrangler-action`, and upload source maps to Sentry.
 - `--pwa-strategy=none` means no service worker, so phones never get stuck on an old build.
 - Release name is `papertok@<version>+<build>` from `app/pubspec.yaml`. **Bump the `version:` line for each release you want to tell apart in Sentry.**
 
@@ -68,9 +71,9 @@ claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 
 Then run `/mcp` inside Claude Code and sign in to Sentry when prompted.
 
-**Antigravity**
+**Antigravity** ([docs](https://antigravity.google/docs/mcp))
 
-Open the agent panel → `...` → **MCP Servers** → **Manage MCP Servers** → **View raw config** (`mcp_config.json`) and add:
+Antigravity reads `mcp_config.json`: global `~/.gemini/config/mcp_config.json`, or per workspace `<repo>/.agents/mcp_config.json`. In the UI: Settings → Customizations → **Open MCP Config**. Remote servers use `serverUrl` (not `url` or `httpUrl`):
 
 ```json
 {
@@ -82,9 +85,7 @@ Open the agent panel → `...` → **MCP Servers** → **Manage MCP Servers** �
 }
 ```
 
-If your Antigravity build does not accept a remote URL, use the stdio bridge instead:
-`"command": "npx", "args": ["-y", "mcp-remote@latest", "https://mcp.sentry.dev/mcp"]`.
-Refresh the server list and authorize Sentry in the browser.
+Sentry's MCP uses OAuth with dynamic client registration, which Antigravity handles itself: save the file, then authorize Sentry in the browser when asked. Sentry's own docs do not list Antigravity, so this entry follows Antigravity's docs and has not been tested against Sentry here.
 
 ### The prompts
 

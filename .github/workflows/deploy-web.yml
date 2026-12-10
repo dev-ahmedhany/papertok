@@ -54,12 +54,12 @@ jobs:
       - name: Fail if any file is larger than 25 MiB
         run: tool/check_web_size.sh app/build/web
 
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy to Cloudflare Workers (static assets)
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy app/build/web --project-name=papertok --branch=main
+          command: deploy --config tool/wrangler.jsonc
 
       - name: Upload source maps to Sentry
         uses: getsentry/action-release@v3

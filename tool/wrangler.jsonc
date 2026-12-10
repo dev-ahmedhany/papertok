@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers static assets: serves the Flutter web build.
+  // Paths are relative to this file. Deploy with: wrangler deploy --config tool/wrangler.jsonc
+  "$schema": "https://workers.cloudflare.com/wrangler-config-schema.json",
+  "name": "papertok",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../app/build/web",
+    // Unknown paths return index.html (single-page app).
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fails if any file in the web build is larger than 25 MiB (Cloudflare Pages limit).
+# Fails if any file in the web build is larger than 25 MiB (Cloudflare static-asset limit).
 # Usage: tool/check_web_size.sh [build_dir]   (default: app/build/web)
 set -euo pipefail
 
