@@ -139,6 +139,16 @@ class _ReelPlayerState extends State<ReelPlayer>
   }
 
   void _togglePause() {
+    if (_finished) {
+      // Space on a finished reel = replay from scene 1 (nothing is playing to pause).
+      setState(() {
+        _finished = false;
+        _paused = false;
+        _index = 0;
+      });
+      _startScene();
+      return;
+    }
     setState(() => _paused = !_paused);
     _syncPause();
   }
@@ -479,33 +489,40 @@ class _ReelPlayerState extends State<ReelPlayer>
     label: semantic,
     excludeSemantics: true,
     onTap: onTap,
-    child: Material(
-      color: filled ? accent : Colors.white.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
+    child: Tooltip(
+      message: semantic,
+      child: Material(
+        color: filled ? accent : Colors.white.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 18, color: filled ? Colors.black : Colors.white),
-              const SizedBox(width: 6),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    style: body(
-                      14,
-                      color: filled ? Colors.black : Colors.white,
-                      weight: FontWeight.w700,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 11),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 18,
+                  color: filled ? Colors.black : Colors.white,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      style: body(
+                        14,
+                        color: filled ? Colors.black : Colors.white,
+                        weight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

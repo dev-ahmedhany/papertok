@@ -74,55 +74,61 @@ class _SavedScreenState extends State<SavedScreen> {
       button: true,
       label: 'Open reel: ${r.title}',
       excludeSemantics: true,
-      child: Material(
-        color: Colors.white10,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
+      child: Tooltip(
+        message: 'Open reel: ${r.title}',
+        child: Material(
+          color: Colors.white10,
           borderRadius: BorderRadius.circular(18),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => ReelScreen(reel: r, saved: widget.saved),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ReelScreen(reel: r, saved: widget.saved),
+              ),
             ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(r.emoji, style: const TextStyle(fontSize: 26)),
                   ),
-                  child: Text(r.emoji, style: const TextStyle(fontSize: 26)),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        r.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: display(17, height: 1.2),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${r.track.toUpperCase()} · ${r.published}',
-                        style: body(
-                          12,
-                          color: Colors.white60,
-                          weight: FontWeight.w600,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          r.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: display(17, height: 1.2),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          '${r.track.toUpperCase()} · ${r.published}',
+                          style: body(
+                            12,
+                            color: Colors.white60,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const Icon(Icons.chevron_right_rounded, color: Colors.white54),
-              ],
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: Colors.white54,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

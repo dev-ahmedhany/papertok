@@ -238,11 +238,64 @@ void main() {
     }
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight); // end of reel
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    await tester.pump(const Duration(milliseconds: 300));
+    // Space would replay a finished reel, so hold (long-press) to show the pill.
+    final hold = await tester.startGesture(
+      tester.getCenter(find.byType(Scaffold)),
+    );
+    await tester.pump(const Duration(milliseconds: 800));
     final prompt = tester.getRect(find.text('Swipe up for the next paper'));
     final pill = tester.getRect(find.text('Paused'));
     expect(prompt.overlaps(pill), isFalse);
+    await hold.up();
+    await closeFeed(tester);
+  });
+
+  testWidgets('Space on a finished reel replays it from scene 1', (
+    tester,
+  ) async {
+    await openFeed(tester);
+    for (var i = 0; i < 7; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Swipe up for the next paper'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Swipe up for the next paper'), findsNothing);
+    expect(find.text('Paused'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Scene 1 of')), findsWidgets);
+    // A second Space now really pauses.
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Paused'), findsOneWidget);
+    await closeFeed(tester);
+  });
+
+  testWidgets('Empty feed shows a Retry button with a tooltip', (tester) async {
+    final api = PaperApi(
+      base: 'http://test/v1',
+      client: MockClient((req) async {
+        if (req.url.path.endsWith('/tracks')) {
+          return http.Response(
+            '[{"id":"x","title":"Quantum"}]',
+            200,
+            headers: _json,
+          );
+        }
+        final empty = req.url.queryParameters.containsKey('track');
+        return http.Response(
+          empty ? '{"items":[],"next_cursor":null}' : _fixture,
+          200,
+          headers: _json,
+        );
+      }),
+    );
+    await openFeed(tester, api: api);
+    await tester.tap(find.text('Quantum'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('No reels here yet.'), findsOneWidget);
+    expect(find.byTooltip('Retry loading reels'), findsOneWidget);
+    expect(find.byTooltip('Quantum'), findsOneWidget);
     await closeFeed(tester);
   });
 }

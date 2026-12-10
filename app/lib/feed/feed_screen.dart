@@ -167,41 +167,44 @@ class _FeedScreenState extends State<FeedScreen> {
                     button: true,
                     selected: f.id == _feed,
                     label: '${f.title}, ${f.subtitle}',
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () {
-                        if (f.id == _feed) return;
-                        _feed = f.id;
-                        _reload();
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              f.title,
-                              style: display(
-                                20,
-                                color: f.id == _feed
-                                    ? Colors.white
-                                    : Colors.white38,
+                    child: Tooltip(
+                      message: '${f.title}: ${f.subtitle}',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () {
+                          if (f.id == _feed) return;
+                          _feed = f.id;
+                          _reload();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                f.title,
+                                style: display(
+                                  20,
+                                  color: f.id == _feed
+                                      ? Colors.white
+                                      : Colors.white38,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              width: f.id == _feed ? 24 : 0,
-                              height: 3,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF8B5CF6),
-                                borderRadius: BorderRadius.circular(2),
+                              const SizedBox(height: 4),
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                width: f.id == _feed ? 24 : 0,
+                                height: 3,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF8B5CF6),
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -243,40 +246,43 @@ class _FeedScreenState extends State<FeedScreen> {
         button: true,
         selected: on,
         label: label,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () {
-            if (on) return;
-            _track = id;
-            _reload();
-          },
-          child: Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: on ? Colors.white : Colors.white10,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (on) ...[
-                  const Icon(
-                    Icons.check_rounded,
-                    size: 16,
-                    color: Colors.black,
+        child: Tooltip(
+          message: label,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () {
+              if (on) return;
+              _track = id;
+              _reload();
+            },
+            child: Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: on ? Colors.white : Colors.white10,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (on) ...[
+                    const Icon(
+                      Icons.check_rounded,
+                      size: 16,
+                      color: Colors.black,
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    label,
+                    style: body(
+                      13,
+                      color: on ? Colors.black : Colors.white70,
+                      weight: FontWeight.w700,
+                    ),
                   ),
-                  const SizedBox(width: 4),
                 ],
-                Text(
-                  label,
-                  style: body(
-                    13,
-                    color: on ? Colors.black : Colors.white70,
-                    weight: FontWeight.w700,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -288,9 +294,24 @@ class _FeedScreenState extends State<FeedScreen> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_reels.isEmpty) {
       return Center(
-        child: Text(
-          'No reels here yet.',
-          style: body(16, color: Colors.white60),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('No reels here yet.', style: body(16, color: Colors.white60)),
+            const SizedBox(height: 12),
+            Tooltip(
+              message: 'Retry loading reels',
+              child: Semantics(
+                button: true,
+                label: 'Retry loading reels',
+                excludeSemantics: true,
+                child: OutlinedButton(
+                  onPressed: _reload,
+                  child: const Text('Retry'),
+                ),
+              ),
+            ),
+          ],
         ),
       );
     }
