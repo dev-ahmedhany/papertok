@@ -19,13 +19,20 @@ export const VIEW = { width: 390, height: 844 };
 // on it so the animation has finished (see SPEC §6 for the animations).
 export const SHOTS = [
   { name: 'feed',    scene: 'point',   wait: 1800 },
-  { name: 'hook',    scene: 'hook',    wait: 2600 },
+  { name: 'hook',    scene: 'hook',    wait: 1000 },
   { name: 'stat',    scene: 'stat',    wait: 2600 },
   { name: 'compare', scene: 'compare', wait: 2400 },
-  { name: 'badge',   scene: 'steps',   wait: 2600 },
+  { name: 'badge',   scene: 'steps',   wait: 3600 },
 ];
 
-const sceneOrder = JSON.parse(fs.readFileSync(FIXTURE, 'utf8')).items[0].scenes.map((s) => s.type);
+async function pickScenes() {
+  if (MODE !== 'real') return JSON.parse(fs.readFileSync(FIXTURE, 'utf8')).items[0].scenes.map((s) => s.type);
+  const items = (await (await fetch('http://127.0.0.1:8787/v1/feed/hot?limit=20')).json()).items;
+  const need = ['hook', 'point', 'stat', 'compare', 'steps'];
+  const r = items.find((x) => need.every((t) => x.scenes.some((s) => s.type === t))) || items[0];
+  console.log('using reel', r.paper_id, r.title);
+  return r.scenes.map((s) => s.type);
+}
 
 export async function openApp(browser, url, extra = {}) {
   const context = await browser.newContext({
@@ -46,6 +53,7 @@ export async function nextScene(page) {
 }
 
 async function main() {
+  const sceneOrder = await pickScenes();
   const { server, url } = await serveDir(WEB_DIR);
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--use-gl=angle'] });
   for (const shot of SHOTS) {

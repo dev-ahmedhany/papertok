@@ -22,7 +22,20 @@ export async function realReel(apiBase = 'http://127.0.0.1:8787/v1') {
 }
 
 export async function installApi(context, mode) {
-  if (mode === 'real') return;
+  if (mode === 'real') {
+    // Real data, but put the best showcase reel first: one that has every scene type we film.
+    const need = ['hook', 'point', 'stat', 'compare', 'steps'];
+    const best = (items) => items.find((r) => need.every((t) => r.scenes.some((s) => s.type === t))) || items[0];
+    await context.route(/\/v1\/feed\/(hot|trending|new)/, async (route) => {
+      const res = await route.fetch();
+      const body = await res.json();
+      const first = best(body.items);
+      body.items = [first, ...body.items.filter((r) => r !== first)];
+      globalThis.__showcaseReel = first;
+      route.fulfill({ response: res, json: body });
+    });
+    return;
+  }
   const fx = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
   const json = (body) => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
   await context.route(/\/v1\//, (route) => {

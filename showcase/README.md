@@ -1,0 +1,30 @@
+# showcase — store screenshots + promo video
+
+Everything here is generated from the **real Flutter web build**, nothing is mocked-up by hand.
+
+## 1. Build the app (outside `app/`)
+```bash
+cd ~/papertok/app && ~/flutter/bin/flutter build web --release --pwa-strategy=none \
+  -o /tmp/papertok-web --dart-define=API_BASE=http://127.0.0.1:8787/v1
+```
+
+## 2. Store screenshots (`screenshots/`, Playwright + system Chrome)
+```bash
+cd showcase/screenshots && npm install
+API_MODE=real node capture.mjs      # or API_MODE=fixture (uses fixtures/sample-feed.json)
+node compose.mjs                    # -> out/play/*.png (1080x1920), out/appstore/*.png (1290x2796)
+```
+`capture.mjs` serves the build, opens it at 390x844 (3x), taps to the right scene and saves raw PNGs
+into `raw/` (gitignored). `compose.mjs` draws the CSS device frame, caption and wordmark.
+
+## 3. Promo video (`promo/`, Remotion, 1080x1920, 30 fps, 25 s, no music)
+```bash
+cd showcase/promo && npm install
+npx playwright install ffmpeg      # once, in screenshots/: Playwright's recorder needs it
+WEB_DIR=/tmp/papertok-web API_MODE=real node record.mjs   # records the real app -> public/clips/reel.mp4
+npx remotion render src/index.ts Promo ../out/papertok-promo.mp4
+```
+
+## Licence note
+Remotion is free for individuals and companies of up to 3 people; bigger companies need a Remotion licence
+(https://www.remotion.dev/license).

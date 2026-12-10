@@ -15,9 +15,9 @@ fs.mkdirSync(clips, { recursive: true });
 const tmp = fs.mkdtempSync('/tmp/papertok-rec-');
 
 const { server, url } = await serveDir(WEB_DIR);
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome', args: ['--force-device-scale-factor=2'] });
 const context = await browser.newContext({
-  viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true,
+  viewport: { width: 390, height: 844 }, deviceScaleFactor: 2,
   recordVideo: { dir: tmp, size: { width: 780, height: 1688 } },
 });
 await installApi(context, process.env.API_MODE || 'fixture');

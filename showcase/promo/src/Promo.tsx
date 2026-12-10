@@ -11,7 +11,7 @@ export const TOTAL_FRAMES = TITLE + CLIP * 4 + END;
 const CLIPS = [
   { file: 'clips/reel.mp4', from: 1.0, caption: 'Research, as reels.', hue: '#7C5CFF' },
   { file: 'clips/reel.mp4', from: 9.0, caption: 'Hot on alphaXiv, trending, new.', hue: '#FF5C8A' },
-  { file: 'clips/reel.mp4', from: 17.0, caption: 'Native Flutter animation — no video files.', hue: '#2EC4B6' },
+  { file: 'clips/reel.mp4', from: 18.5, caption: 'Native Flutter animation — no video files.', hue: '#2EC4B6' },
   { file: 'clips/reel.mp4', from: 25.0, caption: 'Swipe up. Learn something. Repeat.', hue: '#FFB020' },
 ];
 
@@ -43,10 +43,10 @@ const Phone: React.FC<{ file: string; from: number; hue: string }> = ({ file, fr
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({ frame: f, fps, config: { damping: 14 } });
-  const W = 700, H = Math.round(W * 844 / 390), bez = 20;
+  const W = 620, H = Math.round(W * 844 / 390), bez = 20;
   return (
     <div style={{
-      position: 'absolute', left: (1080 - W) / 2, top: 520 + (1 - enter) * 400, width: W, height: H, borderRadius: 96, padding: bez,
+      position: 'absolute', left: (1080 - W) / 2, top: 530 + (1 - enter) * 400, width: W, height: H, borderRadius: 96, padding: bez,
       background: '#101018', boxShadow: `0 0 0 4px #3a3a48, 0 60px 160px #000a, 0 0 200px ${hue}55`,
     }}>
       <div style={{ width: '100%', height: '100%', borderRadius: 96 - bez, overflow: 'hidden', background: '#000' }}>
@@ -63,7 +63,7 @@ const ClipScene: React.FC<(typeof CLIPS)[number]> = ({ file, from, caption, hue 
   return (
     <AbsoluteFill style={{ fontFamily: font, color: '#fff', opacity: out }}>
       <Backdrop hue={hue} />
-      <div style={{ position: 'absolute', top: 150, left: 70, right: 70, textAlign: 'center', fontSize: 100, fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', opacity: cap, transform: `translateY(${(1 - cap) * 40}px)` }}>
+      <div style={{ position: 'absolute', top: 150, left: 70, right: 70, textAlign: 'center', fontSize: 92, fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', opacity: cap, transform: `translateY(${(1 - cap) * 40}px)` }}>
         {caption}
       </div>
       <Phone file={file} from={from} hue={hue} />
