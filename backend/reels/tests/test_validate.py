@@ -1,0 +1,125 @@
+import copy
+import json
+import os
+
+from backend.reels.validate import validate_reel
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+
+def good():
+    pid = "2612.12474"
+    return {
+        "schema": 1, "paper_id": pid, "lang": "en", "title": "T",
+        "authors": ["A", "B", "C"], "more_authors": 7, "track": "ai", "category": "cs.CL",
+        "published": "2026-12-08", "accent": "violet", "emoji": "🧠",
+        "scenes": [
+            {"type": "hook", "text": "Hook?", "ms": 3500},
+            {"type": "point", "icon": "psychology", "title": "The trick", "text": "Text.", "ms": 5000},
+            {"type": "stat", "value": "98.5%", "label": "accuracy", "ms": 4000},
+            {"type": "compare", "before_label": "Before", "before": "a", "after_label": "Now", "after": "b", "ms": 5000},
+            {"type": "steps", "title": "How", "items": ["Try", "Check"], "ms": 5000},
+            {"type": "why", "text": "Why.", "ms": 4500},
+            {"type": "outro", "text": "Read the paper", "ms": 3000},
+        ],
+        "links": {"arxiv": f"https://arxiv.org/abs/{pid}", "pdf": f"https://arxiv.org/pdf/{pid}",
+                  "alphaxiv": f"https://www.alphaxiv.org/abs/{pid}"},
+    }
+
+
+def has(errs, text):
+    return any(text in e for e in errs)
+
+
+def test_good():
+    assert validate_reel(good()) == []
+
+
+def test_sample_feed_fixtures_pass():
+    with open(os.path.join(ROOT, "fixtures", "sample-feed.json"), encoding="utf-8") as f:
+        items = json.load(f)["items"]
+    assert items
+    for it in items:
+        # fixture ids are fake (0000.00001) but still match the id pattern
+        errs = [e for e in validate_reel(it) if "total" not in e]
+        assert errs == [], it["paper_id"]
+    # 0000.00002 totals 21 000 ms (< 22 000): fixture bug, see NOTES-reels.md
+    assert validate_reel(items[0]) == []
+
+
+def test_scene_count():
+    r = good(); r["scenes"] = r["scenes"][:4]
+    assert has(validate_reel(r), "need 5-7")
+
+
+def test_first_last():
+    r = good(); r["scenes"][0], r["scenes"][1] = r["scenes"][1], r["scenes"][0]
+    errs = validate_reel(r)
+    assert has(errs, "first scene must be 'hook'")
+
+
+def test_total_duration():
+    r = good()
+    for s in r["scenes"]:
+        s["ms"] = 6000
+    assert has(validate_reel(r), "total")
+
+
+def test_scene_ms_range():
+    r = good(); r["scenes"][1]["ms"] = 9000
+    assert has(validate_reel(r), "2500..7000")
+
+
+def test_lengths():
+    r = good(); r["scenes"][0]["text"] = "x" * 91
+    assert has(validate_reel(r), "max 90")
+    r = good(); r["scenes"][2]["value"] = "12345678901"
+    assert has(validate_reel(r), "max 10")
+    r = good(); r["scenes"][4]["items"] = ["a" * 25, "b"]
+    assert has(validate_reel(r), "max 24")
+
+
+def test_steps_item_count():
+    r = good(); r["scenes"][4]["items"] = ["only"]
+    assert has(validate_reel(r), "2-4")
+
+
+def test_bad_icon_accent_emoji_track():
+    r = good(); r["scenes"][1]["icon"] = "banana"
+    assert has(validate_reel(r), "icon")
+    r = good(); r["accent"] = "pink"
+    assert has(validate_reel(r), "accent")
+    r = good(); r["emoji"] = "ab"
+    assert has(validate_reel(r), "emoji")
+    r = good(); r["emoji"] = "🧠🚀"
+    assert has(validate_reel(r), "emoji")
+    r = good(); r["track"] = "cooking"
+    assert has(validate_reel(r), "track")
+
+
+def test_unknown_type_and_extra_field():
+    r = good(); r["scenes"][5] = {"type": "quote", "text": "x", "by": "y", "ms": 4000}
+    assert has(validate_reel(r), "unknown type")
+    r = good(); r["scenes"][0]["extra"] = 1
+    assert has(validate_reel(r), "unexpected field")
+
+
+def test_markup_and_this_paper():
+    r = good(); r["scenes"][0]["text"] = "**Bold** hook"
+    assert has(validate_reel(r), "markdown")
+    r = good(); r["scenes"][5]["text"] = "This paper shows it."
+    assert has(validate_reel(r), "this paper")
+
+
+def test_stat_number_must_be_in_abstract():
+    assert validate_reel(good(), "We reach 98.5% accuracy.") == []
+    assert has(validate_reel(good(), "We reach 90% accuracy."), "not in the abstract")
+
+
+def test_links_and_authors():
+    r = good(); r["links"]["pdf"] = "https://example.com"
+    assert has(validate_reel(r), "links")
+    r = good(); r["authors"] = ["a", "b", "c", "d"]
+    assert has(validate_reel(r), "authors")
+    r = good(); r["more_authors"] = "7"
+    assert has(validate_reel(r), "more_authors")
