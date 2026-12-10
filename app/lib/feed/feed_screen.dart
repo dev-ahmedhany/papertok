@@ -129,7 +129,7 @@ class _FeedScreenState extends State<FeedScreen> {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           children: [
-            _chip('All', null),
+            _chip('For you', null),
             for (final t in defaultTracks) _chip(t.title, t.id),
           ],
         ),
@@ -139,18 +139,24 @@ class _FeedScreenState extends State<FeedScreen> {
     final on = _track == id;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        label: Text(label, style: body(13, color: on ? Colors.black : Colors.white70, weight: FontWeight.w700)),
+      child: Semantics(
+        button: true,
         selected: on,
-        showCheckmark: false,
-        selectedColor: Colors.white,
-        backgroundColor: Colors.white10,
-        side: BorderSide.none,
-        onSelected: (_) {
-          if (on) return;
-          _track = id;
-          _reload();
-        },
+        label: label,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            if (on) return;
+            _track = id;
+            _reload();
+          },
+          child: Container(
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(color: on ? Colors.white : Colors.white10, borderRadius: BorderRadius.circular(20)),
+            child: Text(label, style: body(13, color: on ? Colors.black : Colors.white70, weight: FontWeight.w700)),
+          ),
+        ),
       ),
     );
   }

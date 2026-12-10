@@ -170,7 +170,24 @@ class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateM
           Positioned(left: 0, right: 0, bottom: 0, child: _footer(reel, accent)),
           if (_finished) _swipePrompt(accent),
           if (_held || _paused)
-            Center(child: IgnorePointer(child: Icon(Icons.pause_circle_filled_rounded, size: 84, color: Colors.white.withValues(alpha: 0.7)))),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 150,
+              child: IgnorePointer(
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.pause_rounded, size: 18, color: Colors.white),
+                      const SizedBox(width: 6),
+                      Text('Paused', style: body(13, weight: FontWeight.w700)),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
         ]),
       ),
     );
@@ -203,21 +220,19 @@ class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateM
       Row(children: [
         Text(reel.emoji, style: const TextStyle(fontSize: 24)),
         const SizedBox(width: 8),
-        Flexible(
-          child: Container(
+        Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(color: accent.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
             child: Text(_trackTitle(reel.track), style: body(13, color: accent, weight: FontWeight.w700)),
-          ),
         ),
-        if (badge != null) ...[
-          const SizedBox(width: 8),
-          Flexible(child: Text(badge, overflow: TextOverflow.ellipsis, style: body(13, color: Colors.white70, weight: FontWeight.w600))),
-        ],
-        const Spacer(),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(badge ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: body(12, color: Colors.white70, weight: FontWeight.w600)),
+        ),
         ValueListenableBuilder<bool>(
           valueListenable: Voice.instance.enabled,
           builder: (_, on, _) => IconButton(
+            visualDensity: VisualDensity.compact,
             tooltip: on ? 'Voice on' : 'Voice off',
             onPressed: () {
               Voice.instance.toggle();
@@ -227,6 +242,7 @@ class _ReelPlayerState extends State<ReelPlayer> with SingleTickerProviderStateM
           ),
         ),
         IconButton(
+          visualDensity: VisualDensity.compact,
           tooltip: _paused ? 'Play' : 'Pause',
           onPressed: _togglePause,
           icon: Icon(_paused ? Icons.play_arrow_rounded : Icons.pause_rounded, color: Colors.white70),
