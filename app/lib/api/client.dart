@@ -9,7 +9,7 @@ import 'models.dart';
 /// Local development: --dart-define=API_BASE=http://127.0.0.1:8787/v1
 const String apiBase = String.fromEnvironment(
   'API_BASE',
-  defaultValue: 'https://papertok.dev-ahmedhany.workers.dev/v1', // Cloudflare proxy to cx53; firewalls that intercept sslip.io still pass it
+  defaultValue: 'https://paperreels.zadcode.com/v1', // Cloudflare-cached; /v1/auth and /v1/me are routed to the accounts service
 );
 
 const List<FeedInfo> defaultFeeds = [

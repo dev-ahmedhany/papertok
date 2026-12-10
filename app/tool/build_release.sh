@@ -17,8 +17,8 @@ else
 fi
 
 defines=(
-  --dart-define=API_BASE=https://papertok.dev-ahmedhany.workers.dev/v1
-  --dart-define=ACCOUNTS_BASE="${ACCOUNTS_BASE:-https://papertok.dev-ahmedhany.workers.dev/v1}"
+  --dart-define=API_BASE=https://paperreels.zadcode.com/v1
+  --dart-define=ACCOUNTS_BASE="${ACCOUNTS_BASE:-https://paperreels.zadcode.com/v1}"
   --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}"
   --dart-define=GOOGLE_IOS_CLIENT_ID="${GOOGLE_IOS_CLIENT_ID:-}"
   --dart-define=FIREBASE_ENABLED="$firebase"
@@ -27,6 +27,8 @@ defines=(
 )
 
 if [[ "$target" == android || "$target" == all ]]; then
+  # Gradle falls back to the DEBUG key without this file; never ship that to the store.
+  [[ -f android/key.properties ]] || { echo "error: android/key.properties missing (release signing)" >&2; exit 1; }
   flutter build appbundle --release --obfuscate --split-debug-info=build/symbols/android "${defines[@]}"
 fi
 if [[ "$target" == ios || "$target" == all ]]; then

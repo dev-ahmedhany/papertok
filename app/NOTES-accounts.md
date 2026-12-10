@@ -6,7 +6,7 @@ synced saved papers, likes (for "For you") and the daily notification.
 ## Dart-defines (tool/build_release.sh passes them)
 | Define | Default | Effect |
 |---|---|---|
-| `ACCOUNTS_BASE` | `https://papertok.dev-ahmedhany.workers.dev/v1` | accounts service (`/auth/*`, `/me/*`) |
+| `ACCOUNTS_BASE` | `https://paperreels.zadcode.com/v1` | accounts service (`/auth/*`, `/me/*`) |
 | `GOOGLE_SERVER_CLIENT_ID` | empty | empty = no "Continue with Google" button |
 | `GOOGLE_IOS_CLIENT_ID` | empty | needed too on iOS, else no Google button there |
 | `FIREBASE_ENABLED` | false | the script sets it to true only if both Firebase files exist |

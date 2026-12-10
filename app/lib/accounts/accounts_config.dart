@@ -1,7 +1,7 @@
 /// Account settings, all from --dart-define (see tool/build_release.sh). Empty = feature hidden.
 const String accountsBase = String.fromEnvironment(
   'ACCOUNTS_BASE',
-  defaultValue: 'https://papertok.dev-ahmedhany.workers.dev/v1',
+  defaultValue: 'https://paperreels.zadcode.com/v1',
 );
 const String googleServerClientId = String.fromEnvironment(
   'GOOGLE_SERVER_CLIENT_ID',
