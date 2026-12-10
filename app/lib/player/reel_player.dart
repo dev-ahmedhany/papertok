@@ -52,7 +52,8 @@ class _ReelPlayerState extends State<ReelPlayer>
   bool _speechPending =
       false; // voice is on and this scene's speech has not ended yet
 
-  List<Scene> get _scenes => widget.reel.scenes;
+  // Unknown scene types are skipped (and reported once to Sentry), never thrown.
+  late List<Scene> _scenes = playableScenes(widget.reel.scenes);
   Color get _accent => accentFor(widget.reel.accent);
 
   @override
@@ -88,6 +89,7 @@ class _ReelPlayerState extends State<ReelPlayer>
   @override
   void didUpdateWidget(ReelPlayer old) {
     super.didUpdateWidget(old);
+    if (old.reel != widget.reel) _scenes = playableScenes(widget.reel.scenes);
     if (widget.active && !old.active) {
       _index = 0;
       _finished = false;
