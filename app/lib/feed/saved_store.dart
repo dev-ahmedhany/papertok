@@ -11,6 +11,19 @@ class SavedStore extends ValueNotifier<Set<String>> {
     value = (prefs.getStringList(_key) ?? const []).toSet();
   }
 
+  /// Called after every local change (the account sync listens here).
+  void Function(List<String> ids)? onChanged;
+
+  /// Replaces the whole set (used when merging with the server list).
+  Future<void> replaceAll(Iterable<String> ids) async {
+    final list = ids.toList();
+    value = list.toSet();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_key, list);
+  }
+
+  Future<void> clear() => replaceAll(const []);
+
   bool isSaved(String id) => value.contains(id);
 
   Future<void> toggle(String id) async {
@@ -19,5 +32,6 @@ class SavedStore extends ValueNotifier<Set<String>> {
     value = next;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_key, next.toList());
+    onChanged?.call(next.toList());
   }
 }
