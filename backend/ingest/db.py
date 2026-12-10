@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS papers (
   primary_category TEXT NOT NULL, -- e.g. cs.CL
   categories TEXT NOT NULL,       -- JSON array
   track TEXT NOT NULL,            -- ai | security | cloud | apps | robotics | science
+  arxiv_track TEXT,               -- arXiv archive track: cs | math | physics | q-bio | q-fin | stat | eess | econ
   published TEXT NOT NULL,        -- ISO date YYYY-MM-DD
   hf_upvotes INTEGER,             -- NULL unless from Hugging Face
   fetched_at TEXT NOT NULL
@@ -30,9 +31,10 @@ CREATE TABLE IF NOT EXISTS feed_entries (
 
 UPSERT_PAPER = """
 INSERT INTO papers (id, title, authors, abstract, primary_category, categories,
-                    track, published, hf_upvotes, fetched_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    track, arxiv_track, published, hf_upvotes, fetched_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(id) DO UPDATE SET
+  arxiv_track = excluded.arxiv_track,
   title = excluded.title,
   authors = excluded.authors,
   abstract = excluded.abstract,
@@ -51,7 +53,15 @@ def connect(path: Path = DB_PATH) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
+    _add_missing_columns(conn)
     return conn
+
+
+def _add_missing_columns(conn: sqlite3.Connection) -> None:
+    """Databases made before a column existed get it added (no data is lost)."""
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(papers)")}
+    if "arxiv_track" not in columns:
+        conn.execute("ALTER TABLE papers ADD COLUMN arxiv_track TEXT")
 
 
 def _transaction(conn: sqlite3.Connection, work) -> None:
@@ -70,7 +80,7 @@ def upsert_papers(conn, records: list[dict], upvotes: dict[str, int | None], fet
             conn.execute(UPSERT_PAPER, (
                 r["id"], r["title"], json.dumps(r["authors"]), r["abstract"],
                 r["primary_category"], json.dumps(r["categories"]), r["track"],
-                r["published"], upvotes.get(r["id"]), fetched_at,
+                r.get("arxiv_track"), r["published"], upvotes.get(r["id"]), fetched_at,
             ))
     _transaction(conn, work)
 

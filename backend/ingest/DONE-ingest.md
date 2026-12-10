@@ -56,3 +56,12 @@ $ pytest backend/ingest/tests -q  ->  29 passed
 - Papers with no arXiv record (for example, an id that was withdrawn) are dropped from `hot` and `trending`. The run logs how many were affected.
 - `new` shows the newest 15 per track in the window that arXiv returns for each category. There is no backfill beyond that.
 - Scheduling is not in this package. The API agent's systemd timer should call `python -m backend.ingest run`.
+
+## arXiv archive tracks and sample mode (store branch)
+
+- **Taxonomy:** `config.ARXIV_TRACKS` lists the eight archive tracks with display names and all 153 categories: cs, math, physics (incl. astro-ph, cond-mat, gr-qc, hep-*, nlin, nucl-*, quant-ph), q-bio, q-fin, stat, eess, econ. `python -m backend.ingest tracks` prints them.
+- **Two track fields:** `papers.track` keeps the six app tracks (the API's `/v1/tracks` depends on them). The new `papers.arxiv_track` holds the archive track. Existing databases get the column added on connect. Nothing is lost.
+- **Sample mode:** `python -m backend.ingest sample [--count 100] [--dry-run]`. For each archive it reads the newest 80 papers per query (8 categories per query, 3 s apart). Each track gets at least 3 papers, and the rest go in proportion to archive size (arXiv's `totalResults`). A paper belongs to its primary category's track, so cross-lists are not double-counted. Picks are stored in the `sample` feed (`feed_entries`), so `pending` lists them.
+- **Dry run:** prints the picks and writes nothing: no database, no cache, no reels folder.
+- **Database path:** `--db PATH` (before the command) or `PAPERTOK_DB`. The cache and reels live next to the database, so a copy runs in its own folder.
+- **Tests:** `backend/.venv/bin/python -m pytest backend/ingest/tests -q` (46 pass, offline). One real arXiv response is saved as `tests/fixtures/arxiv_sample_econ.xml`.

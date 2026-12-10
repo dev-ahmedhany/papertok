@@ -7,6 +7,7 @@ from .config import ARXIV_API, ARXIV_BATCH
 
 ATOM = "{http://www.w3.org/2005/Atom}"
 ARXIV = "{http://arxiv.org/schemas/atom}"
+OPENSEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 
 
 def _squash(text: str | None) -> str:
@@ -55,3 +56,19 @@ def lookup_batch(net, ids: list[str]) -> list[dict]:
         raise ValueError(f"arXiv lookups are limited to {ARXIV_BATCH} ids")
     body = net.get(ARXIV_API, params={"id_list": ",".join(ids), "max_results": len(ids)})
     return parse_entries(body)
+
+
+def search_categories(net, categories: list[str], max_results: int) -> tuple[list[dict], int]:
+    """Newest papers in any of several categories, plus the archive size (opensearch totalResults)."""
+    body = net.get(ARXIV_API, params={
+        "search_query": " OR ".join(f"cat:{c}" for c in categories),
+        "sortBy": "submittedDate",
+        "sortOrder": "descending",
+        "max_results": max_results,
+    })
+    return parse_entries(body), parse_total(body)
+
+
+def parse_total(xml_text: str) -> int:
+    """The archive size arXiv reports for a query (opensearch:totalResults)."""
+    return int(ET.fromstring(xml_text).findtext(OPENSEARCH + "totalResults", "0"))
