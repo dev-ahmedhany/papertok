@@ -13,7 +13,7 @@ import sqlite3
 
 from .validate import validate_reel
 
-DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+DATA = os.environ.get("REELS_DATA") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")  # REELS_DATA: use another data folder
 DB = os.path.join(DATA, "papertok.db")
 OUT = os.path.join(DATA, "reels")
 
@@ -38,6 +38,13 @@ def _paper(pid):
         con.close()
 
 
+def plain_title(t):
+    """Titles from arXiv can hold LaTeX ($...$); the reel must be plain text."""
+    t = re.sub(r"\\(?:rm|mathrm|mathbb|text|emph|textbf|mathcal)\s*\{([^{}]*)\}", r"\1", t)
+    t = t.replace("$", "").replace("\\", "").replace("{", "").replace("}", "")
+    return " ".join(t.split())
+
+
 def write_reel(pid, accent, emoji, scenes):
     """Write backend/data/reels/<pid>.json. Returns the list of validation errors ([] = ok)."""
     row = _paper(pid)
@@ -46,7 +53,7 @@ def write_reel(pid, accent, emoji, scenes):
     title, authors, abstract, category, track, published = row
     names = [a.strip() for a in json.loads(authors) if re.search(r"\w", a)]
     reel = {
-        "schema": 1, "paper_id": pid, "lang": "en", "title": " ".join(title.split()),
+        "schema": 1, "paper_id": pid, "lang": "en", "title": plain_title(title),
         "authors": names[:3], "more_authors": max(0, len(names) - 3),
         "track": track, "category": category, "published": published[:10],
         "accent": accent, "emoji": emoji, "scenes": scenes,

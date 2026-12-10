@@ -9,7 +9,7 @@ import sys
 from .validate import validate_file
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(os.path.dirname(HERE), "data")
+DATA = os.environ.get("REELS_DATA") or os.path.join(os.path.dirname(HERE), "data")  # REELS_DATA: use another data folder
 DB = os.path.join(DATA, "papertok.db")
 REELS = os.path.join(DATA, "reels")
 ID_RE = re.compile(r"\b\d{4}\.\d{4,5}\b")
@@ -80,7 +80,7 @@ def pending_from_ingest():
 def cmd_todo(limit):
     if not os.path.exists(DB):
         return 0  # nothing ingested yet
-    ids = pending_from_ingest()
+    ids = None if os.environ.get("REELS_DATA") else pending_from_ingest()  # ingest tool reads the live DB
     if ids is None:
         have = {f[:-5] for f in os.listdir(REELS)} if os.path.isdir(REELS) else set()
         ids = [i for i in priority_ids() if i not in have]
