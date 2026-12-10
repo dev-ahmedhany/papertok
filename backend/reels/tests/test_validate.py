@@ -41,10 +41,7 @@ def test_sample_feed_fixtures_pass():
     assert items
     for it in items:
         # fixture ids are fake (0000.00001) but still match the id pattern
-        errs = [e for e in validate_reel(it) if "total" not in e]
-        assert errs == [], it["paper_id"]
-    # 0000.00002 totals 21 000 ms (< 22 000): fixture bug, see NOTES-reels.md
-    assert validate_reel(items[0]) == []
+        assert validate_reel(it) == [], it["paper_id"]
 
 
 def test_scene_count():
