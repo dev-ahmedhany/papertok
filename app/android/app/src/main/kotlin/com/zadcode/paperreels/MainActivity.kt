@@ -1,4 +1,4 @@
-package dev.ahmedhany.paperreels
+package com.zadcode.paperreels
 
 import io.flutter.embedding.android.FlutterActivity
 
