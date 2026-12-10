@@ -157,3 +157,11 @@ def test_global_cap(data_dir):
 def test_default_limits_are_venue_sized():
     from backend.api import app as a
     assert a.RATE_LIMIT == 3000 and a.GLOBAL_LIMIT > a.RATE_LIMIT
+
+
+def test_pick_sentence_does_not_split_on_abbreviations():
+    text = ("Scores improve (41.73 vs. 39.92) on the benchmark and the code is open. "
+            "We also release the data for everyone to use.")
+    assert chaos.pick_sentence(text).startswith("Scores improve (41.73 vs. 39.92)") or \
+        chaos.pick_sentence(text) == "We also release the data for everyone to use."
+    assert not chaos.pick_sentence(text).startswith("39.92")

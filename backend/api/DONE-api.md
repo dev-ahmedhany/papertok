@@ -1,3 +1,26 @@
+# Presenter commands (live finale: the `quote` scene bug)
+
+Run on the server, from `~/papertok`. Dry-run on 2026-12-10 through the HTTPS address: on → 10 of 10 reels got one `quote` scene; off → 0.
+
+```bash
+API=https://papertok-api.91-98-12-214.sslip.io/v1
+
+# 1. ON — every reel gets a `quote` scene before `why`
+backend/.venv/bin/python -m backend.api.chaos on
+
+# 2. CHECK — count of quote scenes in one feed page (10 = chaos is live; 0 = off)
+curl -s "$API/feed/hot?limit=10" | grep -o '"type":"quote"' | wc -l
+curl -s $API/healthz            # shows "chaos":true
+
+# 3. OFF — back to normal
+backend/.venv/bin/python -m backend.api.chaos off
+curl -s "$API/feed/hot?limit=10" | grep -o '"type":"quote"' | wc -l   # 0
+```
+Timing: feeds change at once on the server, but clients may cache a feed for 60 s, and `/v1/reel/{id}` for 1 hour.
+So reload the app (or wait a minute) after `on`/`off`. The app should load reels from the feed, not from `/reel/{id}`, for this demo.
+
+---
+
 # DONE — API & deploy (agent 3)
 
 ## What works
@@ -8,7 +31,7 @@
   (shared by both workers, no fsync per request). Real IP from `X-Forwarded-For` only when the peer is 127.0.0.1 (Caddy).
 - Chaos: `backend/.venv/bin/python -m backend.api.chaos on|off|status` (file `backend/data/chaos.json`). When on, each served reel gets a
   `quote` scene before `why` (real abstract sentence ≤120 chars, `by` = first author, 4000 ms). Stored reel files are never modified. `healthz.chaos` reflects it.
-- Tests: `backend/.venv/bin/python -m pytest backend/api -q` → 14 passed (temp db, fixtures, chaos on/off, rate limit).
+- Tests: `backend/.venv/bin/python -m pytest backend/api -q` → 15 passed (temp db, fixtures, chaos on/off, rate limit).
 - Deploy: `backend/deploy/` has `papertok-api.service` (uvicorn, 2 workers, Restart=always), `papertok-ingest.service` + `.timer` (hourly `python -m backend.ingest run`),
   `Caddyfile` (`caddy validate` OK), `README.md`. Services are installed in `~/.config/systemd/user` and running; the timer is enabled.
 

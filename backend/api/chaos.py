@@ -30,7 +30,15 @@ def set_chaos(on: bool, path: Path = CHAOS_FILE) -> None:
 def pick_sentence(abstract: str, limit: int = 120) -> str:
     """A real sentence from the abstract, at most `limit` chars."""
     text = re.sub(r"\s+", " ", abstract or "").strip()
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(])", text) if s.strip()]
+    # Split after . ! ? before a capital letter, but not after abbreviations like "vs." or "e.g."
+    sentences, start = [], 0
+    for m in re.finditer(r"[.!?]\s+(?=[A-Z])", text):
+        if re.search(r"\b(vs|e\.g|i\.e|et al|Fig|Eq|approx|cf|Dr|No)\.$", text[start:m.start() + 1]):
+            continue
+        sentences.append(text[start:m.start() + 1].strip())
+        start = m.end()
+    sentences.append(text[start:].strip())
+    sentences = [s for s in sentences if s and s[0].isalpha()]  # drop fragments like "41.73) and ..."
     fits = [s for s in sentences if 25 <= len(s) <= limit]
     if fits:
         return fits[0]
