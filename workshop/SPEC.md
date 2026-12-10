@@ -13,7 +13,7 @@ GET {API}/feed/{feed}?limit=10&cursor={next_cursor}
 Reel  = { paper_id, title, authors[], more_authors, track, accent, emoji, scenes[], links{arxiv, alphaxiv} }
 Scene = { type, ms, …fields }       ms = how long the scene plays
   hook    { text }
-  point   { icon, title, text }
+  point   { icon, title, text }   icon = a Material icon name (lightbulb, warning, check_circle, science, hub, …); unknown → lightbulb
   stat    { value, label }
   compare { before_label, before, after_label, after }
   steps   { title, items[] }
