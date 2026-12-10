@@ -13,11 +13,13 @@ curl -s https://papertok-api.91-98-12-214.sslip.io/v1/healthz        # "chaos": 
 curl -s https://papertok.dev-ahmedhany.workers.dev/version.json      # note the version
 cd ~/papertok && git status && git pull                              # clean main
 cd app && flutter analyze && flutter test                            # all green
+cd /home/demo/papertok-livefix/app && flutter pub get && flutter analyze && flutter test   # backup branch tests: must be green too
+cd ~/papertok && git log --oneline main..live-fix-backup            # the backup is still one commit ahead of main
 claude mcp list                                                      # sentry connected? (or check Antigravity)
 ```
 
 Prepare **plan B assets** now (they cost 5 minutes and save the demo):
-- A local branch `live-fix-ready` with the finished fix (QuoteScene + fallback + test), never pushed. See plan B of step 6.
+- The backup branch `live-fix-backup` (worktree `/home/demo/papertok-livefix`, made by agent 4) holds the finished fix: QuoteScene + safe fallback + tests. Never push it ahead of time. It does **not** bump `version:` in `app/pubspec.yaml`, so bump it after merging (step 5).
 - A browser tab on the live app, one on Sentry → Issues, one on GitHub → Actions.
 - The `SENTRY_DSN` and `CLOUDFLARE_*` secrets set in GitHub (see `docs/pipeline.md` §1–3).
 
@@ -68,7 +70,7 @@ Run flutter analyze and flutter test in app/, bump the version in app/pubspec.ya
 Watch for: the test fails first (red), then passes (green); `analyze` clean.
 
 **Plan B (MCP not connected):** check with `claude mcp list`, then `/mcp` → authenticate Sentry. If it still fails, copy the issue title and stack trace from Sentry (or the console) into the prompt and replace the first sentence with: `This is the issue: Unsupported operation: Unknown scene type: quote (app/lib/scenes/scene_view.dart).` Everything after it stays the same.
-**Plan B (Wi-Fi down / agent unreachable):** `git checkout live-fix-ready` and show the diff (`git diff main --stat`), run `cd app && flutter test`.
+**Plan B (Wi-Fi down / agent unreachable):** use the backup: `cd ~/papertok && git merge live-fix-backup`, show the diff (`git diff HEAD~1 --stat`), run `cd app && flutter test`. Then continue at step 5 (bump the version).
 
 ### 5. Review and commit
 
@@ -96,7 +98,7 @@ git push origin main
 ```
 
 **Plan B (Wi-Fi down):** nothing to push to. Skip to step 7b and deploy by hand when the network is back.
-**Plan B (agent produced a bad fix):** `git checkout live-fix-ready -- app && git commit -m "app: quote scene + fallback"` and push.
+**Plan B (agent produced a bad fix, or no agent at all):** `git merge live-fix-backup`, bump `version:` in `app/pubspec.yaml`, commit, then `git push origin main`. CI deploys it (step 7), or the coordinator deploys it by hand (step 7b).
 
 ### 7. CI and Cloudflare deploy
 
