@@ -247,3 +247,14 @@ def test_recorded_arxiv_response_parses():
     tracks = [arxiv_track_of(r["primary_category"]) for r in records]
     assert tracks == ["econ", "econ", "cs"]
     assert arxiv.parse_total(body) > 1000
+
+
+def test_stats_skips_the_sample_feed(tmp_path, capsys):
+    path = tmp_path / "s.db"
+    conn = db.connect(path)
+    from backend.ingest import status
+    conn.execute("INSERT INTO papers (id, title, authors, abstract, primary_category, categories, track, arxiv_track, published, fetched_at) VALUES ('2612.00009','t','[]','x','cs.AI','[\"cs.AI\"]','ai','cs','2026-12-01','2026-12-01T00:00:00+00:00')")
+    db.replace_feed(conn, "sample", ["2612.00009"], "2026-12-01T00:00:00+00:00")
+    rows = status.feed_stats(conn, reels_dir=tmp_path / "reels")
+    assert [r["feed"] for r in rows] == ["hot", "trending", "new"]
+    assert all(r["entries"] == 0 for r in rows)
