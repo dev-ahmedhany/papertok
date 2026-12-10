@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'feed/feed_screen.dart';
+import 'observability/sentry_bootstrap.dart';
 import 'theme/theme.dart';
 
-void main() {
-  runApp(const PaperTokApp());
+Future<void> main() async {
+  await runWithSentry(() => const PaperTokApp());
 }
 
 class PaperTokApp extends StatelessWidget {
