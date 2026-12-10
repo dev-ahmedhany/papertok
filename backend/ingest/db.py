@@ -1,0 +1,91 @@
+"""SQLite storage. Schema is exactly SPEC §3."""
+
+import json
+import sqlite3
+from pathlib import Path
+
+from .config import DB_PATH
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS papers (
+  id TEXT PRIMARY KEY,            -- arXiv id without version, e.g. 2612.12474
+  title TEXT NOT NULL,
+  authors TEXT NOT NULL,          -- JSON array of names
+  abstract TEXT NOT NULL,
+  primary_category TEXT NOT NULL, -- e.g. cs.CL
+  categories TEXT NOT NULL,       -- JSON array
+  track TEXT NOT NULL,            -- ai | security | cloud | apps | robotics | science
+  published TEXT NOT NULL,        -- ISO date YYYY-MM-DD
+  hf_upvotes INTEGER,             -- NULL unless from Hugging Face
+  fetched_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS feed_entries (
+  feed TEXT NOT NULL,             -- hot | trending | new
+  paper_id TEXT NOT NULL REFERENCES papers(id),
+  rank INTEGER NOT NULL,          -- 0 = top
+  fetched_at TEXT NOT NULL,
+  PRIMARY KEY (feed, paper_id)
+);
+"""
+
+UPSERT_PAPER = """
+INSERT INTO papers (id, title, authors, abstract, primary_category, categories,
+                    track, published, hf_upvotes, fetched_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(id) DO UPDATE SET
+  title = excluded.title,
+  authors = excluded.authors,
+  abstract = excluded.abstract,
+  primary_category = excluded.primary_category,
+  categories = excluded.categories,
+  track = excluded.track,
+  published = excluded.published,
+  hf_upvotes = COALESCE(excluded.hf_upvotes, papers.hf_upvotes),
+  fetched_at = excluded.fetched_at
+"""
+
+
+def connect(path: Path = DB_PATH) -> sqlite3.Connection:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, isolation_level=None)  # transactions are explicit below
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.executescript(SCHEMA)
+    return conn
+
+
+def _transaction(conn: sqlite3.Connection, work) -> None:
+    conn.execute("BEGIN")
+    try:
+        work()
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+
+
+def upsert_papers(conn, records: list[dict], upvotes: dict[str, int | None], fetched_at: str) -> None:
+    def work():
+        for r in records:
+            conn.execute(UPSERT_PAPER, (
+                r["id"], r["title"], json.dumps(r["authors"]), r["abstract"],
+                r["primary_category"], json.dumps(r["categories"]), r["track"],
+                r["published"], upvotes.get(r["id"]), fetched_at,
+            ))
+    _transaction(conn, work)
+
+
+def replace_feed(conn, feed: str, paper_ids: list[str], fetched_at: str) -> None:
+    """Swap a feed's rows in one transaction: readers never see a half-written feed."""
+    def work():
+        conn.execute("DELETE FROM feed_entries WHERE feed = ?", (feed,))
+        for rank, paper_id in enumerate(paper_ids):
+            conn.execute(
+                "INSERT INTO feed_entries (feed, paper_id, rank, fetched_at) VALUES (?, ?, ?, ?)",
+                (feed, paper_id, rank, fetched_at),
+            )
+    _transaction(conn, work)
+
+
+def known_paper_ids(conn) -> set[str]:
+    return {row["id"] for row in conn.execute("SELECT id FROM papers")}

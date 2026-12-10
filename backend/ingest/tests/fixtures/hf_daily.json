@@ -1,0 +1,343 @@
+[
+ {
+  "paper": {
+   "id": "2612.12957",
+   "authors": [
+    {
+     "_id": "6b191fb783e7ebb62e55395a",
+     "user": {
+      "_id": "669e421eaa8e2bb22ebe3ab9",
+      "avatarUrl": "/avatars/88066c63664db2b2fdefcee44e4a799e.svg",
+      "isPro": false,
+      "fullname": "Jeffrey Wong",
+      "user": "JeffreyWong",
+      "type": "user",
+      "name": "JeffreyWong"
+     },
+     "name": "Jeffrey T. H. Wong",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-09T16:45:05.477Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b191fb783e7ebb62e55395b",
+     "name": "Cheng Zhang",
+     "hidden": false
+    },
+    {
+     "_id": "6b191fb783e7ebb62e55395c",
+     "name": "Wayne Luk",
+     "hidden": false
+    },
+    {
+     "_id": "6b191fb783e7ebb62e55395d",
+     "name": "Yiren Zhao",
+     "hidden": false
+    }
+   ],
+   "mediaUrls": [
+    "https://cdn-uploads.huggingface.co/production/uploads/669e421eaa8e2bb22ebe3ab9/KaTfWebDT0asGTvs7_A4S.qt"
+   ],
+   "publishedAt": "2026-12-08T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-09T00:00:00.000Z",
+   "title": "Quantization Scientist: Agent-Driven Discovery of Optimized Quantization Recipes for LLM Serving",
+   "submittedOnDailyBy": {
+    "_id": "669e421eaa8e2bb22ebe3ab9",
+    "avatarUrl": "/avatars/88066c63664db2b2fdefcee44e4a799e.svg",
+    "isPro": false,
+    "fullname": "Jeffrey Wong",
+    "user": "JeffreyWong",
+    "type": "user",
+    "name": "JeffreyWong"
+   },
+   "summary": "Quantization reduces the memory, bandwidth, and compute requirements of LLM inference, but its end-to-end benefits are highly deployment-dependent. Typically, human experts propose a single quantization method and attempt to demonstrate its superiority across all model-hardware combinations, overlooking opportunities for deployment-specific optimization. To this end, we introduce QScientist, the first fully automated agentic framework that discovers novel quantization schemes specialized to the deployment at hand and co-designs quantization with its underlying GPU kernels to fully leverage native hardware primitives. Without human intervention, QScientist surpasses the Pareto frontier of SoTA quantization methods on different downstream benchmarks, and consistently discovers genuinely novel quantization strategies across diverse GPU-model pairs. For instance, in a 4-hour exploration, QScientist discovers quantization schemes that, at matching downstream accuracy, outperform SoTA MACaQ by 1.26times on the RTX PRO 6000 and NVIDIA's NVFP4 by 1.23times on the H200 served with vLLM. QScientist enables practitioners to automatically obtain deployment-specific quantization schemes, without having to rely on generic solutions or costly manual co-design. More broadly, our results highlight the potential of autonomous agents to optimize critical infrastructure components, such as LLM serving quantization, showcasing the full RSI (Recursive Self-Intelligence) potential of these agents.",
+   "upvotes": 3,
+   "discussionId": "6b191fb783e7ebb62e55395e",
+   "projectPage": "https://jeffreywong20.github.io/qscientist/",
+   "ai_summary": "QScientist automatically discovers deployment-specific quantization schemes and co-designs GPU kernels, outperforming state-of-the-art methods across diverse GPU-model pairs.",
+   "ai_keywords": [
+    "quantization",
+    "LLM inference",
+    "agentic framework",
+    "quantization schemes",
+    "GPU kernels",
+    "hardware primitives",
+    "Pareto frontier",
+    "SoTA quantization methods",
+    "downstream benchmarks",
+    "GPU-model pairs",
+    "MACaQ",
+    "NVFP4",
+    "vLLM",
+    "deployment-specific quantization",
+    "co-design",
+    "Recursive Self-Intelligence"
+   ],
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "organization": {
+    "_id": "650987fc2feb9570c5137ac2",
+    "name": "ImperialCollegeLondon",
+    "fullname": "Imperial College London",
+    "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/630ca0817dacb93b33506ce7/u6ceSXXV6ldtt0qZOOMJw.jpeg"
+   }
+  },
+  "publishedAt": "2026-12-07T19:00:00.000Z",
+  "title": "Quantization Scientist: Agent-Driven Discovery of Optimized Quantization Recipes for LLM Serving",
+  "summary": "Quantization reduces the memory, bandwidth, and compute requirements of LLM inference, but its end-to-end benefits are highly deployment-dependent. Typically, human experts propose a single quantization method and attempt to demonstrate its superiority across all model-hardware combinations, overlooking opportunities for deployment-specific optimization. To this end, we introduce QScientist, the first fully automated agentic framework that discovers novel quantization schemes specialized to the deployment at hand and co-designs quantization with its underlying GPU kernels to fully leverage native hardware primitives. Without human intervention, QScientist surpasses the Pareto frontier of SoTA quantization methods on different downstream benchmarks, and consistently discovers genuinely novel quantization strategies across diverse GPU-model pairs. For instance, in a 4-hour exploration, QScientist discovers quantization schemes that, at matching downstream accuracy, outperform SoTA MACaQ by 1.26times on the RTX PRO 6000 and NVIDIA's NVFP4 by 1.23times on the H200 served with vLLM. QScientist enables practitioners to automatically obtain deployment-specific quantization schemes, without having to rely on generic solutions or costly manual co-design. More broadly, our results highlight the potential of autonomous agents to optimize critical infrastructure components, such as LLM serving quantization, showcasing the full RSI (Recursive Self-Intelligence) potential of these agents.",
+  "mediaUrls": [
+   "https://cdn-uploads.huggingface.co/production/uploads/669e421eaa8e2bb22ebe3ab9/KaTfWebDT0asGTvs7_A4S.qt"
+  ],
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.12957.png",
+  "numComments": 2,
+  "submittedBy": {
+   "_id": "669e421eaa8e2bb22ebe3ab9",
+   "avatarUrl": "/avatars/88066c63664db2b2fdefcee44e4a799e.svg",
+   "fullname": "Jeffrey Wong",
+   "name": "JeffreyWong",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "650987fc2feb9570c5137ac2",
+   "name": "ImperialCollegeLondon",
+   "fullname": "Imperial College London",
+   "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/630ca0817dacb93b33506ce7/u6ceSXXV6ldtt0qZOOMJw.jpeg"
+  },
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2612.12068",
+   "authors": [
+    {
+     "_id": "6b195eede726f3d89af5e38d",
+     "user": {
+      "_id": "67e2bc1c57c4e22d126905d5",
+      "avatarUrl": "/avatars/abea90cfe9ae9c0c05525796cc7b6a81.svg",
+      "isPro": false,
+      "fullname": "Luca Di Giammarino",
+      "user": "digiamm",
+      "type": "user",
+      "name": "digiamm"
+     },
+     "name": "Luca Di Giammarino",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-09T16:45:05.539Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b195eede726f3d89af5e38e",
+     "name": "Emanuele Giacomini",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-12-07T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-09T00:00:00.000Z",
+   "title": "One-VIO: Intrinsics and Extrinsics Calibration-Free Learned Visual-Inertial Odometry for Any Lens",
+   "submittedOnDailyBy": {
+    "_id": "67e2bc1c57c4e22d126905d5",
+    "avatarUrl": "/avatars/abea90cfe9ae9c0c05525796cc7b6a81.svg",
+    "isPro": false,
+    "fullname": "Luca Di Giammarino",
+    "user": "digiamm",
+    "type": "user",
+    "name": "digiamm"
+   },
+   "summary": "Visual-inertial odometry requires the camera intrinsics and the extrinsics to an inertial measurement unit (IMU), which are often unknown or outdated. Learned odometry usually assumes a calibrated pinhole camera, and classical systems need initial values for both. We present One-VIO, a learned visual-inertial odometry that starts without intrinsics or extrinsics and estimates them online, for any lens. It tracks the unrectified images through one camera model valid beyond 180 degrees. A lens prior learned from over ten thousand real lens calibrations reduces the ambiguity between focal length and distortion. Since the camera and the IMU rotate by the same angle, the gyroscope constrains the focal length before the camera-IMU rotation is known. An inertial back-end then estimates the rotation, lever arm, and time offset from identity. With the official calibration, One-VIO is as accurate as the best visual-inertial systems on most of the seven datasets and fails on fewer sequences than any of them. Without calibration, it tracks more than twice as many held-out sequences as the best of them and ranks among the most accurate even against systems given the official calibration. Code, lens prior, training renders, and benchmark will be released at https://rvp-group.github.io/one-vio/.",
+   "upvotes": 0,
+   "discussionId": "6b195eeee726f3d89af5e38f",
+   "projectPage": "https://rvp-group.github.io/one-vio/",
+   "githubRepo": "https://github.com/rvp-group/one-vio",
+   "githubRepoAddedBy": "user",
+   "githubStars": 4
+  },
+  "publishedAt": "2026-12-06T19:00:00.000Z",
+  "title": "One-VIO: Intrinsics and Extrinsics Calibration-Free Learned Visual-Inertial Odometry for Any Lens",
+  "summary": "Visual-inertial odometry requires the camera intrinsics and the extrinsics to an inertial measurement unit (IMU), which are often unknown or outdated. Learned odometry usually assumes a calibrated pinhole camera, and classical systems need initial values for both. We present One-VIO, a learned visual-inertial odometry that starts without intrinsics or extrinsics and estimates them online, for any lens. It tracks the unrectified images through one camera model valid beyond 180 degrees. A lens prior learned from over ten thousand real lens calibrations reduces the ambiguity between focal length and distortion. Since the camera and the IMU rotate by the same angle, the gyroscope constrains the focal length before the camera-IMU rotation is known. An inertial back-end then estimates the rotation, lever arm, and time offset from identity. With the official calibration, One-VIO is as accurate as the best visual-inertial systems on most of the seven datasets and fails on fewer sequences than any of them. Without calibration, it tracks more than twice as many held-out sequences as the best of them and ranks among the most accurate even against systems given the official calibration. Code, lens prior, training renders, and benchmark will be released at https://rvp-group.github.io/one-vio/.",
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.12068.png",
+  "numComments": 2,
+  "submittedBy": {
+   "_id": "67e2bc1c57c4e22d126905d5",
+   "avatarUrl": "/avatars/abea90cfe9ae9c0c05525796cc7b6a81.svg",
+   "fullname": "Luca Di Giammarino",
+   "name": "digiamm",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "isUserFollowing": false
+  },
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2612.07966",
+   "authors": [
+    {
+     "_id": "6b163c4a6b47ddc4e3d42c98",
+     "user": {
+      "_id": "641d211e353524fe41f16387",
+      "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/641d211e353524fe41f16387/r4erwZIexBhjE6LHLtqvR.jpeg",
+      "isPro": false,
+      "fullname": "Haodong Li",
+      "user": "haodongli",
+      "type": "user",
+      "name": "haodongli"
+     },
+     "name": "Haodong Li",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-10T00:45:04.248Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42c99",
+     "name": "Shaoteng Liu",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42c9a",
+     "name": "Wei Huang",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42c9b",
+     "name": "Tianyu Wang",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42c9c",
+     "name": "Chongjian Ge",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42c9d",
+     "name": "Shuai Yang",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42c9e",
+     "name": "Chenzhi Liu",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42c9f",
+     "name": "Zanyi Wang",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42ca0",
+     "name": "Xi Chen",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42ca1",
+     "name": "Xiaojuan Qi",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42ca2",
+     "name": "Yukang Chen",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42ca3",
+     "name": "Zhe Lin",
+     "hidden": false
+    },
+    {
+     "_id": "6b163c4a6b47ddc4e3d42ca4",
+     "name": "Manmohan Chandraker",
+     "hidden": false
+    }
+   ],
+   "mediaUrls": [
+    "https://cdn-uploads.huggingface.co/production/uploads/641d211e353524fe41f16387/Sd7eQJ1DQGV_gRhnIzgWP.mp4"
+   ],
+   "publishedAt": "2026-12-04T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-09T00:00:00.000Z",
+   "title": "A Simple World Action Model",
+   "submittedOnDailyBy": {
+    "_id": "641d211e353524fe41f16387",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/641d211e353524fe41f16387/r4erwZIexBhjE6LHLtqvR.jpeg",
+    "isPro": false,
+    "fullname": "Haodong Li",
+    "user": "haodongli",
+    "type": "user",
+    "name": "haodongli"
+   },
+   "summary": "World action models (WAMs) use visual world modeling to guide action prediction from current observations. In the setting of next-action-chunk prediction on tasks seen during training, existing WAMs often use downstream visual fine-tuning, future imagination, and iterative action denoising to turn pretrained vision models into robot policies. But are these mechanisms necessary? We show that good pretrained visual features suffice. We introduce FAR (feature-to-action regression), a simple and fast WAM recipe that regresses actions directly from frozen visual features using only an L_1 loss. It generates action chunks in one forward pass without future imagination and keeps the vision backbones fixed during training. We implement FAR with seven pretrained visual encoders and evaluate it on LIBERO, RoboTwin 2.0, and real-world conveyor grasping tasks. Our best configurations achieve 98.50% success on LIBERO and 93.00% on RoboTwin 2.0, comparable to leading WAMs. On real-world conveyor grasping tasks, FAR achieves 60% success at 6.0 cm/s, compared with 0% for FastWAM and \u03c0_{0.5}. Thanks to FAR's algorithmic simplicity and hardware acceleration, our fastest configurations achieve median H100 latencies of 5.70 ms on LIBERO and 5.72 ms on RoboTwin 2.0 (I/O excluded). To our knowledge, in this setting, FAR is one of the simplest and fastest (when hardware accelerated) WAM recipes to date, with highly competitive performance. Project page: https://haodong2000.github.io/FAR/",
+   "upvotes": 12,
+   "discussionId": "6b163c4b6b47ddc4e3d42ca5",
+   "projectPage": "https://haodong2000.github.io/FAR/",
+   "githubRepo": "https://github.com/adobe-research/ASimpleWAM",
+   "githubRepoAddedBy": "user",
+   "ai_summary": "A simple feature-to-action regression method regresses action chunks directly from frozen pretrained visual features with an L1 loss, achieving competitive robot manipulation success and low latency without future imagination or iterative denoising.",
+   "ai_keywords": [
+    "World action models (WAMs)",
+    "visual world modeling",
+    "action prediction",
+    "next-action-chunk prediction",
+    "downstream visual fine-tuning",
+    "future imagination",
+    "iterative action denoising",
+    "pretrained vision models",
+    "robot policies",
+    "pretrained visual features",
+    "feature-to-action regression (FAR)",
+    "frozen visual features",
+    "L1 loss",
+    "action chunks",
+    "forward pass",
+    "vision backbones",
+    "pretrained visual encoders",
+    "LIBERO",
+    "RoboTwin 2.0",
+    "conveyor grasping",
+    "FastWAM",
+    "\u03c0_{0.5}",
+    "H100 latencies"
+   ],
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "githubStars": 31,
+   "organization": {
+    "_id": "61e5d14f77496de0a6d95c6b",
+    "name": "adobe",
+    "fullname": "Adobe",
+    "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1645217431826-61e35e517ac6b6d06cfa8081.png"
+   }
+  },
+  "publishedAt": "2026-12-03T19:00:00.000Z",
+  "title": "A Simple World Action Model",
+  "summary": "World action models (WAMs) use visual world modeling to guide action prediction from current observations. In the setting of next-action-chunk prediction on tasks seen during training, existing WAMs often use downstream visual fine-tuning, future imagination, and iterative action denoising to turn pretrained vision models into robot policies. But are these mechanisms necessary? We show that good pretrained visual features suffice. We introduce FAR (feature-to-action regression), a simple and fast WAM recipe that regresses actions directly from frozen visual features using only an L_1 loss. It generates action chunks in one forward pass without future imagination and keeps the vision backbones fixed during training. We implement FAR with seven pretrained visual encoders and evaluate it on LIBERO, RoboTwin 2.0, and real-world conveyor grasping tasks. Our best configurations achieve 98.50% success on LIBERO and 93.00% on RoboTwin 2.0, comparable to leading WAMs. On real-world conveyor grasping tasks, FAR achieves 60% success at 6.0 cm/s, compared with 0% for FastWAM and \u03c0_{0.5}. Thanks to FAR's algorithmic simplicity and hardware acceleration, our fastest configurations achieve median H100 latencies of 5.70 ms on LIBERO and 5.72 ms on RoboTwin 2.0 (I/O excluded). To our knowledge, in this setting, FAR is one of the simplest and fastest (when hardware accelerated) WAM recipes to date, with highly competitive performance. Project page: https://haodong2000.github.io/FAR/",
+  "mediaUrls": [
+   "https://cdn-uploads.huggingface.co/production/uploads/641d211e353524fe41f16387/Sd7eQJ1DQGV_gRhnIzgWP.mp4"
+  ],
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.07966.png",
+  "numComments": 2,
+  "submittedBy": {
+   "_id": "641d211e353524fe41f16387",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/641d211e353524fe41f16387/r4erwZIexBhjE6LHLtqvR.jpeg",
+   "fullname": "Haodong Li",
+   "name": "haodongli",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 41,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "61e5d14f77496de0a6d95c6b",
+   "name": "adobe",
+   "fullname": "Adobe",
+   "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1645217431826-61e35e517ac6b6d06cfa8081.png"
+  },
+  "isAuthorParticipating": true
+ }
+]
