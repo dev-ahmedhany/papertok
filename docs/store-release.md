@@ -21,7 +21,7 @@ To add:
 | `ASC_KEY_ID` | iOS | App Store Connect API key id |
 | `ASC_ISSUER_ID` | iOS | App Store Connect issuer id |
 | `ASC_KEY_P8` | iOS | contents of the `AuthKey_<id>.p8` file (the whole text, including the BEGIN/END lines) |
-| `APPLE_TEAM_ID` | iOS | 10-character Apple Developer team id. **Not in the original list**, but automatic signing needs a team and the Xcode project has none. |
+| `APPLE_TEAM_ID` | iOS | **Optional.** 10-character Apple team id. If unset, the job looks it up through the App Store Connect API (`tool/asc_team_id.py`), which needs the App ID `com.zadcode.paperreels` registered. |
 
 Create the keystore once and keep a copy in a password manager (losing the upload key means a reset request to Google):
 
@@ -37,7 +37,7 @@ keytool -genkeypair -v -keystore upload-keystore.jks -alias upload -keyalg RSA -
 git tag paperreels-1.0.1 && git push origin paperreels-1.0.1
 ```
 
-The tag builds Android (internal track) and, if all of `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID` exist, iOS; otherwise iOS is skipped with a notice. The signed `.aab`, `mapping.txt` and Dart symbols are **always** kept as a workflow artifact (7 days). Upload to Play happens **only if the repo variable `PLAY_UPLOAD` is `true`**: leave it unset until the first bundle has gone up by hand (section 3), then set it. Symbols go to Sentry in every run.
+The tag builds Android (internal track) and, if all of `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` exist, iOS; otherwise iOS is skipped with a notice. The signed `.aab`, `mapping.txt` and Dart symbols are **always** kept as a workflow artifact (7 days). Upload to Play happens **only if the repo variable `PLAY_UPLOAD` is `true`**: leave it unset until the first bundle has gone up by hand (section 3), then set it. Symbols go to Sentry in every run.
 Artifacts of a public repo can be downloaded by any signed-in GitHub user, and they include the mapping and symbols that undo obfuscation; delete the run's artifacts if that matters (`retention-days` is 7).
 
 **Option B, manual run** (GitHub only shows *Run workflow* for the default branch):

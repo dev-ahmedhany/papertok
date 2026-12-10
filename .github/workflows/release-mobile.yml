@@ -46,13 +46,11 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           missing=""
           [ -n "$ASC_KEY_ID" ] || missing="$missing ASC_KEY_ID"
           [ -n "$ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
           [ -n "$ASC_KEY_P8" ] || missing="$missing ASC_KEY_P8"
-          [ -n "$APPLE_TEAM_ID" ] || missing="$missing APPLE_TEAM_ID"
           if [ -z "$missing" ]; then
             echo "has_asc=true" >> "$GITHUB_OUTPUT"
           else
@@ -154,11 +152,26 @@ jobs:
           printf '%s\n' "$ASC_KEY_P8" > "$key"
           echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
 
+      - name: Resolve the Apple team id (secret APPLE_TEAM_ID, else looked up with the API key)
+        env:
+          APPLE_TEAM_ID_SECRET: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          if [ -n "$APPLE_TEAM_ID_SECRET" ]; then
+            team="$APPLE_TEAM_ID_SECRET"
+          else
+            python3 -m venv "$RUNNER_TEMP/asc-venv"
+            "$RUNNER_TEMP/asc-venv/bin/pip" install --quiet pyjwt cryptography
+            team=$("$RUNNER_TEMP/asc-venv/bin/python" tool/asc_team_id.py com.zadcode.paperreels)
+          fi
+          echo "Apple team id: $team"
+          echo "APPLE_TEAM_ID=$team" >> "$GITHUB_ENV"
+
       - name: Build, sign and export the obfuscated ipa
         env:
           API_BASE: ${{ secrets.API_BASE }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: tool/build_release.sh ios
