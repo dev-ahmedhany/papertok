@@ -1,0 +1,143 @@
+"""API tests: temp db + reels built from fixtures/sample-feed.json. No network."""
+import json
+import sqlite3
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.api import chaos
+from backend.api.app import create_app
+
+FIXTURE = Path(__file__).resolve().parents[3] / "fixtures" / "sample-feed.json"
+ABSTRACT = ("We train small models that practise on their own mistakes. "
+            "This reaches 98.5% accuracy on grade-school math, beating models 100 times larger.")
+
+SCHEMA = """
+CREATE TABLE papers (id TEXT PRIMARY KEY, title TEXT, authors TEXT, abstract TEXT,
+  primary_category TEXT, categories TEXT, track TEXT, published TEXT, hf_upvotes INTEGER, fetched_at TEXT);
+CREATE TABLE feed_entries (feed TEXT, paper_id TEXT, rank INTEGER, fetched_at TEXT, PRIMARY KEY (feed, paper_id));
+"""
+
+
+@pytest.fixture
+def data_dir(tmp_path):
+    base = json.loads(FIXTURE.read_text())["items"][0]
+    base.pop("feed_rank", None)
+    base.pop("upvotes", None)
+    (tmp_path / "reels").mkdir()
+    con = sqlite3.connect(tmp_path / "papertok.db")
+    con.executescript(SCHEMA)
+    # a1 (ai), a2 (security), a3 (ai, NO reel file), a4 (ai, broken reel)
+    for pid, track in [("1111.00001", "ai"), ("1111.00002", "security"),
+                       ("1111.00003", "ai"), ("1111.00004", "ai")]:
+        con.execute("INSERT INTO papers VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    (pid, "T " + pid, json.dumps(["Ada Lovelace"]), ABSTRACT, "cs.AI",
+                     "[]", track, "2026-12-08", 57 if pid.endswith("1") else None, "now"))
+    for feed in ("hot", "trending"):
+        for rank, pid in enumerate(["1111.00001", "1111.00002", "1111.00003", "1111.00004"]):
+            con.execute("INSERT INTO feed_entries VALUES (?,?,?,?)", (feed, pid, rank, "now"))
+    con.commit()
+    con.close()
+    for pid, track in [("1111.00001", "ai"), ("1111.00002", "security")]:
+        links = {"arxiv": f"https://arxiv.org/abs/{pid}", "pdf": f"https://arxiv.org/pdf/{pid}",
+                 "alphaxiv": f"https://www.alphaxiv.org/abs/{pid}"}
+        reel = {**base, "paper_id": pid, "track": track, "links": links}
+        (tmp_path / "reels" / f"{pid}.json").write_text(json.dumps(reel))
+    (tmp_path / "reels" / "1111.00004.json").write_text(json.dumps({"schema": 1, "scenes": []}))
+    return tmp_path
+
+
+@pytest.fixture
+def client(data_dir):
+    return TestClient(create_app(data_dir))
+
+
+def types(reel):
+    return [s["type"] for s in reel["scenes"]]
+
+
+def test_static_routes(client):
+    r = client.get("/v1/feeds")
+    assert [f["id"] for f in r.json()] == ["hot", "trending", "new"]
+    assert [t["id"] for t in client.get("/v1/tracks").json()] == \
+        ["ai", "security", "cloud", "apps", "robotics", "science"]
+    assert r.headers["access-control-allow-origin"] == "*"
+    assert r.headers["cache-control"] == "public, max-age=60"
+
+
+def test_healthz(client):
+    assert client.get("/v1/healthz").json() == {"ok": True, "papers": 4, "reels": 2, "chaos": False}
+
+
+def test_feed_only_valid_reels_in_rank_order(client):
+    body = client.get("/v1/feed/hot").json()
+    assert [i["paper_id"] for i in body["items"]] == ["1111.00001", "1111.00002"]
+    assert [i["feed_rank"] for i in body["items"]] == [0, 1]
+    assert body["next_cursor"] is None
+    assert "upvotes" not in body["items"][0]
+
+
+def test_trending_has_upvotes(client):
+    items = client.get("/v1/feed/trending").json()["items"]
+    assert items[0]["upvotes"] == 57
+
+
+def test_track_filter_and_paging(client):
+    assert [i["paper_id"] for i in client.get("/v1/feed/hot?track=security").json()["items"]] == ["1111.00002"]
+    page = client.get("/v1/feed/hot?limit=1").json()
+    assert len(page["items"]) == 1 and page["next_cursor"] == 1
+    last = client.get("/v1/feed/hot?limit=1&cursor=1").json()
+    assert last["items"][0]["paper_id"] == "1111.00002" and last["next_cursor"] is None
+
+
+def test_bad_params(client):
+    assert client.get("/v1/feed/hot?cursor=abc").status_code == 400
+    assert len(client.get("/v1/feed/hot?limit=999").json()["items"]) == 2  # clamped to 20
+    assert client.get("/v1/feed/nope").status_code == 404
+
+
+def test_reel_and_404(client):
+    assert client.get("/v1/reel/1111.00001").json()["paper_id"] == "1111.00001"
+    for path in ("/v1/reel/1111.00003", "/v1/reel/1111.00004", "/v1/reel/..%2Fx", "/v1/nothing"):
+        r = client.get(path)
+        assert r.status_code == 404 and r.json() == {"error": "not_found"}
+
+
+def test_chaos_on_off(client, data_dir):
+    base = types(client.get("/v1/reel/1111.00001").json())
+    assert "quote" not in base
+
+    chaos.set_chaos(True, data_dir / "chaos.json")
+    assert client.get("/v1/healthz").json()["chaos"] is True
+    reel = client.get("/v1/reel/1111.00001").json()
+    t = types(reel)
+    assert t.count("quote") == 1 and t[t.index("quote") + 1] == "why"
+    quote = reel["scenes"][t.index("quote")]
+    assert quote["by"] == "Sample Author" and quote["ms"] == 4000
+    assert len(quote["text"]) <= 120 and quote["text"] in ABSTRACT
+    assert "quote" in types(client.get("/v1/feed/hot").json()["items"][0])
+
+    chaos.set_chaos(False, data_dir / "chaos.json")
+    assert types(client.get("/v1/reel/1111.00001").json()) == base
+
+
+def test_pick_sentence_long_abstract_is_cut():
+    s = chaos.pick_sentence("word " * 60 + "end.")
+    assert len(s) <= 120 and s.endswith("…")
+
+
+def test_rate_limit(data_dir):
+    c = TestClient(create_app(data_dir, rate_limit=5))
+    codes = [c.get("/v1/healthz").status_code for _ in range(7)]
+    assert codes == [200] * 5 + [429] * 2
+    r = c.get("/v1/healthz")
+    assert r.json() == {"error": "rate_limited"} and r.headers["access-control-allow-origin"] == "*"
+
+
+def test_rate_limiter_is_per_ip_and_expires():
+    from backend.api.app import RateLimiter
+    rl = RateLimiter(limit=1, window=60)
+    assert rl.allow("a", now=0) and not rl.allow("a", now=1)
+    assert rl.allow("b", now=1)          # another IP has its own budget
+    assert rl.allow("a", now=61)         # window slid past the first hit

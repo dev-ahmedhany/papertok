@@ -1,0 +1,245 @@
+"""PaperTok API — FastAPI app implementing SPEC §5.
+
+Reads the SQLite db read-only and the reel JSON files; writes nothing.
+"""
+import json
+import os
+import re
+import sqlite3
+import time
+from collections import defaultdict, deque
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from . import chaos
+
+DATA_DIR = Path(os.environ.get("PAPERTOK_DATA", Path(__file__).resolve().parents[1] / "data"))
+RATE_LIMIT = 120          # requests per IP per window
+RATE_WINDOW = 60.0        # seconds
+ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]*$")
+
+FEEDS = [
+    {"id": "hot", "title": "Hot on alphaXiv", "subtitle": "Most discussed this month"},
+    {"id": "trending", "title": "Trending today", "subtitle": "Hugging Face upvotes"},
+    {"id": "new", "title": "New", "subtitle": "Submitted this week"},
+]
+TRACKS = [
+    {"id": "ai", "title": "AI"},
+    {"id": "security", "title": "Security"},
+    {"id": "cloud", "title": "Cloud"},
+    {"id": "apps", "title": "Apps & Software"},
+    {"id": "robotics", "title": "Robotics"},
+    {"id": "science", "title": "Science"},
+]
+
+
+def _minimal_errors(reel: dict) -> list:
+    """Fallback check used only while agent 2's validator is not importable."""
+    scenes = reel.get("scenes")
+    if reel.get("schema") != 1 or not isinstance(scenes, list) or not 5 <= len(scenes) <= 7:
+        return ["bad schema or scene count"]
+    if scenes[0].get("type") != "hook" or scenes[-1].get("type") != "outro":
+        return ["first must be hook, last must be outro"]
+    return []
+
+
+def _load_validator():
+    """Use backend.reels.validate when it exists. Returns f(reel) -> list of errors."""
+    try:
+        from backend.reels import validate as v
+    except Exception:
+        return _minimal_errors
+    for name in ("validate_reel", "validate", "check_reel", "errors_for"):
+        fn = getattr(v, name, None)
+        if callable(fn):
+            def run(reel, fn=fn):
+                try:
+                    res = fn(reel)
+                except Exception as e:  # validator rejects by raising
+                    return [str(e)]
+                if isinstance(res, tuple):  # (ok, errors)
+                    res = res[1] if res[0] is False else []
+                if res is True or res is None:
+                    return []
+                if res is False:
+                    return ["invalid"]
+                return list(res)  # list of error strings
+            return run
+    return _minimal_errors
+
+
+class Store:
+    """Read-only access to the db and the reel files, with a tiny per-file cache."""
+
+    def __init__(self, data_dir: Path):
+        self.db_path = data_dir / "papertok.db"
+        self.reels_dir = data_dir / "reels"
+        self.chaos_path = data_dir / "chaos.json"
+        self.validate = _load_validator()
+        self._cache = {}  # path -> (mtime_ns, reel or None)
+
+    def db(self):
+        con = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True, timeout=5)
+        con.row_factory = sqlite3.Row
+        return con
+
+    def query(self, sql, args=()):
+        try:
+            con = self.db()
+        except sqlite3.Error:
+            return []
+        try:
+            return con.execute(sql, args).fetchall()
+        except sqlite3.Error:
+            return []
+        finally:
+            con.close()
+
+    def reel(self, paper_id: str):
+        """The stored reel if the file exists and is valid, else None."""
+        path = self.reels_dir / f"{paper_id}.json"
+        try:
+            mtime = path.stat().st_mtime_ns
+        except OSError:
+            return None
+        hit = self._cache.get(path)
+        if hit and hit[0] == mtime:
+            return hit[1]
+        try:
+            reel = json.loads(path.read_text())
+            if not isinstance(reel, dict) or self.validate(reel):
+                reel = None
+        except (OSError, ValueError):
+            reel = None
+        self._cache[path] = (mtime, reel)
+        return reel
+
+    def serve(self, reel: dict, abstract: str) -> dict:
+        """What clients get: the stored reel, plus the chaos scene when the switch is on."""
+        if chaos.is_on(self.chaos_path):
+            return chaos.add_quote_scene(reel, abstract)
+        return reel
+
+    def abstract(self, paper_id: str) -> str:
+        rows = self.query("SELECT abstract FROM papers WHERE id = ?", (paper_id,))
+        return rows[0]["abstract"] if rows else ""
+
+
+class RateLimiter:
+    """Sliding window per IP, in memory (each uvicorn worker counts on its own)."""
+
+    def __init__(self, limit=RATE_LIMIT, window=RATE_WINDOW):
+        self.limit, self.window = limit, window
+        self.hits = defaultdict(deque)
+
+    def allow(self, ip: str, now: float = None) -> bool:
+        now = time.monotonic() if now is None else now
+        q = self.hits[ip]
+        while q and q[0] <= now - self.window:
+            q.popleft()
+        if len(q) >= self.limit:
+            return False
+        q.append(now)
+        if len(self.hits) > 10000:  # forget idle IPs
+            for k in [k for k, v in self.hits.items() if not v or v[-1] <= now - self.window]:
+                del self.hits[k]
+        return True
+
+
+def client_ip(request: Request) -> str:
+    peer = request.client.host if request.client else "?"
+    # Behind Caddy on the same machine the real IP is in X-Forwarded-For.
+    if peer in ("127.0.0.1", "::1"):
+        fwd = request.headers.get("x-forwarded-for")
+        if fwd:
+            return fwd.split(",")[0].strip()
+    return peer
+
+
+def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT) -> FastAPI:
+    app = FastAPI(title="PaperTok API", docs_url=None, redoc_url=None, openapi_url=None)
+    store = Store(Path(data_dir))
+    limiter = RateLimiter(limit=rate_limit)
+
+    @app.middleware("http")
+    async def common(request: Request, call_next):
+        if not limiter.allow(client_ip(request)):
+            resp = JSONResponse({"error": "rate_limited"}, status_code=429)
+            resp.headers["Retry-After"] = "60"
+        else:
+            resp = await call_next(request)
+        resp.headers["Access-Control-Allow-Origin"] = "*"
+        resp.headers["Cache-Control"] = "public, max-age=60" if resp.status_code == 200 else "no-store"
+        return resp
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request, exc):
+        return JSONResponse({"error": "not_found" if exc.status_code == 404 else "error"},
+                            status_code=exc.status_code)
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_request(request, exc):
+        return JSONResponse({"error": "bad_request"}, status_code=400)
+
+    def not_found():
+        return JSONResponse({"error": "not_found"}, status_code=404)
+
+    @app.get("/v1/healthz")
+    def healthz():
+        papers = store.query("SELECT COUNT(*) AS n FROM papers")
+        reels = 0
+        if store.reels_dir.is_dir():
+            reels = sum(1 for p in store.reels_dir.glob("*.json") if store.reel(p.stem))
+        return {"ok": True, "papers": papers[0]["n"] if papers else 0, "reels": reels,
+                "chaos": chaos.is_on(store.chaos_path)}
+
+    @app.get("/v1/feeds")
+    def feeds():
+        return FEEDS
+
+    @app.get("/v1/tracks")
+    def tracks():
+        return TRACKS
+
+    @app.get("/v1/feed/{feed}")
+    def feed(feed: str, track: str = None, cursor: int = 0, limit: int = 10):
+        if feed not in {f["id"] for f in FEEDS}:
+            return not_found()
+        limit = max(1, min(limit, 20))
+        cursor = max(0, cursor)
+        sql = ("SELECT f.paper_id, f.rank, p.hf_upvotes, p.abstract FROM feed_entries f "
+               "JOIN papers p ON p.id = f.paper_id WHERE f.feed = ?")
+        args = [feed]
+        if track:
+            sql += " AND p.track = ?"
+            args.append(track)
+        items = []
+        for row in store.query(sql + " ORDER BY f.rank", args):
+            reel = store.reel(row["paper_id"])
+            if reel is None:
+                continue
+            item = {**store.serve(reel, row["abstract"]), "feed_rank": row["rank"]}
+            if feed == "trending":
+                item["upvotes"] = row["hf_upvotes"]
+            items.append(item)
+        page = items[cursor:cursor + limit]
+        more = cursor + limit < len(items)
+        return {"items": page, "next_cursor": cursor + limit if more else None}
+
+    @app.get("/v1/reel/{paper_id}")
+    def reel(paper_id: str):
+        if not ID_RE.match(paper_id):
+            return not_found()
+        found = store.reel(paper_id)
+        if found is None:
+            return not_found()
+        return store.serve(found, store.abstract(paper_id))
+
+    return app
+
+
+app = create_app()
