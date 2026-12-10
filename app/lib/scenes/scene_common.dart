@@ -1,0 +1,60 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
+import '../api/models.dart';
+
+/// Every scene widget takes the same inputs.
+abstract class SceneBase extends StatelessWidget {
+  const SceneBase({super.key, required this.scene, required this.accent});
+  final Scene scene;
+  final Color accent;
+}
+
+bool reduceMotion(BuildContext context) => MediaQuery.disableAnimationsOf(context);
+
+/// Applies [effects] — or, when the user asked for less motion, just a quick fade.
+Widget animateIn(BuildContext context, Widget child, List<Effect<dynamic>> effects, {Duration delay = Duration.zero}) {
+  if (reduceMotion(context)) {
+    return child.animate().fadeIn(duration: 250.ms, delay: delay);
+  }
+  return child.animate(delay: delay, effects: effects);
+}
+
+/// Accessibility wrapper: announces the scene text when it appears.
+Widget liveRegion(String label, Widget child) => Semantics(liveRegion: true, label: label, child: child);
+
+/// Soft glow blob behind a scene, in the reel's accent colour.
+class Glow extends StatelessWidget {
+  const Glow({super.key, required this.color, this.size = 420, this.alignment = Alignment.center});
+  final Color color;
+  final double size;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: Align(
+          alignment: alignment,
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [color.withValues(alpha: 0.35), color.withValues(alpha: 0)]),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Standard padding + centring for scene content.
+class SceneBody extends StatelessWidget {
+  const SceneBody({super.key, required this.child, this.align = Alignment.centerLeft});
+  final Widget child;
+  final Alignment align;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(28, 120, 28, 200),
+        child: Align(alignment: align, child: child),
+      );
+}

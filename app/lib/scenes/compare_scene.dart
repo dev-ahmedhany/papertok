@@ -1,0 +1,77 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
+import '../theme/theme.dart';
+import 'scene_common.dart';
+
+/// Two cards sliding in from opposite sides, with ✗ / ✓ icons (never colour alone).
+class CompareScene extends SceneBase {
+  const CompareScene({super.key, required super.scene, required super.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    final bl = scene.str('before_label'), b = scene.str('before');
+    final al = scene.str('after_label'), a = scene.str('after');
+    return liveRegion(
+      '$bl: $b. $al: $a',
+      Stack(children: [
+        Glow(color: accent, alignment: const Alignment(0.7, 0.5)),
+        SceneBody(
+          align: Alignment.center,
+          child: ExcludeSemantics(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                animateIn(
+                  context,
+                  _card(bl, b, Icons.close_rounded, Colors.white.withValues(alpha: 0.5), Colors.white.withValues(alpha: 0.06), false),
+                  [FadeEffect(duration: 400.ms), SlideEffect(begin: const Offset(-1.2, 0), end: Offset.zero, duration: 600.ms, curve: Curves.easeOutCubic)],
+                ),
+                const SizedBox(height: 16),
+                animateIn(
+                  context,
+                  Icon(Icons.arrow_downward_rounded, color: accent, size: 36),
+                  [FadeEffect(duration: 300.ms)],
+                  delay: 700.ms,
+                ),
+                const SizedBox(height: 16),
+                animateIn(
+                  context,
+                  _card(al, a, Icons.check_rounded, accent, accent.withValues(alpha: 0.16), true),
+                  [FadeEffect(duration: 400.ms), SlideEffect(begin: const Offset(1.2, 0), end: Offset.zero, duration: 600.ms, curve: Curves.easeOutCubic)],
+                  delay: 900.ms,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _card(String label, String text, IconData icon, Color iconColor, Color bg, bool strong) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: strong ? accent : Colors.white24, width: strong ? 2 : 1),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: iconColor, width: 2)),
+            child: Icon(icon, color: iconColor, size: 28),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label.toUpperCase(), style: body(13, color: iconColor, weight: FontWeight.w800).copyWith(letterSpacing: 2)),
+              const SizedBox(height: 6),
+              Text(text, style: display(24, weight: strong ? FontWeight.w700 : FontWeight.w500, color: strong ? Colors.white : Colors.white70, height: 1.2)),
+            ]),
+          ),
+        ]),
+      );
+}

@@ -1,0 +1,103 @@
+/// Tolerant models for reel JSON (SPEC §4). Missing/odd fields never throw here —
+/// unknown scene types parse fine; the *player* decides what to do with them.
+class Scene {
+  const Scene({required this.type, required this.ms, this.data = const {}});
+
+  final String type;
+  final int ms;
+  final Map<String, dynamic> data;
+
+  factory Scene.fromJson(Map<String, dynamic> j) => Scene(
+        type: _s(j['type']),
+        ms: _i(j['ms'], 4000),
+        data: j,
+      );
+
+  String str(String key) => _s(data[key]);
+
+  List<String> get items => data['items'] is List ? [for (final e in data['items'] as List) _s(e)] : const [];
+}
+
+class Reel {
+  const Reel({
+    required this.paperId,
+    required this.title,
+    required this.authors,
+    required this.moreAuthors,
+    required this.track,
+    required this.category,
+    required this.published,
+    required this.accent,
+    required this.emoji,
+    required this.scenes,
+    required this.arxivUrl,
+    required this.pdfUrl,
+    required this.alphaxivUrl,
+    this.feedRank,
+    this.upvotes,
+  });
+
+  final String paperId, title, track, category, published, accent, emoji;
+  final List<String> authors;
+  final int moreAuthors;
+  final List<Scene> scenes;
+  final String arxivUrl, pdfUrl, alphaxivUrl;
+  final int? feedRank, upvotes;
+
+  int get totalMs => scenes.fold(0, (a, s) => a + s.ms);
+
+  String get authorLine {
+    final base = authors.join(', ');
+    return moreAuthors > 0 ? '$base +$moreAuthors more' : base;
+  }
+
+  factory Reel.fromJson(Map<String, dynamic> j) {
+    final links = j['links'] is Map ? Map<String, dynamic>.from(j['links'] as Map) : const <String, dynamic>{};
+    final id = _s(j['paper_id']);
+    return Reel(
+      paperId: id,
+      title: _s(j['title']),
+      authors: j['authors'] is List ? [for (final a in j['authors'] as List) _s(a)] : const [],
+      moreAuthors: _i(j['more_authors'], 0),
+      track: _s(j['track'], 'science'),
+      category: _s(j['category']),
+      published: _s(j['published']),
+      accent: _s(j['accent'], 'violet'),
+      emoji: _s(j['emoji'], '📄'),
+      scenes: j['scenes'] is List
+          ? [for (final s in j['scenes'] as List) if (s is Map) Scene.fromJson(Map<String, dynamic>.from(s))]
+          : const [],
+      arxivUrl: _s(links['arxiv'], 'https://arxiv.org/abs/$id'),
+      pdfUrl: _s(links['pdf'], 'https://arxiv.org/pdf/$id'),
+      alphaxivUrl: _s(links['alphaxiv'], 'https://www.alphaxiv.org/abs/$id'),
+      feedRank: j['feed_rank'] is num ? (j['feed_rank'] as num).toInt() : null,
+      upvotes: j['upvotes'] is num ? (j['upvotes'] as num).toInt() : null,
+    );
+  }
+}
+
+class FeedPage {
+  const FeedPage(this.items, this.nextCursor);
+  final List<Reel> items;
+  final int? nextCursor;
+
+  factory FeedPage.fromJson(Map<String, dynamic> j) => FeedPage(
+        j['items'] is List
+            ? [for (final r in j['items'] as List) if (r is Map) Reel.fromJson(Map<String, dynamic>.from(r))]
+            : const [],
+        j['next_cursor'] is num ? (j['next_cursor'] as num).toInt() : null,
+      );
+}
+
+class FeedInfo {
+  const FeedInfo(this.id, this.title, this.subtitle);
+  final String id, title, subtitle;
+}
+
+class TrackInfo {
+  const TrackInfo(this.id, this.title);
+  final String id, title;
+}
+
+String _s(Object? v, [String fallback = '']) => v == null ? fallback : v.toString();
+int _i(Object? v, int fallback) => v is num ? v.toInt() : fallback;

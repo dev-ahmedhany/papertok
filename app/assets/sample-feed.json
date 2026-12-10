@@ -1,0 +1,61 @@
+{
+  "_note": "SAMPLE data for building the app before the real API is up. Content is illustrative, not real papers.",
+  "items": [
+    {
+      "schema": 1,
+      "paper_id": "0000.00001",
+      "lang": "en",
+      "title": "Small Models That Practise on Their Own Mistakes",
+      "authors": ["Sample Author", "Second Author", "Third Author"],
+      "more_authors": 4,
+      "track": "ai",
+      "category": "cs.CL",
+      "published": "2026-12-08",
+      "accent": "violet",
+      "emoji": "🧠",
+      "feed_rank": 0,
+      "scenes": [
+        {"type": "hook", "text": "What if a tiny model could out-think one 100× its size?", "ms": 3500},
+        {"type": "point", "icon": "psychology", "title": "The trick", "text": "Before answering, it tries, checks itself, and learns from what went wrong.", "ms": 5000},
+        {"type": "stat", "value": "98.5%", "label": "accuracy on grade-school maths", "ms": 4000},
+        {"type": "compare", "before_label": "Before", "before": "Bigger model, more GPUs", "after_label": "Now", "after": "Smarter practice, tiny model", "ms": 5000},
+        {"type": "steps", "title": "How it learns", "items": ["Try", "Check", "Learn", "Repeat"], "ms": 5000},
+        {"type": "why", "text": "Real reasoning on a phone — offline and free.", "ms": 4500},
+        {"type": "outro", "text": "Read the paper", "ms": 3000}
+      ],
+      "links": {
+        "arxiv": "https://arxiv.org/abs/0000.00001",
+        "pdf": "https://arxiv.org/pdf/0000.00001",
+        "alphaxiv": "https://www.alphaxiv.org/abs/0000.00001"
+      }
+    },
+    {
+      "schema": 1,
+      "paper_id": "0000.00002",
+      "lang": "en",
+      "title": "Catching Phishing Pages Before They Load",
+      "authors": ["Another Author"],
+      "more_authors": 0,
+      "track": "security",
+      "category": "cs.CR",
+      "published": "2026-12-07",
+      "accent": "rose",
+      "emoji": "🛡️",
+      "feed_rank": 1,
+      "upvotes": 57,
+      "scenes": [
+        {"type": "hook", "text": "Your browser could spot a fake bank page in 40 milliseconds.", "ms": 3500},
+        {"type": "point", "icon": "security", "title": "Look, don't load", "text": "It judges the page from its address and first bytes, before anything runs.", "ms": 5000},
+        {"type": "compare", "before_label": "Today", "before": "Blocklists that are hours late", "after_label": "Now", "after": "A verdict before the page opens", "ms": 5000},
+        {"type": "why", "text": "Most people are tricked in the first seconds — this is faster than a click.", "ms": 4500},
+        {"type": "outro", "text": "Read the paper", "ms": 3000}
+      ],
+      "links": {
+        "arxiv": "https://arxiv.org/abs/0000.00002",
+        "pdf": "https://arxiv.org/pdf/0000.00002",
+        "alphaxiv": "https://www.alphaxiv.org/abs/0000.00002"
+      }
+    }
+  ],
+  "next_cursor": null
+}
