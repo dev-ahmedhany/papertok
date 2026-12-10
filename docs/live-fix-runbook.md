@@ -46,7 +46,7 @@ Open https://papertok.dev-ahmedhany.workers.dev, hard-reload (Ctrl+Shift+R), swi
 Unsupported operation: Unknown scene type: quote
 ```
 
-**Plan B:** if the cached response hides it, wait 60 s and reload; or open the URL with `?x=1` to bypass caches. If it still plays, check step 1 (`healthz` must say `"chaos": true`).
+**Plan B:** if the cached response hides it, wait 60 s and hard-reload. If it still plays, check step 1 (`healthz` must say `"chaos": true`).
 
 ### 3. Find the issue in Sentry
 
