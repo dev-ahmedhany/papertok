@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(here, '../out');
+// Brand: the store app is "PaperReels" (logo from app/assets/brand/).
+const ICON = 'data:image/png;base64,' + fs.readFileSync(path.resolve(here, '../../app/assets/brand/icon-1024.png')).toString('base64');
 const SIZES = { play: [1080, 1920], appstore: [1290, 2796] };
 
 const CAPTIONS = [
@@ -24,7 +26,8 @@ function html([W, H], c, imgUrl) {
   *{box-sizing:border-box;margin:0}
   body{width:${W}px;height:${H}px;overflow:hidden;font-family:'Inter','Helvetica Neue',Arial,sans-serif;color:#fff;position:relative;
     background:radial-gradient(120% 70% at 50% 100%,${c.hue}55 0%,transparent 60%),linear-gradient(180deg,#0B0B14 0%,${c.hue2} 140%)}
-  .mark{position:absolute;top:${Math.round(H*0.04)}px;left:0;right:0;text-align:center;font-weight:800;font-size:${markSize}px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+  .mark img{width:1.5em;height:1.5em;border-radius:22%;vertical-align:middle;margin-right:.6em}
+  .mark{position:absolute;top:${Math.round(H*0.03)}px;left:0;right:0;text-align:center;font-weight:800;font-size:${markSize}px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
   .mark b{color:${c.hue}}
   .cap{position:absolute;top:${Math.round(H*0.08)}px;left:${Math.round(W*0.08)}px;right:${Math.round(W*0.08)}px;text-align:center;font-weight:800;font-size:${capSize}px;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
   .phone{position:absolute;left:${(W-pw)/2}px;top:${top}px;width:${pw}px;height:${ph}px;border-radius:${r}px;background:#101018;padding:${bezel}px;
@@ -33,7 +36,7 @@ function html([W, H], c, imgUrl) {
   .screen img{width:100%;height:100%;display:block;object-fit:cover}
   .island{position:absolute;top:${Math.round(bezel*1.2)}px;left:50%;width:${Math.round(pw*0.26)}px;height:${Math.round(pw*0.075)}px;margin-left:-${Math.round(pw*0.13)}px;border-radius:99px;background:#000}
   </style>
-  <div class="mark">Paper<b>Tok</b></div>
+  <div class="mark"><img src="${ICON}">Paper<b>Reels</b></div>
   <div class="cap">${c.caption}</div>
   <div class="phone"><div class="screen"><img src="${imgUrl}"></div></div>`;
 }
