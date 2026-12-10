@@ -12,7 +12,7 @@ Separate FastAPI service (not `backend/api`), SQLite `backend/data/accounts.db`,
 |---|---|---|
 | `ZEPTOMAIL_TOKEN` | email code sign-in | ZeptoMail "Send Mail token" (with or without the `Zoho-enczapikey ` prefix). Sender is `no-reply@zadcode.com` (must be a verified ZeptoMail domain). Unset → `POST /v1/auth/email/start` answers 503 `mail_not_configured`. |
 | `GOOGLE_CLIENT_IDS` | Google sign-in | comma list: Android, iOS and Web OAuth client ids. Unset → 503. |
-| `APPLE_AUDIENCES` | Apple sign-in | comma list: `dev.ahmedhany.paperreels` (+ the services id later). Unset → 503. |
+| `APPLE_AUDIENCES` | Apple sign-in | comma list: `com.zadcode.paperreels` (+ the services id later). Unset → 503. |
 | `FCM_SERVICE_ACCOUNT` | daily push | path to the Firebase service-account JSON. Unset/unreadable → dry run (logs only, records nothing). |
 | `ACCOUNTS_DATA_DIR` | optional | default `backend/data`. |
 | `PAPERTOK_API_BASE` | optional | where daily_push reads the Hot feed; default `http://127.0.0.1:8787/v1`. |

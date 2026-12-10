@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from backend.accounts.app import Config, create_app
 
-GOOGLE_AUD, APPLE_AUD = "web-client.apps.googleusercontent.com", "dev.ahmedhany.paperreels"
+GOOGLE_AUD, APPLE_AUD = "web-client.apps.googleusercontent.com", "com.zadcode.paperreels"
 
 
 class FakeMailer:
