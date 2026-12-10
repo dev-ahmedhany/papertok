@@ -28,8 +28,10 @@ Example with real field values: sample-feed.json
    Bottom: title, authors, an "arXiv" button.
 
 ## Rules
-- Packages: http, flutter_animate, url_launcher. Nothing else without asking.
-- Parse JSON tolerantly: unknown fields are ignored; an unknown scene type is skipped, never a crash.
+- Packages: http, flutter_animate, url_launcher — plus material_ui, which `flutter create` adds
+  (Flutter 3.50 deprecates package:flutter/material.dart). Nothing else without asking.
+- Parse JSON tolerantly: unknown fields are ignored; an unknown scene type is kept in the model as
+  "unknown" and skipped by the player — never a crash.
 - Accent colours: violet #8B5CF6 · teal #14B8A6 · amber #F59E0B · rose #F43F5E · sky #0EA5E9 · lime #84CC16.
 - Never colour alone: every state also has an icon or text.
 - Small files: lib/api, lib/feed, lib/player, lib/scenes.
