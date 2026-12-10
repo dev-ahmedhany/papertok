@@ -1,0 +1,10 @@
+You are agent 4 — FLUTTER APP — of 6 agents building PaperTok in parallel tonight. Read ~/papertok/SPEC.md and ~/papertok/AGENTS.md first; they are binding. You own `app/` (except `app/lib/observability/`, which belongs to agent 5).
+
+Flutter is at ~/flutter (stable 3.50); Chrome is installed. Build the app of SPEC §6 — this is the star of a live workshop tomorrow, so it must look like a polished App Store hit: dark UI, large confident typography (google_fonts), the reel's accent colour driving each page, buttery 60 fps transitions, delightful scene animations with flutter_animate.
+1. `flutter create --org dev.ahmedhany --project-name papertok --platforms=web,android,ios app`. Structure: `lib/api/` (client + models, tolerant JSON), `lib/feed/`, `lib/player/`, `lib/scenes/` (one file per scene type), `lib/theme/`.
+2. Start from ~/papertok/fixtures/sample-feed.json (bundle a copy as an asset for an offline/demo mode); switch to the real API (`--dart-define=API_BASE`, default `http://127.0.0.1:8787/v1`) as soon as `curl 127.0.0.1:8787/v1/healthz` answers (agent 3).
+3. As soon as the app runs with fixtures (`flutter build web` passes), commit with the exact message `app: skeleton ready` — agent 5 waits for it, then makes ONE small edit to `pubspec.yaml` + `lib/main.dart` to add Sentry. After that, pull their change in (it is in the same working tree) and don't remove it.
+4. Keep the planned v1 bug exactly as SPEC §6 says (`throw UnsupportedError('Unknown scene type: $type');` with no default case). Do not add a `quote` scene.
+5. Tests: model parsing (fixtures), durations, one widget smoke test per scene type. `flutter analyze` clean, `flutter test` green, `flutter build web --release` green.
+6. Verify visually: run the web build against the real API with headless Chrome (Playwright via npx is fine — install in /tmp, not in app/) and look at screenshots of each scene type at phone size; iterate until it looks great. Save your final screenshots in `app/screenshots/`.
+7. Commit as you go (`app: ...`). Finish with `app/DONE-app.md` (how to run, what each scene looks like, known gaps).

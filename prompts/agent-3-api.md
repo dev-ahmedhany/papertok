@@ -1,0 +1,8 @@
+You are agent 3 — API & DEPLOY — of 6 agents building PaperTok in parallel tonight. Read ~/papertok/SPEC.md and ~/papertok/AGENTS.md first; they are binding. You own `backend/api/` and `backend/deploy/` only.
+
+1. FastAPI app `backend/api` implementing SPEC §5 exactly (routes, shapes, CORS *, cache header, per-IP 120 req/min → 429 JSON, 404 JSON). It reads the SQLite db (read-only) and `backend/data/reels/*.json`; a feed returns only papers that have a reel file that passes agent 2's validator (import `backend.reels.validate` when it exists; until then a minimal check). Add `trending` upvotes and `feed_rank` as in §5.
+2. Chaos switch per SPEC §4: `backend/.venv/bin/python -m backend.api.chaos on|off|status` writes `backend/data/chaos.json`; when on, every served reel gets one `quote` scene before `why` (text = a real sentence from the abstract, ≤120 chars; by = first author). `healthz` shows `chaos`.
+3. Tests (pytest + FastAPI TestClient) against a temp db + fixtures; include chaos on/off and rate limit.
+4. Run it as a **systemd user service** listening on 127.0.0.1:8787: `backend/deploy/papertok-api.service` (uvicorn, 2 workers, Restart=always) and an hourly ingest timer `backend/deploy/papertok-ingest.service` + `.timer` running agent 1's `run`. Install them with `systemctl --user` (lingering is enabled for this user) and start them. Show `curl -s 127.0.0.1:8787/v1/healthz`.
+5. Public HTTPS: you cannot use sudo. Write `backend/deploy/Caddyfile` (reverse_proxy 127.0.0.1:8787 for host `{$PAPERTOK_API_HOST}`) and `backend/deploy/README.md`; the coordinator installs it as root.
+6. Commit as you go (`api: ...`). Finish with `backend/api/DONE-api.md` with example curl outputs from the live service.

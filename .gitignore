@@ -1,0 +1,12 @@
+backend/data/
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.dart_tool/
+app/build/
+/tmp/
+.env
+*.env
+showcase/**/raw/
