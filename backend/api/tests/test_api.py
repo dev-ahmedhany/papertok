@@ -110,13 +110,13 @@ def test_chaos_on_off(client, data_dir):
 
     chaos.set_chaos(True, data_dir / "chaos.json")
     assert client.get("/v1/healthz").json()["chaos"] is True
-    reel = client.get("/v1/reel/1111.00001").json()
+    reel = client.get("/v1/reel/1111.00001?sv=1").json()      # quote is scene level 1
     t = types(reel)
     assert t.count("quote") == 1 and t[t.index("quote") + 1] == "why"
     quote = reel["scenes"][t.index("quote")]
     assert quote["by"] == "Sample Author" and quote["ms"] == 4000
     assert len(quote["text"]) <= 120 and quote["text"] in ABSTRACT
-    assert "quote" in types(client.get("/v1/feed/hot").json()["items"][0])
+    assert "quote" in types(client.get("/v1/feed/hot?sv=1").json()["items"][0])
 
     chaos.set_chaos(False, data_dir / "chaos.json")
     assert types(client.get("/v1/reel/1111.00001").json()) == base
@@ -198,7 +198,7 @@ def test_audio_fields_on_reel_and_feed(client, data_dir):
 def test_audio_indices_survive_chaos(client, data_dir):
     make_audio(data_dir)
     chaos.set_chaos(True, data_dir / "chaos.json")
-    scenes = client.get("/v1/reel/1111.00001").json()["scenes"]
+    scenes = client.get("/v1/reel/1111.00001?sv=1").json()["scenes"]
     t = [s["type"] for s in scenes]
     q = t.index("quote")
     assert t[q + 1] == "why" and "audio" not in scenes[q]

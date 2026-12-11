@@ -1,0 +1,8 @@
+{
+  "type": "compare",
+  "before_label": "Before",
+  "before": "Separate models for seeing and imagining",
+  "after_label": "Now",
+  "after": "One model does both",
+  "ms": 5000
+}
