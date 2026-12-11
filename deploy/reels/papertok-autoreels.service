@@ -1,0 +1,19 @@
+# Automatic reel writing with the Claude API (Message Batches). One run = collect finished batches, then submit one.
+# Install: cp deploy/reels/papertok-autoreels.* ~/.config/systemd/user/ && systemctl --user daemon-reload
+#          systemctl --user enable --now papertok-autoreels.timer
+# Needs ~/.papertok-reels.env with ANTHROPIC_API_KEY=... (and optionally REELS_DAILY_MAX, REELS_BATCH_SIZE,
+# REELS_MAX_LEVEL, REELS_DATA). Without a key the run stops with a clear message.
+# REELS_DATA below is the folder with papertok.db and reels/ that the API serves: change it if that moves.
+# flock -n: a run that is still going makes the next one skip quietly (exit 0).
+[Unit]
+Description=PaperReels automatic reel writer (Claude Message Batches)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/papertok-store
+Environment=REELS_DATA=%h/papertok/backend/data
+EnvironmentFile=%h/.papertok-reels.env
+ExecStart=/usr/bin/flock -n -E 0 %t/papertok-autoreels.lock %h/papertok-store/backend/.venv/bin/python -m backend.reels.auto
+TimeoutStartSec=900
+Nice=10

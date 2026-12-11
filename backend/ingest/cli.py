@@ -3,6 +3,7 @@
 python -m backend.ingest [--db PATH] run [--no-cache]
                                          pending [--limit N]
                                          stats
+                                         reel-feed
                                          tracks
                                          sample [--count N] [--dry-run]
 
@@ -16,7 +17,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import db, pipeline, sample, status
+from . import db, pipeline, reelfeed, sample, status
 from .config import ARXIV_TRACKS, DB_PATH, SAMPLE_TOTAL, alphaxiv_key
 from .net import Net
 
@@ -46,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     pending_cmd.add_argument("--limit", type=int, default=None)
 
     sub.add_parser("stats", help="counts per track and feed")
+    sub.add_parser("reel-feed", help="add every paper with a valid reel to the new feed")
     sub.add_parser("tracks", help="the arXiv archive tracks and their categories")
 
     sample_cmd = sub.add_parser("sample", help="about 100 recent papers across all arXiv archives")
@@ -84,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "run":
         net = Net(cache_dir=data_dir / "cache", use_cache=not args.no_cache)
-        results = pipeline.run(net, conn, alphaxiv_key(), log=_log)
+        results = pipeline.run(net, conn, alphaxiv_key(), log=_log, reels_dir=reels_dir)
         for r in results:
             if r.ok:
                 suffix = f"  ({r.note})" if r.note else ""
@@ -92,6 +94,12 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print(f"{r.feed:<9} FAILED  {r.note}; previous rows kept")
         return 0 if any(r.ok for r in results) else 1
+
+    if args.command == "reel-feed":
+        added = reelfeed.add_reels_to_new(conn, reels_dir, _now())
+        total = conn.execute("SELECT COUNT(*) FROM feed_entries WHERE feed = 'new'").fetchone()[0]
+        print(f"{added} papers with a reel added to the new feed; new feed now has {total} entries")
+        return 0
 
     if args.command == "pending":
         for paper_id in status.pending(conn, limit=args.limit, reels_dir=reels_dir):

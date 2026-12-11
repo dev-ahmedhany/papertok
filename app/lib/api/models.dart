@@ -7,6 +7,7 @@ class Scene {
     this.data = const {},
     this.audio,
     this.audioMs,
+    this.fallback,
   });
 
   final String type;
@@ -18,6 +19,9 @@ class Scene {
   final String? audio;
   final int? audioMs;
 
+  /// A level-0 scene the API may embed for types an old app cannot draw.
+  final Scene? fallback;
+
   factory Scene.fromJson(Map<String, dynamic> j) {
     final a = _s(j['audio']);
     final am = j['audio_ms'];
@@ -27,6 +31,9 @@ class Scene {
       data: j,
       audio: a.isEmpty ? null : a,
       audioMs: am is num ? am.toInt() : int.tryParse('$am'),
+      fallback: j['fallback'] is Map
+          ? Scene.fromJson(Map<String, dynamic>.from(j['fallback'] as Map))
+          : null,
     );
   }
 

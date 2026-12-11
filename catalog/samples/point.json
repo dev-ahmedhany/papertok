@@ -1,0 +1,7 @@
+{
+  "type": "point",
+  "icon": "psychology",
+  "title": "The trick",
+  "text": "The model practises on its own mistakes and gets better each round.",
+  "ms": 5000
+}

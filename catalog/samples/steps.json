@@ -1,0 +1,10 @@
+{
+  "type": "steps",
+  "title": "How it works",
+  "items": [
+    "Look at photos",
+    "Build the scene",
+    "Imagine new views"
+  ],
+  "ms": 5000
+}

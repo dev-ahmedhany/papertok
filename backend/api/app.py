@@ -15,7 +15,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import chaos
+from backend.reels import catalog
+
+from . import appconfig, chaos
 
 DATA_DIR = Path(os.environ.get("PAPERTOK_DATA", Path(__file__).resolve().parents[1] / "data"))
 # Venue Wi-Fi: ~100 people share one public IP, so the per-IP default is generous.
@@ -153,12 +155,13 @@ class Store:
             scenes.append(scene)
         return {**reel, "scenes": scenes}
 
-    def serve(self, reel: dict, abstract: str) -> dict:
-        """What clients get: the stored reel + audio, plus the chaos scene when the switch is on."""
+    def serve(self, reel: dict, abstract: str, sv: int = 0) -> dict:
+        """What clients get: the stored reel + audio, plus the chaos scene when the switch is on, then every
+        scene the client (scene level `sv`) cannot show is swapped for its fallback."""
         reel = self.add_audio(reel)
         if chaos.is_on(self.chaos_path):
-            return chaos.add_quote_scene(reel, abstract)
-        return reel
+            reel = chaos.add_quote_scene(reel, abstract)
+        return {**reel, "scenes": catalog.downgrade_scenes(reel["scenes"], sv)}
 
     def abstract(self, paper_id: str) -> str:
         rows = self.query("SELECT abstract FROM papers WHERE id = ?", (paper_id,))
@@ -216,6 +219,14 @@ def client_ip(request: Request) -> str:
     return peer
 
 
+def parse_sv(value) -> int:
+    """The client's scene level from ?sv=. Absent, invalid or negative = 0 (the oldest clients)."""
+    try:
+        return max(0, int(value))
+    except (TypeError, ValueError):
+        return 0
+
+
 def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_limit: int = GLOBAL_LIMIT) -> FastAPI:
     app = FastAPI(title="PaperTok API", docs_url=None, redoc_url=None, openapi_url=None)
     store = Store(Path(data_dir))
@@ -236,6 +247,8 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         else:
             resp = await call_next(request)
         resp.headers["Access-Control-Allow-Origin"] = "*"
+        if request.url.path.startswith(("/v1/reel/", "/v1/feed/")) and resp.status_code == 200:
+            resp.headers["X-Scene-Level"] = str(min(parse_sv(request.query_params.get("sv")), catalog.max_level()))
         if resp.status_code != 200:
             resp.headers["Cache-Control"] = "no-store"
         elif request.url.path.startswith("/v1/audio/"):
@@ -276,7 +289,8 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         return TRACKS
 
     @app.get("/v1/feed/{feed}")
-    def feed(feed: str, track: str = None, cursor: int = 0, limit: int = 10):
+    def feed(feed: str, track: str = None, cursor: int = 0, limit: int = 10, sv: str = None):
+        sv = parse_sv(sv)
         if feed not in {f["id"] for f in FEEDS}:
             return not_found()
         limit = max(1, min(limit, 20))
@@ -292,7 +306,7 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
             reel = store.reel(row["paper_id"])
             if reel is None:
                 continue
-            item = {**store.serve(reel, row["abstract"]), "feed_rank": row["rank"]}
+            item = {**store.serve(reel, row["abstract"], sv), "feed_rank": row["rank"]}
             if feed == "trending":
                 item["upvotes"] = row["hf_upvotes"]
             items.append(item)
@@ -301,13 +315,20 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         return {"items": page, "next_cursor": cursor + limit if more else None}
 
     @app.get("/v1/reel/{paper_id}")
-    def reel(paper_id: str):
+    def reel(paper_id: str, sv: str = None):
         if not ID_RE.match(paper_id):
             return not_found()
         found = store.reel(paper_id)
         if found is None:
             return not_found()
-        return store.serve(found, store.abstract(paper_id))
+        return store.serve(found, store.abstract(paper_id), parse_sv(sv))
+
+    @app.get("/v1/app-config")
+    def app_config(platform: str = None, build: int = 0):
+        """Force-update info for the app: it compares its own build number with min_build / latest_build."""
+        if platform not in appconfig.PLATFORMS:
+            return JSONResponse({"error": "bad_request"}, status_code=400)
+        return appconfig.effective(Path(data_dir) / "app-config.json", platform)
 
     @app.get("/v1/audio/{paper_id}/{name}")
     def audio(paper_id: str, name: str):

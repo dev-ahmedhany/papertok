@@ -65,3 +65,19 @@ $ pytest backend/ingest/tests -q  ->  29 passed
 - **Dry run:** prints the picks and writes nothing: no database, no cache, no reels folder.
 - **Database path:** `--db PATH` (before the command) or `PAPERTOK_DB`. The cache and reels live next to the database, so a copy runs in its own folder.
 - **Tests:** `backend/.venv/bin/python -m pytest backend/ingest/tests -q` (46 pass, offline). One real arXiv response is saved as `tests/fixtures/arxiv_sample_econ.xml`.
+
+## Wave 5: every paper with a reel reaches the New feed; coverage
+
+- **Why papers were unreachable:** the API serves `/v1/feed/{hot|trending|new}?track=` by filtering on
+  `papers.track`, which holds the six app tracks. `/v1/tracks` lists only those six. Papers with a reel but no
+  feed row (the sample picks, backfills) were never shown. The archive tracks (`cs`, `q-bio`, …) are not
+  filterable by the API yet.
+- **Fix (in ingest):** `backend/ingest/reelfeed.py` appends every paper with a *valid* reel to the `new` feed
+  after the New candidates, newest first. `pipeline.run` calls it after each run (the New feed is rebuilt each
+  run, so this keeps the extras). Hot and trending are untouched.
+- **Command:** `python -m backend.ingest [--db PATH] reel-feed` runs the same step on its own.
+- **Taxonomy:** `math-ph` now belongs to the physics track (as in the workshop/store brief).
+- **Live result:** 683 reels, 683 in the New feed; the API shows them under their app tracks.
+- **Caveat:** the live hourly timer runs the code in `~/papertok`, not this branch. Until the store branch is
+  deployed, the next hourly `run` rebuilds the New feed and drops the extra rows. Running `reel-feed` again
+  restores them.

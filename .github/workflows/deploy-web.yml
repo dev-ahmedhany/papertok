@@ -1,8 +1,8 @@
 name: Deploy web
 
+# Manual only: the coordinator deploys the web app together with the edge worker. A push never deploys.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: deploy-web

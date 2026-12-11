@@ -1,0 +1,103 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:papertok/api/models.dart';
+import 'package:papertok/scenes/scene_view.dart';
+
+/// Pumps any scene type the way the player shows it and checks the rules every scene must follow:
+/// 360x640 phone, text scale 1.0 and 2.0, with and without reduced motion, no overflow,
+/// and a Semantics label. The scene families reuse this in their own tests:
+///
+///     SceneHarness.run('bar_chart');   // inside main()
+///
+/// Samples come from `catalog/samples/<type>.json` (repo root; `<type>.max.json` is the
+/// longest-text variant). Until the catalog exists, `test/support/samples/` has the core ones.
+class SceneHarness {
+  static const sampleDirs = ['../catalog/samples', 'test/support/samples'];
+
+  /// The sample files for [type]: `<type>.json` from the first folder that has it, plus any
+  /// `<type>.max.json` (longest-text variant) from any folder.
+  static List<Map<String, dynamic>> samples(String type) {
+    Map<String, dynamic> read(File f) =>
+        jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
+    File? find(String name) {
+      for (final dir in sampleDirs) {
+        final f = File('$dir/$name');
+        if (f.existsSync()) return f;
+      }
+      return null;
+    }
+
+    final base = find('$type.json');
+    if (base == null) {
+      throw StateError('No sample for scene type "$type" in $sampleDirs');
+    }
+    final max = find('$type.max.json');
+    return [read(base), if (max != null) read(max)];
+  }
+
+  /// Registers the tests for one scene type.
+  static void run(String type) {
+    final all = samples(type);
+    for (var n = 0; n < all.length; n++) {
+      final sample = all[n];
+      final variant = n == 0 ? 'sample' : 'max sample';
+      for (final scale in [1.0, 2.0]) {
+        for (final reduce in [false, true]) {
+          testWidgets(
+            '$type ($variant): text x$scale, ${reduce ? 'reduced' : 'full'} motion',
+            (tester) =>
+                check(tester, sample, textScale: scale, reduceMotion: reduce),
+          );
+        }
+      }
+    }
+  }
+
+  static Future<void> check(
+    WidgetTester tester,
+    Map<String, dynamic> sample, {
+    required double textScale,
+    required bool reduceMotion,
+  }) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final scene = Scene.fromJson(sample);
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: reduceMotion,
+          ),
+          child: child!,
+        ),
+        home: Scaffold(
+          backgroundColor: Colors.black,
+          body: Builder(builder: (_) => buildScene(scene, Colors.purple)),
+        ),
+      ),
+    );
+    // Scenes animate in (and some loop forever): pump the whole intro, not pumpAndSettle.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    // Overflow errors are reported as exceptions by the framework.
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: '${scene.type} overflowed or threw',
+    );
+    final labelled = find.byWidgetPredicate(
+      (w) => w is Semantics && (w.properties.label ?? '').trim().isNotEmpty,
+    );
+    expect(
+      labelled,
+      findsWidgets,
+      reason: '${scene.type} has no Semantics label',
+    );
+  }
+}

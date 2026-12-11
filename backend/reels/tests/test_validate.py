@@ -95,7 +95,7 @@ def test_bad_icon_accent_emoji_track():
 
 
 def test_unknown_type_and_extra_field():
-    r = good(); r["scenes"][5] = {"type": "quote", "text": "x", "by": "y", "ms": 4000}
+    r = good(); r["scenes"][5] = {"type": "banana", "ms": 4000}
     assert has(validate_reel(r), "unknown type")
     r = good(); r["scenes"][0]["extra"] = 1
     assert has(validate_reel(r), "unexpected field")

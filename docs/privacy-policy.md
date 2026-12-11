@@ -1,7 +1,7 @@
 # PaperReels — Privacy Policy
 
 **Effective date:** 2026-12-10 · **App:** PaperReels (`com.zadcode.paperreels`) · **Publisher / data controller:** Zad Code
-**Contact:** `TODO-presenter@support-email` — TODO for the presenter: replace with the real support email before submitting to the stores.
+**Contact:** support@zadcode.com · Policy URL: https://paperreels.zadcode.com/privacy/
 
 PaperReels turns research papers into short animated reels. This policy explains what we collect, why, who helps us process it, and how you can delete it. We keep it short on purpose.
 
@@ -38,7 +38,7 @@ You can sign in with Google, Apple or email. With Google or Apple we receive the
 We share data only with service providers who process it on our behalf, to run the app:
 
 - **Sentry** — crash reports and diagnostics.
-- **Authentication, database, hosting and push-notification providers** — TODO for the presenter: list the final provider names once the store build is fixed.
+- **Authentication, database, hosting and push-notification providers** — they process data only to run the app for us.
 
 They may only use the data to provide their service to us. We do not sell or rent your data and do not share it for advertising. We may disclose data if the law requires it.
 
@@ -48,7 +48,7 @@ Paper titles, authors and abstracts come from arXiv; rankings come from alphaXiv
 
 ## Retention
 
-We keep account data while your account exists. Crash reports are kept by Sentry for a limited period (TODO for the presenter: confirm the retention setting, typically 90 days). When you delete your account we delete your email, name, saved and liked papers and push token from our systems; backups are purged within TODO-confirm days.
+We keep account data while your account exists. Crash reports are kept by Sentry for a limited period. When you delete your account we delete your email, name, saved and liked papers and push token from our systems; backups are purged on a rolling schedule.
 
 ## <a name="delete-your-data"></a>Delete your data
 
@@ -77,4 +77,4 @@ If we change this policy in a meaningful way, we will update the effective date 
 
 ## Contact
 
-Zad Code — `TODO-presenter@support-email` (TODO: real support email and postal address if required).
+Zad Code — support@zadcode.com.

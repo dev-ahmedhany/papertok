@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Callable
 
-from . import alphaxiv, arxiv, db, huggingface
+from . import alphaxiv, arxiv, db, huggingface, reelfeed
 from .config import (
     ARXIV_BATCH, NEW_CATEGORIES, NEW_FETCH_PER_CATEGORY, NEW_PER_TRACK, arxiv_track_of, track_of,
 )
@@ -33,7 +33,8 @@ def newest_per_track(records: list[dict], per_track: int) -> list[dict]:
     return sorted(kept, key=lambda r: (r["published"], r["id"]), reverse=True)
 
 
-def run(net, conn, api_key: str | None, log: Callable[[str], None] = print) -> list[FeedResult]:
+def run(net, conn, api_key: str | None, log: Callable[[str], None] = print,
+        reels_dir=None) -> list[FeedResult]:
     fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     results: dict[str, FeedResult] = {}
 
@@ -116,6 +117,10 @@ def run(net, conn, api_key: str | None, log: Callable[[str], None] = print) -> l
         results["new"].count = len(ids)
     if lookup_failed:
         log(f"{lookup_failed} ids had no arXiv metadata this run")
+    if reels_dir is not None:
+        added = reelfeed.add_reels_to_new(conn, reels_dir, fetched_at)
+        if added:
+            log(f"{added} papers with a reel added to the new feed")
 
     return [results[f] for f in FEEDS]
 

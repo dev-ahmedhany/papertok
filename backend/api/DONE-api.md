@@ -72,3 +72,14 @@ If real use is heavier than ~3000 requests/min from the venue IP, raise it: add 
 - `GET /v1/audio/{paper_id}/{i}.mp3` → `audio/mpeg`, `Cache-Control: public, max-age=31536000, immutable`, CORS `*`; 404 JSON if missing or the name is not exactly `<digits>.mp3`.
 - `index.json` is re-read when its mtime changes (no restart). Missing or broken → reels are served exactly as before.
 - Note: `/v1/reel/*` is cached 1 h by clients, so a reel fetched before its audio landed will not show audio until that cache expires. Feeds refresh within 60 s.
+
+## Wave 5: scene catalog, level downgrade, force update
+
+- Scene types live in `catalog/scenes/<family>.json` (contract: `~/coord/wave5-catalog-spec.md`); loader `backend/reels/catalog.py`,
+  `backend/reels/validate.py` builds every scene check from it (`check_catalog()` self-tests definitions, samples and fallbacks).
+- `/v1/reel/{id}` and `/v1/feed/...` take `?sv=<scene level>` (absent/invalid = 0). Scenes newer than `sv`, disabled or unknown are
+  replaced by their rendered fallback (unknown / no fallback: dropped; `audio`, `audio_ms` stay). Header `X-Scene-Level: min(sv, catalog max)`.
+  The chaos quote is level 1, so old clients see it as a "From the abstract" point; the app sends `sv=1` to see the quote.
+- `GET /v1/app-config?platform=android|ios|web&build=N` -> `{min_build, latest_build, url, message:{title, body}}` from `backend/data/app-config.json`.
+  `python -m backend.api.appconfig show|set --platform P --min-build N --latest-build M [--title T --body B]` (refuses min > latest, atomic write).
+- `python tool/gen_catalog.py` regenerates `app/lib/scenes/catalog.g.dart`; `tool/tests/test_gen_catalog.py` fails when it is stale.

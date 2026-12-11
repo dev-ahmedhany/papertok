@@ -99,7 +99,7 @@ ARXIV_TRACKS = [
         "cond-mat.dis-nn", "cond-mat.mes-hall", "cond-mat.mtrl-sci", "cond-mat.other",
         "cond-mat.quant-gas", "cond-mat.soft", "cond-mat.stat-mech", "cond-mat.str-el",
         "cond-mat.supr-con",
-        "gr-qc", "hep-ex", "hep-lat", "hep-ph", "hep-th",
+        "gr-qc", "hep-ex", "hep-lat", "hep-ph", "hep-th", "math-ph",
         "nlin.AO", "nlin.CD", "nlin.CG", "nlin.PS", "nlin.SI",
         "nucl-ex", "nucl-th", "quant-ph",
     ]),

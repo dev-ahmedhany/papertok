@@ -212,3 +212,24 @@ Not rewritten (backed by the abstract or review #1 already fixed them): the rema
 ## New papers batch (67 reels)
 
 Written after the accuracy sweep, with the same rules: every number comes from the abstract (the validator checks stat digits), "why" lines restate what the abstract reports, and nothing is promised beyond it. Where the abstract was long I used only the parts I read in full. Workflow for later batches: when the coordinator says "new papers", run `python -m backend.reels todo` and write whatever is missing.
+
+## Automatic reel writing (wave 5): `backend/reels/auto.py`
+
+- Run: `python -m backend.reels.auto` (hourly at :30 via `deploy/reels/papertok-autoreels.{service,timer}`, not installed).
+  `--dry-run` prints one full request body + a token/cost estimate with no network and no files written.
+  `--collect-only`, `--submit-only`, `--limit N`, `--paper ID` (with `--dry-run`).
+- Phase 1 collects ended Message Batches, validates each reel with `validate.py` (catalog-driven) plus
+  `extra_checks` here: stat/chart numbers must appear in the abstract, a `quote` must be copied from it. Valid reels are
+  written atomically (temp file + `os.replace`) to `$REELS_DATA/reels/`; an invalid one gets ONE synchronous repair call
+  with the validator errors, then is recorded as `invalid` and never submitted again. `refusal`/`max_tokens` are
+  skipped and logged. Phase 2 submits one batch: papers without a reel, hottest first (HF upvotes + alphaXiv hot rank),
+  round robin over archives (cs, math, physics...) so every topic gets some, until `REELS_DAILY_MAX` (150) is reached.
+- State and cost log: `$REELS_DATA/auto_reels.db` (batches, per-paper status, usage per call). Prices in `PRICE`
+  (Sonnet 5.5: $2 in / $10 out per MTok, cache read $0.10, cache write assumed 1.25x input, batches -50%).
+- Scene types come from the shared catalog (`backend/reels/catalog.py`); `REELS_MAX_LEVEL` limits the level offered.
+  The JSON schema is generated from the catalog without length limits (the guide states them, `validate.py` enforces
+  them). If the API rejects the schema, the run switches (stored in the state DB) to a small generic scene schema.
+- Dependency: the official `anthropic` SDK (`pip install anthropic`), imported only for real runs. I did NOT edit the
+  shared `backend/requirements.txt`: add it there before installing the timer. Key: `ANTHROPIC_API_KEY` in
+  `~/.papertok-reels.env`. The real API has not been called; the tests use a fake client.
+- Gold examples for the prompt: `backend/reels/gold/*.json` (3 reviewed reels with their abstracts).

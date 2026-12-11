@@ -1,0 +1,159 @@
+{
+  "family": "core",
+  "scenes": [
+    {
+      "type": "hook",
+      "level": 0,
+      "summary": "Opening question or surprising claim that makes people stop scrolling",
+      "use_when": "always: the first scene of every reel",
+      "fields": {
+        "text": {
+          "kind": "text",
+          "max": 90
+        }
+      },
+      "voice": "{text}",
+      "disabled": false
+    },
+    {
+      "type": "point",
+      "level": 0,
+      "summary": "One key idea with an icon, a short title and one or two sentences",
+      "use_when": "explaining the method, the idea or a finding in plain words",
+      "fields": {
+        "icon": {
+          "kind": "icon"
+        },
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "text": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{title}. {text}",
+      "disabled": false
+    },
+    {
+      "type": "stat",
+      "level": 0,
+      "summary": "One big number with a label",
+      "use_when": "the abstract gives a headline number (it must appear in the abstract)",
+      "fields": {
+        "value": {
+          "kind": "text",
+          "max": 10
+        },
+        "label": {
+          "kind": "text",
+          "max": 60
+        }
+      },
+      "voice": "{value}. {label}",
+      "disabled": false
+    },
+    {
+      "type": "compare",
+      "level": 0,
+      "summary": "Before and after side by side",
+      "use_when": "the paper improves on a clear baseline",
+      "fields": {
+        "before_label": {
+          "kind": "text",
+          "max": 12
+        },
+        "before": {
+          "kind": "text",
+          "max": 70
+        },
+        "after_label": {
+          "kind": "text",
+          "max": 12
+        },
+        "after": {
+          "kind": "text",
+          "max": 70
+        }
+      },
+      "voice": "{before_label}: {before}. {after_label}: {after}",
+      "disabled": false
+    },
+    {
+      "type": "steps",
+      "level": 0,
+      "summary": "2-4 short steps of how something works",
+      "use_when": "the method is a small sequence",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "items": {
+          "kind": "list",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "kind": "text",
+            "max": 24
+          }
+        }
+      },
+      "voice": "{title}. {items.0}. {items.1}",
+      "disabled": false
+    },
+    {
+      "type": "why",
+      "level": 0,
+      "summary": "Why it matters, in one or two sentences",
+      "use_when": "always: closes the story before the outro",
+      "fields": {
+        "text": {
+          "kind": "text",
+          "max": 140
+        }
+      },
+      "voice": "{text}",
+      "disabled": false
+    },
+    {
+      "type": "outro",
+      "level": 0,
+      "summary": "Short closing call to read the paper",
+      "use_when": "always: the last scene of every reel",
+      "fields": {
+        "text": {
+          "kind": "text",
+          "max": 40
+        }
+      },
+      "voice": "{text}",
+      "disabled": false
+    },
+    {
+      "type": "quote",
+      "level": 1,
+      "summary": "A real sentence from the abstract, shown big with the first author",
+      "use_when": "a sentence of the abstract says it better than we could (the chaos switch adds this live)",
+      "fields": {
+        "text": {
+          "kind": "text",
+          "max": 120
+        },
+        "by": {
+          "kind": "text",
+          "max": 60
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "lightbulb",
+        "title": "From the abstract",
+        "text": "{text}"
+      },
+      "voice": "{text}",
+      "disabled": false
+    }
+  ]
+}

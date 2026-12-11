@@ -1,6 +1,10 @@
 """Validate a reel JSON against SPEC section 4 (schema 1). Standard library only."""
 import json
+import math
 import re
+from pathlib import Path
+
+from . import catalog
 
 TRACKS = {"ai", "security", "cloud", "apps", "robotics", "science"}
 ACCENTS = {"violet", "teal", "amber", "rose", "sky", "lime"}
@@ -11,16 +15,14 @@ ICONS = set(
     "check_circle".split()
 )
 
-# scene type -> {field: max length}; "ms" is added to all; "items" is special.
-SCENE_FIELDS = {
-    "hook": {"text": 90},
-    "point": {"icon": None, "title": 28, "text": 120},
-    "stat": {"value": 10, "label": 60},
-    "compare": {"before_label": 12, "before": 70, "after_label": 12, "after": 70},
-    "steps": {"title": 28},  # + items
-    "why": {"text": 140},
-    "outro": {"text": 40},
-}
+
+
+def __getattr__(name):
+    """SCENE_FIELDS = {type: {field: max length or None}} is derived from the catalog (catalog/scenes/*.json)."""
+    if name == "SCENE_FIELDS":
+        return {t: {k: f.get("max") for k, f in d["fields"].items()} for t, d in catalog.get_catalog().items()}
+    raise AttributeError(name)
+
 
 TOP_FIELDS = {
     "schema", "paper_id", "lang", "title", "authors", "more_authors", "track",
@@ -63,42 +65,128 @@ def _check_text(errs, where, value, max_len):
         errs.append(f"{where}: must not say 'this paper'")
 
 
-def validate_scene(s, i):
-    errs = []
+def check_value(errs, where, spec, value):
+    """One value against its catalog field spec ({"kind": ..., ...})."""
+    kind = spec.get("kind")
+    if kind == "text":
+        _check_text(errs, where, value, spec.get("max"))
+    elif kind == "number":
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            errs.append(f"{where}: must be a number")
+    elif kind == "int":
+        if isinstance(value, bool) or not isinstance(value, int):
+            errs.append(f"{where}: must be an int")
+    elif kind == "bool":
+        if not isinstance(value, bool):
+            errs.append(f"{where}: must be true or false")
+    elif kind == "enum":
+        if value not in spec.get("values", []):
+            errs.append(f"{where}: {value!r} not in {spec.get('values')}")
+    elif kind == "icon":
+        if value not in ICONS:
+            errs.append(f"{where}: {value!r} not in the allowed icon list")
+    elif kind == "emoji":
+        if not _is_one_emoji(value):
+            errs.append(f"{where}: {value!r} must be exactly one emoji")
+    elif kind == "paper_id":
+        if not isinstance(value, str) or not ID_RE.match(value):
+            errs.append(f"{where}: {value!r} is not an arXiv id like 2612.12474")
+    elif kind == "list":
+        lo, hi, item = spec.get("min", 0), spec.get("max"), spec.get("item", {})
+        if not isinstance(value, list) or len(value) < lo or (hi is not None and len(value) > hi):
+            what = "strings" if item.get("kind") == "text" else "items"
+            errs.append(f"{where}: must be a list of {lo}-{hi} {what}")
+            return
+        for j, it in enumerate(value):
+            if "kind" in item:
+                check_value(errs, f"{where}[{j}]", item, it)
+            else:
+                check_fields(errs, f"{where}[{j}]", item, it)
+    else:
+        errs.append(f"{where}: catalog has unknown field kind {kind!r}")
+
+
+def check_fields(errs, where, fields, obj, extra=()):
+    """An object against a {name: spec} map: no unknown keys, no missing required ones, every value valid."""
+    if not isinstance(obj, dict):
+        errs.append(f"{where}: must be an object")
+        return
+    for k in sorted(set(obj) - set(fields) - set(extra)):
+        errs.append(f"{where}: unexpected field {k!r}")
+    for k, spec in fields.items():
+        if k not in obj:
+            if not spec.get("optional"):
+                errs.append(f"{where}: missing field {k!r}")
+        else:
+            check_value(errs, f"{where}.{k}", spec, obj[k])
+
+
+def validate_scene(s, i, cat=None):
+    cat = catalog.get_catalog() if cat is None else cat
     w = f"scenes[{i}]"
     if not isinstance(s, dict):
         return [f"{w}: must be an object"]
     t = s.get("type")
-    if t not in SCENE_FIELDS:
-        return [f"{w}: unknown type {t!r} (allowed: {', '.join(SCENE_FIELDS)})"]
+    if t not in cat:
+        return [f"{w}: unknown type {t!r} (allowed: {', '.join(cat)})"]
     w = f"scenes[{i}] ({t})"
-    allowed = set(SCENE_FIELDS[t]) | {"type", "ms"}
-    if t == "steps":
-        allowed.add("items")
-    for k in sorted(set(s) - allowed):
-        errs.append(f"{w}: unexpected field {k!r}")
-    for k in sorted(allowed - set(s)):
-        errs.append(f"{w}: missing field {k!r}")
+    errs = []
+    check_fields(errs, w, cat[t]["fields"], s, extra=("type", "ms"))
     ms = s.get("ms")
     if isinstance(ms, bool) or not isinstance(ms, int):
         errs.append(f"{w}.ms: must be an int")
     elif not 2500 <= ms <= 7000:
         errs.append(f"{w}.ms: {ms} not in 2500..7000")
-    for k, mx in SCENE_FIELDS[t].items():
-        if k not in s:
+    return errs
+
+
+def check_catalog(cat=None, samples_dir=None):
+    """Self-test of the catalog files (run by the tests): definitions, captions, samples and fallback templates."""
+    cat = catalog.get_catalog() if cat is None else cat
+    samples_dir = samples_dir or catalog.SAMPLES_DIR
+    errs = []
+    for t, d in cat.items():
+        w = f"catalog {t}"
+        if not catalog.TYPE_RE.match(t):
+            errs.append(f"{w}: type must be snake_case")
+        if d["level"] < 0:
+            errs.append(f"{w}: level must be >= 0")
+        for key in ("summary", "use_when"):
+            if not _is_str(d.get(key)):
+                errs.append(f"{w}: {key} is required")
+        for k, spec in d["fields"].items():
+            if spec.get("kind") not in catalog.KINDS:
+                errs.append(f"{w}.{k}: unknown kind {spec.get('kind')!r}")
+            elif spec["kind"] == "text" and not isinstance(spec.get("max"), int):
+                errs.append(f"{w}.{k}: text needs max")
+            elif spec["kind"] == "list" and not isinstance(spec.get("item"), dict):
+                errs.append(f"{w}.{k}: list needs item")
+            elif spec["kind"] == "enum" and not spec.get("values"):
+                errs.append(f"{w}.{k}: enum needs values")
+        if d["level"] >= 2:
+            cap = d["fields"].get("caption", {})
+            if cap.get("kind") != "text" or cap.get("optional") or not (isinstance(cap.get("max"), int) and cap["max"] <= 120):
+                errs.append(f"{w}: level >= 2 needs a required text field 'caption' with max <= 120")
+        fb = d.get("fallback")
+        if d["level"] >= 1 and not fb:
+            errs.append(f"{w}: level >= 1 needs a fallback")
+        if fb and (fb.get("type") not in cat or cat[fb.get("type")]["level"] != 0):
+            errs.append(f"{w}: fallback type must be a level-0 type, got {fb.get('type')!r}")
+        # the sample, and the fallback it renders
+        try:
+            sample = json.loads((Path(samples_dir) / f"{t}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            errs.append(f"{w}: missing or unreadable sample catalog/samples/{t}.json")
             continue
-        if k == "icon":
-            if s[k] not in ICONS:
-                errs.append(f"{w}.icon: {s[k]!r} not in the allowed icon list")
-        else:
-            _check_text(errs, f"{w}.{k}", s[k], mx)
-    if t == "steps" and "items" in s:
-        items = s["items"]
-        if not isinstance(items, list) or not 2 <= len(items) <= 4:
-            errs.append(f"{w}.items: must be a list of 2-4 strings")
-        else:
-            for j, it in enumerate(items):
-                _check_text(errs, f"{w}.items[{j}]", it, 24)
+        errs += [f"sample {t}: {e}" for e in validate_scene(sample, 0, cat)]
+        if fb:
+            out = catalog.render_fallback(sample, cat)
+            if out is None:
+                errs.append(f"{w}: fallback does not render")
+            else:
+                errs += [f"fallback of {t}: {e}" for e in validate_scene(out, 0, cat)]
+        if d.get("voice") and not catalog.render_template(d["voice"], sample):
+            errs.append(f"{w}: voice template renders empty for the sample")
     return errs
 
 
