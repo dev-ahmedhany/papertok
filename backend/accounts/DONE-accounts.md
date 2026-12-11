@@ -64,3 +64,19 @@ Embeddings: one 384-dim vector per paper (title + abstract) from `BAAI/bge-small
     nice backend/.venv/bin/python -m backend.accounts.embeddings backfill [--days 30] [--limit N]
     backend/.venv/bin/python -m backend.accounts.embeddings stats
 `backfill` is also the incremental update: it only embeds papers without a vector (all feed papers + anything published in the last `--days`). Run it after each ingest (timer later). Real run on 556 papers: 93 s, using all cores (use `nice`); a re-run adds 0 in 0.2 s. A request also embeds up to 64 brand-new candidates itself, so a fresh paper never waits for the timer.
+
+## Wave 4
+
+- `GET /v1/auth/providers` (no auth, `Cache-Control: public, max-age=60`):
+  `{"email", "google", "apple_native", "apple_web"}` = mailer configured / any `GOOGLE_CLIENT_IDS` /
+  `APPLE_AUDIENCES` contains `com.zadcode.paperreels` / `APPLE_SERVICES_ID` set.
+- Apple on Android and web: `APPLE_SERVICES_ID` (the Apple "Services ID") is also accepted as token audience.
+  `POST /v1/auth/apple/callback` (Apple's form_post target; 404 while `APPLE_SERVICES_ID` is empty) answers 303:
+  - Android -> `intent://callback?<body>#Intent;package=com.zadcode.paperreels;scheme=signinwithapple;end`
+  - web (the `state` value starts with `web`) -> `APPLE_WEB_RETURN_URL#<body>` (503 `apple_not_configured` if that is unset)
+  The body is only passed on if it is a plain urlencoded form (no `#`, `;`, spaces, ...).
+- `POST /v1/recommend {liked[<=50], seen[<=300], topics?, limit<=30, cursor?}`: the same mix as `/v1/me/for-you`,
+  no account, nothing stored. 60 requests/min per client IP (`X-Client-IP` only with a valid edge secret) -> 429.
+  Page by sending the ids you got back in `seen`.
+- Not-configured states: `mail_not_configured`, `google_not_configured`, `apple_not_configured` (all 503).
+- New env: `APPLE_SERVICES_ID`, `APPLE_WEB_RETURN_URL` (both optional).

@@ -33,6 +33,9 @@ from .oidc import APPLE_JWKS, GOOGLE_JWKS, JwksKeyProvider, TokenError, verify_a
 log = logging.getLogger("accounts")
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
 PAPER_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]{0,31}$")
+BUNDLE_ID = "com.zadcode.paperreels"          # the native iOS app; Android's intent package is the same id
+APPLE_FORM_RE = re.compile(r"^[A-Za-z0-9%&=._~+*\-]{0,16384}$")   # a urlencoded form body: safe to put in a URL
+MAX_LIKED, MAX_SEEN, MAX_RECOMMEND = 50, 300, 30
 MAX_SAVED = 500
 MAX_LIKES = 2000
 TRACKS = ["ai", "security", "cloud", "apps", "robotics", "science"]
@@ -48,9 +51,12 @@ class Config:
     data_dir: Path = Path(__file__).resolve().parents[1] / "data"
     google_client_ids: list = field(default_factory=lambda: _csv("GOOGLE_CLIENT_IDS"))
     apple_audiences: list = field(default_factory=lambda: _csv("APPLE_AUDIENCES"))
+    apple_services_id: str = field(default_factory=lambda: os.environ.get("APPLE_SERVICES_ID", "").strip())  # Android + web
+    apple_web_return_url: str = field(default_factory=lambda: os.environ.get("APPLE_WEB_RETURN_URL", "").strip())
     edge_secret: str = field(default_factory=lambda: os.environ.get("ACCOUNTS_EDGE_SECRET", ""))
     codes_per_email_hour: int = 3
     codes_per_ip_hour: int = 20
+    recommend_per_ip_minute: int = 60
     papers_db: Path = field(default_factory=papers_db_path)   # env PAPERTOK_DB
     api_base: str = field(default_factory=lambda: os.environ.get("PAPERTOK_API_BASE", "http://127.0.0.1:8787/v1"))
 
@@ -105,6 +111,7 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
     cfg = config or default_config()
     db = Db(cfg.data_dir / "accounts.db")
     mailer = mailer if mailer is not None else mailer_from_env()
+    apple_all = cfg.apple_audiences + ([cfg.apple_services_id] if cfg.apple_services_id else [])
     google_keys = google_keys or JwksKeyProvider(GOOGLE_JWKS)
     apple_keys = apple_keys or JwksKeyProvider(APPLE_JWKS)
 
@@ -120,7 +127,7 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         resp.headers["Access-Control-Allow-Origin"] = "*"
         resp.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
         resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
-        resp.headers["Cache-Control"] = "no-store"
+        resp.headers.setdefault("Cache-Control", "no-store")
         return resp
 
     @app.exception_handler(StarletteHTTPException)
@@ -215,10 +222,10 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         token, name = body.get("identity_token"), body.get("name")
         if not isinstance(token, str) or not token:
             return err(400, "bad_request")
-        if not cfg.apple_audiences:
+        if not apple_all:
             return err(503, "apple_not_configured")
         try:
-            ident = verify_apple(token, apple_keys, cfg.apple_audiences, name if isinstance(name, str) else "")
+            ident = verify_apple(token, apple_keys, apple_all, name if isinstance(name, str) else "")
         except TokenError as e:
             log.info("apple token rejected: %s", e)
             return err(401, "bad_token")
@@ -226,6 +233,30 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         if account is None:  # new Apple user whose token carries no email: we cannot create an account
             return err(400, "no_email")
         return new_session(account)
+
+    @app.get("/v1/auth/providers")
+    def providers():
+        """Which sign-in buttons work on this server (the app shows only those)."""
+        return JSONResponse({"email": mailer is not None, "google": bool(cfg.google_client_ids),
+                             "apple_native": BUNDLE_ID in cfg.apple_audiences,
+                             "apple_web": bool(cfg.apple_services_id)},
+                            headers={"Cache-Control": "public, max-age=60"})
+
+    @app.post("/v1/auth/apple/callback")
+    async def apple_callback(request: Request):
+        """Apple posts its result here (response_mode=form_post) for the Android and web flows."""
+        if not cfg.apple_services_id:
+            return err(404, "not_found")
+        raw = (await request.body())[:16385].decode("utf-8", "replace")
+        if not APPLE_FORM_RE.match(raw):
+            return err(400, "bad_request")
+        state = dict(p.split("=", 1) for p in raw.split("&") if "=" in p).get("state", "")
+        if state.startswith("web"):     # the web app starts its state with "web"; Android's plugin does not
+            if not cfg.apple_web_return_url:
+                return err(503, "apple_not_configured")
+            return JSONResponse(None, status_code=303, headers={"Location": f"{cfg.apple_web_return_url}#{raw}"})
+        return JSONResponse(None, status_code=303, headers={
+            "Location": f"intent://callback?{raw}#Intent;package={BUNDLE_ID};scheme=signinwithapple;end"})
 
     # ---- me ---------------------------------------------------------------------------------------
     @app.get("/v1/me")
@@ -310,21 +341,11 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         return {"tracks": tracks}
 
     # ---- For you ------------------------------------------------------------------------------------
-    @app.get("/v1/me/for-you")
-    def for_you(request: Request):
-        account, bad = authed(request)
-        if bad:
-            return bad
-        try:
-            limit = max(1, min(int(request.query_params.get("limit", 10)), 20))
-            cursor = max(0, int(request.query_params.get("cursor") or 0))
-        except ValueError:
-            return err(400, "bad_request")
-
+    def recommend(likes: list, skip: set, topics: list, limit: int, cursor: int) -> dict:
+        """The mix behind both For you endpoints. likes: [(paper_id, liked_at_epoch)]."""
         now = clock()
         today = datetime.fromtimestamp(now, timezone.utc).date()
-        likes = db.get_likes(account["id"])
-        skip = {p for p, _ in likes} | set(db.get_saved(account["id"]))
+        skip = skip | {p for p, _ in likes}
         rows = [r for r in papers.recent((today - timedelta(days=foryou.WINDOW_DAYS)).isoformat()) if r["id"] not in skip]
         ranks = papers.ranks()
 
@@ -337,7 +358,7 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         cands = [foryou.Candidate(r["id"], r["track"], date_of(r["published"]), vec(r["id"]),
                                   ranks["hot"].get(r["id"]), ranks["trending"].get(r["id"]))
                  for r in rows if date_of(r["published"])]
-        ranked = foryou.rank_for_you(cands, taste, db.get_topics(account["id"]), today)
+        ranked = foryou.rank_for_you(cands, taste, topics, today)
 
         # Fetch the reels; a paper whose reel is not servable is skipped and the page is topped up.
         items, pos = [], cursor
@@ -347,6 +368,39 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
             if reel:
                 items.append(reel)
         return {"items": items, "next_cursor": pos if pos < len(ranked) else None}
+
+    @app.get("/v1/me/for-you")
+    def for_you(request: Request):
+        account, bad = authed(request)
+        if bad:
+            return bad
+        try:
+            limit = max(1, min(int(request.query_params.get("limit", 10)), 20))
+            cursor = max(0, int(request.query_params.get("cursor") or 0))
+        except ValueError:
+            return err(400, "bad_request")
+        return recommend(db.get_likes(account["id"]), set(db.get_saved(account["id"])),
+                         db.get_topics(account["id"]), limit, cursor)
+
+    @app.post("/v1/recommend")
+    async def recommend_anonymous(request: Request):
+        """For you without an account: the app sends what it liked and saw. Nothing is stored (only a rate counter)."""
+        body = await json_body(request)
+        if body is None:
+            return err(400, "bad_request")
+        liked, seen, topics = body.get("liked", []), body.get("seen", []), body.get("topics", [])
+        limit, cursor = body.get("limit", 10), body.get("cursor", 0)
+        lists_ok = all(isinstance(x, list) and all(isinstance(i, str) and PAPER_ID_RE.match(i) for i in x)
+                       for x in (liked, seen)) and isinstance(topics, list) and all(t in TRACKS for t in topics)
+        ints_ok = all(isinstance(n, int) and not isinstance(n, bool) for n in (limit, cursor))
+        if not (lists_ok and ints_ok):
+            return err(400, "bad_request")
+        if len(liked) > MAX_LIKED or len(seen) > MAX_SEEN:
+            return err(400, "too_many")
+        if not db.hit(f"rec:{sha256(client_ip(request, cfg.edge_secret))}", cfg.recommend_per_ip_minute, 60, clock()):
+            return err(429, "rate_limited", retry_after=60)
+        now = clock()
+        return recommend([(p, now) for p in liked], set(seen), topics, max(1, min(limit, MAX_RECOMMEND)), max(0, cursor))
 
     # ---- push devices -----------------------------------------------------------------------------
     @app.post("/v1/me/devices")
