@@ -1,0 +1,26 @@
+PaperReels turns research papers into short, animated reels you can understand in about 30 seconds.
+
+Every day, thousands of papers are published. Most are written for specialists. PaperReels picks the ones people are talking about and retells each one in plain English: a hook, the key idea, one number that matters, and why it matters. Then you decide whether to read the real paper.
+
+WHAT YOU GET
+• A vertical swipe feed. Swipe up for the next paper, tap to move between scenes, press and hold to pause.
+• Three feeds: "Hot on alphaXiv" (most discussed this month), "Trending today" (papers upvoted on Hugging Face) and "New" (submitted to arXiv this week).
+• Topic filters: AI, Security, Cloud, Apps & Software, Robotics and Science.
+• Natural voice: have each reel read aloud, so you can learn hands-free.
+• A daily notification with the top paper of the day (you can turn it off at any time).
+• "For you": recommendations that learn from the papers you save and like.
+• Saved papers: keep the ones you want to come back to.
+• Read the original in one tap: every reel links to the paper on arXiv and to the discussion on alphaXiv.
+• Accounts with Google, Apple or email, so your saved papers follow you to a new phone. An account is optional for browsing.
+• No ads. No tracking.
+
+WHERE THE PAPERS COME FROM
+Paper titles, authors and abstracts come from arXiv. The "Hot" ranking comes from alphaXiv. The "Trending" ranking comes from Hugging Face Daily Papers. PaperReels is an independent app and is not affiliated with or endorsed by arXiv, alphaXiv or Hugging Face.
+
+HONEST ABOUT THE SUMMARIES
+The reels are short summaries written with the help of AI from each paper's abstract. They simplify, and they can contain mistakes. They are a way to discover papers, not a substitute for reading them. Numbers shown in a reel come from the abstract; check the original paper before relying on them.
+
+YOUR DATA
+We collect only what the app needs: your email (and name, if you give it), the papers you save and like, a push-notification token, and crash reports. We never sell data and there is no advertising. You can delete your account and all its data inside the app. Full policy: see the Privacy Policy link on this page.
+
+Built by Zad Code.

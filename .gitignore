@@ -10,3 +10,5 @@ app/build/
 .env
 *.env
 showcase/**/raw/
+store/*/metadata/**/images/
+store/appstore/screenshots/

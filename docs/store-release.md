@@ -82,3 +82,24 @@ Local obfuscated build (no signing, Android): `tool/build_release.sh android`.
 - The Java/Kotlin R8 mapping goes to Play (for Play Console crashes) but not to Sentry; Dart stack traces, which are what the app throws, are symbolicated by the uploaded Dart symbols.
 - `altool` still works but Apple is moving people to `notarytool`/Transporter; if it stops, swap the TestFlight step for fastlane `pilot` with the same API key.
 - Native Android/iOS signing only: web is deployed by `deploy-web.yml`.
+
+## Store listing and promotion (wave 4)
+
+Nothing here uploads by itself: every workflow starts with `dry_run: true`.
+
+| What | Where |
+|---|---|
+| Words (title, short/full description, subtitle, keywords, promo text) | `docs/store-listing.md` (single source) |
+| Generated fastlane folders | `store/play/metadata/android/en-US/`, `store/appstore/metadata/en-US/` (text is committed; images are copied from `showcase/out` and `app/assets/brand` at build time) |
+| URLs | privacy `https://paperreels.zadcode.com/privacy/`, support `https://paperreels.zadcode.com/support/` |
+
+Edit `docs/store-listing.md`, run `python3 tool/store_metadata.py build`, commit `store/`. `check` fails CI if limits are exceeded (title 30, short 80, subtitle 30, keywords 100, promo 170, description 4000), if the committed text is stale, or if an image has the wrong size (feature graphic 1024x500, App Store 6.9" 1320x2868 and 6.5" 1284x2778).
+
+**store-listing.yml** (inputs `store` = both|play|appstore, `dry_run` default true). Play uses `fastlane supply` with no APK/AAB and no changelogs, so no track or release is touched. App Store uses `fastlane deliver` with `skip_binary_upload`, `submit_for_review=false`. Uses the existing `PLAY_SERVICE_ACCOUNT_JSON` and `ASC_*` secrets.
+
+**promote.yml** (inputs `version_code`, `app_version` default 1.0, `stores`, `dry_run` default true):
+- Play: `tool/play_promote.py` checks that the versionCode is a completed release on the internal track, then releases it to production at 100% (no `userFraction`). Dry run opens an edit, reads, and deletes the edit. The countries list is a Play Console setting (Production > Countries/regions) and is not changed by the script: set it to all countries once by hand.
+- App Store: `tool/asc_promote.py` finds the newest build with processing state VALID, attaches it to version 1.0, creates a review submission and submits it. Dry run only reads. App Store Connect needs the version page filled in (the listing upload does this), the export-compliance answer on the build, and age rating, privacy answers and review contact already set by hand, or the submission is rejected.
+
+Both workflows only appear in the Actions tab once they are on the default branch. Until `store` is merged, test locally: `python3 tool/store_metadata.py check` and `python3 -m unittest discover -s tool/tests`.
+Still TODO for the presenter: `docs/privacy-policy.md` has TODO placeholders for the support email.

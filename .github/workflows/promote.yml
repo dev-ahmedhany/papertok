@@ -1,0 +1,69 @@
+name: Promote to production
+
+# Play: internal -> production at 100% for one versionCode.
+# App Store: attach the latest processed TestFlight build to the version and submit it for review.
+# dry_run (default) only READS from the stores and prints the plan.
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: Play versionCode on the internal track (the number after + in pubspec.yaml)
+        required: true
+        type: string
+      app_version:
+        description: App Store version string
+        type: string
+        default: '1.0'
+      stores:
+        description: Which store
+        type: choice
+        options: [both, play, appstore]
+        default: both
+      dry_run:
+        description: Plan only, change nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    if: inputs.stores == 'play' || inputs.stores == 'both'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pyjwt cryptography
+      - name: Play internal -> production (100%)
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || { echo "::error::version_code must be a number"; exit 1; }
+          flag=(); [ "$DRY_RUN" = "true" ] || flag=(--promote)
+          python3 tool/play_promote.py --version-code "$VERSION_CODE" "${flag[@]}"
+
+  appstore:
+    if: inputs.stores == 'appstore' || inputs.stores == 'both'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pyjwt cryptography
+      - name: Attach the latest processed build and submit for review
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APP_VERSION: ${{ inputs.app_version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/AuthKey.p8"' EXIT
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          export ASC_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          flag=(); [ "$DRY_RUN" = "true" ] || flag=(--submit)
+          python3 tool/asc_promote.py --version "$APP_VERSION" "${flag[@]}"
