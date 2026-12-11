@@ -1,0 +1,138 @@
+{
+ "families": [
+  {
+   "family": "core",
+   "scenes": [
+    {
+     "type": "hook",
+     "level": 0,
+     "summary": "Opening question or surprising claim that makes people stop scrolling",
+     "fallback": null,
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "hook",
+       "text": "What if one AI could both rebuild and invent 3D worlds?",
+       "ms": 3500
+      }
+     }
+    },
+    {
+     "type": "point",
+     "level": 0,
+     "summary": "One key idea with an icon, a short title and one or two sentences",
+     "fallback": null,
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "point",
+       "icon": "psychology",
+       "title": "The trick",
+       "text": "The model practises on its own mistakes and gets better each round.",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "stat",
+     "level": 0,
+     "summary": "One big number with a label",
+     "fallback": null,
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "stat",
+       "value": "98.5%",
+       "label": "accuracy on grade-school math",
+       "ms": 4000
+      }
+     }
+    },
+    {
+     "type": "compare",
+     "level": 0,
+     "summary": "Before and after side by side",
+     "fallback": null,
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "compare",
+       "before_label": "Before",
+       "before": "Separate models for seeing and imagining",
+       "after_label": "Now",
+       "after": "One model does both",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "steps",
+     "level": 0,
+     "summary": "2-4 short steps of how something works",
+     "fallback": null,
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "steps",
+       "title": "How it works",
+       "items": [
+        "Look at photos",
+        "Build the scene",
+        "Imagine new views"
+       ],
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "why",
+     "level": 0,
+     "summary": "Why it matters, in one or two sentences",
+     "fallback": null,
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "why",
+       "text": "Cheaper 3D worlds could reach games, maps and robots much sooner.",
+       "ms": 4500
+      }
+     }
+    },
+    {
+     "type": "outro",
+     "level": 0,
+     "summary": "Short closing call to read the paper",
+     "fallback": null,
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "outro",
+       "text": "Read the paper",
+       "ms": 3000
+      }
+     }
+    },
+    {
+     "type": "quote",
+     "level": 1,
+     "summary": "A real sentence from the abstract, shown big with the first author",
+     "fallback": {
+      "type": "point",
+      "icon": "lightbulb",
+      "title": "From the abstract",
+      "text": "{text}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "quote",
+       "text": "We train small models that practise on their own mistakes.",
+       "by": "Ada Lovelace",
+       "ms": 4000
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
