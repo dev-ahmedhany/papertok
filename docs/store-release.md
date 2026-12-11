@@ -103,3 +103,13 @@ Edit `docs/store-listing.md`, run `python3 tool/store_metadata.py build`, commit
 
 Both workflows only appear in the Actions tab once they are on the default branch. Until `store` is merged, test locally: `python3 tool/store_metadata.py check` and `python3 -m unittest discover -s tool/tests`.
 Support email is support@zadcode.com (done).
+
+## Firebase (push notifications only, no Firebase Auth)
+
+The two config files are secret and gitignored (the repo is public):
+`app/android/app/google-services.json` and `app/ios/Runner/GoogleService-Info.plist`.
+
+- **Local builds:** keep them in `~/.config/paperreels-firebase/` (or set `PAPERREELS_FIREBASE_DIR`). `tool/build_release.sh`, `app/tool/build_release.sh` and `app/tool/build_web.sh` copy them in (`tool/firebase_files.sh`) and pass `FIREBASE_ENABLED=true` only when both exist. Otherwise the build still works, with push off. Web always builds with `FIREBASE_ENABLED=false` (there is no web app config, push is mobile only).
+- **CI:** `release-mobile.yml` writes both files from the secrets `GOOGLE_SERVICES_JSON_B64` and `GOOGLE_SERVICE_INFO_PLIST_B64` (base64 of each file) when both are set. The presenter adds them: `base64 -w0 google-services.json | gh secret set GOOGLE_SERVICES_JSON_B64`.
+- **Android:** the Google services Gradle plugin is applied only when `google-services.json` exists, so `Firebase.initializeApp()` needs no `firebase_options.dart`. Checked with a debug build using the real file: `google_app_id` is generated into the resources. Android 13+ asks for POST_NOTIFICATIONS through `requestPermission()`, which the app calls only after the user opts in (`offerAfterSignIn`).
+- **iOS:** a "Copy GoogleService-Info.plist" build phase copies the plist into the app bundle when it exists (a plain file reference would break builds without the secret file). `Runner.entitlements` has `aps-environment`, and the Push Notifications and Sign in with Apple capabilities are enabled in the project. NOT tested here (no Mac): check the first iOS run, and that the App ID has the Push capability and an APNs key is uploaded in the Firebase console.

@@ -91,6 +91,19 @@ jobs:
             echo "keyPassword=$ANDROID_KEY_PASSWORD"
           } > app/android/key.properties
 
+      - name: Write the Firebase config (only when both secrets are set; push is off otherwise)
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          GOOGLE_SERVICE_INFO_PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_B64" ] && [ -n "$GOOGLE_SERVICE_INFO_PLIST_B64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_B64" | base64 -d > app/android/app/google-services.json
+            printf '%s' "$GOOGLE_SERVICE_INFO_PLIST_B64" | base64 -d > app/ios/Runner/GoogleService-Info.plist
+            echo "Firebase config written: push notifications ON in this build"
+          else
+            echo "::notice::GOOGLE_SERVICES_JSON_B64 / GOOGLE_SERVICE_INFO_PLIST_B64 not both set: building WITHOUT push"
+          fi
+
       - name: Build obfuscated AAB
         env:
           API_BASE: ${{ secrets.API_BASE }}
@@ -126,7 +139,7 @@ jobs:
 
       - name: Remove signing files
         if: always()
-        run: rm -f app/android/upload-keystore.jks app/android/key.properties
+        run: rm -f app/android/upload-keystore.jks app/android/key.properties app/android/app/google-services.json app/ios/Runner/GoogleService-Info.plist
 
   ios:
     needs: check
@@ -167,6 +180,19 @@ jobs:
           fi
           echo "Apple team id: $team"
           echo "APPLE_TEAM_ID=$team" >> "$GITHUB_ENV"
+
+      - name: Write the Firebase config (only when both secrets are set; push is off otherwise)
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          GOOGLE_SERVICE_INFO_PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_B64" ] && [ -n "$GOOGLE_SERVICE_INFO_PLIST_B64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_B64" | base64 -d > app/android/app/google-services.json
+            printf '%s' "$GOOGLE_SERVICE_INFO_PLIST_B64" | base64 -d > app/ios/Runner/GoogleService-Info.plist
+            echo "Firebase config written: push notifications ON in this build"
+          else
+            echo "::notice::GOOGLE_SERVICES_JSON_B64 / GOOGLE_SERVICE_INFO_PLIST_B64 not both set: building WITHOUT push"
+          fi
 
       - name: Build, sign and export the obfuscated ipa
         env:

@@ -7,6 +7,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase (push only): the config file is secret and gitignored, so builds without it still work.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Release signing: CI writes android/key.properties (see tool/ and docs/store-release.md).
 // Without that file (local builds) the release build falls back to the debug key.
 val keystorePropertiesFile = rootProject.file("key.properties")
