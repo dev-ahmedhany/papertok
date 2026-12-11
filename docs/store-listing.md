@@ -73,7 +73,7 @@ Data is encrypted in transit (HTTPS). Users can request deletion: **Yes** — in
 | App info and performance → Crash logs, Diagnostics | Yes | No (processor: Sentry) | Analytics (crash fixing), App functionality | Required |
 | Location, contacts, photos, files, health, financial, messages, audio, web browsing history, advertising ID | **No** | – | – | – |
 
-Declarations: Does the app use an advertising ID? **No**. Data used for tracking? **No**. Account creation: **Yes**, methods Google, Apple, email; account deletion URL: privacy policy page `#delete-your-data` (TODO presenter: put the final public URL).
+Declarations: Does the app use an advertising ID? **No**. Data used for tracking? **No**. Account creation: **Yes**, methods Google, Apple, email; account deletion URL: https://paperreels.zadcode.com/delete-account/ (also https://paperreels.zadcode.com/privacy/#delete-your-data).
 
 ## App Store — App Privacy ("nutrition label")
 
@@ -91,7 +91,7 @@ Sign in with Apple is offered because Google sign-in is offered (App Store rule 
 
 ## Still needed from the presenter
 
-- Support email and public URL for the privacy policy (TODO in `privacy-policy.md`).
+- Support email: support@zadcode.com. Privacy URL: https://paperreels.zadcode.com/privacy/. Support URL: https://paperreels.zadcode.com/support/.
 - Confirm the list of service providers (auth, push, hosting) once agent 4's store build is final, and update Data safety if it adds anything.
 
 ## Count check

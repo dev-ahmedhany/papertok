@@ -102,4 +102,4 @@ Edit `docs/store-listing.md`, run `python3 tool/store_metadata.py build`, commit
 - App Store: `tool/asc_promote.py` finds the newest build with processing state VALID, attaches it to version 1.0, creates a review submission and submits it. Dry run only reads. App Store Connect needs the version page filled in (the listing upload does this), the export-compliance answer on the build, and age rating, privacy answers and review contact already set by hand, or the submission is rejected.
 
 Both workflows only appear in the Actions tab once they are on the default branch. Until `store` is merged, test locally: `python3 tool/store_metadata.py check` and `python3 -m unittest discover -s tool/tests`.
-Still TODO for the presenter: `docs/privacy-policy.md` has TODO placeholders for the support email.
+Support email is support@zadcode.com (done).
