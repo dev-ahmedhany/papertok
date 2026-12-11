@@ -1,0 +1,53 @@
+{
+ "paper_id": "2612.17320",
+ "title": "Search for pair production of leptoquarks decaying to electrons and quarks in proton-proton collisions at $\\sqrt{s}$ = 13 TeV",
+ "abstract": "A search for the pair production of leptoquarks (LQs) decaying to electrons and jets is performed using proton-proton collision data recorded at a center-of-mass energy of 13 TeV with the CMS detector at the LHC. The data correspond to an integrated luminosity of 138 fb$^{-1}$ and were collected from 2016 to 2018. The LQs are assumed to decay promptly to a quark and an electron with a branching fraction $β$. The search targets a final state with two electrons and two jets. No excess of data over the background expectation is observed. Scalar LQs with $β=1$ are (expected to be) excluded at 95% confidence level for masses below 1710 (1760) GeV. The data are also interpreted to set exclusion limits on vector LQs considering the minimal and the Yang$-$Mills coupling scenarios. Vector LQs are (expected to be) excluded at 95% confidence level for $β=1$ below masses of 2110 (2170) GeV and below 2530 (2530) GeV for the minimal and Yang$-$Mills coupling scenarios, respectively.",
+ "reel": {
+  "accent": "rose",
+  "emoji": "💥",
+  "scenes": [
+   {
+    "type": "hook",
+    "text": "Hunting for leptoquarks at the LHC: what did CMS see?",
+    "ms": 3500
+   },
+   {
+    "type": "point",
+    "icon": "science",
+    "title": "The search",
+    "text": "Leptoquark pairs decaying to electrons and quarks, in a two-electron, two-jet final state.",
+    "ms": 5000
+   },
+   {
+    "type": "point",
+    "icon": "check_circle",
+    "title": "No excess",
+    "text": "The 13 TeV data, 138 fb⁻¹ from 2016 to 2018, show no excess over the background.",
+    "ms": 5000
+   },
+   {
+    "type": "stat",
+    "value": "1710 GeV",
+    "label": "scalar leptoquarks excluded below this mass, β = 1 (95% CL)",
+    "ms": 4000
+   },
+   {
+    "type": "point",
+    "icon": "insights",
+    "title": "Vector leptoquarks",
+    "text": "Excluded below 2110 GeV (minimal) and 2530 GeV (Yang-Mills coupling) for β = 1.",
+    "ms": 5000
+   },
+   {
+    "type": "why",
+    "text": "The expected scalar limit was 1760 GeV, slightly above the observed 1710 GeV.",
+    "ms": 5000
+   },
+   {
+    "type": "outro",
+    "text": "Read the paper",
+    "ms": 3000
+   }
+  ]
+ }
+}

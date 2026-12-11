@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the PaperReels automatic reel writer every hour at :30
+
+[Timer]
+OnCalendar=*:30:00
+RandomizedDelaySec=20
+Persistent=false
+
+[Install]
+WantedBy=timers.target
