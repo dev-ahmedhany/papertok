@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../accounts/account_sheet.dart';
+import '../accounts/auth_state.dart';
+import '../accounts/push_service.dart';
 import '../api/client.dart';
 import '../api/models.dart';
 import '../player/reel_keyboard.dart';
@@ -14,16 +17,28 @@ import 'saved_store.dart';
 
 /// Full-screen vertical PageView of reels, with feed tabs and track chips on top.
 class FeedScreen extends StatefulWidget {
-  const FeedScreen({super.key, this.api});
+  const FeedScreen({super.key, this.api, this.auth, this.pushBackend});
   final PaperApi? api;
+  final AuthState? auth;
+  final PushBackend? pushBackend; // tests pass a fake
 
   @override
   State<FeedScreen> createState() => _FeedScreenState();
 }
 
+const _forYouId = 'foryou';
+
 class _FeedScreenState extends State<FeedScreen> {
+  /// The tabs. "For you" works signed out too (ranked from likes kept on this device).
+  List<FeedInfo> get _feeds => [
+    ...defaultFeeds,
+    const FeedInfo(_forYouId, 'For you', 'Picked from your likes'),
+  ];
+
   late final PaperApi _api = widget.api ?? PaperApi();
   final SavedStore _saved = SavedStore();
+  late final AuthState _auth = widget.auth ?? AuthState();
+  PushService? _push;
   PageController _pages = PageController();
   final ReelController _ctl = ReelController();
   List<TrackInfo> _tracks = defaultTracks;
@@ -45,6 +60,9 @@ class _FeedScreenState extends State<FeedScreen> {
   void initState() {
     super.initState();
     _saved.load();
+    _auth.attachSaved(_saved);
+    _auth.addListener(_onAuthChanged);
+    _auth.loadLocal().then((_) => _auth.restore()).then((_) => _startPush());
     _api.tracks().then((t) {
       if (mounted) setState(() => _tracks = t);
     });
@@ -57,7 +75,7 @@ class _FeedScreenState extends State<FeedScreen> {
       _reels = [];
       _page = 0;
     });
-    final page = await _api.feed(_feed, track: _track);
+    final page = await _fetch(0);
     if (!mounted) return;
     _pages.dispose();
     _pages = PageController();
@@ -66,12 +84,24 @@ class _FeedScreenState extends State<FeedScreen> {
       _next = page.nextCursor;
       _loading = false;
     });
+    if (_reels.isNotEmpty) _auth.markSeen(_reels.first.paperId);
+  }
+
+  Future<FeedPage> _fetch(int cursor) async {
+    if (_feed == _forYouId) {
+      try {
+        return await _auth.forYou(cursor: cursor);
+      } catch (_) {
+        return const FeedPage([], null); // shows the empty state with Retry
+      }
+    }
+    return _api.feed(_feed, track: _track, cursor: cursor);
   }
 
   Future<void> _more() async {
     if (_next == null || _loadingMore) return;
     _loadingMore = true;
-    final page = await _api.feed(_feed, track: _track, cursor: _next!);
+    final page = await _fetch(_next!);
     if (!mounted) return;
     setState(() {
       _reels = [..._reels, ...page.items];
@@ -80,8 +110,74 @@ class _FeedScreenState extends State<FeedScreen> {
     _loadingMore = false;
   }
 
+  /// Daily-notification setup. Does nothing in builds without Firebase config.
+  void _startPush() {
+    if (!mounted) return;
+    _push = PushService(
+      auth: _auth,
+      backend: widget.pushBackend,
+      explain: _explainPush,
+      openPaper: _openPaper,
+    )..start();
+  }
+
+  /// Plain-language explanation BEFORE the system permission prompt.
+  Future<bool> _explainPush() async {
+    if (!mounted) return false;
+    return await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Get the daily top paper?'),
+            content: const Text(
+              'PaperReels can send one notification a day with the top paper. '
+              'Your phone will ask for permission next. You can turn it off any time in system settings.',
+            ),
+            actions: [
+              Tooltip(
+                message: 'Not now',
+                child: TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('Not now'),
+                ),
+              ),
+              Tooltip(
+                message: 'Turn on daily notification',
+                child: TextButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('Turn on'),
+                ),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  /// A tapped notification: open that paper's reel.
+  Future<void> _openPaper(String id) async {
+    final reel = await _api.reel(id);
+    if (reel == null || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReelScreen(
+          reel: reel,
+          saved: _saved,
+          auth: _auth,
+          backLabel: 'Back to feed',
+        ),
+      ),
+    );
+  }
+
+  void _onAuthChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _auth.removeListener(_onAuthChanged);
+    _push?.dispose();
+    if (widget.auth == null) _auth.dispose();
     _pages.dispose();
     _saved.dispose();
     super.dispose();
@@ -149,20 +245,28 @@ class _FeedScreenState extends State<FeedScreen> {
     _onWheel(e);
   }
 
-  Widget _tabs() => Padding(
+  /// On a wide desktop window the header is a centred column, like a phone.
+  Widget _tabs() => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 640),
+      child: _tabsRow(),
+    ),
+  );
+
+  Widget _tabsRow() => Padding(
     padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
     child: Row(
       children: [
         const SizedBox(
-          width: 48,
-        ), // balances the Saved button so the tabs stay centred
+          width: 96,
+        ), // balances the You + Saved buttons so the tabs stay centred
         Expanded(
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (final f in defaultFeeds)
+                for (final f in _feeds)
                   Semantics(
                     button: true,
                     selected: f.id == _feed,
@@ -214,11 +318,23 @@ class _FeedScreenState extends State<FeedScreen> {
           ),
         ),
         LabelledIconButton(
+          label: _auth.signedIn
+              ? 'You, signed in as ${_auth.account!.label}'
+              : 'You (sign in)',
+          icon: Icon(
+            _auth.signedIn
+                ? Icons.account_circle_rounded
+                : Icons.account_circle_outlined,
+          ),
+          onPressed: () => showAccountSheet(context, _auth),
+        ),
+        LabelledIconButton(
           label: 'Saved reels',
           icon: const Icon(Icons.bookmarks_outlined),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => SavedScreen(api: _api, saved: _saved),
+              builder: (_) =>
+                  SavedScreen(api: _api, saved: _saved, auth: _auth),
             ),
           ),
         ),
@@ -232,7 +348,7 @@ class _FeedScreenState extends State<FeedScreen> {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       children: [
-        _chip('For you', null),
+        _chip('All', null),
         for (final t in _tracks) _chip(t.title, t.id),
       ],
     ),
@@ -336,6 +452,7 @@ class _FeedScreenState extends State<FeedScreen> {
           itemCount: _reels.length,
           onPageChanged: (i) {
             setState(() => _page = i);
+            _auth.markSeen(_reels[i].paperId);
             if (i >= _reels.length - 3) _more();
           },
           // The wheel listener sits *inside* the page, so it runs before the PageView's own scrolling.
@@ -346,6 +463,7 @@ class _FeedScreenState extends State<FeedScreen> {
               reel: _reels[i],
               active: i == _page,
               saved: _saved,
+              auth: _auth,
               controller: _ctl,
             ),
           ),

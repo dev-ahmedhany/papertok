@@ -36,3 +36,7 @@ npx remotion render src/index.ts Promo16x9 ../out/papertok-promo-16x9.mp4   # 19
 npx remotion render src/index.ts Loop ../out/papertok-loop.mp4              # 6 s silent loop, slide background
 npx remotion render src/index.ts Loop ../out/papertok-loop.webm --codec=vp9
 ```
+
+## Store branch (PaperReels)
+- `out/store/paperreels-promo.mp4` (1080x1920), `paperreels-promo-16x9.mp4` (1920x1080), `paperreels-app-preview-886x1920.mp4` (App Store app preview: 20 s, footage only, no frame, silent AAC track because App Store Connect wants an audio stream). Render: `npx remotion render src/index.ts Promo|Promo16x9|Preview <out>`.
+- `screenshots/compose.mjs` writes `out/play`, `out/appstore` (6.7"), `out/appstore-6.9` (1320x2868), `out/appstore-6.5` (1284x2778), all flattened to RGB. `node check.mjs` verifies sizes, no alpha, <= 8 MB, 2-8 Play shots.

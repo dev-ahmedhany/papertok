@@ -10,7 +10,7 @@ from typing import Callable
 
 from . import alphaxiv, arxiv, db, huggingface
 from .config import (
-    ARXIV_BATCH, NEW_CATEGORIES, NEW_FETCH_PER_CATEGORY, NEW_PER_TRACK, track_of,
+    ARXIV_BATCH, NEW_CATEGORIES, NEW_FETCH_PER_CATEGORY, NEW_PER_TRACK, arxiv_track_of, track_of,
 )
 
 FEEDS = ("hot", "trending", "new")
@@ -67,7 +67,7 @@ def run(net, conn, api_key: str | None, log: Callable[[str], None] = print) -> l
             failed_categories.append(category)
             log(f"new ({category}): {type(exc).__name__}: {exc}")
     for record in candidates.values():
-        record["track"] = track_of(record["primary_category"])
+        _set_tracks(record)
     new_selected = newest_per_track(list(candidates.values()), NEW_PER_TRACK)
     # A partial New feed would silently drop whole tracks, so it is all or nothing.
     if failed_categories:
@@ -93,7 +93,7 @@ def run(net, conn, api_key: str | None, log: Callable[[str], None] = print) -> l
             lookup_failed += len(batch)
             log(f"arXiv lookup ({len(batch)} ids): {type(exc).__name__}: {exc}")
     for record in looked_up:
-        record["track"] = track_of(record["primary_category"])
+        _set_tracks(record)
 
     # 5. Store papers (new + looked up), then replace each feed.
     records = new_selected + [r for r in looked_up if r["id"] not in new_ids]
@@ -118,6 +118,12 @@ def run(net, conn, api_key: str | None, log: Callable[[str], None] = print) -> l
         log(f"{lookup_failed} ids had no arXiv metadata this run")
 
     return [results[f] for f in FEEDS]
+
+
+def _set_tracks(record: dict) -> None:
+    """Both tracks come from the primary category: the app's six tracks and the arXiv archive track."""
+    record["track"] = track_of(record["primary_category"])
+    record["arxiv_track"] = arxiv_track_of(record["primary_category"])
 
 
 def _dropped_note(dropped: int) -> str:

@@ -1,0 +1,16 @@
+# PaperReels daily push: "Today's #1: <title>" to every device whose local clock says 09:00.
+# Runs hourly (see the .timer); flock makes sure a run never overlaps the previous one (a busy lock = skip, exit 0).
+# Install: cp deploy/accounts/papertok-daily-push.* ~/.config/systemd/user/ && systemctl --user daemon-reload
+#          systemctl --user enable --now papertok-daily-push.timer
+# Without FCM_SERVICE_ACCOUNT in the env file it only logs (dry run) and records nothing.
+[Unit]
+Description=PaperReels daily push (09:00 local time per device)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/papertok-store
+EnvironmentFile=%h/.papertok-accounts.env
+ExecStart=/usr/bin/flock -n -E 0 %t/papertok-daily-push.lock %h/papertok-store/backend/.venv/bin/python -m backend.accounts.daily_push --hour 9
+TimeoutStartSec=300
+Nice=10

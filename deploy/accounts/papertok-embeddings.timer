@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the PaperReels embeddings backfill every hour at :20
+
+[Timer]
+OnCalendar=*:20
+Persistent=true
+
+[Install]
+WantedBy=timers.target

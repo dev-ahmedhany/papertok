@@ -84,16 +84,32 @@ void main() {
     expect(find.text('98.5%'), findsOneWidget);
   });
 
-  test('v1 planned bug: unknown scene type throws a stable message', () {
-    expect(
-      () => buildScene(const Scene(type: 'quote', ms: 4000), Colors.purple),
-      throwsA(
-        isA<UnsupportedError>().having(
-          (e) => e.message,
-          'message',
-          'Unknown scene type: quote',
+  testWidgets('quote scene renders text and attribution', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      host(
+        const Scene(
+          type: 'quote',
+          ms: 4000,
+          data: {'text': 'Small models can reason.', 'by': 'Ada Author'},
         ),
       ),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    expect(tester.takeException(), isNull);
+    expect(find.text('— Ada Author'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Quote: Small models can reason. — by Ada Author'),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  test('unknown scene type never throws', () {
+    unknownSceneReporter = (_) {};
+    expect(
+      buildScene(const Scene(type: 'hologram', ms: 4000), Colors.purple),
+      isA<SizedBox>(),
     );
   });
 }

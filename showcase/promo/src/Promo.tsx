@@ -29,8 +29,9 @@ const Title: React.FC = () => {
   return (
     <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', fontFamily: font, color: '#fff' }}>
       <Backdrop hue="#7C5CFF" />
+      <Img src={staticFile('brand/icon.png')} style={{ position: 'relative', zIndex: 1, width: 260, height: 260, borderRadius: 60, marginBottom: 40, boxShadow: '0 30px 80px #000a' }} />
       <div style={{ fontSize: 190, fontWeight: 800, letterSpacing: '-0.04em', transform: `scale(${0.7 + 0.3 * pop})`, opacity: pop }}>
-        Paper<span style={{ color: '#7C5CFF' }}>Tok</span>
+        Paper<span style={{ color: '#F43F5E' }}>Reels</span>
       </div>
       <div style={{ fontSize: 56, marginTop: 24, opacity: sub, transform: `translateY(${(1 - sub) * 30}px)`, color: '#cfc9ff' }}>
         Research papers, 30 seconds each.
@@ -80,9 +81,10 @@ const EndCard: React.FC = () => {
   return (
     <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', fontFamily: font, color: '#fff', opacity: a }}>
       <Backdrop hue="#7C5CFF" />
-      <div style={{ fontSize: 170, fontWeight: 800, letterSpacing: '-0.04em' }}>Paper<span style={{ color: '#7C5CFF' }}>Tok</span></div>
-      <div style={{ fontSize: 64, marginTop: 30, color: '#cfc9ff' }}>Research, as reels.</div>
-      <div style={{ fontSize: 40, marginTop: 90, color: '#9d97c9' }}>Trending papers from Hugging Face, arXiv &amp; Hot on alphaXiv</div>
+      <Img src={staticFile('brand/icon.png')} style={{ position: 'relative', zIndex: 1, width: 260, height: 260, borderRadius: 60, marginBottom: 40, boxShadow: '0 30px 80px #000a' }} />
+      <div style={{ position: 'relative', zIndex: 1, fontSize: 170, fontWeight: 800, letterSpacing: '-0.04em' }}>Paper<span style={{ color: '#F43F5E' }}>Reels</span></div>
+      <div style={{ position: 'relative', zIndex: 1, fontSize: 64, marginTop: 30, color: '#cfc9ff' }}>Research, as reels.</div>
+      <div style={{ position: 'relative', zIndex: 1, fontSize: 40, marginTop: 90, color: '#9d97c9' }}>Papers from arXiv, alphaXiv &amp; Hugging Face</div>
     </AbsoluteFill>
   );
 };
@@ -103,5 +105,20 @@ export const Loop: React.FC = () => (
   <AbsoluteFill>
     <Backdrop hue="#7C5CFF" />
     <Phone file="clips/reel.mp4" from={1.0} hue="#7C5CFF" wide />
+  </AbsoluteFill>
+);
+
+// App Store app preview: 886x1920, app footage only (no device frame), footage only. 20 s.
+const PV = s(5);
+export const PREVIEW_FRAMES = PV * 4;
+const PCLIPS = CLIPS.map((c) => ({ ...c }));
+const PreviewClip: React.FC<(typeof CLIPS)[number]> = ({ file, from }) => (
+  <AbsoluteFill style={{ background: '#000' }}>
+    <OffthreadVideo src={staticFile(file)} startFrom={s(from)} muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+  </AbsoluteFill>
+);
+export const Preview: React.FC = () => (
+  <AbsoluteFill>
+    {PCLIPS.map((c, i) => (<Sequence key={i} from={i * PV} durationInFrames={PV}><PreviewClip {...c} /></Sequence>))}
   </AbsoluteFill>
 );

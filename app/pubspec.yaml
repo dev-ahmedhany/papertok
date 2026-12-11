@@ -43,6 +43,13 @@ dependencies:
   google_fonts: ^9.0.0
   sentry_flutter: ^10.7.0
   web: ^1.1.2
+  audioplayers: ^6.8.1
+  google_sign_in: ^7.2.0
+  google_sign_in_web: ^1.1.3
+  sign_in_with_apple: ^8.2.0
+  flutter_secure_storage: ^11.2.0
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
 
 dev_dependencies:
   flutter_test:
@@ -54,6 +61,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  sentry_dart_plugin: ^3.6.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -99,3 +108,23 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Uploads debug symbols + source maps after an obfuscated release build:
+#   dart run sentry_dart_plugin
+# Secrets are NOT stored here. Set SENTRY_ORG, SENTRY_AUTH_TOKEN and SENTRY_RELEASE in the environment.
+sentry:
+  upload_debug_symbols: true
+  upload_source_maps: true
+  project: papertok
+
+# App icons: `dart run flutter_launcher_icons` (sources in assets/brand/, not bundled in the app).
+flutter_launcher_icons:
+  image_path: assets/brand/icon-1024.png # legacy Android icon + iOS master
+  android: true
+  adaptive_icon_foreground: assets/brand/android-foreground-1024.png
+  adaptive_icon_background: assets/brand/android-background-1024.png
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/brand/web-512.png

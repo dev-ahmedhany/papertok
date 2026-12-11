@@ -64,6 +64,72 @@ NEW_CATEGORIES = [
 ]
 
 
+# Sample mode: how many papers, the minimum per archive track, and how many
+# papers to read per archive query (the newest ones are kept).
+SAMPLE_TOTAL = 100
+SAMPLE_MIN_PER_TRACK = 3
+SAMPLE_POOL = 80
+SAMPLE_QUERY_BATCH = 8  # categories per arXiv query (keeps each URL short)
+
+# The full arXiv taxonomy at archive level. Each archive is one track with a display
+# name and its categories. A paper's arXiv track comes from its primary category.
+ARXIV_TRACKS = [
+    ("cs", "Computer Science", [
+        "cs.AI", "cs.AR", "cs.CC", "cs.CE", "cs.CG", "cs.CL", "cs.CR", "cs.CV", "cs.CY",
+        "cs.DB", "cs.DC", "cs.DL", "cs.DM", "cs.DS", "cs.ET", "cs.FL", "cs.GL", "cs.GR",
+        "cs.GT", "cs.HC", "cs.IR", "cs.IT", "cs.LG", "cs.LO", "cs.MA", "cs.MM", "cs.MS",
+        "cs.NA", "cs.NE", "cs.NI", "cs.OH", "cs.OS", "cs.PF", "cs.PL", "cs.RO", "cs.SC",
+        "cs.SD", "cs.SE", "cs.SI", "cs.SY",
+    ]),
+    ("math", "Mathematics", [
+        "math.AG", "math.AP", "math.AT", "math.CA", "math.CO", "math.CT", "math.CV",
+        "math.DG", "math.DS", "math.FA", "math.GM", "math.GN", "math.GR", "math.GT",
+        "math.HO", "math.IT", "math.KT", "math.LO", "math.MG", "math.MP", "math.NA",
+        "math.NT", "math.OA", "math.OC", "math.PR", "math.QA", "math.RA", "math.RT",
+        "math.SG", "math.SP", "math.ST",
+    ]),
+    ("physics", "Physics", [
+        "physics.acc-ph", "physics.ao-ph", "physics.app-ph", "physics.atm-clus",
+        "physics.atom-ph", "physics.bio-ph", "physics.chem-ph", "physics.class-ph",
+        "physics.comp-ph", "physics.data-an", "physics.ed-ph", "physics.flu-dyn",
+        "physics.gen-ph", "physics.geo-ph", "physics.hist-ph", "physics.ins-det",
+        "physics.med-ph", "physics.optics", "physics.plasm-ph", "physics.pop-ph",
+        "physics.soc-ph", "physics.space-ph",
+        "astro-ph.CO", "astro-ph.EP", "astro-ph.GA", "astro-ph.HE", "astro-ph.IM", "astro-ph.SR",
+        "cond-mat.dis-nn", "cond-mat.mes-hall", "cond-mat.mtrl-sci", "cond-mat.other",
+        "cond-mat.quant-gas", "cond-mat.soft", "cond-mat.stat-mech", "cond-mat.str-el",
+        "cond-mat.supr-con",
+        "gr-qc", "hep-ex", "hep-lat", "hep-ph", "hep-th",
+        "nlin.AO", "nlin.CD", "nlin.CG", "nlin.PS", "nlin.SI",
+        "nucl-ex", "nucl-th", "quant-ph",
+    ]),
+    ("q-bio", "Quantitative Biology", [
+        "q-bio.BM", "q-bio.CB", "q-bio.GN", "q-bio.MN", "q-bio.NC", "q-bio.OT",
+        "q-bio.PE", "q-bio.QM", "q-bio.SC", "q-bio.TO",
+    ]),
+    ("q-fin", "Quantitative Finance", [
+        "q-fin.CP", "q-fin.EC", "q-fin.GN", "q-fin.MF", "q-fin.PM", "q-fin.PR",
+        "q-fin.RM", "q-fin.ST", "q-fin.TR",
+    ]),
+    ("stat", "Statistics", ["stat.AP", "stat.CO", "stat.ME", "stat.ML", "stat.OT", "stat.TH"]),
+    ("eess", "Electrical Engineering and Systems Science", ["eess.AS", "eess.IV", "eess.SP", "eess.SY"]),
+    ("econ", "Economics", ["econ.EM", "econ.GN", "econ.TH"]),
+]
+ARXIV_TRACK_IDS = [track_id for track_id, _, _ in ARXIV_TRACKS]
+
+# Archive prefix ("astro-ph", "hep-th", "cs", …) -> arXiv track id, built from the lists above.
+ARCHIVE_TRACK = {
+    category.split(".")[0]: track_id
+    for track_id, _, categories in ARXIV_TRACKS
+    for category in categories
+}
+
+
+def arxiv_track_of(primary_category: str) -> str | None:
+    """The arXiv archive track of a primary category, or None if the archive is not in the taxonomy."""
+    return ARCHIVE_TRACK.get(primary_category.split(".")[0])
+
+
 def track_of(primary_category: str) -> str:
     """Every paper gets exactly one track from its primary arXiv category."""
     return TRACK_OF_CATEGORY.get(primary_category, "science")

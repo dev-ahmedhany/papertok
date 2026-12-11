@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../accounts/auth_state.dart';
 import '../api/models.dart';
 import '../feed/saved_store.dart';
 import '../scenes/scene_view.dart';
@@ -25,7 +26,9 @@ class ReelPlayer extends StatefulWidget {
     required this.active,
     required this.saved,
     this.controller,
+    this.auth,
   });
+  final AuthState? auth; // null = no account features (heart hidden)
   final ReelController? controller;
   final Reel reel;
   final bool active; // only the page on screen plays
@@ -48,7 +51,8 @@ class _ReelPlayerState extends State<ReelPlayer>
   bool _speechPending =
       false; // voice is on and this scene's speech has not ended yet
 
-  List<Scene> get _scenes => widget.reel.scenes;
+  // Unknown scene types are skipped (and reported once to Sentry), never thrown.
+  late List<Scene> _scenes = playableScenes(widget.reel.scenes);
   Color get _accent => accentFor(widget.reel.accent);
 
   @override
@@ -84,6 +88,7 @@ class _ReelPlayerState extends State<ReelPlayer>
   @override
   void didUpdateWidget(ReelPlayer old) {
     super.didUpdateWidget(old);
+    if (old.reel != widget.reel) _scenes = playableScenes(widget.reel.scenes);
     if (widget.active && !old.active) {
       _index = 0;
       _finished = false;
@@ -493,6 +498,10 @@ class _ReelPlayerState extends State<ReelPlayer>
                 ),
               ),
               const SizedBox(width: 8),
+              if (widget.auth != null) ...[
+                _heart(reel, accent),
+                const SizedBox(width: 4),
+              ],
               ValueListenableBuilder<Set<String>>(
                 valueListenable: widget.saved,
                 builder: (_, ids, _) {
@@ -516,6 +525,24 @@ class _ReelPlayerState extends State<ReelPlayer>
           ),
         ],
       ),
+    );
+  }
+
+  /// Like button. Works signed out too (kept on the device; uploaded when the user signs in).
+  /// The state shows in the icon shape (filled heart vs outline) and in the label, not by colour alone.
+  Widget _heart(Reel reel, Color accent) {
+    final auth = widget.auth!;
+    return ListenableBuilder(
+      listenable: auth,
+      builder: (context, _) {
+        final liked = auth.isLiked(reel.paperId);
+        return _iconAction(
+          liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+          liked ? 'Unlike' : 'Like',
+          () => auth.toggleLike(reel.paperId),
+          liked ? accent : Colors.white,
+        );
+      },
     );
   }
 

@@ -1,19 +1,42 @@
-"""Command line: python -m backend.ingest run | pending [--limit N] | stats"""
+"""Command line.
+
+python -m backend.ingest [--db PATH] run [--no-cache]
+                                         pending [--limit N]
+                                         stats
+                                         tracks
+                                         sample [--count N] [--dry-run]
+
+--db (or the PAPERTOK_DB environment variable) picks the database. Its folder also holds
+the cache and the reels, so a copy of the database runs in its own folder.
+"""
 
 import argparse
+import os
 import sys
+from datetime import datetime, timezone
+from pathlib import Path
 
-from . import db, pipeline, status
-from .config import alphaxiv_key
+from . import db, pipeline, sample, status
+from .config import ARXIV_TRACKS, DB_PATH, SAMPLE_TOTAL, alphaxiv_key
 from .net import Net
 
 
 def _log(message: str) -> None:
-    print(message, file=sys.stderr)  # stdout is reserved for `pending` ids
+    print(message, file=sys.stderr)  # stdout is reserved for `pending` ids and listings
+
+
+def _db_path(flag: Path | None) -> Path:
+    if flag is not None:
+        return flag
+    if os.environ.get("PAPERTOK_DB"):
+        return Path(os.environ["PAPERTOK_DB"])
+    return DB_PATH
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m backend.ingest")
+    parser.add_argument("--db", type=Path, default=None,
+                        help="database file (default: $PAPERTOK_DB or backend/data/papertok.db)")
     sub = parser.add_subparsers(dest="command", required=True)
 
     run_cmd = sub.add_parser("run", help="fetch all feeds and store them")
@@ -23,12 +46,45 @@ def main(argv: list[str] | None = None) -> int:
     pending_cmd.add_argument("--limit", type=int, default=None)
 
     sub.add_parser("stats", help="counts per track and feed")
+    sub.add_parser("tracks", help="the arXiv archive tracks and their categories")
+
+    sample_cmd = sub.add_parser("sample", help="about 100 recent papers across all arXiv archives")
+    sample_cmd.add_argument("--count", type=int, default=SAMPLE_TOTAL)
+    sample_cmd.add_argument("--dry-run", action="store_true",
+                            help="print the picks; write nothing (no database, no cache)")
 
     args = parser.parse_args(argv)
-    conn = db.connect()
+    db_path = _db_path(args.db)
+    data_dir = db_path.parent
+    reels_dir = data_dir / "reels"
+
+    if args.command == "tracks":
+        for track_id, title, categories in ARXIV_TRACKS:
+            print(f"{track_id:<8} {title} ({len(categories)} categories)")
+            print(f"         {', '.join(categories)}")
+        return 0
+
+    if args.command == "sample":
+        if args.dry_run:
+            # Nothing is written: no database file, and no cache entries.
+            picks, alloc, _ = sample.build_sample(Net(use_cache=False), args.count, log=_log)
+            print(sample.format_picks(picks))
+            print(_summary(alloc, len(picks)))
+            return 0
+        conn = db.connect(db_path)
+        picks, alloc, _ = sample.build_sample(Net(cache_dir=data_dir / "cache"), args.count, log=_log)
+        fetched_at = _now()
+        db.upsert_papers(conn, picks, {}, fetched_at)
+        db.replace_feed(conn, "sample", [r["id"] for r in picks], fetched_at)
+        print(f"wrote {len(picks)} papers to the 'sample' feed in {db_path}")
+        print(_summary(alloc, len(picks)))
+        return 0
+
+    conn = db.connect(db_path)
 
     if args.command == "run":
-        results = pipeline.run(Net(use_cache=not args.no_cache), conn, alphaxiv_key(), log=_log)
+        net = Net(cache_dir=data_dir / "cache", use_cache=not args.no_cache)
+        results = pipeline.run(net, conn, alphaxiv_key(), log=_log)
         for r in results:
             if r.ok:
                 suffix = f"  ({r.note})" if r.note else ""
@@ -38,12 +94,21 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if any(r.ok for r in results) else 1
 
     if args.command == "pending":
-        for paper_id in status.pending(conn, limit=args.limit):
+        for paper_id in status.pending(conn, limit=args.limit, reels_dir=reels_dir):
             print(paper_id)
         return 0
 
     if args.command == "stats":
-        print(status.format_feed_stats(status.feed_stats(conn)))
+        print(status.format_feed_stats(status.feed_stats(conn, reels_dir=reels_dir)))
         return 0
 
     return 2
+
+
+def _summary(alloc: dict[str, int], total: int) -> str:
+    parts = ", ".join(f"{track_id} {alloc[track_id]}" for track_id, _, _ in ARXIV_TRACKS)
+    return f"{total} papers: {parts}"
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")

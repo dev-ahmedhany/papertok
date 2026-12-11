@@ -1,0 +1,6 @@
+# Public HTTPS name for the accounts service, so the Cloudflare Worker (edge/) can reach it.
+# Same pattern as backend/deploy/Caddyfile for the feed API. Add to the server's Caddyfile:
+papertok-accounts.91-98-12-214.sslip.io {
+	encode gzip
+	reverse_proxy 127.0.0.1:8791
+}

@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/Lr9/NymbpsBh85yxuXR19wxok2Q</id>
+  <title>arXiv Query: search_query=cat:econ.EM OR cat:econ.GN OR cat:econ.TH&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-12-10T10:34:03Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=cat:econ.EM+OR+(cat:econ.GN+OR+cat:econ.TH)&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>18594</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2612.15389v1</id>
+    <title>Learning to Compete: Intellectual~Property and Generative AI</title>
+    <updated>2026-12-09T17:57:47Z</updated>
+    <link href="https://arxiv.org/abs/2612.15389v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.15389v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This paper develops a microeconomic framework for generative AI as a prompt-responsive production technology whose productive capabilities are learned from existing intellectual works. The quantity and composition of the training corpus determine how accurately the technology can produce works with particular characteristics. By integrating statistical learning with a model of differentiated-product competition, the paper examines the economic foundations and optimal design of intellectual property rights. Under individual input rights, competition from AI can reduce intellectual production sufficiently to constrain its own learning. Collective input rights sustain production incentives but can make the acquisition of training information commercially infeasible. Output protection can simultaneously increase human production and improve AI accuracy by inducing the production of informative works. The optimal assignment of intellectual property rights depends on the differentiation of intellectual works, the efficiency of learning, and the commercial feasibility of compensating creators.v `b</summary>
+    <category term="econ.TH" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-09T17:57:47Z</published>
+    <arxiv:primary_category term="econ.TH"/>
+    <author>
+      <name>Peter Achim</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.15334v1</id>
+    <title>Level-Dependent Disappointment Preferences</title>
+    <updated>2026-12-09T17:20:24Z</updated>
+    <link href="https://arxiv.org/abs/2612.15334v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.15334v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We axiomatize preferences over monetary lotteries in which the relative weight on utility shortfalls can vary with the certainty equivalent. A substitution axiom aligns the local indices supplied by betweenness on a common Bernoulli scale. Binary choices identify the unique normalized Bernoulli index and the best-prize probability in the best-worst lottery that matches each sure payoff. We characterize increasing and decreasing disappointment sensitivity and show that Gul's Weak Independence holds exactly when sensitivity is constant. A bonus-plan example shows how raising a common payout can reverse the ranking at a fixed probability of disappointment, with the same branches classified as shortfalls.</summary>
+    <category term="econ.TH" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-09T17:20:24Z</published>
+    <arxiv:primary_category term="econ.TH"/>
+    <author>
+      <name>Kemal Ozbek</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.15329v1</id>
+    <title>Would Firms Adopt LLM Pricing Agents? Algorithm-Choice Equilibria, Punishment Tests and Finite-Horizon Play</title>
+    <updated>2026-12-09T17:17:39Z</updated>
+    <link href="https://arxiv.org/abs/2612.15329v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.15329v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large language model (LLM) agents are entering algorithmic pricing. We study specific LLM deployments, each defined by a model, an objective prompt and a market-history format, in repeated Bertrand duopolies with homogeneous goods, and ask three game-theoretic questions. First, would firms choose them? We estimate a game in which firms choose among twelve pricing algorithms, four deployments and eight tuned standard methods, and compute all its Nash equilibria. Replacing a standard method by Gemini reading period-by-period histories (GR) raises profit significantly only if the replaced method is a rule-based repricer. Yet GR is a best reply to itself, and mutual adoption is the unique equilibrium of the estimated game. Making GR available raises the equilibrium price elevation, the realized share of the monopoly markup, from 0.35-0.39 to 0.88; under resampling, GR is played in some equilibrium in every replicate, while uniqueness holds in 43%. Second, do the agents punish deviations? Forced price cuts from identical logged states reveal a one-period matching response that deters a cut only for discount factors of at least 0.9; agents reading summaries of the same data do not respond. Third, do they unravel? Given full market rules and an announced end, agents first undercut the monopoly price one or two periods before the end in 78 of 80 runs, at every tested horizon from 2 to 300, although backward induction prescribes marginal-cost pricing. Told that the rival is the same model, they hold the monopoly price through the last period in 57 of 60 runs; we show that, against a rival expected at the monopoly price, this is a best reply only under beliefs in which the rival's price depends on one's own, such as near-certain mirroring.</summary>
+    <category term="cs.GT" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="econ.GN" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-09T17:17:39Z</published>
+    <arxiv:comment>71 pages, 10 figures, 25 tables</arxiv:comment>
+    <arxiv:primary_category term="cs.GT"/>
+    <author>
+      <name>Martin Bichler</name>
+    </author>
+    <author>
+      <name>Philip Hierhager</name>
+    </author>
+    <author>
+      <name>Kassian Köck</name>
+    </author>
+    <author>
+      <name>Fabian Pieroth</name>
+    </author>
+  </entry>
+</feed>

@@ -1,0 +1,17 @@
+# PaperReels "For you" embeddings: embed papers that have no vector yet (feed papers + anything from the last 30 days).
+# Hourly at :20 (after the :00 ingest); flock = never two at once. CPU-heavy while it runs, so it runs at nice 15.
+# Install: cp deploy/accounts/papertok-embeddings.* ~/.config/systemd/user/ && systemctl --user daemon-reload
+#          systemctl --user enable --now papertok-embeddings.timer
+# Needs PAPERTOK_DB in the env file (the papers db the ingest writes). The first ever run downloads the model (~130 MB).
+[Unit]
+Description=PaperReels embeddings backfill (For you)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/papertok-store
+EnvironmentFile=%h/.papertok-accounts.env
+ExecStart=/usr/bin/flock -n -E 0 %t/papertok-embeddings.lock %h/papertok-store/backend/.venv/bin/python -m backend.accounts.embeddings backfill --days 30
+TimeoutStartSec=1800
+Nice=15
+IOSchedulingClass=idle

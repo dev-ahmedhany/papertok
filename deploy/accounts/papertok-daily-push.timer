@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the PaperReels daily push every hour (each run only pushes devices whose local hour is 9)
+
+[Timer]
+# Top of every hour, a few seconds of jitter. No catch-up: a missed hour is not worth a push at the wrong time.
+OnCalendar=hourly
+RandomizedDelaySec=30
+Persistent=false
+
+[Install]
+WantedBy=timers.target

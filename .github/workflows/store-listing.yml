@@ -1,0 +1,105 @@
+name: Store listing
+
+# Uploads ONLY the listing (texts + screenshots + icon + feature graphic). Never a binary, never a track or release,
+# never "submit for review". Source of truth: docs/store-listing.md -> tool/store_metadata.py -> store/.
+on:
+  workflow_dispatch:
+    inputs:
+      store:
+        description: Which store
+        type: choice
+        options: [both, play, appstore]
+        default: both
+      dry_run:
+        description: Validate only, upload nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pillow
+      - name: Build and validate the metadata (limits, URLs, image sizes)
+        run: python3 tool/store_metadata.py build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-metadata
+          path: store/
+          retention-days: 7
+
+  play:
+    needs: validate
+    if: inputs.store == 'play' || inputs.store == 'both'
+    runs-on: ubuntu-latest
+    env:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: store-metadata, path: store }
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - run: gem install fastlane --no-document
+      - name: Dry run (no upload)
+        if: inputs.dry_run
+        run: |
+          echo "DRY RUN: would run fastlane supply (metadata and images only) for com.zadcode.paperreels"
+          find store/play -type f | sort
+          test -n "$PLAY_SERVICE_ACCOUNT_JSON" && echo "PLAY_SERVICE_ACCOUNT_JSON is set" || echo "::warning::PLAY_SERVICE_ACCOUNT_JSON is missing"
+      - name: Upload the listing to Play (no tracks, no releases)
+        if: ${{ !inputs.dry_run }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/play.json"' EXIT
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play.json"
+          fastlane supply \
+            --package_name com.zadcode.paperreels \
+            --json_key "$RUNNER_TEMP/play.json" \
+            --metadata_path store/play/metadata/android \
+            --skip_upload_apk --skip_upload_aab --skip_upload_changelogs \
+            --skip_upload_metadata=false --skip_upload_images=false --skip_upload_screenshots=false
+
+  appstore:
+    needs: validate
+    if: inputs.store == 'appstore' || inputs.store == 'both'
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: store-metadata, path: store }
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - run: gem install fastlane --no-document
+      - name: Dry run (no upload)
+        if: inputs.dry_run
+        run: |
+          echo "DRY RUN: would run fastlane deliver (metadata and screenshots only, no binary, no review submit)"
+          find store/appstore -type f | sort
+          test -n "$ASC_KEY_ID" -a -n "$ASC_ISSUER_ID" -a -n "$ASC_KEY_P8" && echo "ASC_* secrets are set" || echo "::warning::ASC_* secrets are missing"
+      - name: Upload the listing to App Store Connect (no binary, no submit)
+        if: ${{ !inputs.dry_run }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/asc.json"' EXIT
+          python3 - <<'PY'
+          import json, os
+          json.dump({"key_id": os.environ["ASC_KEY_ID"], "issuer_id": os.environ["ASC_ISSUER_ID"],
+                     "key": os.environ["ASC_KEY_P8"], "in_house": False},
+                    open(os.environ["RUNNER_TEMP"] + "/asc.json", "w"))
+          PY
+          fastlane deliver \
+            --api_key_path "$RUNNER_TEMP/asc.json" \
+            --app_identifier com.zadcode.paperreels \
+            --metadata_path store/appstore/metadata \
+            --screenshots_path store/appstore/screenshots \
+            --skip_binary_upload true --submit_for_review false --automatic_release false \
+            --overwrite_screenshots true --force true --run_precheck_before_submit false

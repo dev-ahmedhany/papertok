@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../accounts/auth_state.dart';
 import '../api/client.dart';
 import '../api/models.dart';
 import '../player/reel_keyboard.dart';
@@ -10,9 +11,15 @@ import 'saved_store.dart';
 
 /// List of bookmarked reels. Tapping one opens it full screen.
 class SavedScreen extends StatefulWidget {
-  const SavedScreen({super.key, required this.api, required this.saved});
+  const SavedScreen({
+    super.key,
+    required this.api,
+    required this.saved,
+    this.auth,
+  });
   final PaperApi api;
   final SavedStore saved;
+  final AuthState? auth;
 
   @override
   State<SavedScreen> createState() => _SavedScreenState();
@@ -83,7 +90,8 @@ class _SavedScreenState extends State<SavedScreen> {
             borderRadius: BorderRadius.circular(18),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => ReelScreen(reel: r, saved: widget.saved),
+                builder: (_) =>
+                    ReelScreen(reel: r, saved: widget.saved, auth: widget.auth),
               ),
             ),
             child: Padding(
@@ -139,9 +147,17 @@ class _SavedScreenState extends State<SavedScreen> {
 
 /// One reel on its own screen (opened from Saved).
 class ReelScreen extends StatefulWidget {
-  const ReelScreen({super.key, required this.reel, required this.saved});
+  const ReelScreen({
+    super.key,
+    required this.reel,
+    required this.saved,
+    this.auth,
+    this.backLabel = 'Back to saved reels',
+  });
   final Reel reel;
   final SavedStore saved;
+  final AuthState? auth;
+  final String backLabel;
 
   @override
   State<ReelScreen> createState() => _ReelScreenState();
@@ -161,7 +177,7 @@ class _ReelScreenState extends State<ReelScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: LabelledIconButton(
-                  label: 'Back to saved reels',
+                  label: widget.backLabel,
                   icon: const Icon(Icons.arrow_back_rounded),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
@@ -171,6 +187,7 @@ class _ReelScreenState extends State<ReelScreen> {
                   reel: widget.reel,
                   active: true,
                   saved: widget.saved,
+                  auth: widget.auth,
                   controller: _ctl,
                 ),
               ),

@@ -1,0 +1,205 @@
+name: Release mobile
+
+# Two ways to start it:
+#  - push a tag:  git tag paperreels-1.0.1 && git push origin paperreels-1.0.1   (works from any branch)
+#    -> builds Android (and iOS when the ASC_* secrets exist) as the "internal" track.
+#  - Actions -> Release mobile -> Run workflow (GitHub only offers this from the default branch).
+# Play upload happens only when the repo variable PLAY_UPLOAD is 'true' (the first bundle goes up by hand).
+on:
+  push:
+    tags: ['paperreels-*']
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Google Play track (iOS always goes to TestFlight)
+        type: choice
+        options: [internal, production]
+        default: internal
+      platforms:
+        description: What to release
+        type: choice
+        options: [android, ios, both]
+        default: android
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-mobile
+  cancel-in-progress: false
+
+env:
+  SENTRY_URL: ${{ vars.SENTRY_URL }}
+  SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+  SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+  SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+
+jobs:
+  # Secrets cannot be tested in a job `if`, so this job turns "do the iOS secrets exist?" into an output.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      has_asc: ${{ steps.asc.outputs.has_asc }}
+    steps:
+      - id: asc
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$ASC_KEY_ID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$ASC_KEY_P8" ] || missing="$missing ASC_KEY_P8"
+          if [ -z "$missing" ]; then
+            echo "has_asc=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_asc=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::iOS skipped, these secrets are empty or missing:$missing"
+          fi
+
+  android:
+    if: github.event_name == 'push' || inputs.platforms == 'android' || inputs.platforms == 'both'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'  # Android lint in AGP 9 needs the Java 21 API (List.removeLast)
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Write the upload keystore and key.properties
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          keystore="$GITHUB_WORKSPACE/app/android/upload-keystore.jks"
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$keystore"
+          {
+            echo "storeFile=$keystore"
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+          } > app/android/key.properties
+
+      - name: Build obfuscated AAB
+        env:
+          API_BASE: ${{ secrets.API_BASE }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: tool/build_release.sh android
+
+      - name: Keep the AAB, mapping and symbols as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-${{ github.run_number }}
+          path: |
+            app/build/app/outputs/bundle/release/app-release.aab
+            app/build/app/outputs/mapping/release/mapping.txt
+            app/build/symbols/android
+          retention-days: 7
+
+      - name: Upload debug symbols to Sentry
+        run: |
+          npm install -g @sentry/cli@2
+          sentry-cli debug-files upload --include-sources app/build/symbols/android
+
+      - name: Upload to Google Play (only when repo variable PLAY_UPLOAD is 'true')
+        if: vars.PLAY_UPLOAD == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.zadcode.paperreels
+          releaseFiles: app/build/app/outputs/bundle/release/app-release.aab
+          mappingFile: app/build/app/outputs/mapping/release/mapping.txt
+          track: ${{ inputs.track || 'internal' }}
+          # production stays a draft: a human presses "Start rollout" in Play Console.
+          status: ${{ inputs.track == 'production' && 'draft' || 'completed' }}
+
+      - name: Remove signing files
+        if: always()
+        run: rm -f app/android/upload-keystore.jks app/android/key.properties
+
+  ios:
+    needs: check
+    if: needs.check.outputs.has_asc == 'true' && (github.event_name == 'push' || inputs.platforms == 'ios' || inputs.platforms == 'both')
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Write the App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          # xcodebuild reads it from ASC_KEY_PATH, altool from ~/.appstoreconnect/private_keys
+          mkdir -p ~/.appstoreconnect/private_keys
+          key=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          printf '%s\n' "$ASC_KEY_P8" > "$key"
+          echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
+
+      - name: Resolve the Apple team id (secret APPLE_TEAM_ID, else looked up with the API key)
+        env:
+          APPLE_TEAM_ID_SECRET: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          if [ -n "$APPLE_TEAM_ID_SECRET" ]; then
+            team="$APPLE_TEAM_ID_SECRET"
+          else
+            python3 -m venv "$RUNNER_TEMP/asc-venv"
+            "$RUNNER_TEMP/asc-venv/bin/pip" install --quiet pyjwt cryptography
+            team=$("$RUNNER_TEMP/asc-venv/bin/python" tool/asc_team_id.py com.zadcode.paperreels)
+          fi
+          echo "Apple team id: $team"
+          echo "APPLE_TEAM_ID=$team" >> "$GITHUB_ENV"
+
+      - name: Build, sign and export the obfuscated ipa
+        env:
+          API_BASE: ${{ secrets.API_BASE }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: tool/build_release.sh ios
+
+      - name: Keep the ipa and symbols as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-release-${{ github.run_number }}
+          path: |
+            app/build/ios/ipa/*.ipa
+            app/build/symbols/ios
+          retention-days: 7
+
+      - name: Upload dSYMs and debug symbols to Sentry
+        run: |
+          npm install -g @sentry/cli@2
+          sentry-cli debug-files upload --include-sources \
+            app/build/ios/Runner.xcarchive/dSYMs app/build/symbols/ios
+
+      - name: Upload to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          ipa=$(ls app/build/ios/ipa/*.ipa | head -n 1)
+          xcrun altool --upload-app --type ios --file "$ipa" \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Remove the API key
+        if: always()
+        run: rm -f ~/.appstoreconnect/private_keys/AuthKey_*.p8

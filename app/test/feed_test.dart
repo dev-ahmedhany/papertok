@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:papertok/accounts/auth_state.dart';
 import 'package:papertok/api/client.dart';
 import 'package:papertok/feed/feed_screen.dart';
 import 'package:papertok/player/reel_player.dart';
@@ -43,11 +44,19 @@ PaperApi fakeApi({int tracksStatus = 200}) => PaperApi(
   base: 'http://test/v1',
 );
 
-Future<void> openFeed(WidgetTester tester, {PaperApi? api}) async {
+Future<void> openFeed(
+  WidgetTester tester, {
+  PaperApi? api,
+  AuthState? auth,
+}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(home: FeedScreen(api: api ?? fakeApi())));
+  await tester.pumpWidget(
+    MaterialApp(
+      home: FeedScreen(api: api ?? fakeApi(), auth: auth),
+    ),
+  );
   await tester.pump(const Duration(milliseconds: 300));
   await tester.pump(const Duration(milliseconds: 300));
 }

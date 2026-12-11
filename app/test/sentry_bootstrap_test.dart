@@ -5,15 +5,26 @@ import 'package:papertok/observability/sentry_bootstrap.dart';
 
 void main() {
   test('sentryEnabled only in release with a DSN', () {
-    expect(sentryEnabled(releaseMode: true, dsn: 'https://k@o0.ingest.sentry.io/0'), isTrue);
+    expect(
+      sentryEnabled(releaseMode: true, dsn: 'https://k@o0.ingest.sentry.io/0'),
+      isTrue,
+    );
     expect(sentryEnabled(releaseMode: true, dsn: ''), isFalse);
-    expect(sentryEnabled(releaseMode: false, dsn: 'https://k@o0.ingest.sentry.io/0'), isFalse);
+    expect(
+      sentryEnabled(releaseMode: false, dsn: 'https://k@o0.ingest.sentry.io/0'),
+      isFalse,
+    );
   });
 
-  testWidgets('debug/profile build does NOT init Sentry, just runs the app', (tester) async {
+  testWidgets('debug/profile build does NOT init Sentry, just runs the app', (
+    tester,
+  ) async {
     var inited = false;
     await runWithSentry(
-      () => const Directionality(textDirection: TextDirection.ltr, child: Text('hi')),
+      () => const Directionality(
+        textDirection: TextDirection.ltr,
+        child: Text('hi'),
+      ),
       releaseMode: false,
       dsn: 'https://k@o0.ingest.sentry.io/0',
       initSentry: (_, _) async => inited = true,

@@ -30,7 +30,9 @@ def feed_stats(conn, reels_dir=REELS_DIR) -> list[dict]:
     stats = {f: {"feed": f, "entries": 0, "with_reel": 0, "missing_reel": 0, "last_run": None}
              for f in FEEDS}
     for row in conn.execute("SELECT feed, paper_id, fetched_at FROM feed_entries"):
-        s = stats[row["feed"]]
+        s = stats.get(row["feed"])
+        if s is None:
+            continue  # other feeds (e.g. the arXiv `sample` feed) have no row in this table
         s["entries"] += 1
         if row["paper_id"] in have_reel:
             s["with_reel"] += 1
