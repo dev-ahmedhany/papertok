@@ -62,7 +62,7 @@ Built by Zad Code.
 
 ## Google Play — Data safety
 
-Data is encrypted in transit (HTTPS). Users can request deletion: **Yes** — in-app (Settings → Delete account) and via the privacy policy page. No data is sold. No data is shared with third parties for their own use; service providers process data on our behalf (Sentry for crash reports; authentication/notification providers).
+Data is encrypted in transit (HTTPS). Users can request deletion: **Yes** — in-app (You → Delete account) and via the privacy policy page. No data is sold. No data is shared with third parties for their own use; service providers process data on our behalf (Sentry for crash reports; authentication/notification providers).
 
 | Data type | Collected | Shared | Purpose | Optional? |
 |---|---|---|---|---|

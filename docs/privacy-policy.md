@@ -52,7 +52,7 @@ We keep account data while your account exists. Crash reports are kept by Sentry
 
 ## <a name="delete-your-data"></a>Delete your data
 
-- **In the app:** Settings → Delete account. This removes your account and its data.
+- **In the app:** You → Delete account. This removes your account and its data.
 - **By email:** write to the contact address above from the email you used to sign up, and we will delete it within 30 days.
 
 ## Security
