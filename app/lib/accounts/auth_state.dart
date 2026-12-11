@@ -14,7 +14,11 @@ class AuthState extends ChangeNotifier {
     SessionStore? store,
     SocialSignIn? social,
     SavedStore? saved,
-  }) : api = api ?? AccountsApi(),
+    SavedStore? likesStore,
+    SavedStore? seenStore,
+  }) : likesStore = likesStore ?? SavedStore(prefsKey: 'liked_reels'),
+       seenStore = seenStore ?? SavedStore(prefsKey: 'seen_reels'),
+       api = api ?? AccountsApi(),
        store = store ?? SecureSessionStore(),
        social = social ?? PlatformSocialSignIn() {
     if (saved != null) attachSaved(saved);
@@ -29,18 +33,41 @@ class AuthState extends ChangeNotifier {
     store.onChanged = _pushSaved;
   }
 
+  /// Likes and seen ids live on the device whether or not there is an account.
+  final SavedStore likesStore;
+  final SavedStore seenStore;
+
+  /// Loads the device-side lists (call once at startup).
+  Future<void> loadLocal() async {
+    await likesStore.load();
+    await seenStore.load();
+    notifyListeners();
+  }
+
   final AccountsApi api;
   final SessionStore store;
   final SocialSignIn social;
 
   Session? _session;
-  Set<String> _likes = {};
 
   bool get signedIn => _session != null;
   Account? get account => _session?.account;
   String? get token => _session?.token;
-  Set<String> get likes => _likes;
-  bool isLiked(String paperId) => _likes.contains(paperId);
+  Set<String> get likes => likesStore.value;
+  bool isLiked(String paperId) => likes.contains(paperId);
+
+  /// Which sign-in methods the server has set up (nothing is shown that cannot work).
+  Future<Providers> loadProviders() async {
+    try {
+      return await api.providers();
+    } catch (_) {
+      return Providers
+          .none; // not configured yet / offline: the sheet shows a calm note
+    }
+  }
+
+  /// Remembers that a reel was shown, so "For you" does not repeat it.
+  void markSeen(String paperId) => seenStore.addCapped(paperId);
 
   /// Called at startup: restores the stored session (and drops it if the server says it is dead).
   Future<void> restore() async {
@@ -74,6 +101,10 @@ class AuthState extends ChangeNotifier {
     return true;
   }
 
+  /// The web Google button hands over the id token itself.
+  Future<void> signInWithGoogleToken(String idToken) async =>
+      _adopt(await api.google(idToken));
+
   Future<bool> signInWithApple() async {
     final c = await social.apple();
     if (c == null) return false;
@@ -97,8 +128,20 @@ class AuthState extends ChangeNotifier {
       await syncSaved();
     } catch (_) {}
     try {
-      _likes = (await api.getLikes(t)).toSet();
+      await syncLikes();
     } catch (_) {}
+  }
+
+  /// Uploads the likes made while signed out, keeps the server's likes: a union, no duplicates.
+  Future<void> syncLikes() async {
+    final t = token;
+    if (t == null) return;
+    final server = await api.getLikes(t);
+    final onlyHere = likes.where((id) => !server.contains(id)).toList();
+    await likesStore.replaceAll([...server, ...onlyHere]);
+    for (final id in onlyHere) {
+      await api.like(t, id);
+    }
   }
 
   // --- saved sync ----------------------------------------------------------------
@@ -123,25 +166,35 @@ class AuthState extends ChangeNotifier {
 
   // --- likes -----------------------------------------------------------------------
 
-  /// Optimistic: the heart flips at once and flips back if the server refuses.
+  /// The heart works signed out too (stored on the device). Signed in, the change is also sent
+  /// to the server; if that fails the like stays here and is uploaded at the next sign-in.
   Future<void> toggleLike(String paperId) async {
+    final was = isLiked(paperId);
+    final next = {...likes};
+    was ? next.remove(paperId) : next.add(paperId);
+    await likesStore.replaceAll(next);
+    notifyListeners();
     final t = token;
     if (t == null) return;
-    final was = _likes.contains(paperId);
-    _likes = was ? ({..._likes}..remove(paperId)) : {..._likes, paperId};
-    notifyListeners();
     try {
       await (was ? api.unlike(t, paperId) : api.like(t, paperId));
-    } catch (_) {
-      _likes = was ? {..._likes, paperId} : ({..._likes}..remove(paperId));
-      notifyListeners();
-    }
+    } catch (_) {}
   }
 
+  /// "For you": from the server profile when signed in, otherwise ranked from the
+  /// likes + seen ids on this device (`POST /recommend`).
   Future<FeedPage> forYou({int cursor = 0}) async {
     final t = token;
-    if (t == null) return const FeedPage([], null);
-    return api.forYou(t, cursor: cursor);
+    if (t != null) {
+      try {
+        return await api.forYou(t, cursor: cursor);
+      } catch (_) {}
+    }
+    return api.recommend(
+      likes.toList(),
+      seenStore.value.toList(),
+      cursor: cursor,
+    );
   }
 
   // --- sign out / delete ---------------------------------------------------------------
@@ -167,9 +220,11 @@ class AuthState extends ChangeNotifier {
 
   Future<void> _clearLocal({bool keepSaved = false}) async {
     _session = null;
-    _likes = {};
     await store.clear();
-    if (!keepSaved) await saved?.clear();
+    if (!keepSaved) {
+      await saved?.clear();
+      await likesStore.clear();
+    }
   }
 
   @override

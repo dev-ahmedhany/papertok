@@ -38,3 +38,11 @@ synced saved papers, likes (for "For you") and the daily notification.
   back to UTC). Adding `flutter_timezone` would give the real IANA name and DST; it was not on the approved list.
 - `firebase_messaging` 17 deprecates `getToken` in favour of installation ids, but the server sends to FCM registration
   tokens, so the deprecated calls are kept (marked with `ignore`).
+
+## Wave 4: providers, offline-first likes, web
+
+- The sign-in sheet calls `GET {ACCOUNTS_BASE}/auth/providers` (`{"email":true,"google":true,"apple":true}`; a `{"providers":[...]}` list also works) and shows a button only if the server flag AND the platform can do it. No method = a calm "Sign-in is being set up" note, never an error. If the call fails, the same note is shown.
+- Extra defines: `GOOGLE_WEB_CLIENT_ID` (Google on web, via google_sign_in_web's own button; needs the direct `google_sign_in_web` dependency) and `APPLE_SERVICES_ID` (Apple on Android and web; redirect is `{ACCOUNTS_BASE}/auth/apple/callback`). Empty = hidden. `tool/build_release.sh` passes both.
+- Likes, saved papers and "seen" ids are stored on the device (shared_preferences) and work signed out. "For you" signed out calls `POST {ACCOUNTS_BASE}/recommend` with `{likes, seen, cursor, limit}` (assumed to answer in the feed-page shape: `items`, `next_cursor`). Signed in it uses `/me/for-you`, falling back to `/recommend`.
+- At sign-in the local likes are uploaded (union with the server's, no duplicates) and saved papers are merged, as before. Sign-out and delete-account clear local likes and saves.
+- Not verified: the real Google web button and Apple web flow (need real client ids), and `/auth/providers` + `/recommend` against the real backend (only a fake server was used).

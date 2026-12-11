@@ -7,7 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 target="${1:-all}"
-# Accounts: ACCOUNTS_BASE has a default; the Google client ids are optional (no id = no Google button).
+# Accounts: ACCOUNTS_BASE has a default; the Google client ids are optional (no id = no Google button);
+# GOOGLE_WEB_CLIENT_ID (web) and APPLE_SERVICES_ID (Apple on Android/web) too: empty = that button is hidden.
 # Push: Firebase is switched on only when the platform config files exist (they come from the presenter).
 firebase=false
 if [[ -f android/app/google-services.json && -f ios/Runner/GoogleService-Info.plist ]]; then
@@ -21,6 +22,8 @@ defines=(
   --dart-define=ACCOUNTS_BASE="${ACCOUNTS_BASE:-https://paperreels.zadcode.com/v1}"
   --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}"
   --dart-define=GOOGLE_IOS_CLIENT_ID="${GOOGLE_IOS_CLIENT_ID:-}"
+  --dart-define=GOOGLE_WEB_CLIENT_ID="${GOOGLE_WEB_CLIENT_ID:-}"
+  --dart-define=APPLE_SERVICES_ID="${APPLE_SERVICES_ID:-}"
   --dart-define=FIREBASE_ENABLED="$firebase"
   --dart-define=SENTRY_DSN="${SENTRY_DSN:-}"
   --dart-define=SENTRY_RELEASE="${SENTRY_RELEASE:-}"

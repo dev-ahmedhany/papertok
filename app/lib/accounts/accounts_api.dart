@@ -28,6 +28,31 @@ class Session {
   final Account account;
 }
 
+/// Which sign-in methods the server has configured (`GET /auth/providers`).
+/// Anything the server does not mention counts as "not available".
+class Providers {
+  const Providers({
+    this.email = false,
+    this.google = false,
+    this.apple = false,
+  });
+  static const none = Providers();
+  final bool email, google, apple;
+  bool get any => email || google || apple;
+
+  /// Accepts `{"email":true,...}`, `{"providers":{...}}` or `{"providers":["email",...]}`.
+  factory Providers.fromJson(Map<String, dynamic> j) {
+    final p = j['providers'] ?? j;
+    bool has(String k) =>
+        p is Map ? p[k] == true : p is List && p.map((e) => '$e').contains(k);
+    return Providers(
+      email: has('email'),
+      google: has('google'),
+      apple: has('apple'),
+    );
+  }
+}
+
 /// An error answer from the accounts service: `{"error": "<code>"}`.
 class AccountsException implements Exception {
   AccountsException(this.code, [this.status = 0]);
@@ -88,6 +113,23 @@ class AccountsApi {
   Session _session(Map<String, dynamic> j) => Session(
     '${j['token']}',
     Account.fromJson((j['account'] as Map).cast<String, dynamic>()),
+  );
+
+  Future<Providers> providers() async =>
+      Providers.fromJson(await _call('GET', '/auth/providers'));
+
+  /// "For you" without an account: the server ranks from the likes and seen ids kept on the device.
+  Future<FeedPage> recommend(
+    List<String> likes,
+    List<String> seen, {
+    int cursor = 0,
+    int limit = 10,
+  }) async => FeedPage.fromJson(
+    await _call(
+      'POST',
+      '/recommend',
+      body: {'likes': likes, 'seen': seen, 'cursor': cursor, 'limit': limit},
+    ),
   );
 
   Future<void> emailStart(String email) =>

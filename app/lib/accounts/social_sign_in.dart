@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import 'accounts_config.dart';
+import 'google_button_stub.dart'
+    if (dart.library.js_interop) 'google_button_web.dart';
 
 class AppleCredential {
   const AppleCredential(this.identityToken, this.name);
@@ -17,22 +20,31 @@ abstract class SocialSignIn {
   bool get appleAvailable;
   Future<String?> googleIdToken();
   Future<AppleCredential?> apple();
+
+  /// On the web Google draws its own button; this returns it (null = use a normal button).
+  Widget? googleWebButton(void Function(String idToken) onIdToken) => null;
 }
 
 class PlatformSocialSignIn implements SocialSignIn {
   bool _googleReady = false;
 
-  // Google needs the server client id (and the iOS client id on iOS); no id = no button.
+  // Google needs a client id for the platform; no id = no button.
   @override
-  bool get googleAvailable =>
-      !kIsWeb &&
-      googleServerClientId.isNotEmpty &&
-      (defaultTargetPlatform != TargetPlatform.iOS ||
-          googleIosClientId.isNotEmpty);
+  bool get googleAvailable => kIsWeb
+      ? googleWebClientId.isNotEmpty
+      : googleServerClientId.isNotEmpty &&
+            (defaultTargetPlatform != TargetPlatform.iOS ||
+                googleIosClientId.isNotEmpty);
 
+  // Apple is native on iOS; Android and web go through the browser and need the Services ID.
   @override
   bool get appleAvailable =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+      (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) ||
+      appleServicesId.isNotEmpty;
+
+  @override
+  Widget? googleWebButton(void Function(String idToken) onIdToken) =>
+      kIsWeb ? buildGoogleWebButton(googleWebClientId, onIdToken) : null;
 
   @override
   Future<String?> googleIdToken() async {
@@ -60,6 +72,14 @@ class PlatformSocialSignIn implements SocialSignIn {
           AppleIDAuthorizationScopes.email,
           AppleIDAuthorizationScopes.fullName,
         ],
+        webAuthenticationOptions:
+            (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) ||
+                appleServicesId.isEmpty
+            ? null
+            : WebAuthenticationOptions(
+                clientId: appleServicesId,
+                redirectUri: Uri.parse(appleRedirectUri),
+              ),
       );
       final token = c.identityToken;
       if (token == null) return null;

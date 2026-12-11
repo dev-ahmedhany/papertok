@@ -32,9 +32,57 @@ void main() {
     await saved.toggle('p1'); // saving locally needs no account
     expect(saved.value, {'p1'});
     expect(server.calls, isEmpty); // nothing was sent anywhere
-    await auth.toggleLike('p1'); // no-op signed out
-    expect(auth.likes, isEmpty);
+    await auth.toggleLike(
+      'p1',
+    ); // likes work signed out too (kept on the device)
+    expect(auth.likes, {'p1'});
+    expect(server.calls, isEmpty);
   });
+
+  test(
+    'providers: parsed from the server, empty when it cannot answer',
+    () async {
+      expect((await auth.loadProviders()).google, isTrue);
+      server.providers = {
+        'providers': ['email'],
+      };
+      final p = await auth.loadProviders();
+      expect([p.email, p.google, p.apple], [true, false, false]);
+      server.providers = {'email': false};
+      expect((await auth.loadProviders()).any, isFalse);
+    },
+  );
+
+  test(
+    'For you signed out posts the local likes and seen ids to /recommend',
+    () async {
+      await auth.toggleLike('a');
+      await auth.toggleLike('b');
+      auth.markSeen('s1');
+      await Future<void>.delayed(Duration.zero);
+      await auth.forYou(cursor: 3);
+      expect(server.calls, ['POST /recommend']);
+      expect(server.recommendCalls.single['likes'], ['a', 'b']);
+      expect(server.recommendCalls.single['seen'], ['s1']);
+      expect(server.recommendCalls.single['cursor'], 3);
+    },
+  );
+
+  test(
+    'signing in uploads local likes once and merges without duplicates',
+    () async {
+      server.likes.add('server-only');
+      server.likes.add('both');
+      await auth.toggleLike('both');
+      await auth.toggleLike('local-only');
+      expect(server.calls, isEmpty);
+      await auth.verifyEmailCode('me@example.com', '123456');
+      expect(server.likes.toSet(), {'server-only', 'both', 'local-only'});
+      expect(server.likes, hasLength(3)); // no duplicates
+      expect(auth.likes, {'server-only', 'both', 'local-only'});
+      expect(server.calls.where((c) => c == 'POST /me/likes/both'), isEmpty);
+    },
+  );
 
   test('email code sign-in stores the session', () async {
     await auth.sendEmailCode(' me@example.com ');
@@ -104,7 +152,7 @@ void main() {
     },
   );
 
-  test('like is optimistic and rolls back when the server refuses', () async {
+  test('like is optimistic; a server refusal keeps it on the device', () async {
     await auth.verifyEmailCode('me@example.com', '123456');
     final pending = auth.toggleLike('p1');
     expect(auth.isLiked('p1'), isTrue); // flipped before the answer
@@ -116,7 +164,10 @@ void main() {
 
     server.failLikes = true;
     await auth.toggleLike('p2');
-    expect(auth.isLiked('p2'), isFalse); // rolled back
+    expect(
+      auth.isLiked('p2'),
+      isTrue,
+    ); // offline-first: stays, uploaded at next sign-in
   });
 
   test('likes are loaded after sign-in', () async {

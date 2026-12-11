@@ -3,12 +3,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Saved reel ids, kept in shared_preferences.
 class SavedStore extends ValueNotifier<Set<String>> {
-  SavedStore() : super({});
-  static const _key = 'saved_reels';
+  SavedStore({this.prefsKey = 'saved_reels'}) : super({});
+  final String prefsKey;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    value = (prefs.getStringList(_key) ?? const []).toSet();
+    value = (prefs.getStringList(prefsKey) ?? const []).toSet();
   }
 
   /// Called after every local change (the account sync listens here).
@@ -19,10 +19,19 @@ class SavedStore extends ValueNotifier<Set<String>> {
     final list = ids.toList();
     value = list.toSet();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_key, list);
+    await prefs.setStringList(prefsKey, list);
   }
 
   Future<void> clear() => replaceAll(const []);
+
+  /// Adds [id] if missing, keeping only the newest [max] (used for the "seen" list).
+  Future<void> addCapped(String id, {int max = 200}) async {
+    if (value.contains(id)) return;
+    final list = [...value, id];
+    await replaceAll(
+      list.length > max ? list.sublist(list.length - max) : list,
+    );
+  }
 
   bool isSaved(String id) => value.contains(id);
 
@@ -31,7 +40,7 @@ class SavedStore extends ValueNotifier<Set<String>> {
     if (!next.remove(id)) next.add(id);
     value = next;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_key, next.toList());
+    await prefs.setStringList(prefsKey, next.toList());
     onChanged?.call(next.toList());
   }
 }

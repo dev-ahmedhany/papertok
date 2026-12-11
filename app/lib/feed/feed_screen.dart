@@ -29,11 +29,10 @@ class FeedScreen extends StatefulWidget {
 const _forYouId = 'foryou';
 
 class _FeedScreenState extends State<FeedScreen> {
-  /// The tabs; "For you" only exists while signed in.
+  /// The tabs. "For you" works signed out too (ranked from likes kept on this device).
   List<FeedInfo> get _feeds => [
     ...defaultFeeds,
-    if (_auth.signedIn)
-      const FeedInfo(_forYouId, 'For you', 'Picked from your likes'),
+    const FeedInfo(_forYouId, 'For you', 'Picked from your likes'),
   ];
 
   late final PaperApi _api = widget.api ?? PaperApi();
@@ -63,7 +62,7 @@ class _FeedScreenState extends State<FeedScreen> {
     _saved.load();
     _auth.attachSaved(_saved);
     _auth.addListener(_onAuthChanged);
-    _auth.restore().then((_) => _startPush());
+    _auth.loadLocal().then((_) => _auth.restore()).then((_) => _startPush());
     _api.tracks().then((t) {
       if (mounted) setState(() => _tracks = t);
     });
@@ -85,6 +84,7 @@ class _FeedScreenState extends State<FeedScreen> {
       _next = page.nextCursor;
       _loading = false;
     });
+    if (_reels.isNotEmpty) _auth.markSeen(_reels.first.paperId);
   }
 
   Future<FeedPage> _fetch(int cursor) async {
@@ -169,15 +169,8 @@ class _FeedScreenState extends State<FeedScreen> {
     );
   }
 
-  /// Sign-in / sign-out changes which tabs exist; leaving "For you" when signed out.
   void _onAuthChanged() {
-    if (!mounted) return;
-    if (!_auth.signedIn && _feed == _forYouId) {
-      _feed = 'hot';
-      _reload();
-    } else {
-      setState(() {});
-    }
+    if (mounted) setState(() {});
   }
 
   @override
@@ -252,7 +245,15 @@ class _FeedScreenState extends State<FeedScreen> {
     _onWheel(e);
   }
 
-  Widget _tabs() => Padding(
+  /// On a wide desktop window the header is a centred column, like a phone.
+  Widget _tabs() => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 640),
+      child: _tabsRow(),
+    ),
+  );
+
+  Widget _tabsRow() => Padding(
     padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
     child: Row(
       children: [
@@ -451,6 +452,7 @@ class _FeedScreenState extends State<FeedScreen> {
           itemCount: _reels.length,
           onPageChanged: (i) {
             setState(() => _page = i);
+            _auth.markSeen(_reels[i].paperId);
             if (i >= _reels.length - 3) _more();
           },
           // The wheel listener sits *inside* the page, so it runs before the PageView's own scrolling.

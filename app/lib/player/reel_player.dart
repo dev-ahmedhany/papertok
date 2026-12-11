@@ -3,7 +3,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../accounts/account_sheet.dart';
 import '../accounts/auth_state.dart';
 import '../api/models.dart';
 import '../feed/saved_store.dart';
@@ -529,7 +528,7 @@ class _ReelPlayerState extends State<ReelPlayer>
     );
   }
 
-  /// Like button. Signed out it opens the sign-in sheet; signed in it likes/unlikes at once.
+  /// Like button. Works signed out too (kept on the device; uploaded when the user signs in).
   /// The state shows in the icon shape (filled heart vs outline) and in the label, not by colour alone.
   Widget _heart(Reel reel, Color accent) {
     final auth = widget.auth!;
@@ -539,14 +538,8 @@ class _ReelPlayerState extends State<ReelPlayer>
         final liked = auth.isLiked(reel.paperId);
         return _iconAction(
           liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          !auth.signedIn
-              ? 'Like (sign in)'
-              : liked
-              ? 'Unlike'
-              : 'Like',
-          () => auth.signedIn
-              ? auth.toggleLike(reel.paperId)
-              : showAccountSheet(context, auth),
+          liked ? 'Unlike' : 'Like',
+          () => auth.toggleLike(reel.paperId),
           liked ? accent : Colors.white,
         );
       },

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:papertok/accounts/accounts_api.dart';
@@ -16,6 +17,8 @@ class FakeAccountsServer {
   bool failDelete = false;
   bool sessionValid = true;
   String? lastCode;
+  Map<String, dynamic> providers = {'email': true, 'google': true, 'apple': true};
+  final recommendCalls = <Map<String, dynamic>>[];
 
   static const token = 'pr_test';
   static const accountJson = {
@@ -46,6 +49,8 @@ class FakeAccountsServer {
         : jsonDecode(req.body) as Map<String, dynamic>;
     if (path.startsWith('/auth/')) {
       switch (path) {
+        case '/auth/providers':
+          return ok(providers);
         case '/auth/email/start':
           lastCode = '123456';
           return ok({'ok': true});
@@ -56,6 +61,10 @@ class FakeAccountsServer {
           return ok(session);
       }
       return fail(404, 'not_found');
+    }
+    if (path == '/recommend') {
+      recommendCalls.add(body);
+      return ok({'items': [], 'next_cursor': null});
     }
     if (req.headers['authorization'] != 'Bearer $token' || !sessionValid) {
       return fail(401, 'bad_session');
@@ -104,6 +113,8 @@ class FakeSocial implements SocialSignIn {
   bool get googleAvailable => googleOn;
   @override
   bool get appleAvailable => appleOn;
+  @override
+  Widget? googleWebButton(void Function(String) onIdToken) => null;
   @override
   Future<String?> googleIdToken() async => cancel ? null : 'google-id-token';
   @override

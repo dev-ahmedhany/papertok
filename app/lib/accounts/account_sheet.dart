@@ -5,19 +5,21 @@ import 'accounts_api.dart';
 import 'auth_state.dart';
 
 /// The "You" sheet: sign in (optional!) or manage the account.
-Future<void> showAccountSheet(BuildContext context, AuthState auth) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFF14141C),
-      showDragHandle: true,
-      builder: (_) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: AccountSheet(auth: auth),
-      ),
-    );
+Future<void> showAccountSheet(
+  BuildContext context,
+  AuthState auth,
+) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  backgroundColor: const Color(0xFF14141C),
+  showDragHandle: true,
+  // On a desktop browser the sheet is a centred column, not a full-width slab.
+  constraints: const BoxConstraints(maxWidth: 480),
+  builder: (_) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: AccountSheet(auth: auth),
+  ),
+);
 
 String _errorText(Object e) {
   final code = e is AccountsException ? e.code : '';
@@ -47,6 +49,7 @@ class _AccountSheetState extends State<AccountSheet> {
   final _code = TextEditingController();
   bool _busy = false;
   String? _error;
+  late final Future<Providers> _providers = auth.loadProviders();
 
   AuthState get auth => widget.auth;
 
@@ -104,23 +107,82 @@ class _AccountSheetState extends State<AccountSheet> {
         style: body(14, color: Colors.white70, height: 1.35),
       ),
       const SizedBox(height: 18),
-      ..._stepWidgets(),
-      if (_error != null) _errorLine(_error!),
+      FutureBuilder<Providers>(
+        future: _providers,
+        builder: (context, snap) {
+          if (!snap.hasData) {
+            return Semantics(
+              liveRegion: true,
+              label: 'Checking sign-in options',
+              child: const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: CircularProgressIndicator(),
+                ),
+              ),
+            );
+          }
+          final p = snap.data!;
+          final apple = p.apple && auth.social.appleAvailable;
+          final google = p.google && auth.social.googleAvailable;
+          // Only methods that can work are offered; if there are none, say so calmly.
+          if (!p.email && !apple && !google) return _notReady();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ..._stepWidgets(p, apple: apple, google: google),
+              if (_error != null) _errorLine(_error!),
+            ],
+          );
+        },
+      ),
     ],
   );
 
-  List<Widget> _stepWidgets() {
+  Widget _notReady() => Semantics(
+    liveRegion: true,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.info_outline_rounded, size: 20, color: Colors.white70),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Sign-in is being set up. Your likes and saved papers stay on this device for now.',
+            style: body(14, color: Colors.white70, height: 1.35),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  List<Widget> _stepWidgets(
+    Providers p, {
+    required bool apple,
+    required bool google,
+  }) {
     switch (_step) {
       case _Step.choose:
+        final webGoogle = google
+            ? auth.social.googleWebButton((t) async {
+                await _run(() => auth.signInWithGoogleToken(t));
+                _closeIfSignedIn();
+              })
+            : null;
         return [
-          if (auth.social.appleAvailable)
+          if (apple)
             _bigButton(Icons.apple, 'Continue with Apple', () async {
               await _run(() async {
                 await auth.signInWithApple();
               });
               _closeIfSignedIn();
             }),
-          if (auth.social.googleAvailable)
+          if (webGoogle != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: webGoogle,
+            )
+          else if (google)
             _bigButton(
               Icons.g_mobiledata_rounded,
               'Continue with Google',
@@ -131,12 +193,13 @@ class _AccountSheetState extends State<AccountSheet> {
                 _closeIfSignedIn();
               },
             ),
-          _bigButton(Icons.mail_outline_rounded, 'Continue with email', () {
-            setState(() {
-              _step = _Step.email;
-              _error = null;
-            });
-          }),
+          if (p.email)
+            _bigButton(Icons.mail_outline_rounded, 'Continue with email', () {
+              setState(() {
+                _step = _Step.email;
+                _error = null;
+              });
+            }),
         ];
       case _Step.email:
         return [
