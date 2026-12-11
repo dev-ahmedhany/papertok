@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../accounts/account_sheet.dart';
@@ -12,15 +13,25 @@ import '../player/reel_keyboard.dart';
 import '../player/reel_player.dart';
 import '../theme/labelled_icon_button.dart';
 import '../theme/theme.dart';
+import '../update/update_gate.dart';
 import 'saved_screen.dart';
 import 'saved_store.dart';
 
 /// Full-screen vertical PageView of reels, with feed tabs and track chips on top.
 class FeedScreen extends StatefulWidget {
-  const FeedScreen({super.key, this.api, this.auth, this.pushBackend});
+  const FeedScreen({
+    super.key,
+    this.api,
+    this.auth,
+    this.pushBackend,
+    this.updateClient,
+    this.buildNumber,
+  });
   final PaperApi? api;
   final AuthState? auth;
   final PushBackend? pushBackend; // tests pass a fake
+  final http.Client? updateClient; // tests: fake app-config server
+  final Future<int?> Function()? buildNumber; // tests: fixed build number
 
   @override
   State<FeedScreen> createState() => _FeedScreenState();
@@ -185,6 +196,15 @@ class _FeedScreenState extends State<FeedScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The gate shows "Update PaperReels" (blocking) or an update banner when the server asks for it.
+    return UpdateGate(
+      client: widget.updateClient,
+      buildNumber: widget.buildNumber,
+      child: _feedScaffold(),
+    );
+  }
+
+  Widget _feedScaffold() {
     return Scaffold(
       body: SafeArea(
         child: ReelKeyboard(

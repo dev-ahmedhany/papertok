@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../api/models.dart';
+import '../scenes/scene_level.dart';
 import 'accounts_config.dart';
 
 class Account {
@@ -128,7 +129,13 @@ class AccountsApi {
     await _call(
       'POST',
       '/recommend',
-      body: {'likes': likes, 'seen': seen, 'cursor': cursor, 'limit': limit},
+      body: {
+        'likes': likes,
+        'seen': seen,
+        'cursor': cursor,
+        'limit': limit,
+        'sv': kSceneLevel,
+      },
     ),
   );
 
@@ -209,7 +216,7 @@ class AccountsApi {
       'GET',
       '/me/for-you',
       token: token,
-      query: {'cursor': '$cursor', 'limit': '$limit'},
+      query: {'cursor': '$cursor', 'limit': '$limit', 'sv': '$kSceneLevel'},
     ),
   );
 

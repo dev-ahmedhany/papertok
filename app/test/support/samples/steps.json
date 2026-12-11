@@ -1,0 +1,10 @@
+{
+ "type": "steps",
+ "ms": 4000,
+ "title": "How it works",
+ "items": [
+  "Try",
+  "Check",
+  "Learn"
+ ]
+}

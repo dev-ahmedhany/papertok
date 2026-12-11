@@ -2,28 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import '../api/models.dart';
-import 'compare_scene.dart';
-import 'hook_scene.dart';
-import 'outro_scene.dart';
-import 'point_scene.dart';
-import 'quote_scene.dart';
-import 'stat_scene.dart';
-import 'steps_scene.dart';
-import 'why_scene.dart';
+import 'families/core.dart';
+
+/// Every scene family merged: type -> builder. A new family only adds one line here.
+final Map<String, SceneBuilder> sceneRegistry = {...coreScenes};
 
 /// Scene types this app version can draw.
-const Set<String> knownSceneTypes = {
-  'hook',
-  'point',
-  'stat',
-  'compare',
-  'steps',
-  'quote',
-  'why',
-  'outro',
-};
+Set<String> get knownSceneTypes => sceneRegistry.keys.toSet();
 
-bool isKnownScene(Scene scene) => knownSceneTypes.contains(scene.type);
+bool isKnownScene(Scene scene) => sceneRegistry.containsKey(scene.type);
 
 /// Stable message: Sentry groups every unknown type into ONE issue; the type is a tag.
 const String unknownSceneMessage = 'Unknown scene type skipped';
@@ -45,12 +32,31 @@ void reportUnknownScene(String type) {
   if (_reported.add(type)) unknownSceneReporter(type);
 }
 
-/// The scenes a player should show: unknown ones are skipped (and reported once), never thrown.
+/// What to draw for [scene]: itself if known, else the fallback the API embedded (if that is
+/// known), else null. The fallback keeps the original timing and audio.
+Scene? resolveScene(Scene scene) {
+  if (isKnownScene(scene)) return scene;
+  final f = scene.fallback;
+  if (f != null && isKnownScene(f)) {
+    return Scene(
+      type: f.type,
+      ms: scene.ms,
+      data: f.data,
+      audio: scene.audio,
+      audioMs: scene.audioMs,
+    );
+  }
+  return null;
+}
+
+/// The scenes a player should show: unknown ones render their fallback, or are skipped
+/// (and reported once), never thrown.
 List<Scene> playableScenes(List<Scene> scenes) {
   final out = <Scene>[];
   for (final s in scenes) {
-    if (isKnownScene(s)) {
-      out.add(s);
+    final r = resolveScene(s);
+    if (r != null) {
+      out.add(r);
     } else {
       reportUnknownScene(s.type);
     }
@@ -60,24 +66,10 @@ List<Scene> playableScenes(List<Scene> scenes) {
 
 /// Picks the widget for a scene type. Unknown types draw nothing (the player skips them anyway).
 Widget buildScene(Scene scene, Color accent) {
-  switch (scene.type) {
-    case 'hook':
-      return HookScene(scene: scene, accent: accent);
-    case 'point':
-      return PointScene(scene: scene, accent: accent);
-    case 'stat':
-      return StatScene(scene: scene, accent: accent);
-    case 'compare':
-      return CompareScene(scene: scene, accent: accent);
-    case 'steps':
-      return StepsScene(scene: scene, accent: accent);
-    case 'quote':
-      return QuoteScene(scene: scene, accent: accent);
-    case 'why':
-      return WhyScene(scene: scene, accent: accent);
-    case 'outro':
-      return OutroScene(scene: scene, accent: accent);
+  final r = resolveScene(scene);
+  if (r == null) {
+    reportUnknownScene(scene.type);
+    return const SizedBox.shrink();
   }
-  reportUnknownScene(scene.type);
-  return const SizedBox.shrink();
+  return sceneRegistry[r.type]!(r, accent);
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 
+import '../scenes/scene_level.dart';
 import 'models.dart';
 
 /// Defaults to the public API so a build made without flags still works.
@@ -45,7 +46,12 @@ class PaperApi {
     int cursor = 0,
     int limit = 10,
   }) async {
-    final q = {'cursor': '$cursor', 'limit': '$limit', 'track': ?track};
+    final q = {
+      'cursor': '$cursor',
+      'limit': '$limit',
+      'sv': '$kSceneLevel',
+      'track': ?track,
+    };
     try {
       final uri = Uri.parse('$base/feed/$feed').replace(queryParameters: q);
       final res = await _client.get(uri).timeout(const Duration(seconds: 8));
@@ -118,7 +124,10 @@ class PaperApi {
   Future<Reel?> reel(String id) async {
     try {
       final res = await _client
-          .get(Uri.parse('$base/reel/$id'))
+          .get(
+            Uri.parse('$base/reel/$id')
+                .replace(queryParameters: {'sv': '$kSceneLevel'}),
+          )
           .timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return null;
       return Reel.fromJson(

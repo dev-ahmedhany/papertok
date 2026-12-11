@@ -1,0 +1,8 @@
+{
+ "type": "compare",
+ "ms": 4000,
+ "before_label": "Before it",
+ "before": "Tiny reasoning models can now beat systems a hundred times larger on hard maths",
+ "after_label": "Now it",
+ "after": "Tiny reasoning models can now beat systems a hundred times larger on hard maths"
+}

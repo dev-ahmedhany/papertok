@@ -1,0 +1,6 @@
+{
+ "type": "stat",
+ "ms": 4000,
+ "value": "98.5%",
+ "label": "accuracy on maths"
+}

@@ -1,0 +1,8 @@
+{
+ "type": "compare",
+ "ms": 4000,
+ "before_label": "Before",
+ "before": "Big model",
+ "after_label": "Now",
+ "after": "Tiny model"
+}
