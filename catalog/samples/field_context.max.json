@@ -1,0 +1,7 @@
+{
+  "type": "field_context",
+  "ms": 5000,
+  "field": "Medical imaging and machine learning",
+  "context": "Models that read medical scans are common, but they often fail on images from new hospitals.",
+  "caption": "This sits in medical imaging: AI models often fail on scans from hospitals they were not trained on."
+}

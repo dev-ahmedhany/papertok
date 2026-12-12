@@ -1,0 +1,8 @@
+{
+  "name": "Hospital scan archive",
+  "size": "12 hospitals",
+  "access": "on_request",
+  "caption": "The study used scans from 12 hospitals; you ask the authors for access.",
+  "type": "dataset",
+  "ms": 5000
+}

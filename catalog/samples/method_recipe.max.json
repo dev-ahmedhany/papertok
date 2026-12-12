@@ -1,0 +1,11 @@
+{
+  "type": "method_recipe",
+  "ms": 5000,
+  "title": "How the new method works",
+  "steps": [
+    "Collect labelled scans",
+    "Train with the new loss",
+    "Test on a new hospital"
+  ],
+  "caption": "The method collects labelled scans, trains with a new loss, then checks on a hospital it has never seen."
+}

@@ -1,0 +1,7 @@
+{
+  "url": "https://github.com/example/paper-code",
+  "label": "Code on GitHub",
+  "caption": "The authors released their code, so you can run it yourself.",
+  "type": "code_link",
+  "ms": 5000
+}

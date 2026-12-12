@@ -1,0 +1,7 @@
+{
+  "value": "64 GPUs",
+  "label": "used to train the main model for 12 days",
+  "caption": "Training the main model used 64 GPUs for 12 days.",
+  "type": "compute_cost",
+  "ms": 5000
+}

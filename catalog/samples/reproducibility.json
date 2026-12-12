@@ -1,0 +1,7 @@
+{
+  "status": "partial",
+  "detail": "The code is released; the training data is not.",
+  "caption": "The code is public, but the training data is not.",
+  "type": "reproducibility",
+  "ms": 5000
+}

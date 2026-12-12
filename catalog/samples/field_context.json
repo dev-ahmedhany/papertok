@@ -1,0 +1,7 @@
+{
+  "field": "Robotics",
+  "context": "Robots that learn to grasp objects from video, a fast-growing area.",
+  "caption": "This is part of robotics: teaching robots to grasp from video.",
+  "type": "field_context",
+  "ms": 5000
+}

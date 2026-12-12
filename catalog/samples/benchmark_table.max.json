@@ -1,0 +1,17 @@
+{
+  "type": "benchmark_table",
+  "ms": 5000,
+  "metric": "accuracy (%)",
+  "rows": [
+    {
+      "name": "Our new loss",
+      "score": 84.5,
+      "highlight": true
+    },
+    {
+      "name": "Best published baseline",
+      "score": 79.0
+    }
+  ],
+  "caption": "On accuracy, our model scores 84.5%, against 79.0% for the best published baseline."
+}
