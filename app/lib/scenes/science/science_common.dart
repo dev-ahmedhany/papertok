@@ -108,6 +108,14 @@ String groupDigits(String n) {
   return '${m.group(1)}$out${m.group(3) ?? ''}';
 }
 
+/// No line break inside a unit such as "km/s" or between a number and its unit.
+String glueUnits(String s) => s
+    .replaceAllMapped(RegExp(r'(\d) (?=[A-Za-zµ°%])'), (m) => '${m[1]}\u00A0')
+    .replaceAllMapped(
+      RegExp(r'([A-Za-zµ°²³]+)/([A-Za-zµ°²³]+)'),
+      (m) => '${m[1]}\u2060/\u2060${m[2]}',
+    );
+
 /// Width of a single line of [text] as [paintText] would draw it.
 double textWidth(
   String text,
@@ -249,7 +257,7 @@ class ScienceFrame extends StatelessWidget {
                     animateIn(
                       context,
                       Text(
-                        caption,
+                        glueUnits(caption),
                         textAlign: TextAlign.center,
                         style: body(
                           19,

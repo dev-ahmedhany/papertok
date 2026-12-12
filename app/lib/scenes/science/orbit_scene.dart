@@ -55,6 +55,11 @@ class _OrbitPainter extends SciencePainter {
         ..color = Colors.white.withValues(alpha: 0.4 * t)
         ..strokeWidth = 1.5,
     );
+    final nameRect = Rect.fromCenter(
+      center: nameAt,
+      width: math.min(size.width * 0.6, textWidth(center, 14)) + 16,
+      height: 24,
+    );
     paintText(
       canvas,
       center,
@@ -107,11 +112,25 @@ class _OrbitPainter extends SciencePainter {
           : limit;
       // no room beside the marker: put the label above / below it
       final sideways = out.dx.abs() <= 0.3 || room >= need;
+      var dir = sideways ? out : Offset(0, out.dy < 0 ? -1 : 1);
+      final w = math.min(
+        sideways && out.dx.abs() > 0.3 ? math.min(room, limit) : limit,
+        textWidth(labels[i], 13),
+      );
+      Rect guess(Offset d) => Rect.fromCenter(
+        center: at + d * 16 + Offset(d.dx * w / 2, d.dy * 9),
+        width: w,
+        height: 18,
+      );
+      // never print over the centre's name: put the label on the other side of its marker
+      if (guess(dir).overlaps(nameRect)) {
+        dir = Offset(-dir.dx, -dir.dy);
+      }
       paintText(
         canvas,
         labels[i],
         at,
-        away: sideways ? out : Offset(0, out.dy < 0 ? -1 : 1),
+        away: dir,
         gap: 16,
         size: 13,
         maxLines: 4,
