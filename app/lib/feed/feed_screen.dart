@@ -69,6 +69,17 @@ class _FeedScreenState extends State<FeedScreen> {
   /// The tabs. "For you" works signed out too (ranked from likes kept on this device).
   List<FeedInfo> get _feeds => [
     // Picked interests come first (e.g. "Dentistry").
+    // An archive picked in "All topics" is shown as the active feed (e.g. "Statistics").
+    if (_archive != null)
+      FeedInfo(
+        '$_archiveTabPrefix$_archive',
+        _archives
+                .where((a) => a.id == _archive)
+                .map((a) => a.title)
+                .firstOrNull ??
+            _archive!,
+        'All $_archive reels, newest first',
+      ),
     for (final i in _interests.items)
       FeedInfo('$_interestPrefix${i.slug}', i.title, i.headline),
     ...defaultFeeds,
@@ -92,6 +103,10 @@ class _FeedScreenState extends State<FeedScreen> {
 
   String _feed = 'hot';
   String? _track;
+
+  /// The feed tab id of a picked archive (it is not a server feed; it loads "new" with archive=).
+  static const _archiveTabPrefix = 'archive:';
+  String _feedBeforeArchive = 'hot';
   String? _archive; // "All topics" picker: an arXiv archive id, null = all
   List<ArchiveInfo> _archives = const [];
   List<Reel> _reels = [];
@@ -121,6 +136,7 @@ class _FeedScreenState extends State<FeedScreen> {
       if (!mounted) return;
       if (_interests.items.isNotEmpty && _feed == 'hot') {
         _feed = '$_interestPrefix${_interests.items.first.slug}';
+        _archive = null;
         _reload();
       }
       _entry = InterestEntry(
@@ -425,103 +441,131 @@ class _FeedScreenState extends State<FeedScreen> {
     ),
   );
 
-  Widget _tabsRow() => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-    child: Row(
-      children: [
-        const SizedBox(
-          width: 96,
-        ), // balances the You + Saved buttons so the tabs stay centred
-        Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final f in _feeds)
-                  Semantics(
-                    button: true,
-                    selected: f.id == _feed,
-                    label: '${f.title}, ${f.subtitle}',
-                    child: Tooltip(
-                      message: '${f.title}: ${f.subtitle}',
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onLongPress: f.id.startsWith(_interestPrefix)
-                            ? () => _confirmRemove(f)
-                            : null,
-                        onTap: () {
-                          if (f.id == _feed) return;
-                          _feed = f.id;
-                          _reload();
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                f.title,
-                                style: display(
-                                  20,
-                                  color: f.id == _feed
-                                      ? Colors.white
-                                      : Colors.white38,
+  Widget _tabsRow() {
+    // Phones: slightly smaller tabs so all four fit; they scroll when the font is bigger still.
+    final compactTabs = MediaQuery.sizeOf(context).width < 420;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Row(
+        children: [
+          // balances the You + Saved buttons so the tabs stay centred (only when there is room)
+          if (MediaQuery.sizeOf(context).width >= 420)
+            const SizedBox(width: 96),
+          Expanded(
+            // Tabs scroll sideways when they do not fit (small phone, big font): never shrunk to nothing.
+            child: LayoutBuilder(
+              builder: (context, c) => SingleChildScrollView(
+                key: const ValueKey('feed-tabs'),
+                scrollDirection: Axis.horizontal,
+                child: ConstrainedBox(
+                  // Normal font: shrink the tabs a little to fit. Big font: keep them readable and scroll.
+                  constraints: BoxConstraints(
+                    minWidth: c.maxWidth,
+                    maxWidth:
+                        MediaQuery.textScalerOf(context).scale(14) / 14 <= 1.3
+                        ? c.maxWidth
+                        : double.infinity,
+                  ),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final f in _feeds)
+                            Semantics(
+                              button: true,
+                              selected: _isActiveTab(f),
+                              label: '${f.title}, ${f.subtitle}',
+                              child: Tooltip(
+                                message: '${f.title}: ${f.subtitle}',
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(20),
+                                  onLongPress: f.id.startsWith(_interestPrefix)
+                                      ? () => _confirmRemove(f)
+                                      : null,
+                                  onTap: () {
+                                    if (_isActiveTab(f)) return;
+                                    _feed = f.id;
+                                    _archive = null; // choosing a feed tab clears the archive
+                                    _reload();
+                                  },
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: compactTabs ? 8 : 14,
+                                      vertical: 8,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          f.title,
+                                          style: display(
+                                            compactTabs ? 16 : 20,
+                                            color: _isActiveTab(f)
+                                                ? Colors.white
+                                                : Colors.white38,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        AnimatedContainer(
+                                          duration: const Duration(
+                                            milliseconds: 200,
+                                          ),
+                                          width: _isActiveTab(f) ? 24 : 0,
+                                          height: 3,
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF8B5CF6),
+                                            borderRadius: BorderRadius.circular(
+                                              2,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                width: f.id == _feed ? 24 : 0,
-                                height: 3,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF8B5CF6),
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
-              ],
+                ),
+              ),
             ),
           ),
-        ),
-        LabelledIconButton(
-          label: _auth.signedIn
-              ? 'You, signed in as ${_auth.account!.label}'
-              : 'You (sign in)',
-          icon: Icon(
-            _auth.signedIn
-                ? Icons.account_circle_rounded
-                : Icons.account_circle_outlined,
+          LabelledIconButton(
+            label: _auth.signedIn
+                ? 'You, signed in as ${_auth.account!.label}'
+                : 'You (sign in)',
+            icon: Icon(
+              _auth.signedIn
+                  ? Icons.account_circle_rounded
+                  : Icons.account_circle_outlined,
+            ),
+            onPressed: () => showAccountSheet(context, _auth),
           ),
-          onPressed: () => showAccountSheet(context, _auth),
-        ),
-        LabelledIconButton(
-          label: 'Saved reels',
-          icon: const Icon(Icons.bookmarks_outlined),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  SavedScreen(api: _api, saved: _saved, auth: _auth),
+          LabelledIconButton(
+            label: 'Saved reels',
+            icon: const Icon(Icons.bookmarks_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    SavedScreen(api: _api, saved: _saved, auth: _auth),
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 
   Widget _chips() => SizedBox(
-    height: 44,
+    height: 48,
     child: ListView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       children: [
         _chip('All', null),
         for (final t in _tracks) _chip(t.title, t.id),
@@ -530,11 +574,11 @@ class _FeedScreenState extends State<FeedScreen> {
   );
 
   Widget _archiveChips() => SizedBox(
-    height: 44,
+    height: 48,
     child: ListView(
       key: const ValueKey('archives'),
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       children: [
         _pill('All topics', _archive == null, () => _pickArchive(null)),
         for (final a in _archives)
@@ -543,8 +587,19 @@ class _FeedScreenState extends State<FeedScreen> {
     ),
   );
 
+  bool _isActiveTab(FeedInfo f) =>
+      _archive != null ? f.id == '$_archiveTabPrefix$_archive' : f.id == _feed;
+
+  /// An archive is opened across ALL reels (the "new" feed): Hot and Trending have few or none
+  /// for small archives, and a chip that has reels must never show an empty feed.
   void _pickArchive(String? id) {
     if (_archive == id) return;
+    if (id != null) {
+      if (_archive == null) _feedBeforeArchive = _feed;
+      _feed = 'new';
+    } else {
+      _feed = _feedBeforeArchive;
+    }
     _archive = id;
     _reload();
   }

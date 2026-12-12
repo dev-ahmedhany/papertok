@@ -168,9 +168,11 @@ class PipelineScene extends SceneBase {
                       children: [
                         badge('${i + 1}', accent, size: 26),
                         const SizedBox(width: 8),
-                        Text(
-                          stages[i],
-                          style: body(16, weight: FontWeight.w600),
+                        Flexible(
+                          child: Text(
+                            stages[i],
+                            style: body(16, weight: FontWeight.w600),
+                          ),
                         ),
                       ],
                     ),

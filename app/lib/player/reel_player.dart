@@ -388,64 +388,79 @@ class _ReelPlayerState extends State<ReelPlayer>
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            ExcludeSemantics(
-              child: Text(reel.emoji, style: const TextStyle(fontSize: 24)),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+        LayoutBuilder(
+          builder: (context, c) {
+            // Too narrow for the text pill (small phone + big font): icon only, label for screen readers.
+            final iconOnly = c.maxWidth < 300;
+            final trackLabel =
+                widget.badgeLabel ??
+                (reel.isArxiv ? _trackTitle(reel.track) : reel.sourceLabel);
+            return Row(
+              children: [
+                Semantics(
+                  label: iconOnly ? trackLabel : null,
+                  excludeSemantics: iconOnly,
+                  child: Text(reel.emoji, style: const TextStyle(fontSize: 24)),
                 ),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
+                const SizedBox(width: 8),
+                if (!iconOnly)
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        trackLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: body(13, color: accent, weight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: iconOnly
+                      ? const SizedBox.shrink()
+                      : Text(
+                          badge ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: body(
+                            12,
+                            color: Colors.white70,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
                 ),
-                child: Text(
-                  widget.badgeLabel ??
-                      (reel.isArxiv
-                          ? _trackTitle(reel.track)
-                          : reel.sourceLabel),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: body(13, color: accent, weight: FontWeight.w700),
+                ValueListenableBuilder<bool>(
+                  valueListenable: Voice.instance.enabled,
+                  builder: (_, on, _) => LabelledIconButton(
+                    compact: true,
+                    label: on ? 'Voice on' : 'Voice off',
+                    onPressed: _toggleVoice,
+                    icon: Icon(
+                      on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                      color: on ? accent : Colors.white70,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                badge ?? '',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: body(12, color: Colors.white70, weight: FontWeight.w600),
-              ),
-            ),
-            ValueListenableBuilder<bool>(
-              valueListenable: Voice.instance.enabled,
-              builder: (_, on, _) => LabelledIconButton(
-                compact: true,
-                label: on ? 'Voice on' : 'Voice off',
-                onPressed: _toggleVoice,
-                icon: Icon(
-                  on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                  color: on ? accent : Colors.white70,
+                LabelledIconButton(
+                  compact: true,
+                  label: _paused ? 'Play' : 'Pause',
+                  onPressed: _togglePause,
+                  icon: Icon(
+                    _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                    color: Colors.white70,
+                  ),
                 ),
-              ),
-            ),
-            LabelledIconButton(
-              compact: true,
-              label: _paused ? 'Play' : 'Pause',
-              onPressed: _togglePause,
-              icon: Icon(
-                _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-                color: Colors.white70,
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ],
     );
@@ -463,7 +478,12 @@ class _ReelPlayerState extends State<ReelPlayer>
 
   Widget _footer(Reel reel, Color accent) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 40, 18, 14),
+      padding: EdgeInsets.fromLTRB(
+        MediaQuery.sizeOf(context).width < 330 ? 10 : 18,
+        40,
+        MediaQuery.sizeOf(context).width < 330 ? 10 : 18,
+        14,
+      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -514,56 +534,96 @@ class _ReelPlayerState extends State<ReelPlayer>
             ),
           ],
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _action(
-                  Icons.menu_book_rounded,
-                  reel.sourceLabel,
-                  'Read on ${reel.sourceLabel}',
-                  () => _open(reel.paperLink),
-                  accent,
-                  filled: true,
+          LayoutBuilder(
+            builder: (context, c) {
+              // Small phone and/or big font: the two text buttons become icon buttons.
+              final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+              final narrow =
+                  c.maxWidth < 300 || (c.maxWidth < 380 && scale > 1.3);
+              final extras = <Widget>[
+                if (widget.auth != null) _heart(reel, accent),
+                ValueListenableBuilder<Set<String>>(
+                  valueListenable: widget.saved,
+                  builder: (_, ids, _) {
+                    final on = ids.contains(reel.paperId);
+                    return _iconAction(
+                      on
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      on ? 'Unsave' : 'Save',
+                      () => widget.saved.toggle(reel.paperId),
+                      on ? accent : Colors.white,
+                    );
+                  },
                 ),
-              ),
-              const SizedBox(width: 8),
-              // alphaXiv only knows arXiv papers.
-              if (reel.isArxiv) ...[
-                Expanded(
-                  child: _action(
-                    Icons.forum_rounded,
-                    'alphaXiv',
-                    'Discuss on alphaXiv',
-                    () => _open(reel.alphaxivUrl),
-                    accent,
+                _iconAction(
+                  Icons.ios_share_rounded,
+                  'Share',
+                  _share,
+                  Colors.white,
+                ),
+              ];
+              if (narrow) {
+                // Wrap: below ~250 px (browser zoom) the icons go on a second row, never overlap.
+                return Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  runSpacing: 4,
+                  children: [
+                    _action(
+                      Icons.menu_book_rounded,
+                      reel.sourceLabel,
+                      'Read on ${reel.sourceLabel}',
+                      () => _open(reel.paperLink),
+                      accent,
+                      filled: true,
+                      iconOnly: true,
+                    ),
+                    // alphaXiv only knows arXiv papers.
+                    if (reel.isArxiv)
+                      _action(
+                        Icons.forum_rounded,
+                        'alphaXiv',
+                        'Discuss on alphaXiv',
+                        () => _open(reel.alphaxivUrl),
+                        accent,
+                        iconOnly: true,
+                      ),
+                    ...extras,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(
+                    child: _action(
+                      Icons.menu_book_rounded,
+                      reel.sourceLabel,
+                      'Read on ${reel.sourceLabel}',
+                      () => _open(reel.paperLink),
+                      accent,
+                      filled: true,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-              ],
-              if (widget.auth != null) ...[
-                _heart(reel, accent),
-                const SizedBox(width: 4),
-              ],
-              ValueListenableBuilder<Set<String>>(
-                valueListenable: widget.saved,
-                builder: (_, ids, _) {
-                  final on = ids.contains(reel.paperId);
-                  return _iconAction(
-                    on ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                    on ? 'Unsave' : 'Save',
-                    () => widget.saved.toggle(reel.paperId),
-                    on ? accent : Colors.white,
-                  );
-                },
-              ),
-              const SizedBox(width: 4),
-              _iconAction(
-                Icons.ios_share_rounded,
-                'Share',
-                _share,
-                Colors.white,
-              ),
-            ],
+                  const SizedBox(width: 8),
+                  if (reel.isArxiv) ...[
+                    Expanded(
+                      child: _action(
+                        Icons.forum_rounded,
+                        'alphaXiv',
+                        'Discuss on alphaXiv',
+                        () => _open(reel.alphaxivUrl),
+                        accent,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  for (var i = 0; i < extras.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    extras[i],
+                  ],
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -595,6 +655,7 @@ class _ReelPlayerState extends State<ReelPlayer>
     VoidCallback onTap,
     Color accent, {
     bool filled = false,
+    bool iconOnly = false,
   }) => Semantics(
     button: true,
     label: semantic,
@@ -609,31 +670,39 @@ class _ReelPlayerState extends State<ReelPlayer>
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 11),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 18,
-                  color: filled ? Colors.black : Colors.white,
-                ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      style: body(
-                        14,
+            padding: iconOnly
+                ? const EdgeInsets.all(13) // 24 icon + 26 = a 50 px target
+                : const EdgeInsets.symmetric(vertical: 11),
+            child: iconOnly
+                ? Icon(
+                    icon,
+                    size: 24,
+                    color: filled ? Colors.black : Colors.white,
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 18,
                         color: filled ? Colors.black : Colors.white,
-                        weight: FontWeight.w700,
                       ),
-                    ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            style: body(
+                              14,
+                              color: filled ? Colors.black : Colors.white,
+                              weight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           ),
         ),
       ),

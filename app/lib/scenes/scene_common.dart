@@ -72,18 +72,40 @@ class SceneBody extends StatelessWidget {
   final Alignment align;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(28, 100, 28, 150),
-    child: LayoutBuilder(
-      // Align fills the free space, so the content is centred vertically (not stuck at the top).
-      builder: (context, c) => Align(
-        alignment: align,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: align,
-          child: SizedBox(width: c.maxWidth, child: child),
-        ),
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final narrow =
+        size.width < 330; // small phone / browser zoom: use the room better
+    final short = size.height < 600;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        narrow ? 14 : 28,
+        short ? 72 : 100,
+        narrow ? 14 : 28,
+        short ? 120 : 150,
       ),
-    ),
-  );
+      child: LayoutBuilder(
+        // Align fills the free space, so the content is centred vertically (not stuck at the top).
+        builder: (context, c) {
+          // Far too small to shrink the scene to fit (it would be unreadable): keep the real text
+          // size and let the content scroll / be clipped instead.
+          if (c.maxWidth < 200 || c.maxHeight < 150) {
+            return ClipRect(
+              child: SingleChildScrollView(
+                child: SizedBox(width: c.maxWidth, child: child),
+              ),
+            );
+          }
+          return Align(
+            alignment: align,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: align,
+              child: SizedBox(width: c.maxWidth, child: child),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
