@@ -191,6 +191,244 @@
         "text": "{caption}"
       },
       "disabled": false
+    },
+    {
+      "type": "myth_fact",
+      "level": 2,
+      "summary": "A common myth next to the fact",
+      "use_when": "the work corrects a widespread misunderstanding",
+      "fields": {
+        "myth": {
+          "kind": "text",
+          "max": 80
+        },
+        "fact": {
+          "kind": "text",
+          "max": 100
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "compare",
+        "before_label": "Myth",
+        "before": "{myth}",
+        "after_label": "Fact",
+        "after": "{fact}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "pros_cons",
+      "level": 2,
+      "summary": "Up to three strengths and three limits side by side",
+      "use_when": "the paper reports clear benefits and clear limits of an approach",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "pros": {
+          "kind": "list",
+          "min": 1,
+          "max": 3,
+          "item": {
+            "kind": "text",
+            "max": 40
+          }
+        },
+        "cons": {
+          "kind": "list",
+          "min": 1,
+          "max": 3,
+          "item": {
+            "kind": "text",
+            "max": 40
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "cause_effect",
+      "level": 2,
+      "summary": "One cause leading to one effect, with an optional link between them",
+      "use_when": "the paper shows that one thing leads to another",
+      "fields": {
+        "cause": {
+          "kind": "text",
+          "max": 60
+        },
+        "effect": {
+          "kind": "text",
+          "max": 60
+        },
+        "via": {
+          "kind": "text",
+          "max": 40,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "compare",
+        "before_label": "Cause",
+        "before": "{cause}",
+        "after_label": "Effect",
+        "after": "{effect}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "matrix_2x2",
+      "level": 2,
+      "summary": "Four quadrants along two axes, one optionally highlighted",
+      "use_when": "two dimensions split the ideas into four groups",
+      "fields": {
+        "x_label": {
+          "kind": "text",
+          "max": 16
+        },
+        "y_label": {
+          "kind": "text",
+          "max": 16
+        },
+        "top_left": {
+          "kind": "text",
+          "max": 22
+        },
+        "top_right": {
+          "kind": "text",
+          "max": 22
+        },
+        "bottom_left": {
+          "kind": "text",
+          "max": 22
+        },
+        "bottom_right": {
+          "kind": "text",
+          "max": 22
+        },
+        "highlight": {
+          "kind": "enum",
+          "values": [
+            "top_left",
+            "top_right",
+            "bottom_left",
+            "bottom_right"
+          ],
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{x_label} vs {y_label}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "venn",
+      "level": 2,
+      "summary": "Two overlapping sets with what is unique to each and what they share",
+      "use_when": "the paper compares two things that overlap",
+      "fields": {
+        "left_label": {
+          "kind": "text",
+          "max": 16
+        },
+        "right_label": {
+          "kind": "text",
+          "max": 16
+        },
+        "left_only": {
+          "kind": "text",
+          "max": 28
+        },
+        "shared": {
+          "kind": "text",
+          "max": 28
+        },
+        "right_only": {
+          "kind": "text",
+          "max": 28
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "compare",
+        "before_label": "{left_label}",
+        "before": "{left_only}",
+        "after_label": "{right_label}",
+        "after": "{right_only}. Both: {shared}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "checklist",
+      "level": 2,
+      "summary": "Two to five items with a done or to-do state",
+      "use_when": "the paper lists requirements or steps and shows which are met",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "items": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "text": {
+              "kind": "text",
+              "max": 36
+            },
+            "done": {
+              "kind": "bool"
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "check_circle",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "disabled": false
     }
   ]
 }

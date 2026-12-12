@@ -1,0 +1,14 @@
+{
+  "type": "pros_cons",
+  "title": "The trade-off",
+  "pros": [
+    "Runs on a phone",
+    "Needs little data"
+  ],
+  "cons": [
+    "Slower to train",
+    "Weaker on long texts"
+  ],
+  "caption": "The trade-off: it runs on a phone and needs little data, but trains slower and handles long texts worse.",
+  "ms": 5500
+}

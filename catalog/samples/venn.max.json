@@ -1,0 +1,10 @@
+{
+  "type": "venn",
+  "ms": 6500,
+  "left_label": "Researchers",
+  "right_label": "Researchers",
+  "left_only": "Researchers measured",
+  "shared": "Researchers measured",
+  "right_only": "Researchers measured",
+  "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+}

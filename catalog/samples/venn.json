@@ -1,0 +1,10 @@
+{
+  "type": "venn",
+  "left_label": "Text",
+  "right_label": "Images",
+  "left_only": "Reads words",
+  "shared": "Learns patterns",
+  "right_only": "Sees pixels",
+  "caption": "Text and image models differ in input, but both learn patterns.",
+  "ms": 5500
+}

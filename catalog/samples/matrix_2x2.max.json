@@ -1,0 +1,12 @@
+{
+  "type": "matrix_2x2",
+  "ms": 6500,
+  "x_label": "Researchers",
+  "y_label": "Researchers",
+  "top_left": "Researchers measured",
+  "top_right": "Researchers measured",
+  "bottom_left": "Researchers measured",
+  "bottom_right": "Researchers measured",
+  "highlight": "top_left",
+  "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+}

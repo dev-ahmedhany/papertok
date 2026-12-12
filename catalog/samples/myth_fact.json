@@ -1,0 +1,7 @@
+{
+  "type": "myth_fact",
+  "myth": "Bigger models are always better.",
+  "fact": "A small model trained well can match a model ten times larger.",
+  "caption": "Myth: bigger is always better. Fact: a well trained small model can match a larger one.",
+  "ms": 5500
+}
