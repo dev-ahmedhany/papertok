@@ -319,6 +319,8 @@ def validate_reel(reel, abstract=None):
         if not (isinstance(links, dict) and set(links) == {"paper"} and isinstance(url, str)
                 and url.startswith("https://") and " " not in url):
             errs.append('links: a non-arXiv paper needs exactly {"paper": "https://..."}')
+        elif pid.startswith("medrxiv-") and not url.startswith("https://www.medrxiv.org/"):
+            errs.append('links: a medRxiv paper must link to https://www.medrxiv.org/...')
     elif isinstance(pid, str):
         want = {
             "arxiv": f"https://arxiv.org/abs/{pid}",

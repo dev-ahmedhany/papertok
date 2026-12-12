@@ -135,3 +135,42 @@ def test_non_arxiv_reel_links_to_its_own_page():
     reel["links"] = {"paper": "https://doi.org/x"}
     reel["paper_id"] = "dentistry/2026"
     assert any("paper_id" in e for e in validate_reel(reel))
+
+
+# ---- papers from other sources (medRxiv, OpenAlex) ---------------------------------------------------------------
+def other(pid, url):
+    r = good()
+    r["paper_id"], r["links"] = pid, {"paper": url}
+    return r
+
+
+def test_medrxiv_and_openalex_ids_with_a_paper_link_pass():
+    assert validate_reel(other("medrxiv-2026.06.01.26354321", "https://www.medrxiv.org/content/10.1101/2026.06.01.26354321v1")) == []
+    assert validate_reel(other("openalex-W7135200035", "https://doi.org/10.1007/s00784-026-07182-2")) == []
+    assert validate_reel(other("openalex-W7135200035", "https://journal.example.org/landing/123")) == []
+
+
+def test_other_sources_need_exactly_one_https_paper_link():
+    pid = "openalex-W1234567"
+    for links in ({"paper": "http://doi.org/10.1/x"}, {"paper": "ftp://x"}, {"paper": "https://a b"}, {"paper": 5},
+                  {"paper": "https://doi.org/10.1/x", "arxiv": "https://arxiv.org/abs/2612.12474"}, {}, None,
+                  {"arxiv": "https://arxiv.org/abs/2612.12474", "pdf": "x", "alphaxiv": "y"}):
+        r = good()
+        r["paper_id"], r["links"] = pid, links
+        assert has(validate_reel(r), "links"), links
+
+
+def test_medrxiv_must_link_to_medrxiv_org():
+    assert has(validate_reel(other("medrxiv-2026.06.01.26354321", "https://evil.example.com/x")), "medrxiv.org")
+    assert has(validate_reel(other("medrxiv-2026.06.01.26354321", "https://www.medrxiv.org.evil.com/x")), "medrxiv.org")
+
+
+def test_bad_ids_are_still_rejected_and_arxiv_keeps_its_exact_links():
+    for pid in ("medrxiv-", "openalex", "pubmed-123", "medrxiv-../x", "medrxiv-a/b", "other-W1", "1234", "2612.12474x"):
+        assert has(validate_reel(other(pid, "https://doi.org/10.1/x")), "paper_id"), pid
+    r = good()
+    r["links"] = {"paper": "https://doi.org/10.1/x"}              # an arXiv id may not use the single-link form
+    assert has(validate_reel(r), "links")
+    r = other("2612.12474", "x")
+    r["links"] = good()["links"]
+    assert validate_reel(r) == []
