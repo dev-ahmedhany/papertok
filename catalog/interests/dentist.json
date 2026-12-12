@@ -1,0 +1,19 @@
+{
+  "slug": "dentist",
+  "aliases": ["dentists", "dentistry", "dental"],
+  "title": "Dentistry",
+  "audience": "dentists",
+  "headline": "New dental research, one minute at a time",
+  "description": "Fresh preprints on oral health, periodontics, orthodontics and dental AI as 60-second reels. Free.",
+  "match": {
+    "categories": ["medrxiv:dentistry and oral medicine"],
+    "keywords": ["dental", "dentist", "dentistry", "tooth", "teeth", "orthodontic", "orthodontics", "periodontal",
+                 "periodontitis", "caries", "endodontic", "oral health", "oral cavity", "maxillofacial",
+                 "dental implant", "gingival", "malocclusion", "intraoral"]
+  },
+  "sources": {
+    "medrxiv": ["dentistry and oral medicine"],
+    "arxiv_query": "abs:dental OR abs:dentistry OR abs:orthodontic OR abs:periodontal OR abs:intraoral OR ti:teeth OR ti:tooth"
+  },
+  "min_reels": 10
+}
