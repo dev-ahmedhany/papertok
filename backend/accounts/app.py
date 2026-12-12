@@ -518,7 +518,9 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         now = clock()
         today = datetime.fromtimestamp(now, timezone.utc).date()
         skip = skip | {p for p, _ in likes}
-        rows = [r for r in papers.recent((today - timedelta(days=foryou.WINDOW_DAYS)).isoformat(), medrxiv=sv >= 2)
+        # someone who chose an interest gets a longer look back (45 days): a niche feed (dentistry) has few papers a week
+        window = 45 if slugs else foryou.WINDOW_DAYS
+        rows = [r for r in papers.recent((today - timedelta(days=window)).isoformat(), medrxiv=sv >= 2)
                 if r["id"] not in skip]
         ranks = papers.ranks()
 
@@ -530,10 +532,15 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         usable = [(vec(p), t) for p, t in likes if vec(p) is not None]
         seed = interest_seed(list(slugs)) if slugs and len(usable) < foryou.SEED_LIKES else None
         taste = foryou.taste_vector(usable, now, seed, len(usable))
+        # Dentistry stays with dentistry: a dental paper is only a candidate for someone who chose that interest or
+        # liked a dental paper (the taste vector alone is not enough: dental text sits close to general medicine).
+        dental = set(papers.interest_paper_ids("dentistry", limit=5000))
+        if "dentistry" not in slugs and not any(p in dental for p, _ in likes):
+            rows = [r for r in rows if r["id"] not in dental]
         cands = [foryou.Candidate(r["id"], r["track"], date_of(r["published"]), vec(r["id"]),
                                   ranks["hot"].get(r["id"]), ranks["trending"].get(r["id"]))
                  for r in rows if date_of(r["published"])]
-        ranked = foryou.rank_for_you(cands, taste, topics, today)
+        ranked = foryou.rank_for_you(cands, taste, topics, today, [v for v, _ in usable])
 
         # Fetch the reels; a paper whose reel is not servable is skipped and the page is topped up.
         items, pos = [], cursor

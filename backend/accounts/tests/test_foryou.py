@@ -270,3 +270,52 @@ def test_embed_missing_respects_cap_and_unknown_ids(env, papers):
     db = Db(env.cfg.data_dir / "accounts.db")
     assert embed_missing(db, PapersDb(env.cfg.papers_db), env.embedder, ["p0", "p1", "p2", "ghost", "p3"], cap=2, batch=1) == 2
     assert embed_missing(db, PapersDb(env.cfg.papers_db), env.embedder, ["p0", "p1", "ghost"]) == 0
+
+
+# ---- wave 8: multi-interest, MMR, gating -------------------------------------------------------------------
+def _unit(*xs):
+    v = np.array(xs, dtype=float)
+    return v / np.linalg.norm(v)
+
+
+def test_two_interests_both_appear_not_their_average():
+    today = date(2026, 12, 10)
+    a, b = _unit(1, 0, 0), _unit(0, 1, 0)
+    cands = [foryou.Candidate(f"a{i}", "robotics", today, _unit(1, 0.05 * i, 0)) for i in range(10)]
+    cands += [foryou.Candidate(f"b{i}", "science", today, _unit(0.05 * i, 1, 0)) for i in range(10)]
+    likes = [a, a, a, b]                                           # 3 likes of A, 1 of B
+    taste = foryou.taste_vector([(v, 0.0) for v in likes], now=0.0)
+    top = foryou.rank_for_you(cands, taste, [], today, likes)[:8]
+    assert sum(i.startswith("a") for i in top) >= 5 and sum(i.startswith("b") for i in top) >= 2   # share ~ 3:1, B not lost
+
+
+def test_hot_but_irrelevant_paper_does_not_crowd_the_page():
+    today = date(2026, 12, 10)
+    taste = _unit(1, 0)
+    cands = [foryou.Candidate(f"on{i}", "ai", today, _unit(1, 0.1 * i)) for i in range(5)]
+    cands.append(foryou.Candidate("hot_off", "ai", today, _unit(0, 1), hot_rank=0))
+    assert foryou.rank_for_you(cands, taste, [], today, [taste, taste])[-1] == "hot_off"
+
+
+def test_mmr_spreads_near_duplicates():
+    vecs = {"t0": _unit(1, 0.01, 0), "t1": _unit(1, 0.02, 0), "t2": _unit(1, 0.03, 0), "other": _unit(1, 1, 0)}
+    scores = {"t0": 1.0, "t1": 0.99, "t2": 0.98, "other": 0.9}
+    order = foryou.mmr_order(["t0", "t1", "t2", "other"], scores, vecs)
+    assert order[0] == "t0" and order.index("other") == 1          # the different paper comes before the second twin
+
+
+def test_cluster_likes_separates_topics():
+    a, b = _unit(1, 0.1, 0), _unit(1, -0.1, 0)
+    c = _unit(0, 0, 1)
+    cl = foryou.cluster_likes([a, b, c])
+    assert sorted(n for _, n in cl) == [1, 2]
+    assert len(foryou.cluster_likes([a, b])) == 1
+
+
+def test_dentistry_papers_are_not_shown_to_users_without_the_interest(env, papers):
+    from backend.accounts.tests.test_interests import seed_sources
+    seed_sources(papers)
+    c = env.client
+    assert not [i for i in ids(c.post("/v1/recommend", json={"sv": 2})) if i.startswith(("openalex", "medrxiv"))]
+    got = ids(c.post("/v1/recommend", json={"sv": 2, "interests": ["dentistry"]}))
+    assert "openalex-W7" in got
