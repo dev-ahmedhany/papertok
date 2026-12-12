@@ -97,7 +97,7 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 3));
     expect(tester.takeException(), isNull);
-    expect(find.text('— Ada Author'), findsOneWidget);
+    expect(find.text('Ada Author'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Quote: Small models can reason. — by Ada Author'),
       findsOneWidget,

@@ -64,7 +64,7 @@ class QuoteScene extends SceneBase {
                           const SizedBox(width: 10),
                           Flexible(
                             child: Text(
-                              '— $by',
+                              by, // the rule before it is the dash
                               style: body(
                                 18,
                                 color: accent,

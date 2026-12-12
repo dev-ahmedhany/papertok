@@ -110,6 +110,8 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             debugShowCheckedModeBanner: false,
+            // a phone has emoji and Greek fallback fonts; the test machine needs them named
+            theme: ThemeData(fontFamilyFallback: const ['NotoColorEmoji', 'Roboto']),
             home: RepaintBoundary(
               key: key,
               child: Container(
