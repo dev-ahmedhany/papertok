@@ -68,8 +68,12 @@ def load_catalog(max_level=None, base=None):
 
 def _field_schema(spec):
     k = spec["kind"]
-    if k in ("text", "emoji", "paper_id"):
+    if k in ("text", "emoji", "paper_id", "url"):
         return {"type": "string"}
+    if k == "role":
+        return {"type": "string", "enum": list(V.ROLES)}
+    if k == "object":
+        return _object_schema(spec["fields"])
     if k == "number":
         return {"type": "number"}
     if k == "int":
@@ -155,7 +159,7 @@ SCENE TYPES (limits are maximum characters)
 """
 
 
-def _fields_text(fields):
+def _fields_text(fields, top=True):
     parts = []
     for n, s in fields.items():
         k = s["kind"]
@@ -163,11 +167,16 @@ def _fields_text(fields):
             parts.append(f"{n} (text, max {s.get('max')})")
         elif k == "list":
             item = s["item"]
-            sub = f"text max {item['max']}" if "kind" in item else "objects"
+            sub = f"text max {item['max']}" if item.get("kind") == "text" else (
+                f"{item['kind']}s" if "kind" in item else "objects: " + _fields_text(item, False))
             parts.append(f"{n} (list of {s.get('min', 0)}-{s.get('max', '?')}, {sub})")
+        elif k == "object":
+            parts.append(f"{n} (object: {_fields_text(s['fields'], False)})")
+        elif k == "enum":
+            parts.append(f"{n} (one of {', '.join(s['values'])})")
         else:
             parts.append(f"{n} ({k})")
-    return "; ".join(parts + ["ms (int)"])
+    return "; ".join(parts + (["ms (int)"] if top else []))
 
 
 def gold_examples():
