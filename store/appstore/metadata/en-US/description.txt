@@ -1,4 +1,4 @@
-PaperReels turns research papers into short, animated reels you can understand in about 30 seconds.
+PaperReels turns research papers into short, animated reels you can understand in about one minute.
 
 Every day, thousands of papers are published. Most are written for specialists. PaperReels picks the ones people are talking about and retells each one in plain English: a hook, the key idea, one number that matters, and why it matters. Then you decide whether to read the real paper.
 

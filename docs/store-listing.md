@@ -8,15 +8,15 @@ Language: English (US). Character counts are checked by `python3 docs/check-list
 | Field | Limit | Text |
 |---|---|---|
 | App name (both stores) | 30 | `PaperReels` |
-| Play — short description | 80 | `Research papers as 30-second animated reels. Swipe, listen, learn.` |
+| Play — short description | 80 | `Research papers as one-minute animated reels. Swipe, listen, learn.` |
 | App Store — subtitle | 30 | `Research papers, as reels` |
-| App Store — promotional text | 170 | `Research papers from every arXiv topic, retold as 30-second animated reels in plain English, with voice. Open a topic from a link. Swipe up, listen, save. No ads.` |
+| App Store — promotional text | 170 | `Research papers from every arXiv topic, retold as one-minute animated reels in plain English, with voice. Open a topic from a link. Swipe up, listen, save. No ads.` |
 | App Store — keywords | 100 | `research,papers,arxiv,science,ai,study,learn,students,reels,news,alphaxiv,machine learning,reading` |
 
 ## Play — full description (max 4000)
 
 ```
-PaperReels turns research papers into short, animated reels you can understand in about 30 seconds.
+PaperReels turns research papers into short, animated reels you can understand in about one minute.
 
 Every day, thousands of papers are published. Most are written for specialists. PaperReels picks the ones people are talking about and retells each one in plain English: a hook, the key idea, one number that matters, and why it matters. Then you decide whether to read the real paper.
 
