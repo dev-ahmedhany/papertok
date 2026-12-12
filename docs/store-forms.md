@@ -89,9 +89,9 @@ Contact: support@zadcode.com
   removed when the same bucket was hit again; `Db.hit` now deletes every row older than 24 hours, so nothing
   survives a day.
 - **Access logs:** Caddy has **no access log** configured. The uvicorn services print one line per request (client IP,
-  method, URL, status) to the user systemd journal, which has **no time limit** (size-capped by journald, about 24 MB
-  now). Cloudflare, as our CDN, also sees IPs under its own policy. Recommended: cap it with
-  `MaxRetentionSec=30day` in journald.conf (needs root); the policy says "kept for a limited period".
+  method, URL, status) to the user systemd journal, which journald keeps for **up to 30 days** (`MaxRetentionSec=30day`, set by the
+  coordinator as root on 2026-12-12; also size-capped). Cloudflare, as our CDN, also sees IPs under its own policy.
+  The policy says "kept for up to 30 days".
 - **Therefore** the forms list an IP-address row (Play: Device or other IDs; Apple: Identifiers, not linked), and
   `docs/privacy-policy.md` and the live `/privacy/` page say so.
 - **`ITSAppUsesNonExemptEncryption`:** `app/ios/Runner/Info.plist` has `<false/>` (checked), so the export-compliance

@@ -49,7 +49,7 @@ Paper titles, authors and abstracts come from arXiv; rankings come from alphaXiv
 
 ## Retention
 
-We keep account data while your account exists. Rate-limit counters (IP address and time) are deleted within a minute for browsing and within a day for sign-in code requests. Server logs, which contain IP addresses, are rotated automatically and kept for a limited period. Crash reports are kept by Sentry for a limited period. When you delete your account we delete your email, name, saved and liked papers and push token from our systems; backups are purged on a rolling schedule.
+We keep account data while your account exists. Rate-limit counters (IP address and time) are deleted within a minute for browsing and within a day for sign-in code requests. Server logs, which contain IP addresses, are kept for up to 30 days and then deleted automatically. Crash reports are kept by Sentry for a limited period. When you delete your account we delete your email, name, saved and liked papers and push token from our systems; backups are purged on a rolling schedule.
 
 ## <a name="delete-your-data"></a>Delete your data
 

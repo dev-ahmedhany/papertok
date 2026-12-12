@@ -74,7 +74,7 @@ Built by Zad Code.
 
 ## Google Play — Data safety
 
-Data is encrypted in transit (HTTPS). Users can request deletion: **Yes** — in-app (You → Delete account) and via the privacy policy page. No data is sold. No data is shared with third parties for their own use; service providers process data on our behalf (Sentry for crash reports; authentication/notification providers).
+Data is encrypted in transit (HTTPS). Users can request deletion: **Yes** — in-app (You → Delete account) and via the privacy policy page. No data is sold. No data is shared with third parties for their own use; service providers process data on our behalf (Sentry for crash reports; authentication/notification providers). IP addresses appear only in rate-limit counters (deleted within a minute to a day) and server logs (up to 30 days).
 
 | Data type | Collected | Shared | Purpose | Optional? |
 |---|---|---|---|---|
@@ -83,6 +83,7 @@ Data is encrypted in transit (HTTPS). Users can request deletion: **Yes** — in
 | App activity → Other user-generated content (saved/liked papers) | Yes | No | App functionality, personalisation ("For you") | Required only for an account |
 | Device or other IDs → push token | Yes | No | App functionality (daily notification) | **Optional** (notifications can be refused) |
 | App info and performance → Crash logs, Diagnostics | Yes | No (processor: Sentry) | Analytics (crash fixing), App functionality | Required |
+| Device or other IDs → IP address (rate-limit counters, server logs kept up to 30 days) | Yes | No | Fraud prevention, security, and compliance; App functionality | Required |
 | Location, contacts, photos, files, health, financial, messages, audio, web browsing history, advertising ID | **No** | – | – | – |
 
 Declarations: Does the app use an advertising ID? **No**. Data used for tracking? **No**. Account creation: **Yes**, methods Google, Apple, email; account deletion URL: https://paperreels.zadcode.com/delete-account/ (also https://paperreels.zadcode.com/privacy/#delete-your-data).
@@ -97,6 +98,7 @@ Declarations: Does the app use an advertising ID? **No**. Data used for tracking
 | User Content | Saved and liked papers (**Other User Content**) | Yes | App functionality, Personalisation |
 | Identifiers | Device token for push (**Device ID**) | Yes | App functionality (notifications) |
 | Diagnostics | Crash data, performance data | **No** (not linked) | App functionality / diagnostics |
+| Identifiers | IP address in rate-limit counters and server logs (**Device ID**) | **No** (not linked to an account) | App functionality (security, abuse prevention) |
 
 Not collected: location, contacts, browsing history, search history, purchases, health, financial, sensitive info, usage data for analytics.
 Sign in with Apple is offered because Google sign-in is offered (App Store rule 4.8). Account deletion is available in-app (rule 5.1.1(v)). Add the Privacy Policy URL (needs the final public URL of `docs/privacy-policy.md`) and a support URL.
