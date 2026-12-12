@@ -103,3 +103,18 @@ $ pytest backend/ingest/tests -q  ->  29 passed
   agent's loader. That loader hasn't landed yet, so `tag-interests` fails with an ImportError until it does.
 - **Live backfill, 2026-12-12:** medRxiv "dentistry and oral medicine", 2026-01-01 to 2026-12-12: 86 preprints.
   arXiv dental query: 50 hits.
+
+## Amendment: OpenAlex is the main dental source; the old-dental papers
+
+- **OpenAlex** (`backend/ingest/openalex.py`): `primary_topic.field.id:35` (Dentistry), open access, articles, with
+  abstracts, published between the window's dates (`to_publication_date` added so future-dated records are out).
+  Paged 200 at a time. The abstract is rebuilt from `abstract_inverted_index`. The quality gate is: English,
+  abstract ≥ 600 characters, venue in DOAJ or venue h-index ≥ 20 (sources endpoint, cached by Net), and no
+  errata, protocols, editorials or letters. At most the best 20 per publication day, by venue h-index.
+  Id `openalex-W<number>`, `paper_url` the DOI URL (else the landing page), `primary_category`
+  `openalex:Dentistry/<topic>`, licence from `best_oa_location`. Track `science`. No feed rows.
+- **Commands:** `openalex [--field N] [--from D] [--to D]` (default: field 35, last 60 days). Interest files with
+  `sources.openalex_field` are fetched by `interest-sources` (last 7 days) on every hourly run.
+- **Old-dental papers** (18 from `~/coord/old-dental`): resolved to OpenAlex works by id or DOI and stored without
+  the gate. The key-to-id map is `~/coord/old-dental-map.json`.
+- **Slug:** the canonical interest slug is `dentistry` (aliases `dentist`, `dentists`, `dental`).

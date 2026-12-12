@@ -15,7 +15,7 @@ log = logging.getLogger("catalog")
 ROOT = Path(__file__).resolve().parents[2]
 SCENES_DIR = ROOT / "catalog" / "scenes"
 SAMPLES_DIR = ROOT / "catalog" / "samples"
-KINDS = {"text", "number", "int", "bool", "enum", "icon", "emoji", "list", "paper_id"}
+KINDS = {"text", "number", "int", "bool", "enum", "icon", "emoji", "url", "role", "list", "object", "paper_id"}
 TYPE_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 TOKEN_RE = re.compile(r"\{([^{}|]+)(?:\|([^{}]*))?\}")
 

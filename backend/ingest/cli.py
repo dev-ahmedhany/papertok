@@ -7,6 +7,7 @@ python -m backend.ingest [--db PATH] run [--no-cache]
                                          medrxiv --category C --from D [--to D]
                                          interest-sources [--days N]
                                          tag-interests
+                                         openalex [--field N] [--from D] [--to D]
                                          tracks
                                          sample [--count N] [--dry-run]
 
@@ -22,7 +23,8 @@ from pathlib import Path
 
 from . import db, interest_sources, medrxiv, pipeline, reelfeed, sample, status, tagging
 from .config import (
-    ARXIV_TRACKS, DB_PATH, INTEREST_WINDOW_DAYS, MEDRXIV_BACKFILL_FROM, SAMPLE_TOTAL, alphaxiv_key,
+    ARXIV_TRACKS, DB_PATH, INTEREST_WINDOW_DAYS, MEDRXIV_BACKFILL_FROM, OPENALEX_BACKFILL_DAYS,
+    OPENALEX_DENTISTRY, SAMPLE_TOTAL, alphaxiv_key,
 )
 from .net import Net
 
@@ -60,6 +62,11 @@ def main(argv: list[str] | None = None) -> int:
 
     sources_cmd = sub.add_parser("interest-sources", help="medRxiv window and arXiv queries of every interest, then tag")
     sources_cmd.add_argument("--days", type=int, default=INTEREST_WINDOW_DAYS)
+
+    openalex_cmd = sub.add_parser("openalex", help="backfill OpenAlex articles for one field (gate and daily cap)")
+    openalex_cmd.add_argument("--field", type=int, default=OPENALEX_DENTISTRY)
+    openalex_cmd.add_argument("--from", dest="start", default=None, help="default: 60 days ago")
+    openalex_cmd.add_argument("--to", dest="end", default=None, help="default: today")
 
     sub.add_parser("tag-interests", help="retag every paper with the interests it matches")
     sub.add_parser("tracks", help="the arXiv archive tracks and their categories")
@@ -122,10 +129,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"stored {n} medRxiv preprints ('{args.category}', {args.start}..{end}); no feeds changed")
         return 0
 
+    if args.command == "openalex":
+        from datetime import date, timedelta
+        net = Net(cache_dir=data_dir / "cache")
+        end = args.end or date.today().isoformat()
+        start = args.start or (date.today() - timedelta(days=OPENALEX_BACKFILL_DAYS)).isoformat()
+        n = interest_sources.store_openalex(net, conn, args.field, start, end, _now(), log=_log)
+        print(f"stored {n} OpenAlex articles (field {args.field}, {start}..{end}); no feeds changed")
+        return 0
+
     if args.command == "interest-sources":
         net = Net(cache_dir=data_dir / "cache")
         stored = interest_sources.run_all(net, conn, _now(), log=_log, days=args.days)
-        print(f"medRxiv preprints stored: {stored['medrxiv']}; arXiv query hits stored: {stored['arxiv_query']}")
+        print(f"medRxiv: {stored['medrxiv']}; OpenAlex: {stored['openalex']}; arXiv query hits: {stored['arxiv_query']}")
         counts = tagging.retag(conn)
         print("interest tags: " + (", ".join(f"{s} {n}" for s, n in sorted(counts.items())) or "none"))
         return 0

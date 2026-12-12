@@ -44,7 +44,8 @@
       "fields": {
         "value": {
           "kind": "text",
-          "max": 10
+          "max": 10,
+          "numeric": true
         },
         "label": {
           "kind": "text",

@@ -80,7 +80,7 @@ def pending_from_ingest():
 def cmd_todo(limit):
     if not os.path.exists(DB):
         return 0  # nothing ingested yet
-    ids = None if os.environ.get("REELS_DATA") else pending_from_ingest()  # ingest tool reads the live DB
+    ids = None if os.environ.get("REELS_DATA") else pending_from_ingest()  # ingest knows only the default data folder
     if ids is None:
         have = {f[:-5] for f in os.listdir(REELS)} if os.path.isdir(REELS) else set()
         ids = [i for i in priority_ids() if i not in have]

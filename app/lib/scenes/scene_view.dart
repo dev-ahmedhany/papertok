@@ -2,10 +2,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import '../api/models.dart';
+import 'families/canvas.dart';
+import 'families/charts.dart';
 import 'families/core.dart';
+import 'families/explain.dart';
+import 'families/meta.dart';
+import 'families/science.dart';
+import 'families/story.dart';
 
 /// Every scene family merged: type -> builder. A new family only adds one line here.
-final Map<String, SceneBuilder> sceneRegistry = {...coreScenes};
+final Map<String, SceneBuilder> sceneRegistry = {
+  ...coreScenes,
+  ...chartsScenes,
+  ...explainScenes,
+  ...scienceScenes,
+  ...storyScenes,
+  ...metaScenes,
+  ...canvasScenes,
+};
 
 /// Scene types this app version can draw.
 Set<String> get knownSceneTypes => sceneRegistry.keys.toSet();

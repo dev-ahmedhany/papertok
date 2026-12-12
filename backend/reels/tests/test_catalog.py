@@ -116,7 +116,7 @@ def test_every_field_kind_accepts_good_values(cat_dir):
     (lambda s: s.update(mode="c"), "not in ['a', 'b']"),
     (lambda s: s.update(icon="banana"), "icon list"),
     (lambda s: s.update(face="ab"), "one emoji"),
-    (lambda s: s.update(ref="nope"), "arXiv id"),
+    (lambda s: s.update(ref="nope"), "paper id"),
     (lambda s: s.update(bars=[{"label": "A", "value": 1}]), "list of 2-3 items"),
     (lambda s: s.update(bars=[{"label": "A", "value": 1}] * 4), "list of 2-3 items"),
     (lambda s: s["bars"][0].update(label="toolongx"), "max 6"),

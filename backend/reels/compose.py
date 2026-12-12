@@ -11,7 +11,7 @@ import os
 import re
 import sqlite3
 
-from .validate import validate_reel
+from .validate import ID_RE as ID_ARXIV, validate_reel
 
 DATA = os.environ.get("REELS_DATA") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")  # REELS_DATA: use another data folder
 DB = os.path.join(DATA, "papertok.db")
@@ -29,15 +29,6 @@ def W(text, ms=4500): return {"type": "why", "text": text, "ms": ms}
 def O(text="Read the paper", ms=3000): return {"type": "outro", "text": text, "ms": ms}
 
 
-def _paper(pid):
-    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
-    try:
-        return con.execute("SELECT title, authors, abstract, primary_category, track, published "
-                           "FROM papers WHERE id=?", (pid,)).fetchone()
-    finally:
-        con.close()
-
-
 def plain_title(t):
     """Titles from arXiv can hold LaTeX ($...$); the reel must be plain text."""
     t = re.sub(r"\\(?:rm|mathrm|mathbb|text|emph|textbf|mathcal)\s*\{([^{}]*)\}", r"\1", t)
@@ -45,25 +36,49 @@ def plain_title(t):
     return " ".join(t.split())
 
 
-def write_reel(pid, accent, emoji, scenes):
-    """Write backend/data/reels/<pid>.json. Returns the list of validation errors ([] = ok)."""
+def _paper(pid):
+    """The paper's row as a dict (source and paper_url included when the database has those columns)."""
+    if not os.path.exists(DB):
+        return None
+    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    try:
+        cols = {r[1] for r in con.execute("PRAGMA table_info(papers)")}
+        extra = ", ".join(f"{c} AS {c}" for c in ("source", "paper_url") if c in cols)
+        row = con.execute("SELECT title, authors, abstract, primary_category AS category, track, published"
+                          + (", " + extra if extra else "") + " FROM papers WHERE id=?", (pid,)).fetchone()
+        return dict(row) if row else None
+    finally:
+        con.close()
+
+
+def write_reel(pid, accent, emoji, scenes, meta=None, out=None):
+    """Write <data>/reels/<pid>.json. Returns the list of validation errors ([] = ok).
+
+    The paper comes from the database; `meta` (same keys, authors as a list) is only for a paper that is not
+    in the database yet. Papers from other sources (medrxiv-..., openalex-W...) link to their own page."""
     row = _paper(pid)
+    if row is None and meta:
+        row = {"track": "science", "source": "openalex", **meta, "authors": json.dumps(meta["authors"])}
     if row is None:
         return [f"{pid}: not in the database"]
-    title, authors, abstract, category, track, published = row
-    names = [a.strip() for a in json.loads(authors) if re.search(r"\w", a)]
+    names = [a.strip() for a in json.loads(row["authors"]) if re.search(r"\w", a)]
+    if ID_ARXIV.match(pid):
+        links = {"arxiv": f"https://arxiv.org/abs/{pid}", "pdf": f"https://arxiv.org/pdf/{pid}",
+                 "alphaxiv": f"https://www.alphaxiv.org/abs/{pid}"}
+    else:
+        links = {"paper": row.get("paper_url") or ""}
     reel = {
-        "schema": 1, "paper_id": pid, "lang": "en", "title": plain_title(title),
+        "schema": 1, "paper_id": pid, "lang": "en", "title": plain_title(row["title"]),
         "authors": names[:3], "more_authors": max(0, len(names) - 3),
-        "track": track, "category": category, "published": published[:10],
-        "accent": accent, "emoji": emoji, "scenes": scenes,
-        "links": {"arxiv": f"https://arxiv.org/abs/{pid}", "pdf": f"https://arxiv.org/pdf/{pid}",
-                  "alphaxiv": f"https://www.alphaxiv.org/abs/{pid}"},
+        "track": row["track"], "category": row["category"], "published": row["published"][:10],
+        "accent": accent, "emoji": emoji, "scenes": scenes, "links": links,
     }
-    errs = validate_reel(reel, abstract)
+    errs = validate_reel(reel, row["abstract"])
     if not errs:
-        os.makedirs(OUT, exist_ok=True)
-        with open(os.path.join(OUT, f"{pid}.json"), "w", encoding="utf-8") as f:
+        folder = out or OUT
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, f"{pid}.json"), "w", encoding="utf-8") as f:
             json.dump(reel, f, ensure_ascii=False, indent=2)
             f.write("\n")
     return errs

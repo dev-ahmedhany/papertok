@@ -198,7 +198,7 @@ def test_run_all_stores_both_sources_from_catalog_files(tmp_path, monkeypatch):
     fake_interests(monkeypatch)
     catalog = tmp_path / "interests"
     catalog.mkdir()
-    (catalog / "dentist.json").write_text(json.dumps({
+    (catalog / "dentistry.json").write_text(json.dumps({
         "slug": "dentistry", "sources": {
             "medrxiv": ["dentistry and oral medicine"],
             "arxiv_query": "abs:dental OR ti:teeth"}}))
