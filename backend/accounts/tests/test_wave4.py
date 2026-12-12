@@ -190,9 +190,9 @@ def test_recommend_ip_comes_from_x_client_ip_only_with_the_edge_secret(env, pape
     assert env.client.post("/v1/recommend", json={}, headers=hdr("1.1.1.1", "s3cret")).status_code == 200
     assert env.client.post("/v1/recommend", json={}, headers=hdr("2.2.2.2", "s3cret")).status_code == 200  # other visitor
     assert env.client.post("/v1/recommend", json={}, headers=hdr("1.1.1.1", "s3cret")).status_code == 429
-    # without the secret the header is ignored: all share the peer ip, so spoofing a fresh ip does not help
-    assert env.client.post("/v1/recommend", json={}, headers=hdr("3.3.3.3", "wrong")).status_code == 200
-    assert env.client.post("/v1/recommend", json={}, headers=hdr("4.4.4.4", "wrong")).status_code == 429
+    # without the secret the service refuses the call outright (it can not be reached around the Worker)
+    assert env.client.post("/v1/recommend", json={}, headers=hdr("3.3.3.3", "wrong")).status_code == 403
+    assert env.client.post("/v1/recommend", json={}, headers=hdr("4.4.4.4", "wrong")).status_code == 403
 
 
 def test_rate_counter_rows_never_outlive_a_day(tmp_path):
@@ -205,8 +205,3 @@ def test_rate_counter_rows_never_outlive_a_day(tmp_path):
     import sqlite3
     rows = sqlite3.connect(tmp_path / "accounts.db").execute("SELECT k FROM hits").fetchall()
     assert rows == [("other",)]
-
-
-    # without the secret the service refuses the call outright (it can not be reached around the Worker)
-    assert env.client.post("/v1/recommend", json={}, headers=hdr("3.3.3.3", "wrong")).status_code == 403
-    assert env.client.post("/v1/recommend", json={}, headers=hdr("4.4.4.4", "wrong")).status_code == 403
