@@ -17,6 +17,7 @@ class FakeAccountsServer {
   bool failLikes = false;
   bool failDelete = false;
   bool sessionValid = true;
+  bool failAuthRoutes = false;
   String? lastCode;
   Map<String, dynamic> providers = {
     'email': true,
@@ -24,6 +25,8 @@ class FakeAccountsServer {
     'apple': true,
   };
   final recommendCalls = <Map<String, dynamic>>[];
+  final appleBodies = <Map<String, dynamic>>[];
+  final logoutAuth = <String?>[];
 
   static const token = 'pr_test';
   static const accountJson = {
@@ -61,8 +64,14 @@ class FakeAccountsServer {
           return ok({'ok': true});
         case '/auth/email/verify':
           return body['code'] == '123456' ? ok(session) : fail(400, 'bad_code');
-        case '/auth/google':
         case '/auth/apple':
+          appleBodies.add(body);
+          return ok(session);
+        case '/auth/logout':
+          if (failAuthRoutes) return fail(500, 'boom');
+          logoutAuth.add(req.headers['authorization']);
+          return ok({'ok': true});
+        case '/auth/google':
           return ok(session);
       }
       return fail(404, 'not_found');
@@ -134,5 +143,10 @@ class FakeSocial implements SocialSignIn {
   @override
   Future<AppleCredential?> apple() async => cancel
       ? null
-      : const AppleCredential('apple-identity-token', 'Me Tester');
+      : const AppleCredential(
+          'apple-identity-token',
+          'Me Tester',
+          nonce: 'raw-nonce-123',
+          authorizationCode: 'apple-auth-code',
+        );
 }
