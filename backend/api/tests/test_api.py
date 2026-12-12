@@ -67,7 +67,9 @@ def test_static_routes(client):
 
 
 def test_healthz(client):
-    assert client.get("/v1/healthz").json() == {"ok": True, "papers": 4, "reels": 2, "chaos": False}
+    h = client.get("/v1/healthz").json()
+    assert h == {"ok": True, "papers": 4, "reels": 2, "voiced_reels": 2, "unvoiced_reels": 0,
+                 "last_ingest": "now", "chaos": False}   # no audio index yet: nothing counts as unvoiced
 
 
 def test_feed_only_valid_reels_in_rank_order(client):
@@ -356,3 +358,9 @@ def test_feed_filters_by_archive(data_dir):
 def test_archives_with_an_old_db_without_the_column(client):
     assert all(a["reels"] == 0 for a in client.get("/v1/archives").json())
     assert client.get("/v1/feed/hot?archive=cs").json() == {"items": [], "next_cursor": None}
+
+
+def test_healthz_counts_voiced_and_unvoiced_reels(data_dir):
+    make_audio(data_dir)                         # 1111.00001 fully voiced, 1111.00002 not
+    h = TestClient(create_app(data_dir)).get("/v1/healthz").json()
+    assert (h["reels"], h["voiced_reels"], h["unvoiced_reels"]) == (2, 1, 1)

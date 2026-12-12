@@ -91,6 +91,8 @@ class Store:
         self.chaos_path = data_dir / "chaos.json"
         self.audio_dir = data_dir / "audio"
         self._archive_counts = None
+        self._reel_stats = None
+        self._playable = {}
         self._audio_index = (None, {})  # (mtime_ns, {paper_id: {"<i>": ms}})
         self.validate = _load_validator()
         self._cache = {}  # path -> (mtime_ns, reel or None)
@@ -187,13 +189,29 @@ class Store:
         """Give each original scene its audio path + duration (before chaos inserts anything)."""
         return self.voiced(reel)[0]
 
+    def _mtime(self, path) -> int:
+        try:
+            return path.stat().st_mtime_ns
+        except OSError:
+            return 0
+
     def playable(self, reel: dict) -> bool:
         """Feeds serve a reel only when every spoken scene has its clip, so the app never has to fall back to
         a robot voice. With no audio/index.json at all (no voice job yet, e.g. a dev checkout) nothing is
-        held back."""
-        if not (self.audio_dir / "index.json").is_file():
+        held back. The answer is cached per reel and recomputed when the reel, the index, the clip folder
+        (a clip added or removed) or hashes.json changes, so a feed does not stat every clip on every request."""
+        index = self.audio_dir / "index.json"
+        if not index.is_file():
             return True
-        return self.voiced(reel)[1]
+        pid = reel.get("paper_id")
+        sig = (self._mtime(self.reels_dir / f"{pid}.json"), self._mtime(index), self._mtime(self.audio_dir / str(pid)),
+               self._mtime(self.audio_dir / str(pid) / "hashes.json"))
+        hit = self._playable.get(pid)
+        if hit and hit[0] == sig:
+            return hit[1]
+        ok = self.voiced(reel)[1]
+        self._playable[pid] = (sig, ok)
+        return ok
 
     def serve(self, reel: dict, abstract: str, sv: int = 0, source: str = None, paper_url: str = None) -> dict:
         """What clients get: the stored reel + audio, plus the chaos scene when the switch is on, then every
@@ -221,6 +239,23 @@ class Store:
     def paper_info(self, paper_id: str) -> dict:
         rows = self.query(f"SELECT p.abstract AS abstract{self.source_cols()} FROM papers p WHERE p.id = ?", (paper_id,))
         return dict(rows[0]) if rows else {}
+
+    def reel_stats(self) -> dict:
+        """{reels, voiced, unvoiced}: valid stored reels, how many of them feeds would serve (fully voiced),
+        and the rest. Cached for 30 s: it looks at every reel."""
+        now = time.monotonic()
+        if self._reel_stats and now - self._reel_stats[0] < 30:
+            return self._reel_stats[1]
+        reels = voiced = 0
+        if self.reels_dir.is_dir():
+            for path in self.reels_dir.glob("*.json"):
+                reel = self.reel(path.stem)
+                if reel is not None:
+                    reels += 1
+                    voiced += self.playable(reel)
+        stats = {"reels": reels, "voiced_reels": voiced, "unvoiced_reels": reels - voiced}
+        self._reel_stats = (now, stats)
+        return stats
 
     def archive_counts(self) -> dict:
         """{archive id: papers with a servable (valid, fully voiced) reel}. Cached for 30 s: it walks every reel."""
@@ -367,11 +402,10 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
     @app.get("/v1/healthz")
     def healthz():
         papers = store.query("SELECT COUNT(*) AS n FROM papers")
-        reels = 0
-        if store.reels_dir.is_dir():
-            reels = sum(1 for p in store.reels_dir.glob("*.json") if store.reel(p.stem))
-        return {"ok": True, "papers": papers[0]["n"] if papers else 0, "reels": reels,
-                "chaos": chaos.is_on(store.chaos_path)}
+        stats = store.reel_stats()
+        last = store.query("SELECT MAX(fetched_at) AS t FROM papers")
+        return {"ok": True, "papers": papers[0]["n"] if papers else 0, **stats,
+                "last_ingest": last[0]["t"] if last else None, "chaos": chaos.is_on(store.chaos_path)}
 
     @app.get("/v1/feeds")
     def feeds():
@@ -407,18 +441,19 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
                 return {"items": [], "next_cursor": None}
             sql += " AND p.arxiv_track = ?"
             args.append(archive)
-        items = []
+        rows = []
         for row in store.query(sql + " ORDER BY f.rank", args):
             reel = store.servable(row["paper_id"])
-            if reel is None:
-                continue
+            if reel is not None:
+                rows.append((row, reel))
+        items = []
+        for row, reel in rows[cursor:cursor + limit]:       # only the page is built (adds audio, downgrades)
             item = {**store.serve(reel, row["abstract"], sv, *source_of(row)), "feed_rank": row["rank"]}
             if feed == "trending":
                 item["upvotes"] = row["hf_upvotes"]
             items.append(item)
-        page = items[cursor:cursor + limit]
-        more = cursor + limit < len(items)
-        return {"items": page, "next_cursor": cursor + limit if more else None}
+        more = cursor + limit < len(rows)
+        return {"items": items, "next_cursor": cursor + limit if more else None}
 
     @app.get("/v1/reel/{paper_id}")
     def reel(paper_id: str, sv: str = None):
@@ -445,13 +480,11 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         if not d:
             return not_found()
         sv, limit, cursor = parse_sv(sv), max(1, min(limit, 20)), max(0, cursor)
-        items = []
-        for row in store.interest_rows(d["slug"]):
-            reel = store.servable(row["paper_id"])
-            if reel is not None:
-                items.append(store.serve(reel, row["abstract"], sv, *source_of(row)))
-        more = cursor + limit < len(items)
-        return {"items": items[cursor:cursor + limit], "next_cursor": cursor + limit if more else None}
+        rows = [(row, reel) for row in store.interest_rows(d["slug"])
+                if (reel := store.servable(row["paper_id"])) is not None]
+        items = [store.serve(reel, row["abstract"], sv, *source_of(row)) for row, reel in rows[cursor:cursor + limit]]
+        more = cursor + limit < len(rows)
+        return {"items": items, "next_cursor": cursor + limit if more else None}
 
     @app.get("/v1/app-config")
     def app_config(platform: str = None, build: int = 0):
