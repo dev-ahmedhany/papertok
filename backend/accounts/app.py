@@ -54,11 +54,12 @@ class Config:
     google_client_ids: list = field(default_factory=lambda: _csv("GOOGLE_CLIENT_IDS"))
     apple_audiences: list = field(default_factory=lambda: _csv("APPLE_AUDIENCES"))
     apple_services_id: str = field(default_factory=lambda: os.environ.get("APPLE_SERVICES_ID", "").strip())  # Android + web
-    apple_web_return_url: str = field(default_factory=lambda: os.environ.get("APPLE_WEB_RETURN_URL", "").strip())
+    apple_web_return_url: str = field(default_factory=lambda: safe_return_url(os.environ.get("APPLE_WEB_RETURN_URL", "").strip()))
     edge_secret: str = field(default_factory=lambda: os.environ.get("ACCOUNTS_EDGE_SECRET", ""))
     codes_per_email_hour: int = 3
     codes_per_ip_hour: int = 20
     recommend_per_ip_minute: int = 60
+    auth_per_ip_minute: int = 60            # google / apple / email verify / logout, per client IP
     papers_db: Path = field(default_factory=papers_db_path)   # env PAPERTOK_DB
     api_base: str = field(default_factory=lambda: os.environ.get("PAPERTOK_API_BASE", "http://127.0.0.1:8787/v1"))
 
@@ -89,16 +90,88 @@ def err(status: int, error: str, **extra) -> JSONResponse:
     return JSONResponse({"error": error, **extra}, status_code=status)
 
 
+def edge_ok(request: Request, edge_secret: str) -> bool:
+    """True when the request carries our edge secret (constant-time compare). Only the Cloudflare Worker has it."""
+    return bool(edge_secret) and hmac.compare_digest(request.headers.get("x-edge-secret", "").encode(), edge_secret.encode())
+
+
+def is_local_direct(request: Request) -> bool:
+    """A call made on this machine without any proxy in between (health checks, an operator with curl)."""
+    return bool(request.client) and request.client.host in ("127.0.0.1", "::1") and "x-forwarded-for" not in request.headers
+
+
 def client_ip(request: Request, edge_secret: str) -> str:
-    """X-Client-IP (set by our Cloudflare Worker) only counts with a valid edge secret; else X-Forwarded-For / peer."""
-    if edge_secret and hmac.compare_digest(request.headers.get("x-edge-secret", "").encode(), edge_secret.encode()):
+    """X-Client-IP (set by our Cloudflare Worker) counts ONLY with a valid edge secret. With a secret configured,
+    X-Forwarded-For is never trusted (anyone can write it): the peer address is used. Without a secret (dev, tests)
+    the old X-Forwarded-For / peer logic applies."""
+    if edge_ok(request, edge_secret):
         ip = request.headers.get("x-client-ip", "").strip()
         if ip:
-            return ip
-    fwd = request.headers.get("x-forwarded-for")
-    if fwd:
-        return fwd.split(",")[0].strip()
+            return ip[:64]
+    elif not edge_secret:
+        fwd = request.headers.get("x-forwarded-for")
+        if fwd:
+            return fwd.split(",")[0].strip()[:64]
     return request.client.host if request.client else "?"
+
+
+def safe_return_url(url: str) -> str:
+    """APPLE_WEB_RETURN_URL must be a plain https URL without a fragment, spaces or control characters (it is put in
+    a Location header); anything else counts as unset so the web flow answers 503 instead of redirecting somewhere odd."""
+    ok = url.startswith("https://") and "#" not in url and not any(c.isspace() or ord(c) < 32 or c in '"<>\\' for c in url)
+    return url if ok and len(url) <= 300 else ""
+
+
+MAX_BODY = 64 * 1024            # every endpoint takes small JSON; the Apple form is capped lower below
+
+
+class BodyLimit:
+    """ASGI middleware: a request body over MAX_BODY bytes is refused (413) before it is read into memory, both by its
+    Content-Length and while streaming (chunked bodies have none). While streaming, the app is handed an empty end of
+    body (so nothing is parsed) and whatever it answers is replaced by the 413."""
+
+    def __init__(self, app, limit: int = MAX_BODY):
+        self.app, self.limit = app, limit
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        for k, v in scope["headers"]:
+            if k == b"content-length":
+                try:
+                    if int(v) > self.limit:
+                        return await self.refuse(send)
+                except ValueError:
+                    return await self.refuse(send)
+        seen, over = 0, False
+
+        async def limited():
+            nonlocal seen, over
+            if over:
+                return {"type": "http.request", "body": b"", "more_body": False}
+            msg = await receive()
+            if msg["type"] == "http.request":
+                seen += len(msg.get("body", b""))
+                if seen > self.limit:
+                    over = True
+                    return {"type": "http.request", "body": b"", "more_body": False}
+            return msg
+
+        async def guarded(msg):
+            if not over:
+                await send(msg)
+            elif msg["type"] == "http.response.start":
+                await self.refuse(send)          # the app's own answer is dropped; its body message is ignored below
+        await self.app(scope, limited, guarded)
+
+    async def refuse(self, send):
+        body = b'{"error":"payload_too_large"}'
+        await send({"type": "http.response.start", "status": 413, "headers": [
+            (b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()),
+            (b"access-control-allow-origin", b"*"), (b"cache-control", b"no-store")]})
+        await send({"type": "http.response.body", "body": body})
+
+
 
 
 class HttpReelSource:
@@ -129,12 +202,25 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
     embedder = embedder or FastEmbedder()
     reel_source = reel_source or HttpReelSource(cfg.api_base)
 
+    cfg.apple_web_return_url = safe_return_url(cfg.apple_web_return_url or "")
+    if not cfg.edge_secret:
+        log.warning("ACCOUNTS_EDGE_SECRET is not set: the service accepts calls that bypass the Cloudflare Worker "
+                    "and trusts X-Forwarded-For. Fine for development, never in production.")
+
     app = FastAPI(title="PaperReels accounts", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(BodyLimit)
 
     @app.middleware("http")
     async def cors(request: Request, call_next):
-        resp = JSONResponse(None, status_code=204) if request.method == "OPTIONS" else await call_next(request)
-        resp.headers["Access-Control-Allow-Origin"] = "*"
+        # The service is only meant to be reached through our Worker, which adds X-Edge-Secret. Everything else
+        # (the public Caddy name called directly, a spoofed X-Forwarded-For) is refused. Local direct calls pass.
+        if cfg.edge_secret and not edge_ok(request, cfg.edge_secret) and not is_local_direct(request):
+            resp = err(403, "forbidden")
+        else:
+            resp = JSONResponse(None, status_code=204) if request.method == "OPTIONS" else await call_next(request)
+        resp.headers["Access-Control-Allow-Origin"] = "*"      # no cookies anywhere: the session is a Bearer header
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["Referrer-Policy"] = "no-referrer"
         resp.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
         resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
         resp.headers.setdefault("Cache-Control", "no-store")
@@ -167,6 +253,12 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         account = db.account_for_session(sha256(token)) if token.startswith("pr_") else None
         return (account, None) if account else (None, err(401, "bad_session"))
 
+    def auth_limited(request: Request):
+        """A 429 response when this client IP made too many sign-in calls (verify, google, apple, logout) this minute."""
+        if db.hit(f"auth:{sha256(client_ip(request, cfg.edge_secret))}", cfg.auth_per_ip_minute, 60, clock()):
+            return None
+        return err(429, "rate_limited", retry_after=60)
+
     def normalize_email(value):
         if not isinstance(value, str):
             return None
@@ -198,9 +290,11 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
 
     @app.post("/v1/auth/email/verify")
     async def email_verify(request: Request):
+        if (limited := auth_limited(request)):
+            return limited
         body = await json_body(request) or {}
         email, code = normalize_email(body.get("email")), body.get("code")
-        if not email or not isinstance(code, str) or not re.fullmatch(r"\d{6}", code.strip()):
+        if not email or not isinstance(code, str) or not re.fullmatch(r"[0-9]{6}", code.strip()):
             return err(400, "bad_request")
         result = db.check_code(sha256(email), sha256(f"{email}|{code.strip()}"))
         if result == "too_many_tries":
@@ -213,6 +307,8 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
     # ---- Google / Apple ---------------------------------------------------------------------------
     @app.post("/v1/auth/google")
     async def google(request: Request):
+        if (limited := auth_limited(request)):
+            return limited
         body = await json_body(request) or {}
         token = body.get("id_token")
         if not isinstance(token, str) or not token:
@@ -228,14 +324,16 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
 
     @app.post("/v1/auth/apple")
     async def apple(request: Request):
+        if (limited := auth_limited(request)):
+            return limited
         body = await json_body(request) or {}
-        token, name = body.get("identity_token"), body.get("name")
-        if not isinstance(token, str) or not token:
+        token, name, nonce = body.get("identity_token"), body.get("name"), body.get("nonce")
+        if not isinstance(token, str) or not token or not (nonce is None or (isinstance(nonce, str) and 8 <= len(nonce) <= 256)):
             return err(400, "bad_request")
         if not apple_all:
             return err(503, "apple_not_configured")
         try:
-            ident = verify_apple(token, apple_keys, apple_all, name if isinstance(name, str) else "")
+            ident = verify_apple(token, apple_keys, apple_all, name if isinstance(name, str) else "", nonce)
         except TokenError as e:
             log.info("apple token rejected: %s", e)
             return err(401, "bad_token")
@@ -257,7 +355,10 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         """Apple posts its result here (response_mode=form_post) for the Android and web flows."""
         if not cfg.apple_services_id:
             return err(404, "not_found")
-        raw = (await request.body())[:16385].decode("utf-8", "replace")
+        body = await request.body()          # BodyLimit already refused anything over 64 KB
+        if len(body) > 16384:
+            return err(413, "payload_too_large")
+        raw = body.decode("utf-8", "replace")
         if not APPLE_FORM_RE.match(raw):
             return err(400, "bad_request")
         state = dict(p.split("=", 1) for p in raw.split("&") if "=" in p).get("state", "")
@@ -267,6 +368,18 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
             return JSONResponse(None, status_code=303, headers={"Location": f"{cfg.apple_web_return_url}#{raw}"})
         return JSONResponse(None, status_code=303, headers={
             "Location": f"intent://callback?{raw}#Intent;package={BUNDLE_ID};scheme=signinwithapple;end"})
+
+    @app.post("/v1/auth/logout")
+    def logout(request: Request):
+        """Revoke THIS session (the token stops working at once). Other sessions of the account stay."""
+        if (limited := auth_limited(request)):
+            return limited
+        account, bad = authed(request)
+        if bad:
+            return bad
+        auth = request.headers.get("authorization", "")
+        db.delete_session(sha256(auth[7:].strip()))
+        return {"ok": True}
 
     # ---- me ---------------------------------------------------------------------------------------
     @app.get("/v1/me")

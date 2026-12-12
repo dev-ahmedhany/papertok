@@ -3,6 +3,8 @@
 `KeyProvider` is the seam: production fetches (and caches) the provider's JWKS; tests hand in a
 locally generated key. Only RS256 is accepted, so `alg: none` and HS256-with-public-key tricks fail.
 """
+import hashlib
+import hmac
 from dataclasses import dataclass
 from typing import Optional, Protocol
 
@@ -64,8 +66,15 @@ def verify_google(token: str, keys: KeyProvider, audiences) -> Identity:
     return Identity("google", str(claims["sub"]), email, str(claims.get("name") or ""))
 
 
-def verify_apple(token: str, keys: KeyProvider, audiences, name: str = "") -> Identity:
+def verify_apple(token: str, keys: KeyProvider, audiences, name: str = "", nonce: Optional[str] = None) -> Identity:
     claims = _decode(token, keys, audiences, APPLE_ISSUER)
+    if nonce is not None:
+        # The app sent Apple sha256(nonce) (iOS/web) or the nonce itself; the token must carry one of them. This
+        # stops a stolen identity token from being replayed by another client that never saw our nonce.
+        got = claims.get("nonce")
+        want = {nonce, hashlib.sha256(nonce.encode()).hexdigest()}
+        if not isinstance(got, str) or not any(hmac.compare_digest(got.encode(), w.encode()) for w in want):
+            raise TokenError("nonce mismatch")
     email = (claims.get("email") or "").strip().lower() or None
     if email and not _truthy(claims.get("email_verified")):
         raise TokenError("email not verified")

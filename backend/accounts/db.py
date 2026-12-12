@@ -174,6 +174,11 @@ class Db:
         finally:
             con.close()
 
+    def delete_session(self, token_hash: str):
+        con = self.connect()
+        con.execute("DELETE FROM sessions WHERE token_hash=?", (token_hash,))
+        con.close()
+
     def providers(self, account_id: str) -> list:
         con = self.connect()
         try:
