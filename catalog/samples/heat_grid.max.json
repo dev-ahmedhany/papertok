@@ -1,0 +1,71 @@
+{
+  "type": "heat_grid",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "columns": [
+    "cccccccc",
+    "cccccccc",
+    "cccccccc",
+    "cccccccc",
+    "cccccccc",
+    "cccccccc"
+  ],
+  "rows": [
+    {
+      "label": "rrrrrrrrrrrr",
+      "values": [
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5
+      ]
+    },
+    {
+      "label": "rrrrrrrrrrrr",
+      "values": [
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5
+      ]
+    },
+    {
+      "label": "rrrrrrrrrrrr",
+      "values": [
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5
+      ]
+    },
+    {
+      "label": "rrrrrrrrrrrr",
+      "values": [
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5
+      ]
+    },
+    {
+      "label": "rrrrrrrrrrrr",
+      "values": [
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5,
+        1000.5
+      ]
+    }
+  ],
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

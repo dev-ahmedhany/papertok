@@ -1,0 +1,25 @@
+{
+  "type": "histogram",
+  "title": "Patients by age",
+  "unit": "people",
+  "bins": [
+    {
+      "label": "0-20",
+      "count": 12
+    },
+    {
+      "label": "21-40",
+      "count": 48
+    },
+    {
+      "label": "41-60",
+      "count": 30
+    },
+    {
+      "label": "61+",
+      "count": 10
+    }
+  ],
+  "caption": "Most patients were between 21 and 40.",
+  "ms": 5000
+}

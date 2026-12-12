@@ -1,0 +1,26 @@
+{
+  "type": "heat_grid",
+  "title": "Accuracy by task and size",
+  "columns": [
+    "Small",
+    "Large"
+  ],
+  "rows": [
+    {
+      "label": "Math",
+      "values": [
+        40,
+        70
+      ]
+    },
+    {
+      "label": "Code",
+      "values": [
+        55,
+        85
+      ]
+    }
+  ],
+  "caption": "Larger models did better on both tasks.",
+  "ms": 5000
+}

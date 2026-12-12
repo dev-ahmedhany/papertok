@@ -1,0 +1,42 @@
+{
+  "type": "line",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "unit": "percent pts",
+  "x_label": "XXXXXXXXXXXXXX",
+  "points": [
+    {
+      "x": "xxxxxxxx",
+      "y": 100.5
+    },
+    {
+      "x": "xxxxxxxx",
+      "y": 201.0
+    },
+    {
+      "x": "xxxxxxxx",
+      "y": 301.5
+    },
+    {
+      "x": "xxxxxxxx",
+      "y": 402.0
+    },
+    {
+      "x": "xxxxxxxx",
+      "y": 502.5
+    },
+    {
+      "x": "xxxxxxxx",
+      "y": 603.0
+    },
+    {
+      "x": "xxxxxxxx",
+      "y": 703.5
+    },
+    {
+      "x": "xxxxxxxx",
+      "y": 804.0
+    }
+  ],
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

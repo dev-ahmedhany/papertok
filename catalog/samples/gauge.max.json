@@ -1,0 +1,10 @@
+{
+  "type": "gauge",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "value": 99999.5,
+  "min": 0,
+  "max": 100000,
+  "unit": "percent pts",
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

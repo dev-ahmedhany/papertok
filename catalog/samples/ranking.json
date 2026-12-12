@@ -1,0 +1,20 @@
+{
+  "type": "ranking",
+  "title": "Best methods",
+  "items": [
+    {
+      "label": "Ours",
+      "value": 98.5
+    },
+    {
+      "label": "Method B",
+      "value": 91
+    },
+    {
+      "label": "Method C",
+      "value": 85
+    }
+  ],
+  "caption": "Our method came first, ahead of two others.",
+  "ms": 5000
+}

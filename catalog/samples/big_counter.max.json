@@ -1,0 +1,8 @@
+{
+  "type": "big_counter",
+  "value": 123456789.5,
+  "unit": "percent pts",
+  "label": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

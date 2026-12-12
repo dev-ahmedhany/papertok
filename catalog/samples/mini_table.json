@@ -1,0 +1,27 @@
+{
+  "type": "mini_table",
+  "title": "Two methods compared",
+  "columns": [
+    "Method",
+    "Score",
+    "Time"
+  ],
+  "rows": [
+    {
+      "cells": [
+        "Old",
+        "62",
+        "9 min"
+      ]
+    },
+    {
+      "cells": [
+        "New",
+        "98",
+        "2 min"
+      ]
+    }
+  ],
+  "caption": "The new method is both better and faster.",
+  "ms": 5000
+}

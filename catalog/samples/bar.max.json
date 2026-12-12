@@ -1,0 +1,39 @@
+{
+  "type": "bar",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "unit": "percent pts",
+  "bars": [
+    {
+      "label": "Label Label Label ",
+      "value": 1234.5,
+      "highlight": true
+    },
+    {
+      "label": "Label Label Label ",
+      "value": 1234.5,
+      "highlight": false
+    },
+    {
+      "label": "Label Label Label ",
+      "value": 1234.5,
+      "highlight": false
+    },
+    {
+      "label": "Label Label Label ",
+      "value": 1234.5,
+      "highlight": false
+    },
+    {
+      "label": "Label Label Label ",
+      "value": 1234.5,
+      "highlight": false
+    },
+    {
+      "label": "Label Label Label ",
+      "value": 1234.5,
+      "highlight": false
+    }
+  ],
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

@@ -1,0 +1,51 @@
+{
+  "type": "stacked_bar",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "unit": "percent pts",
+  "series": [
+    "Series Series ",
+    "Series Series ",
+    "Series Series ",
+    "Series Series "
+  ],
+  "rows": [
+    {
+      "label": "Row Row Row Row Ro",
+      "values": [
+        1000,
+        2000,
+        3000,
+        4000
+      ]
+    },
+    {
+      "label": "Row Row Row Row Ro",
+      "values": [
+        1000,
+        2000,
+        3000,
+        4000
+      ]
+    },
+    {
+      "label": "Row Row Row Row Ro",
+      "values": [
+        1000,
+        2000,
+        3000,
+        4000
+      ]
+    },
+    {
+      "label": "Row Row Row Row Ro",
+      "values": [
+        1000,
+        2000,
+        3000,
+        4000
+      ]
+    }
+  ],
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

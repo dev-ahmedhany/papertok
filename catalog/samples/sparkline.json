@@ -1,0 +1,18 @@
+{
+  "type": "sparkline",
+  "title": "Daily active users",
+  "last": 98,
+  "unit": "%",
+  "points": [
+    12,
+    20,
+    35,
+    41,
+    60,
+    72,
+    90,
+    98
+  ],
+  "caption": "Usage rose almost every day.",
+  "ms": 5000
+}

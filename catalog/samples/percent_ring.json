@@ -1,0 +1,8 @@
+{
+  "type": "percent_ring",
+  "title": "Success rate",
+  "percent": 93,
+  "label": "of runs finished",
+  "caption": "Ninety-three percent of runs finished.",
+  "ms": 5000
+}

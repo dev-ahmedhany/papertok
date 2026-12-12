@@ -1,0 +1,11 @@
+{
+  "type": "before_after",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "unit": "percent pts",
+  "before_label": "BBBBBBBBBBBB",
+  "before": 1234.5,
+  "after_label": "AAAAAAAAAAAA",
+  "after": 99.5,
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

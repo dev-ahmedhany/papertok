@@ -251,3 +251,10 @@ def test_downgrade_scenes_rules(cat_dir):
                                             {"type": "why", "text": "o", "ms": 4000}]
     assert downgrade_scenes(scenes, 0)[0] == hook
     assert downgrade_scenes([hook], 0) == [hook] and scenes[1] == fancy       # input is not modified
+
+
+def test_list_fallback_drops_items_whose_template_renders_empty(cat_dir):
+    write(cat_dir, "new", sc("flow2", 2, {"caption": CAP, "items": {"kind": "list", "min": 2, "max": 4, "item": T(20)}},
+                             {"type": "steps", "title": "Flow", "items": ["{items.0}", "{items.1}", "{items.2}", "{items.3}"]}))
+    out = render_fallback({"type": "flow2", "caption": "c", "items": ["a", "b"], "ms": 4000})
+    assert out["items"] == ["a", "b"] and validate_scene(out, 0) == []

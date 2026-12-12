@@ -1,0 +1,12 @@
+{
+  "type": "delta",
+  "title": "Hospital stay",
+  "from": 9,
+  "to": 6,
+  "unit": "days",
+  "change": 3,
+  "direction": "down",
+  "label": "shorter stays",
+  "caption": "Stays got shorter, from 9 days to 6.",
+  "ms": 5000
+}

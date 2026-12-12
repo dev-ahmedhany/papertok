@@ -1,0 +1,8 @@
+{
+  "type": "big_counter",
+  "value": 1200,
+  "unit": "images",
+  "label": "scans were used to train the model",
+  "caption": "The model learned from 1200 scans.",
+  "ms": 5000
+}

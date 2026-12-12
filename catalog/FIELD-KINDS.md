@@ -5,7 +5,7 @@ Implemented in `backend/reels/validate.py` (`check_value`), listed in `backend/r
 
 | kind | parameters | accepts |
 |---|---|---|
-| `text` | `max` (required), `numeric` | plain text, 1..max chars, no LaTeX/markdown, never "this paper". `"numeric": true`: the text must contain a number and every number in it must be in the abstract (like `stat.value`) |
+| `text` | `max` (required), `numeric` | plain text, 1..max chars, no LaTeX/markdown, never "this paper". `"numeric": true`: the text must contain a number and every number in it must be in the abstract (like `stat.value`); `"check_numbers": true`: numbers are optional but each one present must be in the abstract (captions, table cells) |
 | `number` | `min`, `max`, `free` | a finite JSON number |
 | `int` | `min`, `max`, `free` | an integer |
 | `bool` | | true / false |

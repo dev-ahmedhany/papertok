@@ -109,7 +109,8 @@ def _render(value, scene, spec):
         return truncate(text, spec.get("max")) if spec and spec.get("kind") == "text" else text
     if isinstance(value, list):
         item = (spec or {}).get("item")
-        return [_render(v, scene, item if isinstance(item, dict) and "kind" in item else None) for v in value]
+        out = [_render(v, scene, item if isinstance(item, dict) and "kind" in item else None) for v in value]
+        return [v for v in out if v != ""]      # a template for an item the scene does not have just disappears
     return value
 
 

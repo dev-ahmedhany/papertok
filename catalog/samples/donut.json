@@ -1,0 +1,21 @@
+{
+  "type": "donut",
+  "title": "Who took part",
+  "unit": "%",
+  "parts": [
+    {
+      "label": "Adults",
+      "value": 60
+    },
+    {
+      "label": "Teens",
+      "value": 30
+    },
+    {
+      "label": "Kids",
+      "value": 10
+    }
+  ],
+  "caption": "Adults made up most of the group.",
+  "ms": 5000
+}

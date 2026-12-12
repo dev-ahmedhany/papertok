@@ -1,0 +1,11 @@
+{
+  "type": "before_after",
+  "title": "Pain score",
+  "unit": "pts",
+  "before_label": "Before",
+  "before": 7,
+  "after_label": "After",
+  "after": 3,
+  "caption": "Pain fell once the treatment started.",
+  "ms": 5000
+}

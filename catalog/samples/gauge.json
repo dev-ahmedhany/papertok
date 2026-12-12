@@ -1,0 +1,10 @@
+{
+  "type": "gauge",
+  "title": "Quality score",
+  "value": 87,
+  "min": 0,
+  "max": 100,
+  "unit": "/100",
+  "caption": "The system scored 87 on the 100-point scale.",
+  "ms": 5000
+}
