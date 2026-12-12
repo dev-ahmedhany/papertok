@@ -342,12 +342,16 @@ class _HistogramPainter extends CustomPainter {
     final slot = size.width / bins.length;
     final peak = counts.indexOf(top);
     // labels that do not fit under/over their bar are thinned out, never run together
-    final catStep = thinStep(
-      bins
-          .map((b) => textWidth(field(b, 'label'), catStyle, scaler))
-          .reduce(math.max),
-      slot,
-    );
+    // up to five bins keep every label (shrunk to the 12px floor, then ellipsized)
+    final fewBins = bins.length <= 5;
+    final catStep = fewBins
+        ? 1
+        : thinStep(
+            bins
+                .map((b) => textWidth(field(b, 'label'), catStyle, scaler))
+                .reduce(math.max),
+            slot,
+          );
     final numsFit =
         bins
             .map((b) => textWidth(fmt(b['count']), numStyle, scaler))
@@ -387,10 +391,16 @@ class _HistogramPainter extends CustomPainter {
       // too crowded for every count: only the tallest bin keeps its number (the rest is in the
       // screen-reader label)
       if (numsFit || i == peak) {
+        // keep the number inside the chart: the last bin's number is pulled in from the edge
+        final nw = textWidth(fmt(bins[i]['count']), numStyle, scaler);
+        final nx = rect.center.dx.clamp(
+          math.min(nw / 2 + 2, size.width / 2),
+          math.max(size.width - nw / 2 - 2, size.width / 2),
+        ).toDouble();
         drawText(
           canvas,
           fmt(bins[i]['count']),
-          Offset(rect.center.dx, rect.top - 3),
+          Offset(nx, rect.top - 3),
           numStyle,
           anchor: Alignment.bottomCenter,
           maxWidth: numsFit ? slot : size.width,
@@ -409,6 +419,7 @@ class _HistogramPainter extends CustomPainter {
             2 * math.min(rect.center.dx, size.width - rect.center.dx),
           ),
           scaler: scaler,
+          fit: fewBins,
         );
       }
     }
@@ -457,7 +468,7 @@ class ErrorBarsScene extends SceneBase {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var n = 0; n < items.length; n++) ...[
-              if (n > 0) const SizedBox(height: 8),
+              if (n > 0) const SizedBox(height: 16),
               Text(
                 field(items[n], 'label'),
                 style: labelStyle(16, 1),

@@ -96,7 +96,7 @@ class MiniTableScene extends SceneBase {
       for (var i = 0; i < cells.length; i++) {
         final text = header ? cells[i].toUpperCase() : cells[i];
         final st = _cellStyle(i, header);
-        for (final w in text.split(RegExp(r'\s+'))) {
+        for (final w in text.split(RegExp(r'[ \t\n]+'))) {
           minW[i] = math.max(minW[i], textWidth(w, st, scaler));
         }
         want[i] = math.max(want[i], textWidth(text, st, scaler));
@@ -277,7 +277,7 @@ class _HeatPainter extends CustomPainter {
         anchor: Alignment.centerLeft,
         maxWidth: labelW - 6,
         scaler: scaler,
-        maxLines: 2,
+        fit: true,
       );
       final vals = numbers(rows[r]['values']);
       for (var c = 0; c < vals.length && c < n; c++) {

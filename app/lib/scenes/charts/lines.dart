@@ -451,7 +451,7 @@ class _ScatterPainter extends CustomPainter {
         textScaler: scaler,
         maxLines: 1,
         ellipsis: '…',
-      )..layout(maxWidth: math.min(110, plot.width * 0.45));
+      )..layout(maxWidth: math.min(110, plot.width * 0.4));
       final c = centers[i];
       final w = tp.width, h = tp.height;
       final options = [
@@ -460,24 +460,27 @@ class _ScatterPainter extends CustomPainter {
         Rect.fromLTWH(c.dx - w / 2, c.dy - 13 - h, w, h),
         Rect.fromLTWH(c.dx - w / 2, c.dy + 13, w, h),
       ];
+      // inside the plot (never over the axes or their names); fewest clashes wins when none is free
+      final minX = plot.left + 3, maxX = size.width - 3;
       Rect? pick;
-      for (final r in options) {
-        final inside =
-            r.left >= 0 &&
-            r.right <= size.width &&
-            r.top >= 0 &&
-            r.bottom <= plot.bottom - 2;
-        final clash = taken.indexed.any(
-          (e) => e.$1 != i && e.$2.inflate(1).overlaps(r),
+      var bestClash = 1 << 30;
+      for (final o in options) {
+        final r = o.shift(
+          Offset(
+            math.max(0, minX - o.left) + math.min(0, maxX - o.right),
+            math.max(0, 2 - o.top) + math.min(0, plot.bottom - 3 - o.bottom),
+          ),
         );
-        if (inside && !clash) {
+        final clashes = taken.indexed
+            .where((e) => e.$1 != i && e.$2.inflate(1).overlaps(r))
+            .length;
+        if (clashes < bestClash) {
+          bestClash = clashes;
           pick = r;
-          break;
         }
+        if (clashes == 0 && r == o) break;
       }
-      pick ??= options.first.shift(
-        Offset(math.min(0, size.width - options.first.right), 0),
-      );
+      pick ??= options.first;
       labelRects[i] = pick;
       labelPaints[i] = tp;
       taken.add(pick);

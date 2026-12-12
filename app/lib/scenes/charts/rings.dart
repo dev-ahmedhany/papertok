@@ -182,7 +182,7 @@ class GaugeScene extends SceneBase {
           '${valueText(scene.data['value'], unit)} on a scale from ${fmt(lo)} to ${fmt(hi)}',
       child: ChartAnim(
         builder: (context, t) => SizedBox(
-          height: 250,
+          height: 280,
           width: double.infinity,
           child: CustomPaint(
             painter: _GaugePainter(
@@ -259,31 +259,23 @@ class _GaugePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
     canvas.drawCircle(c, 8, Paint()..color = Colors.white);
+    // the end labels sit on their own row under the arc; the value goes below that row, so the
+    // three never share a baseline
+    final endStyle = labelStyle(14, 0.9);
+    final endH = lineHeight(endStyle, scaler);
     drawText(
       canvas,
       valueText,
-      c + const Offset(0, 26),
+      c + Offset(0, 16 + endH + 6),
       display(34),
       anchor: Alignment.topCenter,
-      // between the two end labels
-      maxWidth: math.max(
-        40,
-        2 *
-            (r +
-                11 -
-                math.max(
-                  textWidth(lo, labelStyle(14, 0.9), scaler),
-                  textWidth(hi, labelStyle(14, 0.9), scaler),
-                ) -
-                10),
-      ),
+      maxWidth: 2 * r + 22,
       fit: true,
       maxLines: 2,
       align: TextAlign.center,
       scaler: scaler,
     );
     // the end labels sit under the ends of the arc (not on the round caps), inside the chart
-    final endStyle = labelStyle(14, 0.9);
     drawText(
       canvas,
       lo,
@@ -597,14 +589,29 @@ class DeltaScene extends SceneBase {
                 children: [
                   arrowIcon(dir, 52, accent),
                   const SizedBox(width: 14),
-                  // wraps at the space before the unit rather than shrinking below the from / to values
+                  // the number is never cut (it shrinks to fit); the unit sits on its own line
                   if (change != null)
                     Expanded(
-                      child: Text(
-                        '$sign${valueText(change, unit)}',
-                        style: display(48),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '$sign${fmt(change)}${unit == '%' ? '%' : ''}',
+                              style: display(48),
+                              maxLines: 1,
+                            ),
+                          ),
+                          if (unit.isNotEmpty && unit != '%')
+                            Text(
+                              unit,
+                              style: display(28),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                        ],
                       ),
                     ),
                 ],
