@@ -1,8 +1,8 @@
 """Interest catalog: one JSON file per interest in catalog/interests/ (https://paperreels.zadcode.com/<slug>).
 
   load()                          -> {slug: definition} (every file, disabled ones included; raises InterestError)
-  get("Dentists")                 -> "dentist"  (slug or alias, case-insensitive; None if unknown or disabled)
-  match(title, abstract, categories) -> {"dentist", ...}  slugs of the enabled interests the paper belongs to
+  get("Dentists")                 -> "dentistry"  (slug or alias, case-insensitive; None if unknown or disabled)
+  match(title, abstract, categories) -> {"dentistry", ...}  slugs of the enabled interests the paper belongs to
 
 Keywords match on word boundaries, so "dental" does not hit "accidental" and "tooth" does not hit "toothless".
 A slug is permanent (it is printed on links people shared): retire an interest with "disabled": true.

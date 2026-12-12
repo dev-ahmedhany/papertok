@@ -15,26 +15,26 @@ def put(d, **kw):
 
 
 # ---- the real catalog ------------------------------------------------------------------------------------
-def test_real_catalog_loads_and_dentist_is_there():
+def test_real_catalog_loads_and_dentistry_is_there():
     cat = load()
-    d = cat["dentist"]
+    d = cat["dentistry"]
     assert d["min_reels"] == 10 and d["match"]["categories"] == ["medrxiv:dentistry and oral medicine"]
     assert d["sources"]["medrxiv"] == ["dentistry and oral medicine"] and "abs:dental" in d["sources"]["arxiv_query"]
 
 
-def test_dentist_uses_openalex_field_35_and_the_field_is_validated():
-    assert load()["dentist"]["sources"]["openalex_field"] == 35
+def test_dentistry_uses_openalex_field_35_and_the_field_is_validated():
+    assert load()["dentistry"]["sources"]["openalex_field"] == 35
     assert check_definition({**GOOD, "sources": {"openalex_field": 35}}) == []
     for bad in (0, -1, "35", 3.5, True, None):
         assert any("openalex_field" in e for e in check_definition({**GOOD, "sources": {"openalex_field": bad}})), bad
 
 
 def test_get_resolves_aliases_case_insensitively():
-    assert interests.get("dentist") == "dentist"
-    assert [interests.get(a) for a in ("Dentists", "DENTISTRY", " dental ")] == ["dentist"] * 3
+    assert interests.get("dentistry") == "dentistry"
+    assert [interests.get(a) for a in ("dentist", "Dentists", "DENTISTRY", " dental ")] == ["dentistry"] * 4   # aliases -> canonical
     assert interests.get("doctor") is None and interests.get("") is None and interests.get(None) is None
     assert interests.definition("dental")["title"] == "Dentistry"
-    assert [d["slug"] for d in interests.enabled()] == ["dentist"]
+    assert [d["slug"] for d in interests.enabled()] == ["dentistry"]
 
 
 # ---- matching ------------------------------------------------------------------------------------------------
@@ -48,7 +48,7 @@ def test_get_resolves_aliases_case_insensitively():
     ("", "The tooth-colored filling wore less."),          # a hyphen is a word boundary
 ])
 def test_keywords_match_whole_words(title, abstract):
-    assert interests.match(title, abstract, []) == {"dentist"}
+    assert interests.match(title, abstract, []) == {"dentistry"}
 
 
 @pytest.mark.parametrize("text", [
@@ -60,14 +60,14 @@ def test_no_false_hits_on_substrings(text):
 
 
 def test_multi_word_phrases_need_the_whole_phrase_and_tolerate_spacing():
-    assert interests.match("", "a new dental\n  implant design", []) == {"dentist"}
+    assert interests.match("", "a new dental\n  implant design", []) == {"dentistry"}
     assert interests.match("", "oral cancer and the cavity of a cave", []) == set()
 
 
 def test_category_match_list_json_string_and_case():
-    assert interests.match("x", "y", ["medrxiv:Dentistry and Oral Medicine"]) == {"dentist"}
-    assert interests.match("x", "y", json.dumps(["cs.CV", "medrxiv:dentistry and oral medicine"])) == {"dentist"}
-    assert interests.match("x", "y", "medrxiv:dentistry and oral medicine") == {"dentist"}
+    assert interests.match("x", "y", ["medrxiv:Dentistry and Oral Medicine"]) == {"dentistry"}
+    assert interests.match("x", "y", json.dumps(["cs.CV", "medrxiv:dentistry and oral medicine"])) == {"dentistry"}
+    assert interests.match("x", "y", "medrxiv:dentistry and oral medicine") == {"dentistry"}
     assert interests.match("x", "y", ["medrxiv:cardiology", "cs.CV"]) == set()
     assert interests.match(None, None, None) == set()
 
@@ -82,7 +82,7 @@ def test_slug_pattern(slug):
     assert any("slug" in e for e in check_definition({**GOOD, "slug": slug}))
 
 
-@pytest.mark.parametrize("slug", ["ab", "dentist", "a" + "b" * 30, "civil-engineer", "x1"])
+@pytest.mark.parametrize("slug", ["ab", "dentistry", "a" + "b" * 30, "civil-engineer", "x1"])
 def test_slug_pattern_accepts(slug):
     assert check_definition({**GOOD, "slug": slug}) == []
 

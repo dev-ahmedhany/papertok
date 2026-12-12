@@ -34,12 +34,12 @@ def tag(papers, pid, source=None, slug=None):
 def test_interests_crud_canonical_slugs_and_validation(env, session):
     c, h = env.client, bearer(session["token"])
     assert c.get("/v1/me/interests", headers=h).json() == {"interests": []}
-    assert c.put("/v1/me/interests", json={"interests": ["Dental", "dentists", "dentist"]}, headers=h).json() == {"interests": ["dentist"]}
-    assert c.get("/v1/me/interests", headers=h).json() == {"interests": ["dentist"]}
-    r = c.put("/v1/me/interests", json={"interests": ["dentist", "wizard"]}, headers=h)
+    assert c.put("/v1/me/interests", json={"interests": ["Dental", "dentists", "dentist", "dentistry"]}, headers=h).json() == {"interests": ["dentistry"]}
+    assert c.get("/v1/me/interests", headers=h).json() == {"interests": ["dentistry"]}
+    r = c.put("/v1/me/interests", json={"interests": ["dentistry", "wizard"]}, headers=h)
     assert (r.status_code, r.json()) == (400, {"error": "unknown_interest", "unknown": ["wizard"]})
-    assert c.get("/v1/me/interests", headers=h).json() == {"interests": ["dentist"]}          # unchanged by the bad put
-    for bad in ({}, {"interests": "dentist"}, {"interests": [1]}, {"interests": ["dentist"] * 11}):
+    assert c.get("/v1/me/interests", headers=h).json() == {"interests": ["dentistry"]}          # unchanged by the bad put
+    for bad in ({}, {"interests": "dentistry"}, {"interests": [1]}, {"interests": ["dentistry"] * 11}):
         assert c.put("/v1/me/interests", json=bad, headers=h).status_code == 400, bad
     assert c.put("/v1/me/interests", json={"interests": []}, headers=h).json() == {"interests": []}
 
@@ -47,7 +47,7 @@ def test_interests_crud_canonical_slugs_and_validation(env, session):
 def test_interests_need_a_session_and_are_per_account_and_deleted_with_it(env, session):
     c, h = env.client, bearer(session["token"])
     assert c.get("/v1/me/interests").status_code == 401 and c.put("/v1/me/interests", json={"interests": []}).status_code == 401
-    c.put("/v1/me/interests", json={"interests": ["dentist"]}, headers=h)
+    c.put("/v1/me/interests", json={"interests": ["dentistry"]}, headers=h)
     from backend.accounts.tests.conftest import email_login
     other = bearer(email_login(env, "bob@example.com")["token"])
     assert c.get("/v1/me/interests", headers=other).json() == {"interests": []}
@@ -62,8 +62,8 @@ def seed_sources(papers):
     papers.add("medrxiv-2026.06.01.1", "science", DENT, trending=1)
     papers.add("openalex-W7", "science", DENT2, trending=2)
     migrate(papers)                                   # the fixture inserts old-style rows, so migrate after adding
-    tag(papers, "medrxiv-2026.06.01.1", "medrxiv", "dentist")
-    tag(papers, "openalex-W7", "openalex", "dentist")
+    tag(papers, "medrxiv-2026.06.01.1", "medrxiv", "dentistry")
+    tag(papers, "openalex-W7", "openalex", "dentistry")
 
 
 def test_recommend_hides_other_sources_from_old_clients(env, papers):
@@ -89,7 +89,7 @@ def test_for_you_honours_sv_and_asks_the_api_for_that_level(env, papers, session
 def test_db_without_the_new_columns_keeps_working(env, papers):
     papers.add("2612.1", "ai", LLM, trending=0)
     assert ids(env.client.post("/v1/recommend", json={"sv": 2})) == ["2612.1"]
-    assert ids(env.client.post("/v1/recommend", json={"interests": ["dentist"]})) == ["2612.1"]
+    assert ids(env.client.post("/v1/recommend", json={"interests": ["dentistry"]})) == ["2612.1"]
 
 
 # ---- interest seeding -----------------------------------------------------------------------------------------------
@@ -102,14 +102,14 @@ def dental_world(papers):
     papers.add("openalex-W1", "science", "Dentists treat dental caries with sealants on teeth.", days_old=40)
     seed_sources(papers)
     tag(papers, "openalex-W8", "openalex")
-    tag(papers, "openalex-W1", "openalex", "dentist")
+    tag(papers, "openalex-W1", "openalex", "dentistry")
 
 
 def test_interest_seeds_a_new_account_without_likes(env, papers, session):
     dental_world(papers)
     h, c = bearer(session["token"]), env.client
     cold = ids(c.get("/v1/me/for-you?sv=2&limit=20", headers=h))
-    c.put("/v1/me/interests", json={"interests": ["dentist"]}, headers=h)
+    c.put("/v1/me/interests", json={"interests": ["dentistry"]}, headers=h)
     seeded = ids(c.get("/v1/me/for-you?sv=2&limit=20", headers=h))
     assert cold != seeded and seeded[0] in ("medrxiv-2026.06.01.1", "openalex-W7", "openalex-W8")
     assert set(seeded[:3]) == {"medrxiv-2026.06.01.1", "openalex-W7", "openalex-W8"}      # dental first, then the rest
@@ -119,7 +119,7 @@ def test_interest_seeds_a_new_account_without_likes(env, papers, session):
 def test_seed_fades_with_likes_and_stops_at_three(env, papers, session):
     dental_world(papers)
     h, c = bearer(session["token"]), env.client
-    c.put("/v1/me/interests", json={"interests": ["dentist"]}, headers=h)
+    c.put("/v1/me/interests", json={"interests": ["dentistry"]}, headers=h)
     for p in ("2612.3",):                                              # one robotics like: the seed still weighs 2 likes
         c.post(f"/v1/me/likes/{p}", headers=h)
     assert ids(c.get("/v1/me/for-you?sv=2&limit=20", headers=h))[0] in ("medrxiv-2026.06.01.1", "openalex-W7", "openalex-W8")
@@ -136,10 +136,10 @@ def test_anonymous_recommend_takes_interests(env, papers):
     got = ids(c.post("/v1/recommend", json={"sv": 2, "interests": ["Dental"], "limit": 20}))
     assert set(got[:3]) == {"medrxiv-2026.06.01.1", "openalex-W7", "openalex-W8"}
     assert c.post("/v1/recommend", json={"interests": ["wizard"]}).status_code == 400
-    assert c.post("/v1/recommend", json={"interests": "dentist"}).status_code == 400
-    assert c.post("/v1/recommend", json={"interests": ["dentist"] * 11}).status_code == 400
+    assert c.post("/v1/recommend", json={"interests": "dentistry"}).status_code == 400
+    assert c.post("/v1/recommend", json={"interests": ["dentistry"] * 11}).status_code == 400
     # likes come first: three likes turn the seed off
-    three = ids(c.post("/v1/recommend", json={"sv": 2, "liked": ["2612.1", "2612.2", "2612.3"], "interests": ["dentist"], "limit": 20}))
+    three = ids(c.post("/v1/recommend", json={"sv": 2, "liked": ["2612.1", "2612.2", "2612.3"], "interests": ["dentistry"], "limit": 20}))
     assert three == ids(c.post("/v1/recommend", json={"sv": 2, "liked": ["2612.1", "2612.2", "2612.3"], "limit": 20}))
 
 

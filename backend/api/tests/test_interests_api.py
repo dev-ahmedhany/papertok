@@ -17,7 +17,7 @@ URL = "https://www.medrxiv.org/content/10.1101/2026.06.01.26354321v1"
 
 
 def definition(**kw):
-    return {"slug": "dentist", "aliases": ["dentists", "dental"], "title": "Dentistry", "audience": "dentists",
+    return {"slug": "dentistry", "aliases": ["dentist", "dentists", "dental"], "title": "Dentistry", "audience": "dentists",
             "headline": "New dental research", "description": "Dental preprints.", "min_reels": 2,
             "match": {"categories": [], "keywords": ["dental"]}, **kw}
 
@@ -26,7 +26,7 @@ def definition(**kw):
 def setup(data_dir, tmp_path, monkeypatch):
     cat = tmp_path / "interests"
     cat.mkdir()
-    (cat / "dentist.json").write_text(json.dumps(definition()))
+    (cat / "dentistry.json").write_text(json.dumps(definition()))
     (cat / "doctor.json").write_text(json.dumps(definition(slug="doctor", aliases=["doctors"], title="Medicine",
                                                            min_reels=1, match={"keywords": ["clinic"]})))
     (cat / "retired.json").write_text(json.dumps(definition(slug="retired", aliases=["old"], disabled=True)))
@@ -45,7 +45,7 @@ def setup(data_dir, tmp_path, monkeypatch):
                     "source,paper_url) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                     (pid, "T " + pid, json.dumps(["Dr Tooth"]), "A dental study of 120 patients. It reports caries rates.",
                      "medrxiv:dentistry and oral medicine", "[]", "science", pub, None, "now", "medrxiv", url))
-    for pid, slug in (("1111.00001", "dentist"), (MED, "dentist"), (MED2, "dentist"), ("1111.00003", "dentist"),   # 00003 has no reel
+    for pid, slug in (("1111.00001", "dentistry"), (MED, "dentistry"), (MED2, "dentistry"), ("1111.00003", "dentistry"),   # 00003 has no reel
                       ("1111.00002", "doctor"), ("1111.00001", "retired")):
         con.execute("INSERT INTO paper_interests VALUES (?,?)", (pid, slug))
     con.commit()
@@ -64,8 +64,8 @@ def test_interests_list_counts_reels_and_ready(setup):
     r = setup.get("/v1/interests")
     assert r.status_code == 200 and r.headers["cache-control"] == "public, max-age=60"
     by = {i["slug"]: i for i in r.json()}
-    assert set(by) == {"dentist", "doctor"}                       # the disabled one is not listed
-    assert by["dentist"] == {"slug": "dentist", "aliases": ["dentists", "dental"], "title": "Dentistry", "audience": "dentists",
+    assert set(by) == {"dentistry", "doctor"}                       # the disabled one is not listed
+    assert by["dentistry"] == {"slug": "dentistry", "aliases": ["dentist", "dentists", "dental"], "title": "Dentistry", "audience": "dentists",
                              "headline": "New dental research", "description": "Dental preprints.",
                              "reels": 3, "ready": True}          # 1111.00003 has no reel file
     assert by["doctor"]["reels"] == 1 and by["doctor"]["ready"] is True
@@ -73,15 +73,15 @@ def test_interests_list_counts_reels_and_ready(setup):
 
 def test_not_ready_below_min_reels(setup, tmp_path):
     cat = interests.INTERESTS_DIR
-    (cat / "dentist.json").write_text(json.dumps(definition(min_reels=4)))
-    info = setup.get("/v1/interest/dentist").json()
+    (cat / "dentistry.json").write_text(json.dumps(definition(min_reels=4)))
+    info = setup.get("/v1/interest/dentistry").json()
     assert info["reels"] == 3 and info["ready"] is False
 
 
 def test_interest_resolves_aliases_to_the_canonical_slug(setup):
-    for name in ("dentist", "Dental", "DENTISTS"):
+    for name in ("dentistry", "dentist", "Dental", "DENTISTS"):
         r = setup.get(f"/v1/interest/{name}")
-        assert r.status_code == 200 and r.json()["slug"] == "dentist"
+        assert r.status_code == 200 and r.json()["slug"] == "dentistry"
 
 
 def test_unknown_and_disabled_interests_are_404(setup):
@@ -101,21 +101,21 @@ def test_interest_feed_newest_first_from_any_source_with_valid_reels_only(setup)
 
 
 def test_interest_feed_paging_and_sv_downgrade(setup):
-    first = setup.get("/v1/interest/dentist/feed?limit=2&cursor=0").json()
+    first = setup.get("/v1/interest/dentistry/feed?limit=2&cursor=0").json()
     assert len(first["items"]) == 2 and first["next_cursor"] == 2
-    rest = setup.get("/v1/interest/dentist/feed?limit=2&cursor=2").json()
+    rest = setup.get("/v1/interest/dentistry/feed?limit=2&cursor=2").json()
     assert len(rest["items"]) == 1 and rest["next_cursor"] is None
-    assert len(setup.get("/v1/interest/dentist/feed?limit=0").json()["items"]) == 1       # limit clamps to 1
-    r = setup.get("/v1/interest/dentist/feed?sv=1")
+    assert len(setup.get("/v1/interest/dentistry/feed?limit=0").json()["items"]) == 1       # limit clamps to 1
+    r = setup.get("/v1/interest/dentistry/feed?sv=1")
     assert r.headers["x-scene-level"] == "1"
-    assert setup.get("/v1/interest/dentist/feed?limit=x").status_code == 400
+    assert setup.get("/v1/interest/dentistry/feed?limit=x").status_code == 400
 
 
 def test_feed_with_chaos_follows_the_same_sv_rule(setup, data_dir):
     from backend.api import chaos
     chaos.set_chaos(True, data_dir / "chaos.json")
-    old = setup.get("/v1/interest/dentist/feed").json()["items"][0]
-    assert "quote" not in types(old) and "quote" in types(setup.get("/v1/interest/dentist/feed?sv=1").json()["items"][0])
+    old = setup.get("/v1/interest/dentistry/feed").json()["items"][0]
+    assert "quote" not in types(old) and "quote" in types(setup.get("/v1/interest/dentistry/feed?sv=1").json()["items"][0])
 
 
 # ---- source / paper_url / notice ---------------------------------------------------------------------------------------
@@ -140,7 +140,7 @@ def test_openalex_reels_say_only_not_medical_advice(setup, data_dir):
 def test_feed_items_carry_the_fields_too(setup):
     for item in setup.get("/v1/feed/hot").json()["items"]:
         assert item["source"] == "arxiv" and item["paper_url"].startswith("https://arxiv.org/abs/")
-    for item in setup.get("/v1/interest/dentist/feed").json()["items"]:
+    for item in setup.get("/v1/interest/dentistry/feed").json()["items"]:
         assert item["source"] in ("arxiv", "medrxiv") and item["paper_url"]
         assert ("notice" in item) == (item["source"] == "medrxiv")
 
@@ -151,7 +151,7 @@ def test_old_db_without_the_new_columns_still_serves(data_dir):
     r = c.get("/v1/reel/1111.00001").json()
     assert r["source"] == "arxiv" and r["paper_url"] == "https://arxiv.org/abs/1111.00001"
     assert c.get("/v1/feed/hot").status_code == 200
-    assert c.get("/v1/interest/dentist/feed").json() == {"items": [], "next_cursor": None}
+    assert c.get("/v1/interest/dentistry/feed").json() == {"items": [], "next_cursor": None}
     assert c.get("/v1/interests").json()[0]["reels"] == 0
 
 
@@ -159,9 +159,9 @@ def test_old_db_without_the_new_columns_still_serves(data_dir):
 def test_cli_list_and_show(setup, data_dir, capsys):
     assert cli.main(["list"], data_dir) == 0
     out = capsys.readouterr().out
-    assert "dentist" in out and "doctor" in out and "retired" not in out
-    assert cli.main(["show", "dental"], data_dir) == 0
+    assert "dentistry" in out and "doctor" in out and "retired" not in out
+    assert cli.main(["show", "dentist"], data_dir) == 0
     out = capsys.readouterr().out
     assert "papers:  4 tagged 2 arxiv, 2 medrxiv" in out
-    assert "reels:   3 (needs 2)  ready: yes" in out and "https://paperreels.zadcode.com/dentist" in out
+    assert "reels:   3 (needs 2)  ready: yes" in out and "https://paperreels.zadcode.com/dentistry" in out
     assert cli.main(["show", "retired"], data_dir) == 1 and cli.main(["show"], data_dir) == 2
