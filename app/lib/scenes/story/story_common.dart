@@ -108,7 +108,7 @@ Color roleColor(String role, Color accent) {
     case 'negative':
       return accentColors['rose']!;
     case 'muted':
-      return Colors.white38;
+      return Colors.white60;
     case 'neutral':
       return Colors.white70;
     default:

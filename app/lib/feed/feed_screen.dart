@@ -183,6 +183,7 @@ class _FeedScreenState extends State<FeedScreen> {
     }
   }
 
+  bool _loadFailed = false;
   int _loadSeq =
       0; // bumped by every reload; an answer for an older one is dropped
 
@@ -196,6 +197,7 @@ class _FeedScreenState extends State<FeedScreen> {
       _reels = [];
       _page = 0;
     });
+    _loadFailed = false;
     final page = await _fetch(0);
     if (!mounted || seq != _loadSeq) return;
     final old = _pages;
@@ -212,15 +214,18 @@ class _FeedScreenState extends State<FeedScreen> {
 
   Future<FeedPage> _fetch(int cursor) async {
     if (_feed.startsWith(_interestPrefix)) {
-      return _api.interestFeed(
+      final page = await _api.interestFeed(
         _feed.substring(_interestPrefix.length),
         cursor: cursor,
       );
+      if (page.failed) _loadFailed = true;
+      return page;
     }
     if (_feed == _forYouId) {
       try {
         return await _auth.forYou(cursor: cursor);
       } catch (_) {
+        _loadFailed = true;
         return const FeedPage([], null); // shows the empty state with Retry
       }
     }
@@ -504,7 +509,7 @@ class _FeedScreenState extends State<FeedScreen> {
                                             compactTabs ? 16 : 20,
                                             color: _isActiveTab(f)
                                                 ? Colors.white
-                                                : Colors.white38,
+                                                : Colors.white60,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
@@ -661,27 +666,50 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   Widget _content() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return Center(
+        child: Semantics(
+          label: 'Loading reels',
+          liveRegion: true,
+          child: const CircularProgressIndicator(),
+        ),
+      );
+    }
     if (_reels.isEmpty) {
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('No reels here yet.', style: body(16, color: Colors.white60)),
-            const SizedBox(height: 12),
-            Tooltip(
-              message: 'Retry loading reels',
-              child: Semantics(
-                button: true,
-                label: 'Retry loading reels',
-                excludeSemantics: true,
-                child: OutlinedButton(
-                  onPressed: _reload,
-                  child: const Text('Retry'),
+        // scrolls instead of overflowing on a small screen with big text
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    _loadFailed
+                        ? "Couldn't load reels. Check your connection."
+                        : 'No reels here yet.',
+                    textAlign: TextAlign.center,
+                    style: body(16, color: Colors.white70),
+                  ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Tooltip(
+                message: 'Retry loading reels',
+                child: Semantics(
+                  button: true,
+                  label: 'Retry loading reels',
+                  excludeSemantics: true,
+                  child: OutlinedButton(
+                    onPressed: _reload,
+                    child: const Text('Retry'),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }

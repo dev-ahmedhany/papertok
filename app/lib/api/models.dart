@@ -139,9 +139,12 @@ class Reel {
 }
 
 class FeedPage {
-  const FeedPage(this.items, this.nextCursor);
+  const FeedPage(this.items, this.nextCursor, {this.failed = false});
   final List<Reel> items;
   final int? nextCursor;
+
+  /// The request failed (offline, server error): the screen says so instead of "no reels".
+  final bool failed;
 
   factory FeedPage.fromJson(Map<String, dynamic> j) => FeedPage(
     j['items'] is List
