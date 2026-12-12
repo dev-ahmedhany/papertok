@@ -8,17 +8,13 @@ import json
 import re
 
 from .config import MEDRXIV_API, MEDRXIV_PAGE
+from .licenses import license_name
 
 # The abstracts arrive with section headings glued to the text ("ObjectiveTo identify").
 HEADINGS = re.compile(
     r"\b(Objective|Background|Methods?|Results?|Conclusions?|Introduction|Purpose|Design|Setting|"
     r"Participants|Interventions|Measurements?|Importance)(?=[A-Z][a-z])")
 
-LICENSES = {
-    "cc_by": "CC BY 4.0", "cc_by_sa": "CC BY-SA 4.0", "cc_by_nd": "CC BY-ND 4.0",
-    "cc_by_nc": "CC BY-NC 4.0", "cc_by_nc_sa": "CC BY-NC-SA 4.0", "cc_by_nc_nd": "CC BY-NC-ND 4.0",
-    "cc0_ng": "CC0 1.0", "cc0": "CC0 1.0", "cc_no": "No CC license",
-}
 
 
 def _squash(text: str | None) -> str:
@@ -73,11 +69,6 @@ def _authors(text: str) -> list[str]:
     return names
 
 
-def _license(code: str | None) -> str | None:
-    code = (code or "").strip()
-    return LICENSES.get(code, code or None)
-
-
 def to_record(item: dict) -> dict:
     doi = item["doi"]
     suffix = doi.split("/", 1)[1] if "/" in doi else doi
@@ -96,7 +87,7 @@ def to_record(item: dict) -> dict:
         "published": _squash(item.get("date"))[:10],
         "source": "medrxiv",
         "paper_url": f"https://www.medrxiv.org/content/{doi}v{_version(item)}",
-        "license": _license(item.get("license")),
+        "license": license_name(item.get("license")),
     }
 
 

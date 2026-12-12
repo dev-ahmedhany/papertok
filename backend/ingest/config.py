@@ -16,6 +16,13 @@ ALPHAXIV_URL = "https://api.alphaxiv.org/mcp/v1"
 HF_DAILY_URL = "https://huggingface.co/api/daily_papers"
 ARXIV_API = "https://export.arxiv.org/api/query"
 MEDRXIV_API = "https://api.biorxiv.org/details/medrxiv"
+OPENALEX_API = "https://api.openalex.org"
+OPENALEX_PER_PAGE = 200
+OPENALEX_MIN_H_INDEX = 20   # venue h-index needed unless the venue is in DOAJ
+OPENALEX_MIN_ABSTRACT = 600  # characters
+OPENALEX_PER_DAY = 20        # best N per publication day, by venue h-index
+OPENALEX_DENTISTRY = 35      # OpenAlex field id for Dentistry
+OPENALEX_BACKFILL_DAYS = 60
 MEDRXIV_PAGE = 30          # the details API returns 30 items per page
 MEDRXIV_BACKFILL_FROM = "2026-01-01"
 ARXIV_QUERY_HITS = 50      # newest hits kept per interest arXiv query
@@ -29,7 +36,7 @@ NEW_FETCH_PER_CATEGORY = 30
 ARXIV_BATCH = 50
 
 # Seconds between two requests to the same host (arXiv asks for 3 s).
-MIN_INTERVAL = {"export.arxiv.org": 3.0, "api.biorxiv.org": 1.0}
+MIN_INTERVAL = {"export.arxiv.org": 3.0, "api.biorxiv.org": 1.0, "api.openalex.org": 0.5}
 # Cached responses older than this are fetched again. Must stay well under the
 # hourly timer interval, or the timer would stamp last hour's data as fresh.
 # A manual re-run within 15 minutes still reuses the responses.

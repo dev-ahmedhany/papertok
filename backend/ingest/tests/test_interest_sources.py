@@ -168,7 +168,7 @@ def fake_interests(monkeypatch):
     def match(title, abstract, categories):
         text = f"{title} {abstract}"
         if words.search(text) or any("dentistry" in c for c in categories):
-            return {"dentist"}
+            return {"dentistry"}
         return set()
 
     module = types.ModuleType("backend.interests")
@@ -187,7 +187,7 @@ def test_retag_is_idempotent_and_uses_word_boundaries(tmp_path, monkeypatch):
     ], {}, "t")
     first = tagging.retag(conn)
     second = tagging.retag(conn)
-    assert first == second == {"dentist": 1}
+    assert first == second == {"dentistry": 1}
     tagged = [r["paper_id"] for r in conn.execute("SELECT paper_id FROM paper_interests")]
     assert tagged == ["2612.00010"]
 
@@ -198,8 +198,8 @@ def test_run_all_stores_both_sources_from_catalog_files(tmp_path, monkeypatch):
     fake_interests(monkeypatch)
     catalog = tmp_path / "interests"
     catalog.mkdir()
-    (catalog / "dentist.json").write_text(json.dumps({
-        "slug": "dentist", "sources": {
+    (catalog / "dentistry.json").write_text(json.dumps({
+        "slug": "dentistry", "sources": {
             "medrxiv": ["dentistry and oral medicine"],
             "arxiv_query": "abs:dental OR ti:teeth"}}))
     (catalog / "retired.json").write_text(json.dumps({
