@@ -20,6 +20,7 @@ class BarScene extends SceneBase {
       (m, b) => math.max(m, dbl(b['value']).abs()),
     );
     return ChartFrame(
+      dense: bars.length > 4,
       scene: scene,
       accent: accent,
       summary: bars
@@ -32,34 +33,35 @@ class BarScene extends SceneBase {
           children: [
             for (var i = 0; i < bars.length; i++) ...[
               if (i > 0) const SizedBox(height: 14),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${bars[i]['highlight'] == true ? '★ ' : ''}${field(bars[i], 'label')}',
-                      style:
-                          labelStyle(
-                            16,
-                            bars[i]['highlight'] == true ? 1 : 0.8,
-                          ).copyWith(
-                            fontWeight: bars[i]['highlight'] == true
-                                ? FontWeight.w800
-                                : FontWeight.w500,
-                          ),
+              LayoutBuilder(
+                builder: (context, box) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${bars[i]['highlight'] == true ? '★ ' : ''}${field(bars[i], 'label')}',
+                        style:
+                            labelStyle(
+                              16,
+                              bars[i]['highlight'] == true ? 1 : 0.8,
+                            ).copyWith(
+                              fontWeight: bars[i]['highlight'] == true
+                                  ? FontWeight.w800
+                                  : FontWeight.w500,
+                            ),
+                        maxLines: bars.length > 4 ? 1 : 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
+                    const SizedBox(width: 8),
+                    // the value never wraps ("percent / pts") and is never cut: it keeps one line
+                    valueCell(
                       valueText(bars[i]['value'], unit),
-                      style: valueStyle(18),
-                      textAlign: TextAlign.right,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      valueStyle(18),
+                      box.maxWidth * 0.65,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 6),
               hbar(
@@ -108,6 +110,7 @@ class StackedBarScene extends SceneBase {
     }
 
     return ChartFrame(
+      dense: rows.length > 3,
       scene: scene,
       accent: accent,
       summary: rows.map((r) => '${field(r, 'label')}: ${parts(r)}').join('; '),
@@ -142,7 +145,12 @@ class StackedBarScene extends SceneBase {
                           ),
                           const SizedBox(width: 6),
                           Flexible(
-                            child: Text(series[i], style: labelStyle(13)),
+                            child: Text(
+                              series[i],
+                              style: labelStyle(13),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                       ),
@@ -150,10 +158,15 @@ class StackedBarScene extends SceneBase {
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             for (var r = 0; r < rows.length; r++) ...[
-              if (r > 0) const SizedBox(height: 14),
-              Text(field(rows[r], 'label'), style: labelStyle(15, 1)),
+              if (r > 0) const SizedBox(height: 8),
+              Text(
+                field(rows[r], 'label'),
+                style: labelStyle(15, 1),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               const SizedBox(height: 5),
               SizedBox(
                 height: 26,
@@ -169,7 +182,12 @@ class StackedBarScene extends SceneBase {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(parts(rows[r]), style: labelStyle(13, 0.7)),
+              _PartsText(
+                full: parts(rows[r]),
+                compact:
+                    '${numbers(rows[r]['values']).map(fmt).join(' · ')}'
+                    '${unit.isEmpty ? '' : (unit == '%' ? '%' : ' $unit')}',
+              ),
             ],
           ],
         ),
@@ -205,9 +223,7 @@ class _SegmentPainter extends CustomPainter {
       path,
       Paint()..color = color.withValues(alpha: shadeFor(index)),
     );
-    if (index.isOdd) {
-      hatch(canvas, path, rect, Colors.black.withValues(alpha: 0.45), gap: 5);
-    }
+    paintTexture(canvas, path, rect, index);
     canvas.drawPath(
       path,
       Paint()
@@ -291,8 +307,8 @@ class HistogramScene extends SceneBase {
               ),
             ),
             if (unit.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text('Counts in $unit', style: labelStyle(12, 0.6)),
+              const SizedBox(height: 10),
+              Text('Counts in $unit', style: labelStyle(12, 0.75)),
             ],
           ],
         ),
@@ -319,10 +335,24 @@ class _HistogramPainter extends CustomPainter {
     final counts = [for (final b in bins) dbl(b['count']).abs()];
     final top = counts.reduce(math.max);
     if (top <= 0) return;
-    const labelH = 22.0, valueH = 20.0;
+    final catStyle = labelStyle(12, 0.85), numStyle = valueStyle(12);
+    final labelH = lineHeight(catStyle, scaler) + 8;
+    final valueH = lineHeight(numStyle, scaler) + 4;
     final plotH = size.height - labelH - valueH;
     final slot = size.width / bins.length;
     final peak = counts.indexOf(top);
+    // labels that do not fit under/over their bar are thinned out, never run together
+    final catStep = thinStep(
+      bins
+          .map((b) => textWidth(field(b, 'label'), catStyle, scaler))
+          .reduce(math.max),
+      slot,
+    );
+    final numsFit =
+        bins
+            .map((b) => textWidth(fmt(b['count']), numStyle, scaler))
+            .reduce(math.max) <=
+        slot - 2;
     for (var i = 0; i < bins.length; i++) {
       final h = plotH * counts[i] / top * stagger(t, i, bins.length);
       final rect = Rect.fromLTWH(
@@ -354,25 +384,33 @@ class _HistogramPainter extends CustomPainter {
             ..strokeWidth = 1.6,
         );
       }
-      drawText(
-        canvas,
-        fmt(bins[i]['count']),
-        Offset(rect.center.dx, rect.top - 3),
-        valueStyle(12),
-        anchor: Alignment.bottomCenter,
-        maxWidth: slot,
-        scaler: scaler,
-        fit: true,
-      );
-      drawText(
-        canvas,
-        field(bins[i], 'label'),
-        Offset(rect.center.dx, size.height - labelH + 5),
-        labelStyle(11, 0.75),
-        anchor: Alignment.topCenter,
-        maxWidth: slot,
-        scaler: scaler,
-      );
+      // too crowded for every count: only the tallest bin keeps its number (the rest is in the
+      // screen-reader label)
+      if (numsFit || i == peak) {
+        drawText(
+          canvas,
+          fmt(bins[i]['count']),
+          Offset(rect.center.dx, rect.top - 3),
+          numStyle,
+          anchor: Alignment.bottomCenter,
+          maxWidth: numsFit ? slot : size.width,
+          scaler: scaler,
+        );
+      }
+      if (showLabel(i, bins.length, catStep)) {
+        drawText(
+          canvas,
+          field(bins[i], 'label'),
+          Offset(rect.center.dx, size.height - labelH + 5),
+          catStyle,
+          anchor: Alignment.topCenter,
+          maxWidth: math.min(
+            slot * catStep - 4,
+            2 * math.min(rect.center.dx, size.width - rect.center.dx),
+          ),
+          scaler: scaler,
+        );
+      }
     }
     canvas.drawLine(
       Offset(0, valueH + plotH),
@@ -404,9 +442,12 @@ class ErrorBarsScene extends SceneBase {
     final highs = [for (final i in items) dbl(i['high'])];
     final lo = lows.isEmpty ? 0.0 : math.min(0.0, lows.reduce(math.min));
     final hi = highs.isEmpty ? 1.0 : highs.reduce(math.max);
-    String range(Map<String, dynamic> i) =>
-        '${valueText(i['value'], unit)} (${fmt(i['low'])} to ${valueText(i['high'], unit)})';
+    // "12% (8 to 16%)"; a longer unit is said once at the end: "1,000 (900 to 1,100) percent pts"
+    String range(Map<String, dynamic> i) => unit.isEmpty || unit == '%'
+        ? '${valueText(i['value'], unit)} (${fmt(i['low'])} to ${valueText(i['high'], unit)})'
+        : '${fmt(i['value'])} (${fmt(i['low'])} to ${fmt(i['high'])}) $unit';
     return ChartFrame(
+      dense: items.length > 3,
       scene: scene,
       accent: accent,
       summary: items.map((i) => '${field(i, 'label')} ${range(i)}').join('; '),
@@ -416,11 +457,16 @@ class ErrorBarsScene extends SceneBase {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var n = 0; n < items.length; n++) ...[
-              if (n > 0) const SizedBox(height: 16),
-              Text(field(items[n], 'label'), style: labelStyle(16, 1)),
+              if (n > 0) const SizedBox(height: 8),
+              Text(
+                field(items[n], 'label'),
+                style: labelStyle(16, 1),
+                maxLines: items.length > 3 ? 1 : 2,
+                overflow: TextOverflow.ellipsis,
+              ),
               const SizedBox(height: 4),
               SizedBox(
-                height: 30,
+                height: 26,
                 child: CustomPaint(
                   painter: _ErrorPainter(
                     value: dbl(items[n]['value']),
@@ -508,6 +554,7 @@ class RankingScene extends SceneBase {
     ];
     final top = vals.isEmpty ? 0.0 : vals.reduce(math.max);
     return ChartFrame(
+      dense: items.length > 4,
       scene: scene,
       accent: accent,
       summary: [
@@ -520,7 +567,7 @@ class RankingScene extends SceneBase {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) const SizedBox(height: 12),
+              if (i > 0) SizedBox(height: items.length > 4 ? 8 : 12),
               Opacity(
                 opacity: stagger(t, i, items.length),
                 child: Row(
@@ -550,6 +597,8 @@ class RankingScene extends SceneBase {
                           Text(
                             field(items[i], 'label'),
                             style: labelStyle(17, 1),
+                            maxLines: items.length > 4 ? 1 : 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           if (items[i]['value'] is num && top > 0) ...[
                             const SizedBox(height: 5),
@@ -567,7 +616,7 @@ class RankingScene extends SceneBase {
                     ),
                     if (items[i]['value'] is num) ...[
                       const SizedBox(width: 10),
-                      Text(fmt(items[i]['value']), style: valueStyle(17)),
+                      valueCell(fmt(items[i]['value']), valueStyle(17), 110),
                     ],
                   ],
                 ),
@@ -648,7 +697,8 @@ class _BeforeAfterPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final top = math.max(before.abs(), after.abs());
-    const labelH = 26.0, valueH = 26.0;
+    final labelH = lineHeight(labelStyle(14), scaler) * 2 + 14;
+    final valueH = lineHeight(valueStyle(18), scaler) * 2 + 8;
     final plotH = size.height - labelH - valueH;
     final w = size.width * 0.3;
     final xs = [size.width * 0.04, size.width * 0.66];
@@ -685,18 +735,25 @@ class _BeforeAfterPainter extends CustomPainter {
         Offset(rect.center.dx, rect.top - 4),
         valueStyle(18),
         anchor: Alignment.bottomCenter,
-        maxWidth: w + 40,
+        // stays inside the chart: at most up to the nearer edge on either side of the bar
+        maxWidth: 2 * math.min(rect.center.dx, size.width - rect.center.dx),
         scaler: scaler,
+        align: TextAlign.center,
         fit: true,
+        maxLines: 2,
+        minPx: 14,
       );
       drawText(
         canvas,
         i == 0 ? beforeLabel : afterLabel,
-        Offset(rect.center.dx, size.height - labelH + 6),
+        Offset(rect.center.dx, size.height - labelH + 8),
         labelStyle(14, 0.9),
         anchor: Alignment.topCenter,
         maxWidth: w + 20,
         scaler: scaler,
+        align: TextAlign.center,
+        // a long single word is cut with an ellipsis rather than broken in two
+        maxLines: (i == 0 ? beforeLabel : afterLabel).contains(' ') ? 2 : 1,
       );
     }
     paintArrow(
@@ -710,4 +767,27 @@ class _BeforeAfterPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BeforeAfterPainter o) => true;
+}
+
+/// The numbers under a stacked bar: "Series 30 · Series 20", or when that would need more than two
+/// lines just the numbers in legend order (the legend names the series).
+class _PartsText extends StatelessWidget {
+  const _PartsText({required this.full, required this.compact});
+  final String full, compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = labelStyle(13, 0.85);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final tp = TextPainter(
+          text: TextSpan(text: full, style: style),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 2,
+        )..layout(maxWidth: box.maxWidth);
+        return Text(tp.didExceedMaxLines ? compact : full, style: style);
+      },
+    );
+  }
 }
