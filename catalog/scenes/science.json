@@ -1,4 +1,843 @@
 {
   "family": "science",
-  "scenes": []
+  "scenes": [
+    {
+      "type": "equation",
+      "level": 2,
+      "summary": "A key equation in Unicode (no LaTeX), with a legend of its symbols",
+      "use_when": "the paper's central result is a formula that can be written in plain text",
+      "fields": {
+        "lines": {
+          "kind": "list",
+          "min": 1,
+          "max": 3,
+          "item": {
+            "kind": "text",
+            "max": 42
+          }
+        },
+        "terms": {
+          "kind": "list",
+          "min": 1,
+          "max": 4,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "symbol": {
+                "kind": "text",
+                "max": 6
+              },
+              "meaning": {
+                "kind": "text",
+                "max": 30
+              }
+            }
+          },
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "functions",
+        "title": "{lines.0}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "network",
+      "level": 2,
+      "summary": "Nodes joined by links, each node labelled and shaped by its role",
+      "use_when": "the paper is about a graph: interactions, citations, dependencies or communication",
+      "fields": {
+        "nodes": {
+          "kind": "list",
+          "min": 2,
+          "max": 8,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "label": {
+                "kind": "text",
+                "max": 12
+              },
+              "role": {
+                "kind": "role",
+                "optional": true
+              }
+            }
+          }
+        },
+        "edges": {
+          "kind": "list",
+          "min": 1,
+          "max": 12,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "from": {
+                "kind": "text",
+                "max": 12
+              },
+              "to": {
+                "kind": "text",
+                "max": 12
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "hub",
+        "title": "A network",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "neural_net",
+      "level": 2,
+      "summary": "Layers of neurons with a signal running through them; layer names and sizes are written out",
+      "use_when": "the paper describes a network architecture with a few named layers",
+      "fields": {
+        "layers": {
+          "kind": "list",
+          "min": 2,
+          "max": 6,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max": 10
+              },
+              "size": {
+                "kind": "int",
+                "min": 1,
+                "optional": true
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "psychology",
+        "title": "Network layers",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "matrix",
+      "level": 2,
+      "summary": "A small grid of numbers in brackets, cell size shown by a bar and the number always written",
+      "use_when": "the abstract gives a confusion matrix, a correlation table or a transition table of up to 5 by 5 numbers",
+      "fields": {
+        "rows": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "cells": {
+                "kind": "list",
+                "min": 2,
+                "max": 5,
+                "item": {
+                  "kind": "number"
+                }
+              }
+            }
+          }
+        },
+        "row_labels": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "text",
+            "max": 10
+          },
+          "optional": true
+        },
+        "col_labels": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "text",
+            "max": 10
+          },
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "functions",
+        "title": "A matrix of results",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "distribution",
+      "level": 2,
+      "summary": "A curve of a named shape with the mean and the spread marked and written",
+      "use_when": "the abstract describes how values are spread: a mean, a skew, two groups or heavy tails",
+      "fields": {
+        "shape": {
+          "kind": "enum",
+          "values": [
+            "normal",
+            "skewed_right",
+            "skewed_left",
+            "bimodal",
+            "uniform",
+            "heavy_tail"
+          ]
+        },
+        "x_label": {
+          "kind": "text",
+          "max": 28
+        },
+        "mean": {
+          "kind": "number",
+          "optional": true
+        },
+        "spread": {
+          "kind": "number",
+          "optional": true
+        },
+        "unit": {
+          "kind": "text",
+          "max": 8,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "auto_graph",
+        "title": "A distribution",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "wave",
+      "level": 2,
+      "summary": "A moving wave on axes, with the frequency and amplitude written out",
+      "use_when": "the paper is about a signal, an oscillation or a periodic effect",
+      "fields": {
+        "shape": {
+          "kind": "enum",
+          "values": [
+            "sine",
+            "square",
+            "sawtooth",
+            "pulse",
+            "decay",
+            "chirp"
+          ]
+        },
+        "frequency": {
+          "kind": "number",
+          "optional": true
+        },
+        "amplitude": {
+          "kind": "number",
+          "optional": true
+        },
+        "unit": {
+          "kind": "text",
+          "max": 8,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "auto_graph",
+        "title": "A wave",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "orbit",
+      "level": 2,
+      "summary": "A centre body with orbiters on rings; each orbiter has its own marker shape and a written name and period",
+      "use_when": "the paper is about bodies moving around a centre: planets, moons, electrons, satellites",
+      "fields": {
+        "center": {
+          "kind": "text",
+          "max": 14
+        },
+        "orbiters": {
+          "kind": "list",
+          "min": 1,
+          "max": 4,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max": 12
+              },
+              "period": {
+                "kind": "number",
+                "optional": true
+              }
+            }
+          }
+        },
+        "unit": {
+          "kind": "text",
+          "max": 8,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "public",
+        "title": "{center}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "vector_field",
+      "level": 2,
+      "summary": "A grid of arrows showing the direction of a flow, spin, source or sink",
+      "use_when": "the paper describes a flow, a force field or a pattern of motion",
+      "fields": {
+        "field": {
+          "kind": "enum",
+          "values": [
+            "rotation",
+            "source",
+            "sink",
+            "saddle",
+            "shear",
+            "uniform"
+          ]
+        },
+        "label": {
+          "kind": "text",
+          "max": 34
+        },
+        "strength": {
+          "kind": "number",
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{label}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "molecule",
+      "level": 2,
+      "summary": "Atoms as labelled discs joined by bonds, laid out as a chain, a ring or a star",
+      "use_when": "the paper is about a molecule, a compound or a small structure of named atoms",
+      "fields": {
+        "atoms": {
+          "kind": "list",
+          "min": 2,
+          "max": 10,
+          "item": {
+            "kind": "text",
+            "max": 3
+          }
+        },
+        "layout": {
+          "kind": "enum",
+          "values": [
+            "chain",
+            "ring",
+            "star"
+          ]
+        },
+        "formula": {
+          "kind": "text",
+          "max": 16,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "science",
+        "title": "{formula|A molecule}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "dna",
+      "level": 2,
+      "summary": "A short DNA sequence on a twisting helix; every base is a letter and a shape",
+      "use_when": "the paper is about a sequence, a mutation or a motif of up to 20 bases",
+      "fields": {
+        "sequence": {
+          "kind": "text",
+          "max": 20
+        },
+        "label": {
+          "kind": "text",
+          "max": 34
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "science",
+        "title": "{label}",
+        "text": "{sequence}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "cell",
+      "level": 2,
+      "summary": "An outline of a cell, bacterium, neuron or virus with numbered parts and a legend",
+      "use_when": "the paper is about the parts of a cell or virus and what each does",
+      "fields": {
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "animal",
+            "bacterium",
+            "neuron",
+            "virus",
+            "generic"
+          ]
+        },
+        "parts": {
+          "kind": "list",
+          "min": 2,
+          "max": 6,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max": 14
+              },
+              "note": {
+                "kind": "text",
+                "max": 28
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "steps",
+        "title": "Parts of the cell",
+        "items": [
+          "{parts.0.name}",
+          "{parts.1.name}"
+        ]
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "coord_plot",
+      "level": 2,
+      "summary": "A small scatter or line plot with labelled axes and a few labelled points",
+      "use_when": "the abstract gives a handful of (x, y) numbers: a trend, a before and after, a threshold",
+      "fields": {
+        "x_label": {
+          "kind": "text",
+          "max": 28
+        },
+        "y_label": {
+          "kind": "text",
+          "max": 28
+        },
+        "points": {
+          "kind": "list",
+          "min": 2,
+          "max": 8,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "number"
+              },
+              "y": {
+                "kind": "number"
+              },
+              "label": {
+                "kind": "text",
+                "max": 10,
+                "optional": true
+              }
+            }
+          }
+        },
+        "connect": {
+          "kind": "bool",
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{y_label} vs {x_label}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "geometry",
+      "level": 2,
+      "summary": "A plain shape (triangle, rectangle, circle, pentagon, hexagon, cube) with its measures written beside it",
+      "use_when": "the paper gives the size of a shape: sides, radius, area, volume",
+      "fields": {
+        "shape": {
+          "kind": "enum",
+          "values": [
+            "triangle",
+            "rectangle",
+            "circle",
+            "pentagon",
+            "hexagon",
+            "cube"
+          ]
+        },
+        "measures": {
+          "kind": "list",
+          "min": 1,
+          "max": 3,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max": 10
+              },
+              "value": {
+                "kind": "number"
+              },
+              "unit": {
+                "kind": "text",
+                "max": 6,
+                "optional": true
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "functions",
+        "title": "A {shape}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "phase_diagram",
+      "level": 2,
+      "summary": "Axes split into 2-4 labelled regions with a marker for the case studied",
+      "use_when": "the paper maps conditions to regimes: phases of matter, stable and unstable zones, safe and unsafe settings",
+      "fields": {
+        "x_label": {
+          "kind": "text",
+          "max": 24
+        },
+        "y_label": {
+          "kind": "text",
+          "max": 24
+        },
+        "regions": {
+          "kind": "list",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "kind": "text",
+            "max": 14
+          }
+        },
+        "marker_label": {
+          "kind": "text",
+          "max": 16,
+          "optional": true
+        },
+        "marker_region": {
+          "kind": "text",
+          "max": 14,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{y_label} vs {x_label}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "circuit",
+      "level": 2,
+      "summary": "2-5 parts in a series loop, each with a drawn symbol and a written label and value",
+      "use_when": "the paper describes a simple circuit or signal chain of named components",
+      "fields": {
+        "parts": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "kind": {
+                "kind": "enum",
+                "values": [
+                  "resistor",
+                  "capacitor",
+                  "inductor",
+                  "battery",
+                  "led",
+                  "switch",
+                  "ground",
+                  "opamp"
+                ]
+              },
+              "label": {
+                "kind": "text",
+                "max": 10
+              },
+              "value": {
+                "kind": "number",
+                "optional": true
+              },
+              "unit": {
+                "kind": "text",
+                "max": 6,
+                "optional": true
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "steps",
+        "title": "The circuit",
+        "items": [
+          "{parts.0.label}",
+          "{parts.1.label}"
+        ]
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "map_pins",
+      "level": 2,
+      "summary": "A schematic world of seven regions; mentioned regions are marked and each place is listed with its region",
+      "use_when": "the paper is about where something happened: places, sites or countries",
+      "fields": {
+        "pins": {
+          "kind": "list",
+          "min": 1,
+          "max": 5,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "place": {
+                "kind": "text",
+                "max": 20
+              },
+              "region": {
+                "kind": "enum",
+                "values": [
+                  "world",
+                  "north_america",
+                  "south_america",
+                  "europe",
+                  "africa",
+                  "asia",
+                  "oceania"
+                ]
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "steps",
+        "title": "Where",
+        "items": [
+          "{pins.0.place}",
+          "{pins.1.place|}"
+        ]
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "magnitude",
+      "level": 2,
+      "summary": "2-5 values that differ by orders of magnitude on a labelled log ruler",
+      "use_when": "the abstract compares quantities of very different size: nanoseconds to seconds, a few to millions",
+      "fields": {
+        "items": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "label": {
+                "kind": "text",
+                "max": 16
+              },
+              "value": {
+                "kind": "number",
+                "min": 1e-09
+              },
+              "unit": {
+                "kind": "text",
+                "max": 6,
+                "optional": true
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "compare",
+        "before_label": "{items.0.label}",
+        "before": "{items.0.value} {items.0.unit|}",
+        "after_label": "{items.1.label}",
+        "after": "{items.1.value} {items.1.unit|}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "unit_convert",
+      "level": 2,
+      "summary": "A value from the paper, an equals sign and what it means in everyday units",
+      "use_when": "a figure in a scientific unit is easier to feel when put next to a familiar one",
+      "fields": {
+        "from_value": {
+          "kind": "number"
+        },
+        "from_unit": {
+          "kind": "text",
+          "max": 8
+        },
+        "to_text": {
+          "kind": "text",
+          "max": 24,
+          "numeric": true
+        },
+        "note": {
+          "kind": "text",
+          "max": 40,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "stat",
+        "value": "{from_value}{from_unit}",
+        "label": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    }
+  ]
 }

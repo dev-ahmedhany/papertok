@@ -1,0 +1,16 @@
+{
+  "type": "cell",
+  "ms": 5000,
+  "kind": "animal",
+  "parts": [
+    {
+      "name": "Nucleus",
+      "note": "holds the DNA"
+    },
+    {
+      "name": "Membrane",
+      "note": "the outer boundary"
+    }
+  ],
+  "caption": "An animal cell: the nucleus holds the DNA, the membrane marks the boundary."
+}

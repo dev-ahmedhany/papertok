@@ -1,0 +1,24 @@
+{
+  "type": "scatter",
+  "title": "Cost versus accuracy",
+  "x_label": "Cost",
+  "y_label": "Accuracy",
+  "points": [
+    {
+      "x": 2,
+      "y": 60,
+      "label": "A"
+    },
+    {
+      "x": 5,
+      "y": 82,
+      "label": "B"
+    },
+    {
+      "x": 9,
+      "y": 90
+    }
+  ],
+  "caption": "Higher cost bought better accuracy.",
+  "ms": 5000
+}

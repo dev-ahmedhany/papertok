@@ -1,0 +1,10 @@
+{
+  "type": "distribution",
+  "ms": 5000,
+  "shape": "skewed_right",
+  "x_label": "Waiting time for a response",
+  "mean": 1234.5,
+  "spread": 678.9,
+  "unit": "ms",
+  "caption": "Most responses come quickly, but a long tail of slow ones pulls the mean well above the typical value here, as shown."
+}

@@ -1,0 +1,29 @@
+{
+  "type": "donut",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "unit": "percent pts",
+  "parts": [
+    {
+      "label": "Part Part Part P",
+      "value": 1000
+    },
+    {
+      "label": "Part Part Part P",
+      "value": 1001
+    },
+    {
+      "label": "Part Part Part P",
+      "value": 1002
+    },
+    {
+      "label": "Part Part Part P",
+      "value": 1003
+    },
+    {
+      "label": "Part Part Part P",
+      "value": 1004
+    }
+  ],
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

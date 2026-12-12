@@ -1,0 +1,8 @@
+{
+  "type": "result_highlight",
+  "ms": 5000,
+  "value": "84.5%",
+  "label": "accuracy on the main benchmark, the top score",
+  "context": "against 79.0% for the best published baseline, on the same test set",
+  "caption": "The model reaches 84.5% accuracy on the main benchmark, the best score in the paper's comparison."
+}

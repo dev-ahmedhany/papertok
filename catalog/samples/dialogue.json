@@ -1,0 +1,19 @@
+{
+  "type": "dialogue",
+  "lines": [
+    {
+      "who": "researcher",
+      "text": "A tiny model can out-reason a giant one."
+    },
+    {
+      "who": "skeptic",
+      "text": "Surely it just memorised the test?"
+    },
+    {
+      "who": "researcher",
+      "text": "No, it checks its own answers and learns."
+    }
+  ],
+  "caption": "Researcher: a tiny model can out-reason a giant. Skeptic: it memorised the test? No, it checks itself.",
+  "ms": 7000
+}

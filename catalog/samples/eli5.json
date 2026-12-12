@@ -1,0 +1,8 @@
+{
+  "type": "eli5",
+  "concept": "Overfitting",
+  "simple": "The model memorises the practice test instead of learning the subject.",
+  "emoji": "🧸",
+  "caption": "Overfitting is when a model memorises the practice test instead of learning.",
+  "ms": 5500
+}

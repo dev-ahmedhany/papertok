@@ -1,0 +1,22 @@
+{
+  "type": "bar",
+  "title": "Accuracy by method",
+  "unit": "%",
+  "bars": [
+    {
+      "label": "Baseline",
+      "value": 62.5
+    },
+    {
+      "label": "Ours",
+      "value": 98.5,
+      "highlight": true
+    },
+    {
+      "label": "Prior work",
+      "value": 71
+    }
+  ],
+  "caption": "Ours reaches 98.5%, far above the baseline.",
+  "ms": 5000
+}

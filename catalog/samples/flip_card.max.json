@@ -1,0 +1,7 @@
+{
+  "type": "flip_card",
+  "front": "How does it learn without more data and it keeps getting?",
+  "back": "It practises, checks its own answers and keeps what worked and it keeps getting better with every extra round.",
+  "caption": "Flip card: how does it learn without more data? It practises and checks its own answers and it keeps getting better.",
+  "ms": 6000
+}

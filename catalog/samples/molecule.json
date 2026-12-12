@@ -1,0 +1,13 @@
+{
+  "type": "molecule",
+  "ms": 5000,
+  "atoms": [
+    "C",
+    "C",
+    "O",
+    "H"
+  ],
+  "layout": "chain",
+  "formula": "C2H4O",
+  "caption": "A small molecule of two carbons, an oxygen and a hydrogen."
+}

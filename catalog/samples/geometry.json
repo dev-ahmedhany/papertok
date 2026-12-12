@@ -1,0 +1,13 @@
+{
+  "type": "geometry",
+  "ms": 5000,
+  "shape": "circle",
+  "measures": [
+    {
+      "name": "radius",
+      "value": 5,
+      "unit": "cm"
+    }
+  ],
+  "caption": "A circle with a radius of 5 cm."
+}

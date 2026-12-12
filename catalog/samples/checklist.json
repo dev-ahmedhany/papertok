@@ -1,0 +1,20 @@
+{
+  "type": "checklist",
+  "title": "What was tested",
+  "items": [
+    {
+      "text": "Accuracy on maths",
+      "done": true
+    },
+    {
+      "text": "Speed on a phone",
+      "done": true
+    },
+    {
+      "text": "Long documents",
+      "done": false
+    }
+  ],
+  "caption": "Accuracy and phone speed were tested; long documents were not.",
+  "ms": 5500
+}

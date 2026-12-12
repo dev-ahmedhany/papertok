@@ -1,0 +1,11 @@
+{
+  "type": "layers",
+  "title": "The stack",
+  "layers": [
+    "Apps",
+    "Model",
+    "Data"
+  ],
+  "caption": "The stack has three layers: apps on top of the model on top of the data.",
+  "ms": 5500
+}

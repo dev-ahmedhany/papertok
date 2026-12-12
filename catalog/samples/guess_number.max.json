@@ -1,0 +1,11 @@
+{
+  "type": "guess_number",
+  "question": "How accurate was the tiny model on grade-school maths and it keeps getting better with?",
+  "answer": 98.5,
+  "unit": "%",
+  "low": 0,
+  "high": 100,
+  "explain": "Higher than most people expect from a model that small and it keeps getting better with every extra.",
+  "caption": "Guess the number: the tiny model scored 98.5% accuracy on grade-school maths and it keeps getting better with every.",
+  "ms": 6500
+}

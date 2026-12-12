@@ -1,0 +1,22 @@
+{
+  "type": "line",
+  "title": "Score as the model grows",
+  "unit": "pts",
+  "x_label": "Size",
+  "points": [
+    {
+      "x": "1B",
+      "y": 40
+    },
+    {
+      "x": "7B",
+      "y": 62
+    },
+    {
+      "x": "70B",
+      "y": 81
+    }
+  ],
+  "caption": "The score climbs steadily with model size.",
+  "ms": 5000
+}

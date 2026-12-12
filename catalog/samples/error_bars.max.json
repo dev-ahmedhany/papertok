@@ -1,0 +1,39 @@
+{
+  "type": "error_bars",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "unit": "percent pts",
+  "items": [
+    {
+      "label": "Item Item Item I",
+      "value": 1000.5,
+      "low": 900.5,
+      "high": 1100.5
+    },
+    {
+      "label": "Item Item Item I",
+      "value": 1000.5,
+      "low": 900.5,
+      "high": 1100.5
+    },
+    {
+      "label": "Item Item Item I",
+      "value": 1000.5,
+      "low": 900.5,
+      "high": 1100.5
+    },
+    {
+      "label": "Item Item Item I",
+      "value": 1000.5,
+      "low": 900.5,
+      "high": 1100.5
+    },
+    {
+      "label": "Item Item Item I",
+      "value": 1000.5,
+      "low": 900.5,
+      "high": 1100.5
+    }
+  ],
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

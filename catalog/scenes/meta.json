@@ -1,4 +1,518 @@
 {
   "family": "meta",
-  "scenes": []
+  "scenes": [
+    {
+      "type": "authors",
+      "level": 2,
+      "summary": "Name the people who wrote the paper, in plain words",
+      "use_when": "the paper has a named team the viewer may want to know, or a lead author",
+      "fields": {
+        "names": {
+          "kind": "list",
+          "min": 1,
+          "max": 4,
+          "item": {
+            "kind": "text",
+            "max": 40
+          }
+        },
+        "team": {
+          "kind": "text",
+          "max": 60,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "groups",
+        "title": "Written by",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "venue",
+      "level": 2,
+      "summary": "Where the paper was published and what kind of review it had",
+      "use_when": "the venue or the review status tells the viewer how much to trust the paper",
+      "fields": {
+        "name": {
+          "kind": "text",
+          "max": 60
+        },
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "peer_reviewed",
+            "preprint",
+            "conference",
+            "thesis"
+          ]
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "school",
+        "title": "{name}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "code_link",
+      "level": 2,
+      "summary": "Link to the paper's public code",
+      "use_when": "the authors released code the viewer can run or read",
+      "fields": {
+        "url": {
+          "kind": "url",
+          "max": 300
+        },
+        "label": {
+          "kind": "text",
+          "max": 28
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "code",
+        "title": "{label}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "dataset",
+      "level": 2,
+      "summary": "Name the data the study used and how to get it",
+      "use_when": "the paper introduces or relies on a named dataset with a stated size",
+      "fields": {
+        "name": {
+          "kind": "text",
+          "max": 40
+        },
+        "size": {
+          "kind": "text",
+          "max": 40,
+          "numeric": true,
+          "optional": true
+        },
+        "access": {
+          "kind": "enum",
+          "values": [
+            "public",
+            "on_request",
+            "private"
+          ]
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{name}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "read_pdf",
+      "level": 2,
+      "summary": "Point to the full paper as a PDF",
+      "use_when": "the viewer should read the full paper for details the reel leaves out",
+      "fields": {
+        "url": {
+          "kind": "url",
+          "max": 300
+        },
+        "label": {
+          "kind": "text",
+          "max": 28
+        },
+        "note": {
+          "kind": "text",
+          "max": 60,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "lightbulb",
+        "title": "{label}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "benchmark_table",
+      "level": 2,
+      "summary": "A small table of scores on one benchmark",
+      "use_when": "the abstract compares the paper's method with one or two baselines on one metric",
+      "fields": {
+        "metric": {
+          "kind": "text",
+          "max": 16
+        },
+        "rows": {
+          "kind": "list",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max": 24
+              },
+              "score": {
+                "kind": "number"
+              },
+              "highlight": {
+                "kind": "bool",
+                "optional": true
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{metric}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "result_highlight",
+      "level": 2,
+      "summary": "The single most important number in the paper",
+      "use_when": "the abstract states one headline result with a number",
+      "fields": {
+        "value": {
+          "kind": "text",
+          "max": 10,
+          "numeric": true
+        },
+        "label": {
+          "kind": "text",
+          "max": 60
+        },
+        "context": {
+          "kind": "text",
+          "max": 100,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "stat",
+        "value": "{value}",
+        "label": "{label}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "compute_cost",
+      "level": 2,
+      "summary": "How much hardware or time training took",
+      "use_when": "the abstract states the compute used, in GPUs, hours or days",
+      "fields": {
+        "value": {
+          "kind": "text",
+          "max": 10,
+          "numeric": true
+        },
+        "label": {
+          "kind": "text",
+          "max": 60
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "stat",
+        "value": "{value}",
+        "label": "{label}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "limitation",
+      "level": 2,
+      "summary": "One honest limit of the study, in plain words",
+      "use_when": "the abstract or the paper states a clear limit of the study",
+      "fields": {
+        "headline": {
+          "kind": "text",
+          "max": 28
+        },
+        "detail": {
+          "kind": "text",
+          "max": 120
+        },
+        "role": {
+          "kind": "role"
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "warning",
+        "title": "{headline}",
+        "text": "{detail}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "open_questions",
+      "level": 2,
+      "summary": "Questions the paper leaves open",
+      "use_when": "the paper names unanswered questions or next steps for the field",
+      "fields": {
+        "questions": {
+          "kind": "list",
+          "min": 1,
+          "max": 3,
+          "item": {
+            "kind": "text",
+            "max": 80
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "lightbulb",
+        "title": "Open questions",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "future_work",
+      "level": 2,
+      "summary": "What the authors plan to do next",
+      "use_when": "the paper names concrete next steps",
+      "fields": {
+        "headline": {
+          "kind": "text",
+          "max": 28
+        },
+        "items": {
+          "kind": "list",
+          "min": 1,
+          "max": 3,
+          "item": {
+            "kind": "text",
+            "max": 60
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "rocket_launch",
+        "title": "{headline}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "method_recipe",
+      "level": 2,
+      "summary": "The method as three or four short steps",
+      "use_when": "the paper's method has a clear sequence the viewer can follow",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "steps": {
+          "kind": "list",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "kind": "text",
+            "max": 24
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "bolt",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "reproducibility",
+      "level": 2,
+      "summary": "Can a reader rerun the work? What is released",
+      "use_when": "the paper says what code, data or models were released",
+      "fields": {
+        "status": {
+          "kind": "enum",
+          "values": [
+            "code_released",
+            "partial",
+            "not_released"
+          ]
+        },
+        "detail": {
+          "kind": "text",
+          "max": 100
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "check_circle",
+        "title": "Can you rerun it?",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "ethics_note",
+      "level": 2,
+      "summary": "A privacy, safety or fairness point the paper raises",
+      "use_when": "the paper discusses consent, privacy, bias or misuse",
+      "fields": {
+        "note": {
+          "kind": "text",
+          "max": 120
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "health_and_safety",
+        "title": "Ethics note",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "field_context",
+      "level": 2,
+      "summary": "Where this work sits in its field",
+      "use_when": "the viewer needs one sentence of context to follow the paper",
+      "fields": {
+        "field": {
+          "kind": "text",
+          "max": 40
+        },
+        "context": {
+          "kind": "text",
+          "max": 120
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "public",
+        "title": "{field}",
+        "text": "{context}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "related_reel",
+      "level": 2,
+      "summary": "Point to another reel the viewer may like next",
+      "use_when": "another paper in PaperReels builds on this one or covers the same question",
+      "fields": {
+        "paper_id": {
+          "kind": "paper_id"
+        },
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "why": {
+          "kind": "text",
+          "max": 80
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "auto_graph",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    }
+  ]
 }

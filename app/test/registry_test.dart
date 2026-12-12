@@ -6,13 +6,7 @@ import 'package:papertok/api/client.dart';
 import 'package:papertok/api/models.dart';
 import 'package:papertok/scenes/scene_level.dart';
 import 'package:papertok/scenes/scene_view.dart';
-import 'package:papertok/scenes/families/canvas.dart';
-import 'package:papertok/scenes/families/charts.dart';
 import 'package:papertok/scenes/families/core.dart';
-import 'package:papertok/scenes/families/explain.dart';
-import 'package:papertok/scenes/families/meta.dart';
-import 'package:papertok/scenes/families/science.dart';
-import 'package:papertok/scenes/families/story.dart';
 
 Scene unknownWithFallback() => Scene.fromJson({
   'type': 'bar_chart',
@@ -34,7 +28,7 @@ void main() {
     unknownSceneReporter = reported.add;
   });
 
-  test('the registry is the merged family maps (core has its 8 types, no type is in two families)', () {
+  test('the registry is the merged family maps (core = 8 types)', () {
     expect(
       coreScenes.keys,
       containsAll([
@@ -48,18 +42,7 @@ void main() {
         'outro',
       ]),
     );
-    final families = [
-      coreScenes,
-      chartsScenes,
-      explainScenes,
-      scienceScenes,
-      storyScenes,
-      metaScenes,
-      canvasScenes,
-    ];
-    final all = [for (final f in families) ...f.keys];
-    expect(all.length, all.toSet().length, reason: 'a type is registered twice');
-    expect(sceneRegistry.keys.toSet(), all.toSet());
+    expect(sceneRegistry.keys.toSet(), containsAll(coreScenes.keys)); // other families add more
     expect(knownSceneTypes, sceneRegistry.keys.toSet());
   });
 

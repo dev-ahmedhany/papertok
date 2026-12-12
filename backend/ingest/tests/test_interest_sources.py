@@ -173,6 +173,8 @@ def fake_interests(monkeypatch):
 
     module = types.ModuleType("backend.interests")
     module.match = match
+    module.enabled = lambda: [{"slug": "dentistry",
+                               "match": {"keywords": ["dental", "dentistry", "tooth", "teeth"]}}]
     monkeypatch.setitem(sys.modules, "backend.interests", module)
 
 
@@ -190,6 +192,62 @@ def test_retag_is_idempotent_and_uses_word_boundaries(tmp_path, monkeypatch):
     assert first == second == {"dentistry": 1}
     tagged = [r["paper_id"] for r in conn.execute("SELECT paper_id FROM paper_interests")]
     assert tagged == ["2612.00010"]
+
+
+def test_arxiv_paper_with_one_stray_dental_word_is_not_tagged(tmp_path, monkeypatch):
+    """The VoltEDA case: an EDA paper whose abstract mentions dental-pain data once."""
+    fake_interests(monkeypatch)
+    conn = db.connect(tmp_path / "papertok.db")
+    base = {"authors": ["A"], "primary_category": "eess.SP", "categories": ["eess.SP"], "track": "science",
+            "arxiv_track": "eess", "published": "2026-12-08"}
+    db.upsert_papers(conn, [
+        dict(base, id="2612.15453", title="VoltEDA: Nonlinear Electrodermal Activity Decomposition",
+             abstract="We compared VoltEDA on heat-pain data and clinical dental-pain data."),
+    ], {}, "t")
+    assert tagging.retag(conn) == {}
+
+
+def test_arxiv_paper_with_a_keyword_in_the_title_is_tagged(tmp_path, monkeypatch):
+    fake_interests(monkeypatch)
+    conn = db.connect(tmp_path / "papertok.db")
+    base = {"authors": ["A"], "primary_category": "cs.CV", "categories": ["cs.CV"], "track": "ai",
+            "arxiv_track": "cs", "published": "2026-12-08"}
+    db.upsert_papers(conn, [
+        dict(base, id="2612.00020", title="Dental image analysis from bitewing scans", abstract="A CNN for scans."),
+    ], {}, "t")
+    assert tagging.retag(conn) == {"dentistry": 1}
+
+
+def test_arxiv_paper_needs_two_different_keywords_in_the_abstract(tmp_path, monkeypatch):
+    fake_interests(monkeypatch)
+    conn = db.connect(tmp_path / "papertok.db")
+    base = {"authors": ["A"], "primary_category": "cs.CV", "categories": ["cs.CV"], "track": "ai",
+            "arxiv_track": "cs", "published": "2026-12-08"}
+    db.upsert_papers(conn, [
+        # two different keywords: tagged
+        dict(base, id="2612.00021", title="Image models", abstract="We test on dental scans of teeth."),
+        # the same keyword twice is one keyword: not tagged
+        dict(base, id="2612.00022", title="Image models", abstract="A dental model. More dental data."),
+    ], {}, "t")
+    assert tagging.retag(conn) == {"dentistry": 1}
+    tagged = [r["paper_id"] for r in conn.execute("SELECT paper_id FROM paper_interests")]
+    assert tagged == ["2612.00021"]
+
+
+def test_medrxiv_and_openalex_papers_keep_the_loader_match(tmp_path, monkeypatch):
+    """Interest-source papers are matched as before: one keyword in the abstract is enough."""
+    fake_interests(monkeypatch)
+    conn = db.connect(tmp_path / "papertok.db")
+    base = {"authors": ["A"], "primary_category": "medrxiv:dentistry and oral medicine",
+            "categories": ["medrxiv:dentistry and oral medicine"], "track": "science", "arxiv_track": None,
+            "published": "2026-12-08"}
+    db.upsert_papers(conn, [
+        dict(base, id="medrxiv-1", source="medrxiv", title="Implant outcomes",
+             abstract="Failure of one tooth implant."),
+        dict(base, id="openalex-W1", source="openalex", title="Study", abstract="A teeth study.",
+             primary_category="openalex:Dentistry/Oral"),
+    ], {}, "t")
+    assert tagging.retag(conn) == {"dentistry": 2}
 
 
 # --- the whole interest run ----------------------------------------------------------------------

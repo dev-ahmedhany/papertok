@@ -1,0 +1,8 @@
+{
+  "type": "limitation",
+  "ms": 5000,
+  "headline": "Only 40 people took part",
+  "detail": "The study had only 40 participants, all from one clinic, so the result may not hold for other groups.",
+  "role": "negative",
+  "caption": "The study had only 40 people, all from one clinic, so the result may not carry over to other groups."
+}

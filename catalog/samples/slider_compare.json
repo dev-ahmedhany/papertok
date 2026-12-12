@@ -1,0 +1,10 @@
+{
+  "type": "slider_compare",
+  "title": "Size matters less",
+  "before_label": "Before",
+  "before": "A huge model on many GPUs",
+  "after_label": "Now",
+  "after": "A tiny model that practises",
+  "caption": "Before: a huge model on many GPUs. Now: a tiny model that practises.",
+  "ms": 6000
+}

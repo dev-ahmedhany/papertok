@@ -1,0 +1,70 @@
+{
+  "type": "scatter",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "x_label": "XXXXXXXXXXXXXX",
+  "y_label": "YYYYYYYYYYYYYY",
+  "points": [
+    {
+      "x": 100.5,
+      "y": 50.5,
+      "label": "LLLLLLLLLLLL"
+    },
+    {
+      "x": 201.0,
+      "y": 101.0,
+      "label": "LLLLLLLLLLLL"
+    },
+    {
+      "x": 301.5,
+      "y": 151.5,
+      "label": "LLLLLLLLLLLL"
+    },
+    {
+      "x": 402.0,
+      "y": 202.0,
+      "label": "LLLLLLLLLLLL"
+    },
+    {
+      "x": 502.5,
+      "y": 0.0,
+      "label": "LLLLLLLLLLLL"
+    },
+    {
+      "x": 603.0,
+      "y": 50.5,
+      "label": "LLLLLLLLLLLL"
+    },
+    {
+      "x": 703.5,
+      "y": 101.0,
+      "label": "LLLLLLLLLLLL"
+    },
+    {
+      "x": 804.0,
+      "y": 151.5,
+      "label": "LLLLLLLLLLLL"
+    },
+    {
+      "x": 904.5,
+      "y": 202.0,
+      "label": "LLLLLLLLLLLL"
+    },
+    {
+      "x": 1005.0,
+      "y": 0.0,
+      "label": "LLLLLLLLLLLL"
+    },
+    {
+      "x": 1105.5,
+      "y": 50.5,
+      "label": "LLLLLLLLLLLL"
+    },
+    {
+      "x": 1206.0,
+      "y": 101.0,
+      "label": "LLLLLLLLLLLL"
+    }
+  ],
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

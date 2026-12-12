@@ -1,0 +1,28 @@
+{
+  "type": "equation",
+  "ms": 5000,
+  "lines": [
+    "z = w · x + b = 1234567",
+    "∂L/∂w = (1/N) · Σ (p − y) · x",
+    "w ← w − η · ∇L(w) + λ · w²"
+  ],
+  "terms": [
+    {
+      "symbol": "∇L",
+      "meaning": "gradient of the loss now"
+    },
+    {
+      "symbol": "η",
+      "meaning": "learning rate step size"
+    },
+    {
+      "symbol": "λ",
+      "meaning": "regularisation strength"
+    },
+    {
+      "symbol": "Σ",
+      "meaning": "sum over all samples"
+    }
+  ],
+  "caption": "Gradient descent updates the weights by a small step against the gradient of the loss, with a penalty on large weights."
+}

@@ -1,0 +1,11 @@
+{
+  "title": "How the method works",
+  "steps": [
+    "Collect the data",
+    "Train the model",
+    "Check the results"
+  ],
+  "caption": "The method collects data, trains a model, then checks the results.",
+  "type": "method_recipe",
+  "ms": 5000
+}

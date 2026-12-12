@@ -133,6 +133,4512 @@
      }
     }
    ]
+  },
+  {
+   "family": "canvas",
+   "scenes": [
+    {
+     "type": "canvas",
+     "level": 2,
+     "summary": "A free-form scene drawn from up to 24 primitives (text, counter, bar, line, arrow, shape, icon, emoji) on a 9x16 grid, each with up to 8 keyframes",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "canvas",
+       "ms": 5000,
+       "title": "Fewer cavities in trial",
+       "caption": "Children in the trial had 32 percent fewer new cavities than the control group.",
+       "items": [
+        {
+         "prim": "emoji",
+         "x": 0,
+         "y": 1,
+         "w": 2,
+         "h": 2,
+         "emoji": "🦷",
+         "keys": [
+          {
+           "at": 0,
+           "opacity": 0,
+           "scale": 0.4
+          },
+          {
+           "at": 0.3,
+           "opacity": 1,
+           "scale": 1
+          }
+         ]
+        },
+        {
+         "prim": "text",
+         "x": 2,
+         "y": 1,
+         "w": 7,
+         "h": 2,
+         "text": "New cavities per child",
+         "keys": [
+          {
+           "at": 0,
+           "opacity": 0
+          },
+          {
+           "at": 0.3,
+           "opacity": 1
+          }
+         ]
+        },
+        {
+         "prim": "bar",
+         "x": 0,
+         "y": 4,
+         "w": 9,
+         "h": 3,
+         "value": 2.5,
+         "of": 3,
+         "text": "Control group",
+         "role": "negative"
+        },
+        {
+         "prim": "bar",
+         "x": 0,
+         "y": 8,
+         "w": 9,
+         "h": 3,
+         "value": 1.7,
+         "of": 3,
+         "text": "Treated group",
+         "role": "positive"
+        },
+        {
+         "prim": "arrow",
+         "x": 1,
+         "y": 12,
+         "x2": 1,
+         "y2": 16,
+         "role": "positive"
+        },
+        {
+         "prim": "counter",
+         "x": 2,
+         "y": 12,
+         "w": 7,
+         "h": 4,
+         "value": 32,
+         "from": 0,
+         "unit": "%",
+         "text": "fewer new cavities",
+         "role": "positive",
+         "keys": [
+          {
+           "at": 0.4,
+           "opacity": 0
+          },
+          {
+           "at": 0.7,
+           "opacity": 1,
+           "scale": 1
+          }
+         ]
+        }
+       ]
+      },
+      "max": {
+       "type": "canvas",
+       "ms": 7000,
+       "title": "Twenty-eight characters!!!",
+       "caption": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "items": [
+        {
+         "prim": "text",
+         "x": 0,
+         "y": 0,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent",
+         "keys": [
+          {
+           "at": 0.0,
+           "opacity": 1,
+           "scale": 1,
+           "dx": 0,
+           "dy": 0
+          },
+          {
+           "at": 0.14285714285714285,
+           "opacity": 1,
+           "scale": 1,
+           "dx": 0,
+           "dy": 0
+          },
+          {
+           "at": 0.2857142857142857,
+           "opacity": 1,
+           "scale": 1,
+           "dx": 0,
+           "dy": 0
+          },
+          {
+           "at": 0.42857142857142855,
+           "opacity": 1,
+           "scale": 1,
+           "dx": 0,
+           "dy": 0
+          },
+          {
+           "at": 0.5714285714285714,
+           "opacity": 1,
+           "scale": 1,
+           "dx": 0,
+           "dy": 0
+          },
+          {
+           "at": 0.7142857142857143,
+           "opacity": 1,
+           "scale": 1,
+           "dx": 0,
+           "dy": 0
+          },
+          {
+           "at": 0.8571428571428571,
+           "opacity": 1,
+           "scale": 1,
+           "dx": 0,
+           "dy": 0
+          },
+          {
+           "at": 1.0,
+           "opacity": 1,
+           "scale": 1,
+           "dx": 0,
+           "dy": 0
+          }
+         ]
+        },
+        {
+         "prim": "text",
+         "x": 1,
+         "y": 1,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 2,
+         "y": 2,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 3,
+         "y": 3,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 4,
+         "y": 4,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 5,
+         "y": 5,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 6,
+         "y": 6,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 7,
+         "y": 7,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 8,
+         "y": 8,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 0,
+         "y": 9,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 1,
+         "y": 10,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 2,
+         "y": 11,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 3,
+         "y": 12,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 4,
+         "y": 13,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 5,
+         "y": 14,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 6,
+         "y": 15,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 7,
+         "y": 0,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 8,
+         "y": 1,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 0,
+         "y": 2,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 1,
+         "y": 3,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 2,
+         "y": 4,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 3,
+         "y": 5,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 4,
+         "y": 6,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        },
+        {
+         "prim": "text",
+         "x": 5,
+         "y": 7,
+         "w": 3,
+         "h": 1,
+         "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+         "role": "accent"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family": "charts",
+   "scenes": [
+    {
+     "type": "bar",
+     "level": 2,
+     "summary": "Compare 2-6 values as horizontal bars",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "bar",
+       "title": "Accuracy by method",
+       "unit": "%",
+       "bars": [
+        {
+         "label": "Baseline",
+         "value": 62.5
+        },
+        {
+         "label": "Ours",
+         "value": 98.5,
+         "highlight": true
+        },
+        {
+         "label": "Prior work",
+         "value": 71
+        }
+       ],
+       "caption": "Ours reaches 98.5%, far above the baseline.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "bar",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "unit": "percent pts",
+       "bars": [
+        {
+         "label": "Label Label Label ",
+         "value": 1234.5,
+         "highlight": true
+        },
+        {
+         "label": "Label Label Label ",
+         "value": 1234.5,
+         "highlight": false
+        },
+        {
+         "label": "Label Label Label ",
+         "value": 1234.5,
+         "highlight": false
+        },
+        {
+         "label": "Label Label Label ",
+         "value": 1234.5,
+         "highlight": false
+        },
+        {
+         "label": "Label Label Label ",
+         "value": 1234.5,
+         "highlight": false
+        },
+        {
+         "label": "Label Label Label ",
+         "value": 1234.5,
+         "highlight": false
+        }
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "stacked_bar",
+     "level": 2,
+     "summary": "Split 1-4 totals into 2-4 parts",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "stacked_bar",
+       "title": "Where the errors came from",
+       "unit": "%",
+       "series": [
+        "Missed",
+        "Wrong"
+       ],
+       "rows": [
+        {
+         "label": "Before",
+         "values": [
+          30,
+          20
+         ]
+        },
+        {
+         "label": "After",
+         "values": [
+          8,
+          5
+         ]
+        }
+       ],
+       "caption": "Both kinds of error fell sharply.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "stacked_bar",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "unit": "percent pts",
+       "series": [
+        "Series Series ",
+        "Series Series ",
+        "Series Series ",
+        "Series Series "
+       ],
+       "rows": [
+        {
+         "label": "Row Row Row Row Ro",
+         "values": [
+          1000,
+          2000,
+          3000,
+          4000
+         ]
+        },
+        {
+         "label": "Row Row Row Row Ro",
+         "values": [
+          1000,
+          2000,
+          3000,
+          4000
+         ]
+        },
+        {
+         "label": "Row Row Row Row Ro",
+         "values": [
+          1000,
+          2000,
+          3000,
+          4000
+         ]
+        },
+        {
+         "label": "Row Row Row Row Ro",
+         "values": [
+          1000,
+          2000,
+          3000,
+          4000
+         ]
+        }
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "line",
+     "level": 2,
+     "summary": "Show how a value changes over 3-8 steps",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "line",
+       "title": "Score as the model grows",
+       "unit": "pts",
+       "x_label": "Size",
+       "points": [
+        {
+         "x": "1B",
+         "y": 40
+        },
+        {
+         "x": "7B",
+         "y": 62
+        },
+        {
+         "x": "70B",
+         "y": 81
+        }
+       ],
+       "caption": "The score climbs steadily with model size.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "line",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "unit": "percent pts",
+       "x_label": "XXXXXXXXXXXXXX",
+       "points": [
+        {
+         "x": "xxxxxxxx",
+         "y": 100.5
+        },
+        {
+         "x": "xxxxxxxx",
+         "y": 201.0
+        },
+        {
+         "x": "xxxxxxxx",
+         "y": 301.5
+        },
+        {
+         "x": "xxxxxxxx",
+         "y": 402.0
+        },
+        {
+         "x": "xxxxxxxx",
+         "y": 502.5
+        },
+        {
+         "x": "xxxxxxxx",
+         "y": 603.0
+        },
+        {
+         "x": "xxxxxxxx",
+         "y": 703.5
+        },
+        {
+         "x": "xxxxxxxx",
+         "y": 804.0
+        }
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "sparkline",
+     "level": 2,
+     "summary": "One headline number with its small trend line",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "sparkline",
+       "title": "Daily active users",
+       "last": 98,
+       "unit": "%",
+       "points": [
+        12,
+        20,
+        35,
+        41,
+        60,
+        72,
+        90,
+        98
+       ],
+       "caption": "Usage rose almost every day.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "sparkline",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "last": 12345.5,
+       "unit": "percent pts",
+       "points": [
+        1,
+        11,
+        21,
+        31,
+        41,
+        51,
+        61,
+        71,
+        81,
+        91,
+        101,
+        111,
+        121,
+        131,
+        141,
+        151
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "donut",
+     "level": 2,
+     "summary": "Show 2-5 parts of a whole as a ring",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "donut",
+       "title": "Who took part",
+       "unit": "%",
+       "parts": [
+        {
+         "label": "Adults",
+         "value": 60
+        },
+        {
+         "label": "Teens",
+         "value": 30
+        },
+        {
+         "label": "Kids",
+         "value": 10
+        }
+       ],
+       "caption": "Adults made up most of the group.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "donut",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "unit": "percent pts",
+       "parts": [
+        {
+         "label": "Part Part Part P",
+         "value": 1000
+        },
+        {
+         "label": "Part Part Part P",
+         "value": 1001
+        },
+        {
+         "label": "Part Part Part P",
+         "value": 1002
+        },
+        {
+         "label": "Part Part Part P",
+         "value": 1003
+        },
+        {
+         "label": "Part Part Part P",
+         "value": 1004
+        }
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "gauge",
+     "level": 2,
+     "summary": "A single value on a dial between a minimum and maximum",
+     "fallback": {
+      "type": "stat",
+      "value": "{value}",
+      "label": "{title}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "gauge",
+       "title": "Quality score",
+       "value": 87,
+       "min": 0,
+       "max": 100,
+       "unit": "/100",
+       "caption": "The system scored 87 on the 100-point scale.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "gauge",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "value": 99999.5,
+       "min": 0,
+       "max": 100000,
+       "unit": "percent pts",
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "percent_ring",
+     "level": 2,
+     "summary": "One percentage as a ring",
+     "fallback": {
+      "type": "stat",
+      "value": "{percent}%",
+      "label": "{label}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "percent_ring",
+       "title": "Success rate",
+       "percent": 93,
+       "label": "of runs finished",
+       "caption": "Ninety-three percent of runs finished.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "percent_ring",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "percent": 100,
+       "label": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "histogram",
+     "level": 2,
+     "summary": "Show how values spread over 3-10 bins",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "histogram",
+       "title": "Patients by age",
+       "unit": "people",
+       "bins": [
+        {
+         "label": "0-20",
+         "count": 12
+        },
+        {
+         "label": "21-40",
+         "count": 48
+        },
+        {
+         "label": "41-60",
+         "count": 30
+        },
+        {
+         "label": "61+",
+         "count": 10
+        }
+       ],
+       "caption": "Most patients were between 21 and 40.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "histogram",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "unit": "percent pts",
+       "bins": [
+        {
+         "label": "bbbbbbbb",
+         "count": 1000
+        },
+        {
+         "label": "bbbbbbbb",
+         "count": 1001
+        },
+        {
+         "label": "bbbbbbbb",
+         "count": 1002
+        },
+        {
+         "label": "bbbbbbbb",
+         "count": 1003
+        },
+        {
+         "label": "bbbbbbbb",
+         "count": 1004
+        },
+        {
+         "label": "bbbbbbbb",
+         "count": 1005
+        },
+        {
+         "label": "bbbbbbbb",
+         "count": 1006
+        },
+        {
+         "label": "bbbbbbbb",
+         "count": 1007
+        },
+        {
+         "label": "bbbbbbbb",
+         "count": 1008
+        },
+        {
+         "label": "bbbbbbbb",
+         "count": 1009
+        }
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "scatter",
+     "level": 2,
+     "summary": "Plot 3-12 points on two axes",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "scatter",
+       "title": "Cost versus accuracy",
+       "x_label": "Cost",
+       "y_label": "Accuracy",
+       "points": [
+        {
+         "x": 2,
+         "y": 60,
+         "label": "A"
+        },
+        {
+         "x": 5,
+         "y": 82,
+         "label": "B"
+        },
+        {
+         "x": 9,
+         "y": 90
+        }
+       ],
+       "caption": "Higher cost bought better accuracy.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "scatter",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "x_label": "XXXXXXXXXXXXXX",
+       "y_label": "YYYYYYYYYYYYYY",
+       "points": [
+        {
+         "x": 100.5,
+         "y": 50.5,
+         "label": "LLLLLLLLLLLL"
+        },
+        {
+         "x": 201.0,
+         "y": 101.0,
+         "label": "LLLLLLLLLLLL"
+        },
+        {
+         "x": 301.5,
+         "y": 151.5,
+         "label": "LLLLLLLLLLLL"
+        },
+        {
+         "x": 402.0,
+         "y": 202.0,
+         "label": "LLLLLLLLLLLL"
+        },
+        {
+         "x": 502.5,
+         "y": 0.0,
+         "label": "LLLLLLLLLLLL"
+        },
+        {
+         "x": 603.0,
+         "y": 50.5,
+         "label": "LLLLLLLLLLLL"
+        },
+        {
+         "x": 703.5,
+         "y": 101.0,
+         "label": "LLLLLLLLLLLL"
+        },
+        {
+         "x": 804.0,
+         "y": 151.5,
+         "label": "LLLLLLLLLLLL"
+        },
+        {
+         "x": 904.5,
+         "y": 202.0,
+         "label": "LLLLLLLLLLLL"
+        },
+        {
+         "x": 1005.0,
+         "y": 0.0,
+         "label": "LLLLLLLLLLLL"
+        },
+        {
+         "x": 1105.5,
+         "y": 50.5,
+         "label": "LLLLLLLLLLLL"
+        },
+        {
+         "x": 1206.0,
+         "y": 101.0,
+         "label": "LLLLLLLLLLLL"
+        }
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "error_bars",
+     "level": 2,
+     "summary": "Show 2-5 values with their low and high bounds",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "error_bars",
+       "title": "Effect with 95% interval",
+       "unit": "%",
+       "items": [
+        {
+         "label": "Drug A",
+         "value": 12,
+         "low": 8,
+         "high": 16
+        },
+        {
+         "label": "Drug B",
+         "value": 5,
+         "low": 1,
+         "high": 9
+        }
+       ],
+       "caption": "Drug A showed the larger effect.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "error_bars",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "unit": "percent pts",
+       "items": [
+        {
+         "label": "Item Item Item I",
+         "value": 1000.5,
+         "low": 900.5,
+         "high": 1100.5
+        },
+        {
+         "label": "Item Item Item I",
+         "value": 1000.5,
+         "low": 900.5,
+         "high": 1100.5
+        },
+        {
+         "label": "Item Item Item I",
+         "value": 1000.5,
+         "low": 900.5,
+         "high": 1100.5
+        },
+        {
+         "label": "Item Item Item I",
+         "value": 1000.5,
+         "low": 900.5,
+         "high": 1100.5
+        },
+        {
+         "label": "Item Item Item I",
+         "value": 1000.5,
+         "low": 900.5,
+         "high": 1100.5
+        }
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "ranking",
+     "level": 2,
+     "summary": "Rank 3-6 items from best to worst",
+     "fallback": {
+      "type": "steps",
+      "title": "{title}",
+      "items": [
+       "{items.0.label}",
+       "{items.1.label}",
+       "{items.2.label}"
+      ]
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "ranking",
+       "title": "Best methods",
+       "items": [
+        {
+         "label": "Ours",
+         "value": 98.5
+        },
+        {
+         "label": "Method B",
+         "value": 91
+        },
+        {
+         "label": "Method C",
+         "value": 85
+        }
+       ],
+       "caption": "Our method came first, ahead of two others.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "ranking",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "items": [
+        {
+         "label": "Item Item Item Item Item",
+         "value": 1234.5
+        },
+        {
+         "label": "Item Item Item Item Item",
+         "value": 1234.5
+        },
+        {
+         "label": "Item Item Item Item Item",
+         "value": 1234.5
+        },
+        {
+         "label": "Item Item Item Item Item",
+         "value": 1234.5
+        },
+        {
+         "label": "Item Item Item Item Item",
+         "value": 1234.5
+        },
+        {
+         "label": "Item Item Item Item Item",
+         "value": 1234.5
+        }
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "mini_table",
+     "level": 2,
+     "summary": "A small table of up to 5 rows and 4 columns",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "mini_table",
+       "title": "Two methods compared",
+       "columns": [
+        "Method",
+        "Score",
+        "Time"
+       ],
+       "rows": [
+        {
+         "cells": [
+          "Old",
+          "62",
+          "9 min"
+         ]
+        },
+        {
+         "cells": [
+          "New",
+          "98",
+          "2 min"
+         ]
+        }
+       ],
+       "caption": "The new method is both better and faster.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "mini_table",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "columns": [
+        "Col Col Col ",
+        "Col Col Col ",
+        "Col Col Col ",
+        "Col Col Col "
+       ],
+       "rows": [
+        {
+         "cells": [
+          "cccccccccccccc",
+          "cccccccccccccc",
+          "cccccccccccccc",
+          "cccccccccccccc"
+         ]
+        },
+        {
+         "cells": [
+          "cccccccccccccc",
+          "cccccccccccccc",
+          "cccccccccccccc",
+          "cccccccccccccc"
+         ]
+        },
+        {
+         "cells": [
+          "cccccccccccccc",
+          "cccccccccccccc",
+          "cccccccccccccc",
+          "cccccccccccccc"
+         ]
+        },
+        {
+         "cells": [
+          "cccccccccccccc",
+          "cccccccccccccc",
+          "cccccccccccccc",
+          "cccccccccccccc"
+         ]
+        },
+        {
+         "cells": [
+          "cccccccccccccc",
+          "cccccccccccccc",
+          "cccccccccccccc",
+          "cccccccccccccc"
+         ]
+        }
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "waffle",
+     "level": 2,
+     "summary": "Fill squares of a 10 by 10 grid to show a share out of 100",
+     "fallback": {
+      "type": "stat",
+      "value": "{filled}%",
+      "label": "{label}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "waffle",
+       "title": "Who improved",
+       "filled": 38,
+       "label": "of patients improved",
+       "caption": "Thirty-eight of every hundred patients improved.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "waffle",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "filled": 100,
+       "label": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "before_after",
+     "level": 2,
+     "summary": "Two values side by side with the direction of change",
+     "fallback": {
+      "type": "compare",
+      "before_label": "{before_label}",
+      "before": "{before} {unit|}",
+      "after_label": "{after_label}",
+      "after": "{after} {unit|}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "before_after",
+       "title": "Pain score",
+       "unit": "pts",
+       "before_label": "Before",
+       "before": 7,
+       "after_label": "After",
+       "after": 3,
+       "caption": "Pain fell once the treatment started.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "before_after",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "unit": "percent pts",
+       "before_label": "BBBBBBBBBBBB",
+       "before": 1234.5,
+       "after_label": "AAAAAAAAAAAA",
+       "after": 99.5,
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "big_counter",
+     "level": 2,
+     "summary": "One huge number that counts up",
+     "fallback": {
+      "type": "stat",
+      "value": "{value}",
+      "label": "{label}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "big_counter",
+       "value": 1200,
+       "unit": "images",
+       "label": "scans were used to train the model",
+       "caption": "The model learned from 1200 scans.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "big_counter",
+       "value": 123456789.5,
+       "unit": "percent pts",
+       "label": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "heat_grid",
+     "level": 2,
+     "summary": "A grid of numbers shaded by size",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "heat_grid",
+       "title": "Accuracy by task and size",
+       "columns": [
+        "Small",
+        "Large"
+       ],
+       "rows": [
+        {
+         "label": "Math",
+         "values": [
+          40,
+          70
+         ]
+        },
+        {
+         "label": "Code",
+         "values": [
+          55,
+          85
+         ]
+        }
+       ],
+       "caption": "Larger models did better on both tasks.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "heat_grid",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "columns": [
+        "cccccccc",
+        "cccccccc",
+        "cccccccc",
+        "cccccccc",
+        "cccccccc",
+        "cccccccc"
+       ],
+       "rows": [
+        {
+         "label": "rrrrrrrrrrrr",
+         "values": [
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5
+         ]
+        },
+        {
+         "label": "rrrrrrrrrrrr",
+         "values": [
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5
+         ]
+        },
+        {
+         "label": "rrrrrrrrrrrr",
+         "values": [
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5
+         ]
+        },
+        {
+         "label": "rrrrrrrrrrrr",
+         "values": [
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5
+         ]
+        },
+        {
+         "label": "rrrrrrrrrrrr",
+         "values": [
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5,
+          1000.5
+         ]
+        }
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "timeline_chart",
+     "level": 2,
+     "summary": "Events along a time axis, optionally with a value",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "timeline_chart",
+       "title": "How the trial ran",
+       "events": [
+        {
+         "when": "Week 0",
+         "label": "Enrolment",
+         "value": 120
+        },
+        {
+         "when": "Week 6",
+         "label": "First check"
+        },
+        {
+         "when": "Week 12",
+         "label": "Final check",
+         "value": 96
+        }
+       ],
+       "caption": "A hundred and twenty people joined and ninety-six finished.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "timeline_chart",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "events": [
+        {
+         "when": "wwwwwwwwww",
+         "label": "Event Event Event Event ",
+         "value": 1234.5
+        },
+        {
+         "when": "wwwwwwwwww",
+         "label": "Event Event Event Event ",
+         "value": 1234.5
+        },
+        {
+         "when": "wwwwwwwwww",
+         "label": "Event Event Event Event ",
+         "value": 1234.5
+        },
+        {
+         "when": "wwwwwwwwww",
+         "label": "Event Event Event Event ",
+         "value": 1234.5
+        },
+        {
+         "when": "wwwwwwwwww",
+         "label": "Event Event Event Event ",
+         "value": 1234.5
+        },
+        {
+         "when": "wwwwwwwwww",
+         "label": "Event Event Event Event ",
+         "value": 1234.5
+        }
+       ],
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "delta",
+     "level": 2,
+     "summary": "A change from one value to another, with its direction",
+     "fallback": {
+      "type": "compare",
+      "before_label": "From",
+      "before": "{from} {unit|}",
+      "after_label": "To",
+      "after": "{to} {unit|}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "delta",
+       "title": "Hospital stay",
+       "from": 9,
+       "to": 6,
+       "unit": "days",
+       "change": 3,
+       "direction": "down",
+       "label": "shorter stays",
+       "caption": "Stays got shorter, from 9 days to 6.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "delta",
+       "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+       "from": 1234.5,
+       "to": 99999.5,
+       "unit": "percent pts",
+       "change": 98765,
+       "direction": "up",
+       "label": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+       "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+       "ms": 5000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family": "explain",
+   "scenes": [
+    {
+     "type": "definition",
+     "level": 2,
+     "summary": "One term with a plain-words definition and an optional example",
+     "fallback": {
+      "type": "point",
+      "icon": "lightbulb",
+      "title": "{term}",
+      "text": "{definition}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "definition",
+       "term": "Distillation",
+       "definition": "Training a small model to copy the answers of a much bigger one.",
+       "example": "Like a student learning from a teacher.",
+       "caption": "Distillation means training a small model to copy a bigger one's answers.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "definition",
+       "ms": 6500,
+       "term": "Researchers measured",
+       "definition": "Researchers measured everything carefully across many different settings using simple clear steady methods",
+       "example": "Researchers measured everything carefully across many different settings using",
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "analogy",
+     "level": 2,
+     "summary": "Explain an idea by comparing it to something familiar",
+     "fallback": {
+      "type": "point",
+      "icon": "lightbulb",
+      "title": "{thing}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "analogy",
+       "thing": "A neural network",
+       "analogy": "A team of tiny voters",
+       "explanation": "Each unit casts a weak vote, and together they decide.",
+       "caption": "A neural network is like a team of tiny voters who decide together.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "analogy",
+       "ms": 6500,
+       "thing": "Researchers measured",
+       "analogy": "Researchers measured",
+       "explanation": "Researchers measured everything carefully across many different settings using simple clear steady",
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "eli5",
+     "level": 2,
+     "summary": "Explain like I am five: one concept in the simplest words",
+     "fallback": {
+      "type": "point",
+      "icon": "school",
+      "title": "{concept}",
+      "text": "{simple}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "eli5",
+       "concept": "Overfitting",
+       "simple": "The model memorises the practice test instead of learning the subject.",
+       "emoji": "🧸",
+       "caption": "Overfitting is when a model memorises the practice test instead of learning.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "eli5",
+       "ms": 6500,
+       "concept": "Researchers measured",
+       "simple": "Researchers measured everything carefully across many different settings using simple clear steady methods",
+       "emoji": "🧸",
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "tldr",
+     "level": 2,
+     "summary": "Two or three short points that sum the paper up",
+     "fallback": {
+      "type": "why",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "tldr",
+       "points": [
+        "Small models can reason well.",
+        "Training on mistakes is the key.",
+        "It runs on a phone."
+       ],
+       "caption": "In short: small models trained on their mistakes can reason on a phone.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "tldr",
+       "ms": 6500,
+       "points": [
+        "Researchers measured everything carefully across many",
+        "Researchers measured everything carefully across many",
+        "Researchers measured everything carefully across many"
+       ],
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "faq",
+     "level": 2,
+     "summary": "One question people ask and a short answer",
+     "fallback": {
+      "type": "compare",
+      "before_label": "Question",
+      "before": "{question}",
+      "after_label": "Answer",
+      "after": "{answer}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "faq",
+       "question": "Does it need a big computer?",
+       "answer": "No. The small model runs on a phone with no cloud.",
+       "caption": "Does it need a big computer? No, the small model runs on a phone.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "faq",
+       "ms": 6500,
+       "question": "Researchers measured everything carefully across many different",
+       "answer": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers measured",
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "glossary",
+     "level": 2,
+     "summary": "Two to four terms with one-line meanings",
+     "fallback": {
+      "type": "point",
+      "icon": "translate",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "glossary",
+       "title": "Words to know",
+       "terms": [
+        {
+         "term": "Token",
+         "meaning": "A small piece of text the model reads."
+        },
+        {
+         "term": "Prompt",
+         "meaning": "The question you give the model."
+        }
+       ],
+       "caption": "Two words to know: a token is a piece of text, a prompt is your question.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "glossary",
+       "ms": 6500,
+       "title": "Researchers measured",
+       "terms": [
+        {
+         "term": "Researchers",
+         "meaning": "Researchers measured everything carefully across"
+        },
+        {
+         "term": "Researchers",
+         "meaning": "Researchers measured everything carefully across"
+        },
+        {
+         "term": "Researchers",
+         "meaning": "Researchers measured everything carefully across"
+        },
+        {
+         "term": "Researchers",
+         "meaning": "Researchers measured everything carefully across"
+        }
+       ],
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "myth_fact",
+     "level": 2,
+     "summary": "A common myth next to the fact",
+     "fallback": {
+      "type": "compare",
+      "before_label": "Myth",
+      "before": "{myth}",
+      "after_label": "Fact",
+      "after": "{fact}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "myth_fact",
+       "myth": "Bigger models are always better.",
+       "fact": "A small model trained well can match a model ten times larger.",
+       "caption": "Myth: bigger is always better. Fact: a well trained small model can match a larger one.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "myth_fact",
+       "ms": 6500,
+       "myth": "Researchers measured everything carefully across many different settings using",
+       "fact": "Researchers measured everything carefully across many different settings using simple clear steady",
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "pros_cons",
+     "level": 2,
+     "summary": "Up to three strengths and three limits side by side",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "pros_cons",
+       "title": "The trade-off",
+       "pros": [
+        "Runs on a phone",
+        "Needs little data"
+       ],
+       "cons": [
+        "Slower to train",
+        "Weaker on long texts"
+       ],
+       "caption": "The trade-off: it runs on a phone and needs little data, but trains slower and handles long texts worse.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "pros_cons",
+       "ms": 6500,
+       "title": "Researchers measured",
+       "pros": [
+        "Researchers measured everything",
+        "Researchers measured everything",
+        "Researchers measured everything"
+       ],
+       "cons": [
+        "Researchers measured everything",
+        "Researchers measured everything",
+        "Researchers measured everything"
+       ],
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "cause_effect",
+     "level": 2,
+     "summary": "One cause leading to one effect, with an optional link between them",
+     "fallback": {
+      "type": "compare",
+      "before_label": "Cause",
+      "before": "{cause}",
+      "after_label": "Effect",
+      "after": "{effect}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "cause_effect",
+       "cause": "The model practises on its own mistakes",
+       "effect": "Accuracy rises round after round",
+       "via": "More practice",
+       "caption": "When the model practises on its own mistakes, accuracy rises round after round.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "cause_effect",
+       "ms": 6500,
+       "cause": "Researchers measured everything carefully across many",
+       "effect": "Researchers measured everything carefully across many",
+       "via": "Researchers measured everything",
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "matrix_2x2",
+     "level": 2,
+     "summary": "Four quadrants along two axes, one optionally highlighted",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{x_label} vs {y_label}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "matrix_2x2",
+       "x_label": "Cost",
+       "y_label": "Accuracy",
+       "top_left": "Cheap and accurate",
+       "top_right": "Costly and accurate",
+       "bottom_left": "Cheap and weak",
+       "bottom_right": "Costly and weak",
+       "highlight": "top_left",
+       "caption": "The new method lands in the best corner: cheap and accurate.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "matrix_2x2",
+       "ms": 6500,
+       "x_label": "Researchers",
+       "y_label": "Researchers",
+       "top_left": "Researchers measured",
+       "top_right": "Researchers measured",
+       "bottom_left": "Researchers measured",
+       "bottom_right": "Researchers measured",
+       "highlight": "top_left",
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "venn",
+     "level": 2,
+     "summary": "Two overlapping sets with what is unique to each and what they share",
+     "fallback": {
+      "type": "compare",
+      "before_label": "{left_label}",
+      "before": "{left_only}",
+      "after_label": "{right_label}",
+      "after": "{right_only}. Both: {shared}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "venn",
+       "left_label": "Text",
+       "right_label": "Images",
+       "left_only": "Reads words",
+       "shared": "Learns patterns",
+       "right_only": "Sees pixels",
+       "caption": "Text and image models differ in input, but both learn patterns.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "venn",
+       "ms": 6500,
+       "left_label": "Researchers",
+       "right_label": "Researchers",
+       "left_only": "Researchers measured",
+       "shared": "Researchers measured",
+       "right_only": "Researchers measured",
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "checklist",
+     "level": 2,
+     "summary": "Two to five items with a done or to-do state",
+     "fallback": {
+      "type": "point",
+      "icon": "check_circle",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "checklist",
+       "title": "What was tested",
+       "items": [
+        {
+         "text": "Accuracy on maths",
+         "done": true
+        },
+        {
+         "text": "Speed on a phone",
+         "done": true
+        },
+        {
+         "text": "Long documents",
+         "done": false
+        }
+       ],
+       "caption": "Accuracy and phone speed were tested; long documents were not.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "checklist",
+       "ms": 6500,
+       "title": "Researchers measured",
+       "items": [
+        {
+         "text": "Researchers measured everything",
+         "done": true
+        },
+        {
+         "text": "Researchers measured everything",
+         "done": true
+        },
+        {
+         "text": "Researchers measured everything",
+         "done": true
+        },
+        {
+         "text": "Researchers measured everything",
+         "done": true
+        },
+        {
+         "text": "Researchers measured everything",
+         "done": true
+        }
+       ],
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "flowchart",
+     "level": 2,
+     "summary": "A start, a yes/no question and the two outcomes",
+     "fallback": {
+      "type": "point",
+      "icon": "hub",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "flowchart",
+       "title": "How it decides",
+       "start": "Read the question",
+       "question": "Is it easy?",
+       "yes": "Answer directly",
+       "no": "Think step by step",
+       "caption": "The model answers easy questions directly and thinks step by step on hard ones.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "flowchart",
+       "ms": 6500,
+       "title": "Researchers measured",
+       "start": "Researchers measured",
+       "question": "Researchers measured everything",
+       "yes": "Researchers measured",
+       "no": "Researchers measured",
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "pipeline",
+     "level": 2,
+     "summary": "Three to five stages in a row",
+     "fallback": {
+      "type": "steps",
+      "title": "{title}",
+      "items": [
+       "{stages.0}",
+       "{stages.1}",
+       "{stages.2}",
+       "{stages.3}"
+      ]
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "pipeline",
+       "title": "The pipeline",
+       "stages": [
+        "Collect",
+        "Clean",
+        "Train",
+        "Test"
+       ],
+       "caption": "The pipeline has four stages: collect, clean, train and test.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "pipeline",
+       "ms": 6500,
+       "title": "Researchers measured",
+       "stages": [
+        "Researchers",
+        "Researchers",
+        "Researchers",
+        "Researchers",
+        "Researchers"
+       ],
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "layers",
+     "level": 2,
+     "summary": "Two to five stacked layers from top to bottom",
+     "fallback": {
+      "type": "steps",
+      "title": "{title}",
+      "items": [
+       "{layers.0}",
+       "{layers.1}",
+       "{layers.2}",
+       "{layers.3}"
+      ]
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "layers",
+       "title": "The stack",
+       "layers": [
+        "Apps",
+        "Model",
+        "Data"
+       ],
+       "caption": "The stack has three layers: apps on top of the model on top of the data.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "layers",
+       "ms": 6500,
+       "title": "Researchers measured",
+       "layers": [
+        "Researchers measured",
+        "Researchers measured",
+        "Researchers measured",
+        "Researchers measured",
+        "Researchers measured"
+       ],
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "tree",
+     "level": 2,
+     "summary": "A root idea with two or three branches and their leaves",
+     "fallback": {
+      "type": "steps",
+      "title": "{root}",
+      "items": [
+       "{branches.0.label}",
+       "{branches.1.label}",
+       "{branches.2.label}"
+      ]
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "tree",
+       "root": "Learning",
+       "branches": [
+        {
+         "label": "Supervised",
+         "leaves": [
+          "Labels",
+          "Regression"
+         ]
+        },
+        {
+         "label": "Unsupervised",
+         "leaves": [
+          "Clusters"
+         ]
+        }
+       ],
+       "caption": "Learning splits into supervised, with labels, and unsupervised, which finds clusters.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "tree",
+       "ms": 6500,
+       "root": "Researchers measured",
+       "branches": [
+        {
+         "label": "Researchers measured",
+         "leaves": [
+          "Researchers",
+          "Researchers",
+          "Researchers"
+         ]
+        },
+        {
+         "label": "Researchers measured",
+         "leaves": [
+          "Researchers",
+          "Researchers",
+          "Researchers"
+         ]
+        },
+        {
+         "label": "Researchers measured",
+         "leaves": [
+          "Researchers",
+          "Researchers",
+          "Researchers"
+         ]
+        }
+       ],
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "cycle",
+     "level": 2,
+     "summary": "Three to five stages that repeat in a loop",
+     "fallback": {
+      "type": "steps",
+      "title": "{title}",
+      "items": [
+       "{stages.0}",
+       "{stages.1}",
+       "{stages.2}",
+       "{stages.3}"
+      ]
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "cycle",
+       "title": "The loop",
+       "stages": [
+        "Try",
+        "Check",
+        "Learn"
+       ],
+       "caption": "The model loops: try, check, learn, and then try again.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "cycle",
+       "ms": 6500,
+       "title": "Researchers measured",
+       "stages": [
+        "Researchers",
+        "Researchers",
+        "Researchers",
+        "Researchers",
+        "Researchers"
+       ],
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    },
+    {
+     "type": "timeline",
+     "level": 2,
+     "summary": "Three to five dated events in order",
+     "fallback": {
+      "type": "steps",
+      "title": "{title}",
+      "items": [
+       "{events.0.when}: {events.0.what}",
+       "{events.1.when}: {events.1.what}",
+       "{events.2.when}: {events.2.what}",
+       "{events.3.when}: {events.3.what}"
+      ]
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "timeline",
+       "title": "How it grew",
+       "events": [
+        {
+         "when": "Start",
+         "what": "First small model"
+        },
+        {
+         "when": "Later",
+         "what": "Trained on mistakes"
+        },
+        {
+         "when": "Now",
+         "what": "Runs on a phone"
+        }
+       ],
+       "caption": "It started as a small model, learned from its mistakes, and now runs on a phone.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "timeline",
+       "ms": 6500,
+       "title": "Researchers measured",
+       "events": [
+        {
+         "when": "Researcher",
+         "what": "Researchers measured everything"
+        },
+        {
+         "when": "Researcher",
+         "what": "Researchers measured everything"
+        },
+        {
+         "when": "Researcher",
+         "what": "Researchers measured everything"
+        },
+        {
+         "when": "Researcher",
+         "what": "Researchers measured everything"
+        },
+        {
+         "when": "Researcher",
+         "what": "Researchers measured everything"
+        }
+       ],
+       "caption": "Researchers measured everything carefully across many different settings using simple clear steady methods researchers"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family": "meta",
+   "scenes": [
+    {
+     "type": "authors",
+     "level": 2,
+     "summary": "Name the people who wrote the paper, in plain words",
+     "fallback": {
+      "type": "point",
+      "icon": "groups",
+      "title": "Written by",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "names": [
+        "Ada Chen",
+        "Ravi Kumar",
+        "Lena Ortiz"
+       ],
+       "team": "A team from three universities",
+       "caption": "Written by Ada Chen and two colleagues from three universities.",
+       "type": "authors",
+       "ms": 5000
+      },
+      "max": {
+       "type": "authors",
+       "ms": 5000,
+       "names": [
+        "Ada Chen-Whitfield",
+        "Ravi Kumar Subramanian",
+        "Lena Ortiz-Mendoza",
+        "Tomasz Nowak"
+       ],
+       "team": "A joint team from three universities and a hospital",
+       "caption": "Written by Ada Chen-Whitfield and three colleagues from three universities and a hospital."
+      }
+     }
+    },
+    {
+     "type": "venue",
+     "level": 2,
+     "summary": "Where the paper was published and what kind of review it had",
+     "fallback": {
+      "type": "point",
+      "icon": "school",
+      "title": "{name}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "name": "Nature Machine Intelligence",
+       "kind": "peer_reviewed",
+       "caption": "Published in Nature Machine Intelligence, a peer-reviewed journal.",
+       "type": "venue",
+       "ms": 5000
+      },
+      "max": {
+       "type": "venue",
+       "ms": 5000,
+       "name": "Nature Machine Intelligence Letters",
+       "kind": "peer_reviewed",
+       "caption": "Published in a peer-reviewed journal, after review by independent experts in the field."
+      }
+     }
+    },
+    {
+     "type": "code_link",
+     "level": 2,
+     "summary": "Link to the paper's public code",
+     "fallback": {
+      "type": "point",
+      "icon": "code",
+      "title": "{label}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "url": "https://github.com/example/paper-code",
+       "label": "Code on GitHub",
+       "caption": "The authors released their code, so you can run it yourself.",
+       "type": "code_link",
+       "ms": 5000
+      },
+      "max": {
+       "type": "code_link",
+       "ms": 5000,
+       "url": "https://github.com/example-lab/medical-scan-model-release",
+       "label": "Code and training scripts",
+       "caption": "The authors released their code and training scripts, so you can run the model yourself."
+      }
+     }
+    },
+    {
+     "type": "dataset",
+     "level": 2,
+     "summary": "Name the data the study used and how to get it",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{name}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "name": "Hospital scan archive",
+       "size": "12 hospitals",
+       "access": "on_request",
+       "caption": "The study used scans from 12 hospitals; you ask the authors for access.",
+       "type": "dataset",
+       "ms": 5000
+      },
+      "max": {
+       "type": "dataset",
+       "ms": 5000,
+       "name": "Multi-hospital chest scan archive",
+       "size": "12 hospitals",
+       "access": "on_request",
+       "caption": "The study used scans from 12 hospitals; ask the authors for access to the data."
+      }
+     }
+    },
+    {
+     "type": "read_pdf",
+     "level": 2,
+     "summary": "Point to the full paper as a PDF",
+     "fallback": {
+      "type": "point",
+      "icon": "lightbulb",
+      "title": "{label}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "url": "https://arxiv.org/pdf/2612.12474",
+       "label": "Read the full paper",
+       "caption": "The full paper has every detail, including the tables.",
+       "type": "read_pdf",
+       "ms": 5000
+      },
+      "max": {
+       "type": "read_pdf",
+       "ms": 5000,
+       "url": "https://arxiv.org/pdf/2612.12474",
+       "label": "Read the full paper",
+       "note": "The tables and the ablation study are in the PDF.",
+       "caption": "The full paper has every table, the extra experiments and the details the reel leaves out."
+      }
+     }
+    },
+    {
+     "type": "benchmark_table",
+     "level": 2,
+     "summary": "A small table of scores on one benchmark",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{metric}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "metric": "accuracy",
+       "rows": [
+        {
+         "name": "Our model",
+         "score": 84.5,
+         "highlight": true
+        },
+        {
+         "name": "Best baseline",
+         "score": 79.0
+        }
+       ],
+       "caption": "Our model scores 84.5% accuracy, against 79.0% for the best baseline.",
+       "type": "benchmark_table",
+       "ms": 5000
+      },
+      "max": {
+       "type": "benchmark_table",
+       "ms": 5000,
+       "metric": "accuracy (%)",
+       "rows": [
+        {
+         "name": "Our new loss",
+         "score": 84.5,
+         "highlight": true
+        },
+        {
+         "name": "Best published baseline",
+         "score": 79.0
+        }
+       ],
+       "caption": "On accuracy, our model scores 84.5%, against 79.0% for the best published baseline."
+      }
+     }
+    },
+    {
+     "type": "result_highlight",
+     "level": 2,
+     "summary": "The single most important number in the paper",
+     "fallback": {
+      "type": "stat",
+      "value": "{value}",
+      "label": "{label}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "value": "84.5%",
+       "label": "accuracy on the main benchmark",
+       "context": "against 79.0% for the best baseline",
+       "caption": "The model reaches 84.5% accuracy on the main benchmark.",
+       "type": "result_highlight",
+       "ms": 5000
+      },
+      "max": {
+       "type": "result_highlight",
+       "ms": 5000,
+       "value": "84.5%",
+       "label": "accuracy on the main benchmark, the top score",
+       "context": "against 79.0% for the best published baseline, on the same test set",
+       "caption": "The model reaches 84.5% accuracy on the main benchmark, the best score in the paper's comparison."
+      }
+     }
+    },
+    {
+     "type": "compute_cost",
+     "level": 2,
+     "summary": "How much hardware or time training took",
+     "fallback": {
+      "type": "stat",
+      "value": "{value}",
+      "label": "{label}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "value": "64 GPUs",
+       "label": "used to train the main model for 12 days",
+       "caption": "Training the main model used 64 GPUs for 12 days.",
+       "type": "compute_cost",
+       "ms": 5000
+      },
+      "max": {
+       "type": "compute_cost",
+       "ms": 5000,
+       "value": "64 GPUs",
+       "label": "used for 12 days to train the main model",
+       "caption": "Training the main model used 64 GPUs for 12 days, so reproducing it needs a large lab budget."
+      }
+     }
+    },
+    {
+     "type": "limitation",
+     "level": 2,
+     "summary": "One honest limit of the study, in plain words",
+     "fallback": {
+      "type": "point",
+      "icon": "warning",
+      "title": "{headline}",
+      "text": "{detail}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "headline": "Small sample",
+       "detail": "Only 40 people took part, all from one clinic.",
+       "role": "negative",
+       "caption": "The study had only 40 people, all from one clinic.",
+       "type": "limitation",
+       "ms": 5000
+      },
+      "max": {
+       "type": "limitation",
+       "ms": 5000,
+       "headline": "Only 40 people took part",
+       "detail": "The study had only 40 participants, all from one clinic, so the result may not hold for other groups.",
+       "role": "negative",
+       "caption": "The study had only 40 people, all from one clinic, so the result may not carry over to other groups."
+      }
+     }
+    },
+    {
+     "type": "open_questions",
+     "level": 2,
+     "summary": "Questions the paper leaves open",
+     "fallback": {
+      "type": "point",
+      "icon": "lightbulb",
+      "title": "Open questions",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "questions": [
+        "Does it work outside the lab?",
+        "What about rare cases?"
+       ],
+       "caption": "The paper leaves two questions open: outside the lab, and rare cases.",
+       "type": "open_questions",
+       "ms": 5000
+      },
+      "max": {
+       "type": "open_questions",
+       "ms": 5000,
+       "questions": [
+        "Does the method still work outside the lab, in busy everyday settings?",
+        "How does it handle rare cases that appear in only a few of the scans?"
+       ],
+       "caption": "The paper leaves two questions open: how it works outside the lab, and how it handles rare cases."
+      }
+     }
+    },
+    {
+     "type": "future_work",
+     "level": 2,
+     "summary": "What the authors plan to do next",
+     "fallback": {
+      "type": "point",
+      "icon": "rocket_launch",
+      "title": "{headline}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "headline": "What comes next",
+       "items": [
+        "Test on real patients",
+        "Scale to more languages"
+       ],
+       "caption": "The authors plan to test the method on real patients next.",
+       "type": "future_work",
+       "ms": 5000
+      },
+      "max": {
+       "type": "future_work",
+       "ms": 5000,
+       "headline": "What the authors plan next",
+       "items": [
+        "Test the method on real patients",
+        "Add more hospitals and scanner types"
+       ],
+       "caption": "The authors plan a prospective trial with real patients, and a larger archive with more scanner types."
+      }
+     }
+    },
+    {
+     "type": "method_recipe",
+     "level": 2,
+     "summary": "The method as three or four short steps",
+     "fallback": {
+      "type": "point",
+      "icon": "bolt",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "title": "How the method works",
+       "steps": [
+        "Collect the data",
+        "Train the model",
+        "Check the results"
+       ],
+       "caption": "The method collects data, trains a model, then checks the results.",
+       "type": "method_recipe",
+       "ms": 5000
+      },
+      "max": {
+       "type": "method_recipe",
+       "ms": 5000,
+       "title": "How the new method works",
+       "steps": [
+        "Collect labelled scans",
+        "Train with the new loss",
+        "Test on a new hospital"
+       ],
+       "caption": "The method collects labelled scans, trains with a new loss, then checks on a hospital it has never seen."
+      }
+     }
+    },
+    {
+     "type": "reproducibility",
+     "level": 2,
+     "summary": "Can a reader rerun the work? What is released",
+     "fallback": {
+      "type": "point",
+      "icon": "check_circle",
+      "title": "Can you rerun it?",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "status": "partial",
+       "detail": "The code is released; the training data is not.",
+       "caption": "The code is public, but the training data is not.",
+       "type": "reproducibility",
+       "ms": 5000
+      },
+      "max": {
+       "type": "reproducibility",
+       "ms": 5000,
+       "status": "partial",
+       "detail": "The code and trained weights are public; the training scans are not, for patient privacy.",
+       "caption": "The code and trained weights are public, but the training scans stay private for patient privacy."
+      }
+     }
+    },
+    {
+     "type": "ethics_note",
+     "level": 2,
+     "summary": "A privacy, safety or fairness point the paper raises",
+     "fallback": {
+      "type": "point",
+      "icon": "health_and_safety",
+      "title": "Ethics note",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "note": "The data came from public records, and no one was identified.",
+       "caption": "The authors checked privacy: the data came from public records.",
+       "type": "ethics_note",
+       "ms": 5000
+      },
+      "max": {
+       "type": "ethics_note",
+       "ms": 5000,
+       "note": "The scans came from consenting patients, had names removed, and an ethics board reviewed them.",
+       "caption": "The authors checked privacy: patients consented, names were removed, and an ethics board reviewed the risk."
+      }
+     }
+    },
+    {
+     "type": "field_context",
+     "level": 2,
+     "summary": "Where this work sits in its field",
+     "fallback": {
+      "type": "point",
+      "icon": "public",
+      "title": "{field}",
+      "text": "{context}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "field": "Robotics",
+       "context": "Robots that learn to grasp objects from video, a fast-growing area.",
+       "caption": "This is part of robotics: teaching robots to grasp from video.",
+       "type": "field_context",
+       "ms": 5000
+      },
+      "max": {
+       "type": "field_context",
+       "ms": 5000,
+       "field": "Medical imaging and machine learning",
+       "context": "Models that read medical scans are common, but they often fail on images from new hospitals.",
+       "caption": "This sits in medical imaging: AI models often fail on scans from hospitals they were not trained on."
+      }
+     }
+    },
+    {
+     "type": "related_reel",
+     "level": 2,
+     "summary": "Point to another reel the viewer may like next",
+     "fallback": {
+      "type": "point",
+      "icon": "auto_graph",
+      "title": "{title}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "paper_id": "2612.12474",
+       "title": "Related: a smaller model",
+       "why": "The same method, on a phone",
+       "caption": "Read the related paper on a smaller model next.",
+       "type": "related_reel",
+       "ms": 5000
+      },
+      "max": {
+       "type": "related_reel",
+       "ms": 5000,
+       "paper_id": "2612.12474",
+       "title": "Related: a phone-sized model",
+       "why": "The same idea, with a model small enough to run on a phone.",
+       "caption": "If this idea interests you, the related paper shows how a much smaller model can run on a phone."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family": "science",
+   "scenes": [
+    {
+     "type": "equation",
+     "level": 2,
+     "summary": "A key equation in Unicode (no LaTeX), with a legend of its symbols",
+     "fallback": {
+      "type": "point",
+      "icon": "functions",
+      "title": "{lines.0}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "equation",
+       "ms": 5000,
+       "lines": [
+        "E = mc²",
+        "ΔE = Δm · c²"
+       ],
+       "terms": [
+        {
+         "symbol": "E",
+         "meaning": "energy"
+        },
+        {
+         "symbol": "m",
+         "meaning": "mass"
+        },
+        {
+         "symbol": "c",
+         "meaning": "speed of light"
+        }
+       ],
+       "caption": "Energy and mass are two faces of the same quantity."
+      },
+      "max": {
+       "type": "equation",
+       "ms": 5000,
+       "lines": [
+        "z = w · x + b = 1234567",
+        "∂L/∂w = (1/N) · Σ (p − y) · x",
+        "w ← w − η · ∇L(w) + λ · w²"
+       ],
+       "terms": [
+        {
+         "symbol": "∇L",
+         "meaning": "gradient of the loss now"
+        },
+        {
+         "symbol": "η",
+         "meaning": "learning rate step size"
+        },
+        {
+         "symbol": "λ",
+         "meaning": "regularisation strength"
+        },
+        {
+         "symbol": "Σ",
+         "meaning": "sum over all samples"
+        }
+       ],
+       "caption": "Gradient descent updates the weights by a small step against the gradient of the loss, with a penalty on large weights."
+      }
+     }
+    },
+    {
+     "type": "network",
+     "level": 2,
+     "summary": "Nodes joined by links, each node labelled and shaped by its role",
+     "fallback": {
+      "type": "point",
+      "icon": "hub",
+      "title": "A network",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "network",
+       "ms": 5000,
+       "nodes": [
+        {
+         "label": "Gene A",
+         "role": "accent"
+        },
+        {
+         "label": "Gene B",
+         "role": "positive"
+        },
+        {
+         "label": "Gene C",
+         "role": "negative"
+        },
+        {
+         "label": "Drug",
+         "role": "neutral"
+        }
+       ],
+       "edges": [
+        {
+         "from": "Drug",
+         "to": "Gene A"
+        },
+        {
+         "from": "Gene A",
+         "to": "Gene B"
+        },
+        {
+         "from": "Gene A",
+         "to": "Gene C"
+        }
+       ],
+       "caption": "The drug acts on gene A, which switches gene B on and gene C off."
+      },
+      "max": {
+       "type": "network",
+       "ms": 5000,
+       "nodes": [
+        {
+         "label": "Node one 1",
+         "role": "accent"
+        },
+        {
+         "label": "Node two 2",
+         "role": "positive"
+        },
+        {
+         "label": "Node three",
+         "role": "negative"
+        },
+        {
+         "label": "Node four 4",
+         "role": "neutral"
+        },
+        {
+         "label": "Node five 5",
+         "role": "muted"
+        },
+        {
+         "label": "Node six 6",
+         "role": "accent"
+        },
+        {
+         "label": "Node seven",
+         "role": "positive"
+        },
+        {
+         "label": "Node eight",
+         "role": "negative"
+        }
+       ],
+       "edges": [
+        {
+         "from": "Node one 1",
+         "to": "Node two 2"
+        },
+        {
+         "from": "Node two 2",
+         "to": "Node three"
+        },
+        {
+         "from": "Node three",
+         "to": "Node four 4"
+        },
+        {
+         "from": "Node four 4",
+         "to": "Node five 5"
+        },
+        {
+         "from": "Node five 5",
+         "to": "Node six 6"
+        },
+        {
+         "from": "Node six 6",
+         "to": "Node seven"
+        },
+        {
+         "from": "Node seven",
+         "to": "Node eight"
+        },
+        {
+         "from": "Node eight",
+         "to": "Node one 1"
+        },
+        {
+         "from": "Node one 1",
+         "to": "Node five 5"
+        },
+        {
+         "from": "Node two 2",
+         "to": "Node six 6"
+        },
+        {
+         "from": "Node three",
+         "to": "Node seven"
+        },
+        {
+         "from": "Node four 4",
+         "to": "Node eight"
+        }
+       ],
+       "caption": "Eight nodes in a ring with four cross links: every node reaches every other in at most two steps, by design."
+      }
+     }
+    },
+    {
+     "type": "neural_net",
+     "level": 2,
+     "summary": "Layers of neurons with a signal running through them; layer names and sizes are written out",
+     "fallback": {
+      "type": "point",
+      "icon": "psychology",
+      "title": "Network layers",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "neural_net",
+       "ms": 5000,
+       "layers": [
+        {
+         "name": "Input",
+         "size": 784
+        },
+        {
+         "name": "Hidden",
+         "size": 128
+        },
+        {
+         "name": "Output",
+         "size": 10
+        }
+       ],
+       "caption": "A small network turns 784 pixels into one of 10 digits."
+      },
+      "max": {
+       "type": "neural_net",
+       "ms": 5000,
+       "layers": [
+        {
+         "name": "Embed",
+         "size": 512
+        },
+        {
+         "name": "Attention",
+         "size": 4096
+        },
+        {
+         "name": "Feed-fwd",
+         "size": 2048
+        },
+        {
+         "name": "Attn 2",
+         "size": 4096
+        },
+        {
+         "name": "Norm",
+         "size": 512
+        },
+        {
+         "name": "Output",
+         "size": 32000
+        }
+       ],
+       "caption": "Six stages carry a 512-wide token embedding through attention and feed-forward blocks to a 32000-way output."
+      }
+     }
+    },
+    {
+     "type": "matrix",
+     "level": 2,
+     "summary": "A small grid of numbers in brackets, cell size shown by a bar and the number always written",
+     "fallback": {
+      "type": "point",
+      "icon": "functions",
+      "title": "A matrix of results",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "matrix",
+       "ms": 5000,
+       "rows": [
+        {
+         "cells": [
+          90,
+          10
+         ]
+        },
+        {
+         "cells": [
+          5,
+          95
+         ]
+        }
+       ],
+       "row_labels": [
+        "Healthy",
+        "Sick"
+       ],
+       "col_labels": [
+        "Healthy",
+        "Sick"
+       ],
+       "caption": "Of 100 healthy cases 90 were called healthy; of 100 sick cases 95 were called sick."
+      },
+      "max": {
+       "type": "matrix",
+       "ms": 5000,
+       "rows": [
+        {
+         "cells": [
+          0.91,
+          -0.02,
+          0.03,
+          0.01,
+          0.04
+         ]
+        },
+        {
+         "cells": [
+          0.01,
+          0.88,
+          0.04,
+          0.06,
+          0.02
+         ]
+        },
+        {
+         "cells": [
+          0.02,
+          0.05,
+          0.85,
+          0.03,
+          0.05
+         ]
+        },
+        {
+         "cells": [
+          0.03,
+          0.02,
+          0.07,
+          0.9,
+          0.01
+         ]
+        },
+        {
+         "cells": [
+          0.05,
+          0.04,
+          0.02,
+          0.01,
+          0.93
+         ]
+        }
+       ],
+       "row_labels": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Class D",
+        "Class E"
+       ],
+       "col_labels": [
+        "Pred A",
+        "Pred B",
+        "Pred C",
+        "Pred D",
+        "Pred E"
+       ],
+       "caption": "A five-class confusion matrix: each class is recognised most of the time, with the strongest confusion between B and D."
+      }
+     }
+    },
+    {
+     "type": "distribution",
+     "level": 2,
+     "summary": "A curve of a named shape with the mean and the spread marked and written",
+     "fallback": {
+      "type": "point",
+      "icon": "auto_graph",
+      "title": "A distribution",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "distribution",
+       "ms": 5000,
+       "shape": "normal",
+       "x_label": "Resting heart rate",
+       "mean": 72,
+       "spread": 8,
+       "unit": "bpm",
+       "caption": "Resting heart rates cluster around 72 beats a minute with a spread of 8."
+      },
+      "max": {
+       "type": "distribution",
+       "ms": 5000,
+       "shape": "skewed_right",
+       "x_label": "Waiting time for a response",
+       "mean": 1234.5,
+       "spread": 678.9,
+       "unit": "ms",
+       "caption": "Most responses come quickly, but a long tail of slow ones pulls the mean well above the typical value here, as shown."
+      }
+     }
+    },
+    {
+     "type": "wave",
+     "level": 2,
+     "summary": "A moving wave on axes, with the frequency and amplitude written out",
+     "fallback": {
+      "type": "point",
+      "icon": "auto_graph",
+      "title": "A wave",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "wave",
+       "ms": 5000,
+       "shape": "sine",
+       "frequency": 50,
+       "amplitude": 3,
+       "unit": "Hz",
+       "caption": "A clean 50 Hz oscillation with an amplitude of 3."
+      },
+      "max": {
+       "type": "wave",
+       "ms": 5000,
+       "shape": "decay",
+       "frequency": 1234.5,
+       "amplitude": 678.9,
+       "unit": "kHz",
+       "caption": "A ringing signal whose swings shrink steadily, as the authors saw after the pulse hit the sample"
+      }
+     }
+    },
+    {
+     "type": "orbit",
+     "level": 2,
+     "summary": "A centre body with orbiters on rings; each orbiter has its own marker shape and a written name and period",
+     "fallback": {
+      "type": "point",
+      "icon": "public",
+      "title": "{center}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "orbit",
+       "ms": 5000,
+       "center": "Star",
+       "orbiters": [
+        {
+         "name": "Planet b",
+         "period": 5
+        },
+        {
+         "name": "Planet c",
+         "period": 12
+        }
+       ],
+       "unit": "days",
+       "caption": "Two planets circle the star, taking 5 and 12 days per orbit."
+      },
+      "max": {
+       "type": "orbit",
+       "ms": 5000,
+       "center": "Black hole",
+       "orbiters": [
+        {
+         "name": "Star S2",
+         "period": 16
+        },
+        {
+         "name": "Star S38",
+         "period": 19
+        },
+        {
+         "name": "Star S55",
+         "period": 12
+        },
+        {
+         "name": "Gas cloud",
+         "period": 100
+        }
+       ],
+       "unit": "years",
+       "caption": "Four bodies circle the central black hole, with orbital periods between 12 and 100 years."
+      }
+     }
+    },
+    {
+     "type": "vector_field",
+     "level": 2,
+     "summary": "A grid of arrows showing the direction of a flow, spin, source or sink",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{label}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "vector_field",
+       "ms": 5000,
+       "field": "rotation",
+       "label": "Wind circling a storm",
+       "strength": 40,
+       "caption": "The wind turns around the storm centre, at about 40 metres per second."
+      },
+      "max": {
+       "type": "vector_field",
+       "ms": 5000,
+       "field": "saddle",
+       "label": "Flow near a stagnation point",
+       "strength": 1234.5,
+       "caption": "Flow arrives from above and below and leaves to the sides: the pattern the authors call a saddle point in the field."
+      }
+     }
+    },
+    {
+     "type": "molecule",
+     "level": 2,
+     "summary": "Atoms as labelled discs joined by bonds, laid out as a chain, a ring or a star",
+     "fallback": {
+      "type": "point",
+      "icon": "science",
+      "title": "{formula|A molecule}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "molecule",
+       "ms": 5000,
+       "atoms": [
+        "C",
+        "C",
+        "O",
+        "H"
+       ],
+       "layout": "chain",
+       "formula": "C2H4O",
+       "caption": "A small molecule of two carbons, an oxygen and a hydrogen."
+      },
+      "max": {
+       "type": "molecule",
+       "ms": 5000,
+       "atoms": [
+        "C",
+        "C",
+        "C",
+        "C",
+        "C",
+        "C",
+        "N",
+        "O",
+        "H",
+        "H"
+       ],
+       "layout": "ring",
+       "formula": "C6H12N2O3",
+       "caption": "The ring-shaped compound studied here is built from carbon, nitrogen, oxygen and hydrogen atoms."
+      }
+     }
+    },
+    {
+     "type": "dna",
+     "level": 2,
+     "summary": "A short DNA sequence on a twisting helix; every base is a letter and a shape",
+     "fallback": {
+      "type": "point",
+      "icon": "science",
+      "title": "{label}",
+      "text": "{sequence}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "dna",
+       "ms": 5000,
+       "sequence": "ATGGCGTACC",
+       "label": "Start of the gene",
+       "caption": "The first ten bases of the gene studied, written in the four-letter code."
+      },
+      "max": {
+       "type": "dna",
+       "ms": 5000,
+       "sequence": "ATGCGTACGTTAGCCTAGGA",
+       "label": "A 20-base repeated motif",
+       "caption": "The repeated motif the authors found: twenty bases that appear in all of the samples."
+      }
+     }
+    },
+    {
+     "type": "cell",
+     "level": 2,
+     "summary": "An outline of a cell, bacterium, neuron or virus with numbered parts and a legend",
+     "fallback": {
+      "type": "steps",
+      "title": "Parts of the cell",
+      "items": [
+       "{parts.0.name}",
+       "{parts.1.name}"
+      ]
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "cell",
+       "ms": 5000,
+       "kind": "animal",
+       "parts": [
+        {
+         "name": "Nucleus",
+         "note": "holds the DNA"
+        },
+        {
+         "name": "Membrane",
+         "note": "the outer boundary"
+        }
+       ],
+       "caption": "An animal cell: the nucleus holds the DNA, the membrane marks the boundary."
+      },
+      "max": {
+       "type": "cell",
+       "ms": 5000,
+       "kind": "neuron",
+       "parts": [
+        {
+         "name": "Soma",
+         "note": "the cell body"
+        },
+        {
+         "name": "Dendrites",
+         "note": "receive signals"
+        },
+        {
+         "name": "Axon",
+         "note": "carries signals away"
+        },
+        {
+         "name": "Terminals",
+         "note": "pass signals on"
+        },
+        {
+         "name": "Myelin",
+         "note": "insulates the axon"
+        },
+        {
+         "name": "Nucleus",
+         "note": "holds the DNA"
+        }
+       ],
+       "caption": "A neuron with six labelled parts, from the cell body to the terminals that pass the signal on."
+      }
+     }
+    },
+    {
+     "type": "coord_plot",
+     "level": 2,
+     "summary": "A small scatter or line plot with labelled axes and a few labelled points",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{y_label} vs {x_label}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "coord_plot",
+       "ms": 5000,
+       "x_label": "Dose (mg)",
+       "y_label": "Response (%)",
+       "points": [
+        {
+         "x": 10,
+         "y": 20
+        },
+        {
+         "x": 20,
+         "y": 45
+        },
+        {
+         "x": 40,
+         "y": 80
+        }
+       ],
+       "connect": true,
+       "caption": "The response rises from 20% at 10 mg to 80% at 40 mg."
+      },
+      "max": {
+       "type": "coord_plot",
+       "ms": 5000,
+       "x_label": "Training steps (thousands)",
+       "y_label": "Accuracy (%)",
+       "points": [
+        {
+         "x": 10,
+         "y": 41.5,
+         "label": "Step 10"
+        },
+        {
+         "x": 20,
+         "y": 55.2
+        },
+        {
+         "x": 30,
+         "y": 63.8
+        },
+        {
+         "x": 40,
+         "y": 70.1
+        },
+        {
+         "x": 50,
+         "y": 74.9,
+         "label": "Step 50"
+        },
+        {
+         "x": 60,
+         "y": 77.3
+        },
+        {
+         "x": 70,
+         "y": 78.6
+        },
+        {
+         "x": 80,
+         "y": 79.2,
+         "label": "Step 80"
+        }
+       ],
+       "connect": true,
+       "caption": "Accuracy climbs fast at first, then flattens near 79% by step 80."
+      }
+     }
+    },
+    {
+     "type": "geometry",
+     "level": 2,
+     "summary": "A plain shape (triangle, rectangle, circle, pentagon, hexagon, cube) with its measures written beside it",
+     "fallback": {
+      "type": "point",
+      "icon": "functions",
+      "title": "A {shape}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "geometry",
+       "ms": 5000,
+       "shape": "circle",
+       "measures": [
+        {
+         "name": "radius",
+         "value": 5,
+         "unit": "cm"
+        }
+       ],
+       "caption": "A circle with a radius of 5 cm."
+      },
+      "max": {
+       "type": "geometry",
+       "ms": 5000,
+       "shape": "cube",
+       "measures": [
+        {
+         "name": "side",
+         "value": 12.5,
+         "unit": "mm"
+        },
+        {
+         "name": "area",
+         "value": 937.5,
+         "unit": "mm²"
+        },
+        {
+         "name": "volume",
+         "value": 1953.1,
+         "unit": "mm³"
+        }
+       ],
+       "caption": "A cube with a 12.5 mm side, which gives the surface area and the volume written below it."
+      }
+     }
+    },
+    {
+     "type": "phase_diagram",
+     "level": 2,
+     "summary": "Axes split into 2-4 labelled regions with a marker for the case studied",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "{y_label} vs {x_label}",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "phase_diagram",
+       "ms": 5000,
+       "x_label": "Temperature",
+       "y_label": "Pressure",
+       "regions": [
+        "Solid",
+        "Liquid",
+        "Gas"
+       ],
+       "marker_label": "Our sample",
+       "marker_region": "Liquid",
+       "caption": "The sample sits in the liquid region of the temperature and pressure map."
+      },
+      "max": {
+       "type": "phase_diagram",
+       "ms": 5000,
+       "x_label": "Coupling strength",
+       "y_label": "Disorder level",
+       "regions": [
+        "Ordered",
+        "Critical",
+        "Glassy",
+        "Random"
+       ],
+       "marker_label": "This system",
+       "marker_region": "Critical",
+       "caption": "Four regimes from ordered to random; the system studied here sits between them, in the critical region."
+      }
+     }
+    },
+    {
+     "type": "circuit",
+     "level": 2,
+     "summary": "2-5 parts in a series loop, each with a drawn symbol and a written label and value",
+     "fallback": {
+      "type": "steps",
+      "title": "The circuit",
+      "items": [
+       "{parts.0.label}",
+       "{parts.1.label}"
+      ]
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "circuit",
+       "ms": 5000,
+       "parts": [
+        {
+         "kind": "battery",
+         "label": "Battery",
+         "value": 9,
+         "unit": "V"
+        },
+        {
+         "kind": "resistor",
+         "label": "Resistor",
+         "value": 330,
+         "unit": "Ω"
+        },
+        {
+         "kind": "led",
+         "label": "LED"
+        }
+       ],
+       "caption": "A 9 V battery drives a light-emitting diode through a 330 Ω resistor."
+      },
+      "max": {
+       "type": "circuit",
+       "ms": 5000,
+       "parts": [
+        {
+         "kind": "battery",
+         "label": "Supply",
+         "value": 5,
+         "unit": "V"
+        },
+        {
+         "kind": "switch",
+         "label": "Switch"
+        },
+        {
+         "kind": "resistor",
+         "label": "Load",
+         "value": 100,
+         "unit": "Ω"
+        },
+        {
+         "kind": "capacitor",
+         "label": "Capacitor",
+         "value": 10,
+         "unit": "µF"
+        },
+        {
+         "kind": "inductor",
+         "label": "Coil",
+         "value": 2,
+         "unit": "mH"
+        }
+       ],
+       "caption": "A supply, a switch, a load, a capacitor and a coil in series: the test circuit the authors built."
+      }
+     }
+    },
+    {
+     "type": "map_pins",
+     "level": 2,
+     "summary": "A schematic world of seven regions; mentioned regions are marked and each place is listed with its region",
+     "fallback": {
+      "type": "steps",
+      "title": "Where",
+      "items": [
+       "{pins.0.place}",
+       "{pins.1.place|}"
+      ]
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "map_pins",
+       "ms": 5000,
+       "pins": [
+        {
+         "place": "Norway",
+         "region": "europe"
+        },
+        {
+         "place": "Brazil",
+         "region": "south_america"
+        }
+       ],
+       "caption": "The study covers two countries: Norway in Europe and Brazil in South America."
+      },
+      "max": {
+       "type": "map_pins",
+       "ms": 5000,
+       "pins": [
+        {
+         "place": "Kenya",
+         "region": "africa"
+        },
+        {
+         "place": "India",
+         "region": "asia"
+        },
+        {
+         "place": "Peru",
+         "region": "south_america"
+        },
+        {
+         "place": "Canada",
+         "region": "north_america"
+        },
+        {
+         "place": "New Zealand",
+         "region": "oceania"
+        }
+       ],
+       "caption": "Data came from five countries on five continents, listed here with their region."
+      }
+     }
+    },
+    {
+     "type": "magnitude",
+     "level": 2,
+     "summary": "2-5 values that differ by orders of magnitude on a labelled log ruler",
+     "fallback": {
+      "type": "compare",
+      "before_label": "{items.0.label}",
+      "before": "{items.0.value} {items.0.unit|}",
+      "after_label": "{items.1.label}",
+      "after": "{items.1.value} {items.1.unit|}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "magnitude",
+       "ms": 5000,
+       "items": [
+        {
+         "label": "Old method",
+         "value": 120,
+         "unit": "s"
+        },
+        {
+         "label": "New method",
+         "value": 0.4,
+         "unit": "s"
+        }
+       ],
+       "caption": "The old method took 120 seconds; the new one takes 0.4 seconds."
+      },
+      "max": {
+       "type": "magnitude",
+       "ms": 5000,
+       "items": [
+        {
+         "label": "Gate",
+         "value": 0.001,
+         "unit": "ms"
+        },
+        {
+         "label": "Read-out",
+         "value": 1,
+         "unit": "ms"
+        },
+        {
+         "label": "Cycle",
+         "value": 100,
+         "unit": "ms"
+        },
+        {
+         "label": "Full run",
+         "value": 10000,
+         "unit": "ms"
+        },
+        {
+         "label": "Training",
+         "value": 1000000,
+         "unit": "ms"
+        }
+       ],
+       "caption": "Five timescales from 0.001 ms to a million ms, a spread of nine orders of magnitude on one ruler."
+      }
+     }
+    },
+    {
+     "type": "unit_convert",
+     "level": 2,
+     "summary": "A value from the paper, an equals sign and what it means in everyday units",
+     "fallback": {
+      "type": "stat",
+      "value": "{from_value}{from_unit}",
+      "label": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "unit_convert",
+       "ms": 5000,
+       "from_value": 10,
+       "from_unit": "nm",
+       "to_text": "a virus is about 100",
+       "caption": "A transistor gate of 10 nm is far smaller than a virus of about 100 nm."
+      },
+      "max": {
+       "type": "unit_convert",
+       "ms": 5000,
+       "from_value": 1234.5,
+       "from_unit": "km/s",
+       "to_text": "a bullet at 1.2 km/s",
+       "note": "Both speeds are given in the abstract.",
+       "caption": "The object moved at 1234.5 km/s, about a thousand times faster than a rifle bullet at 1.2 km/s."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family": "story",
+   "scenes": [
+    {
+     "type": "quiz",
+     "level": 2,
+     "summary": "A multiple-choice question; a tap shows the answer, untouched it reveals itself",
+     "fallback": {
+      "type": "point",
+      "icon": "school",
+      "title": "Quick quiz",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "quiz",
+       "question": "What helped the tiny model most?",
+       "options": [
+        "More GPUs",
+        "Practice on its mistakes",
+        "A bigger dataset"
+       ],
+       "answer": 1,
+       "explain": "It tried, checked itself and learned from what went wrong.",
+       "caption": "Quiz: what helped the tiny model most? Practice on its own mistakes.",
+       "ms": 6500
+      },
+      "max": {
+       "type": "quiz",
+       "question": "What helped the tiny model most and it keeps getting better with every extra?",
+       "options": [
+        "More GPUs and it keeps",
+        "Practice on its mistakes and",
+        "A bigger dataset and it",
+        "More GPUs and it keeps"
+       ],
+       "answer": 1,
+       "explain": "It tried, checked itself and learned from what went wrong and it keeps getting better.",
+       "caption": "Quiz: what helped the tiny model most? Practice on its own mistakes and it keeps getting better with every extra round.",
+       "ms": 6500
+      }
+     }
+    },
+    {
+     "type": "true_false",
+     "level": 2,
+     "summary": "A statement the viewer judges true or false, then the verdict",
+     "fallback": {
+      "type": "point",
+      "icon": "check_circle",
+      "title": "True or false?",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "true_false",
+       "statement": "A small model can beat one a hundred times its size.",
+       "answer": true,
+       "explain": "On grade-school maths it did, after learning from its own mistakes.",
+       "caption": "True or false: a small model can beat one a hundred times bigger. True, on maths.",
+       "ms": 6000
+      },
+      "max": {
+       "type": "true_false",
+       "statement": "A small model can beat one a hundred times its size and it keeps getting better with every extra.",
+       "answer": true,
+       "explain": "On grade-school maths it did, after learning from its own mistakes and it keeps getting better with.",
+       "caption": "True or false: a small model can beat one a hundred times bigger. True, on maths and it keeps getting better with every.",
+       "ms": 6000
+      }
+     }
+    },
+    {
+     "type": "poll",
+     "level": 2,
+     "summary": "A question with 2-4 options; the vote stays on the device",
+     "fallback": {
+      "type": "point",
+      "icon": "groups",
+      "title": "Your take",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "poll",
+       "question": "Would you run an AI model offline on your phone?",
+       "options": [
+        "Yes, always",
+        "Only sometimes",
+        "No, cloud is fine"
+       ],
+       "caption": "Poll: would you run an AI model offline on your phone? Yes always, only sometimes, or no.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "poll",
+       "question": "Would you run an AI model offline on your phone and it keeps getting better?",
+       "options": [
+        "Yes, always and it keeps",
+        "Only sometimes and it keeps",
+        "No, cloud is fine and it",
+        "Yes, always and it keeps"
+       ],
+       "caption": "Poll: would you run an AI model offline on your phone? Yes always, only sometimes, or no and it keeps getting better.",
+       "ms": 5500
+      }
+     }
+    },
+    {
+     "type": "guess_number",
+     "level": 2,
+     "summary": "Guess a number with a slider, then see the real one and how far off you were",
+     "fallback": {
+      "type": "point",
+      "icon": "insights",
+      "title": "Guess the number",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "guess_number",
+       "question": "How accurate was the tiny model on grade-school maths?",
+       "answer": 98.5,
+       "unit": "%",
+       "low": 0,
+       "high": 100,
+       "explain": "Higher than most people expect from a model that small.",
+       "caption": "Guess the number: the tiny model scored 98.5% accuracy on grade-school maths.",
+       "ms": 6500
+      },
+      "max": {
+       "type": "guess_number",
+       "question": "How accurate was the tiny model on grade-school maths and it keeps getting better with?",
+       "answer": 98.5,
+       "unit": "%",
+       "low": 0,
+       "high": 100,
+       "explain": "Higher than most people expect from a model that small and it keeps getting better with every extra.",
+       "caption": "Guess the number: the tiny model scored 98.5% accuracy on grade-school maths and it keeps getting better with every.",
+       "ms": 6500
+      }
+     }
+    },
+    {
+     "type": "flip_card",
+     "level": 2,
+     "summary": "A card with a question on the front and the answer on the back; tap to flip",
+     "fallback": {
+      "type": "point",
+      "icon": "lightbulb",
+      "title": "{front}",
+      "text": "{back}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "flip_card",
+       "front": "How does it learn without more data?",
+       "back": "It practises, checks its own answers and keeps what worked.",
+       "caption": "Flip card: how does it learn without more data? It practises and checks its own answers.",
+       "ms": 6000
+      },
+      "max": {
+       "type": "flip_card",
+       "front": "How does it learn without more data and it keeps getting?",
+       "back": "It practises, checks its own answers and keeps what worked and it keeps getting better with every extra round.",
+       "caption": "Flip card: how does it learn without more data? It practises and checks its own answers and it keeps getting better.",
+       "ms": 6000
+      }
+     }
+    },
+    {
+     "type": "slider_compare",
+     "level": 2,
+     "summary": "Drag a handle to wipe between before and now",
+     "fallback": {
+      "type": "compare",
+      "before_label": "{before_label}",
+      "before": "{before}",
+      "after_label": "{after_label}",
+      "after": "{after}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "slider_compare",
+       "title": "Size matters less",
+       "before_label": "Before",
+       "before": "A huge model on many GPUs",
+       "after_label": "Now",
+       "after": "A tiny model that practises",
+       "caption": "Before: a huge model on many GPUs. Now: a tiny model that practises.",
+       "ms": 6000
+      },
+      "max": {
+       "type": "slider_compare",
+       "title": "Size matters less and it",
+       "before_label": "Before",
+       "before": "A huge model on many GPUs and it keeps getting better with every extra",
+       "after_label": "Now",
+       "after": "A tiny model that practises and it keeps getting better with every",
+       "caption": "Before: a huge model on many GPUs. Now: a tiny model that practises and it keeps getting better with every extra round.",
+       "ms": 6000
+      }
+     }
+    },
+    {
+     "type": "dialogue",
+     "level": 2,
+     "summary": "A short exchange between a researcher and a skeptic",
+     "fallback": {
+      "type": "point",
+      "icon": "groups",
+      "title": "Researcher vs skeptic",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "dialogue",
+       "lines": [
+        {
+         "who": "researcher",
+         "text": "A tiny model can out-reason a giant one."
+        },
+        {
+         "who": "skeptic",
+         "text": "Surely it just memorised the test?"
+        },
+        {
+         "who": "researcher",
+         "text": "No, it checks its own answers and learns."
+        }
+       ],
+       "caption": "Researcher: a tiny model can out-reason a giant. Skeptic: it memorised the test? No, it checks itself.",
+       "ms": 7000
+      },
+      "max": {
+       "type": "dialogue",
+       "lines": [
+        {
+         "who": "researcher",
+         "text": "A tiny model can out-reason a giant one and it keeps getting better."
+        },
+        {
+         "who": "skeptic",
+         "text": "Surely it just memorised the test and it keeps getting better with?"
+        },
+        {
+         "who": "researcher",
+         "text": "No, it checks its own answers and learns and it keeps getting better."
+        }
+       ],
+       "caption": "Researcher: a tiny model can out-reason a giant. Skeptic: it memorised the test? No, it checks itself and it keeps.",
+       "ms": 7000
+      }
+     }
+    },
+    {
+     "type": "headline",
+     "level": 2,
+     "summary": "A newspaper-style headline card with a kicker and a source",
+     "fallback": {
+      "type": "hook",
+      "text": "{headline}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "headline",
+       "kicker": "Breaking research",
+       "headline": "Tiny AI model out-thinks a giant on school maths",
+       "source": "A new preprint",
+       "caption": "Breaking research: a tiny AI model out-thinks a giant on school maths, says a new preprint.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "headline",
+       "kicker": "Breaking research and it",
+       "headline": "Tiny AI model out-thinks a giant on school maths and it keeps getting better with every",
+       "source": "A new preprint and it keeps",
+       "caption": "Breaking research: a tiny AI model out-thinks a giant on school maths, says a new preprint and it keeps getting better.",
+       "ms": 5000
+      }
+     }
+    },
+    {
+     "type": "takeaway",
+     "level": 2,
+     "summary": "The one thing to remember, with an optional detail line",
+     "fallback": {
+      "type": "why",
+      "text": "{text}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "takeaway",
+       "text": "Practice beats size when a model can check itself.",
+       "detail": "That makes strong reasoning cheap enough for a phone.",
+       "caption": "Takeaway: practice beats size when a model can check itself, so strong reasoning fits on a phone.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "takeaway",
+       "text": "Practice beats size when a model can check itself and it keeps getting better with every extra round of.",
+       "detail": "That makes strong reasoning cheap enough for a phone and it keeps getting.",
+       "caption": "Takeaway: practice beats size when a model can check itself, so strong reasoning fits on a phone and it keeps getting.",
+       "ms": 5500
+      }
+     }
+    },
+    {
+     "type": "hot_take",
+     "level": 2,
+     "summary": "A bold claim, then a verdict: backed up by the paper, partly, or not",
+     "fallback": {
+      "type": "point",
+      "icon": "warning",
+      "title": "Hot take",
+      "text": "{caption}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "hot_take",
+       "claim": "Bigger models always win.",
+       "verdict": "unsupported",
+       "evidence": "On grade-school maths a much smaller model scored higher after practising.",
+       "caption": "Hot take: bigger models always win. The paper does not back this up: a smaller model scored higher.",
+       "ms": 6000
+      },
+      "max": {
+       "type": "hot_take",
+       "claim": "Bigger models always win and it keeps getting better with every extra round of careful.",
+       "verdict": "unsupported",
+       "evidence": "On grade-school maths a much smaller model scored higher after practising and it keeps getting better with.",
+       "caption": "Hot take: bigger models always win. The paper does not back this up: a smaller model scored higher and it keeps getting.",
+       "ms": 6000
+      }
+     }
+    },
+    {
+     "type": "countdown",
+     "level": 2,
+     "summary": "A count down from 2-5, then the result; a tap skips ahead",
+     "fallback": {
+      "type": "point",
+      "icon": "speed",
+      "title": "{label}",
+      "text": "{result}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "countdown",
+       "label": "And the winner is…",
+       "from": 3,
+       "result": "The tiny model",
+       "caption": "Countdown to the winner: the tiny model.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "countdown",
+       "label": "And the winner is… and it keeps getting better",
+       "from": 3,
+       "result": "The tiny model and it keeps getting",
+       "caption": "Countdown to the winner: the tiny model and it keeps getting better with every extra round of careful practice on hard.",
+       "ms": 5500
+      }
+     }
+    },
+    {
+     "type": "emoji_burst",
+     "level": 2,
+     "summary": "One emoji bursts out in all directions with a short line",
+     "fallback": {
+      "type": "hook",
+      "text": "{text}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "emoji_burst",
+       "emoji": "🎉",
+       "text": "It works on a phone, offline.",
+       "caption": "Celebration: it works on a phone, offline.",
+       "ms": 4000
+      },
+      "max": {
+       "type": "emoji_burst",
+       "emoji": "🎉",
+       "text": "It works on a phone, offline and it keeps getting better.",
+       "caption": "Celebration: it works on a phone, offline and it keeps getting better with every extra round of careful practice on.",
+       "ms": 4000
+      }
+     }
+    },
+    {
+     "type": "split_screen",
+     "level": 2,
+     "summary": "Two sides, top and bottom, with VS; a tap puts one in focus",
+     "fallback": {
+      "type": "compare",
+      "before_label": "{left_title}",
+      "before": "{left_text}",
+      "after_label": "{right_title}",
+      "after": "{right_text}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "split_screen",
+       "left_title": "Giant model",
+       "left_text": "Needs a data centre to run.",
+       "right_title": "Tiny model",
+       "right_text": "Runs on a phone, offline.",
+       "caption": "Giant model: needs a data centre to run. Tiny model: runs on a phone, offline.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "split_screen",
+       "left_title": "Giant model",
+       "left_text": "Needs a data centre to run and it keeps getting better with every.",
+       "right_title": "Tiny model",
+       "right_text": "Runs on a phone, offline and it keeps getting better with every extra.",
+       "caption": "Giant model: needs a data centre to run. Tiny model: runs on a phone, offline and it keeps getting better with every.",
+       "ms": 5500
+      }
+     }
+    },
+    {
+     "type": "question",
+     "level": 2,
+     "summary": "An open question; the answer appears on a tap or by itself",
+     "fallback": {
+      "type": "point",
+      "icon": "psychology",
+      "title": "A question",
+      "text": "{answer}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "question",
+       "question": "How can a tiny model reason so well?",
+       "answer": "It practises, checks its own work and learns from its mistakes.",
+       "caption": "Question: how can a tiny model reason so well? It practises and learns from its mistakes.",
+       "ms": 6000
+      },
+      "max": {
+       "type": "question",
+       "question": "How can a tiny model reason so well and it keeps getting better with every extra round of careful?",
+       "answer": "It practises, checks its own work and learns from its mistakes and it keeps getting better with every extra.",
+       "caption": "Question: how can a tiny model reason so well? It practises and learns from its mistakes and it keeps getting better.",
+       "ms": 6000
+      }
+     }
+    },
+    {
+     "type": "surprise_fact",
+     "level": 2,
+     "summary": "A closed gift card that opens to a surprising fact",
+     "fallback": {
+      "type": "point",
+      "icon": "lightbulb",
+      "title": "{teaser}",
+      "text": "{fact}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "surprise_fact",
+       "teaser": "Guess what it can run on",
+       "fact": "The whole model fits on an ordinary phone and works with no internet.",
+       "caption": "Surprise: the whole model fits on an ordinary phone and works with no internet.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "surprise_fact",
+       "teaser": "Guess what it can run on and it keeps",
+       "fact": "The whole model fits on an ordinary phone and works with no internet and it keeps getting better with every extra round.",
+       "caption": "Surprise: the whole model fits on an ordinary phone and works with no internet and it keeps getting better with every.",
+       "ms": 5500
+      }
+     }
+    },
+    {
+     "type": "recap",
+     "level": 2,
+     "summary": "The 3-5 main points, ticked off one by one",
+     "fallback": {
+      "type": "steps",
+      "title": "{title}",
+      "items": [
+       "{items.0}",
+       "{items.1}",
+       "{items.2}"
+      ]
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "recap",
+       "title": "In short",
+       "items": [
+        "Small models can reason",
+        "Practice beats size",
+        "It runs on a phone",
+        "Fast and free"
+       ],
+       "caption": "In short: small models can reason, practice beats size, it runs on a phone, fast and free.",
+       "ms": 7000
+      },
+      "max": {
+       "type": "recap",
+       "title": "In short and it keeps",
+       "items": [
+        "Small models can reason and it keeps",
+        "Practice beats size and it keeps getting",
+        "It runs on a phone and it keeps getting",
+        "Fast and free and it keeps getting",
+        "Small models can reason and it keeps"
+       ],
+       "caption": "In short: small models can reason, practice beats size, it runs on a phone, fast and free and it keeps getting better.",
+       "ms": 7000
+      }
+     }
+    },
+    {
+     "type": "did_you_know",
+     "level": 2,
+     "summary": "A fact with an optional tell-me-more line",
+     "fallback": {
+      "type": "point",
+      "icon": "lightbulb",
+      "title": "Did you know?",
+      "text": "{fact}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "did_you_know",
+       "fact": "The tiny model learned by checking its own answers, not by reading more data.",
+       "more": "That cut the cost of training a lot.",
+       "caption": "Did you know? The tiny model learned by checking its own answers, not by reading more data.",
+       "ms": 5500
+      },
+      "max": {
+       "type": "did_you_know",
+       "fact": "The tiny model learned by checking its own answers, not by reading more data and it keeps getting better with every.",
+       "more": "That cut the cost of training a lot and it keeps getting better with every extra round of.",
+       "caption": "Did you know? The tiny model learned by checking its own answers, not by reading more data and it keeps getting better.",
+       "ms": 5500
+      }
+     }
+    },
+    {
+     "type": "next_step",
+     "level": 2,
+     "summary": "One concrete next step: read, try, ask or share, with an optional link",
+     "fallback": {
+      "type": "point",
+      "icon": "rocket_launch",
+      "title": "{title}",
+      "text": "{action}"
+     },
+     "disabled": false,
+     "samples": {
+      "sample": {
+       "type": "next_step",
+       "title": "Go deeper",
+       "action": "Read the full paper to see how the model checks its answers.",
+       "kind": "read",
+       "label": "Open the paper",
+       "url": "https://arxiv.org/abs/2601.00001",
+       "caption": "Next step: read the full paper to see how the model checks its answers.",
+       "ms": 5000
+      },
+      "max": {
+       "type": "next_step",
+       "title": "Go deeper and it keeps",
+       "action": "Read the full paper to see how the model checks its answers and it keeps getting better.",
+       "kind": "read",
+       "label": "Open the paper and",
+       "url": "https://arxiv.org/abs/2601.00001",
+       "caption": "Next step: read the full paper to see how the model checks its answers and it keeps getting better with every extra.",
+       "ms": 5000
+      }
+     }
+    }
+   ]
   }
  ]
 }

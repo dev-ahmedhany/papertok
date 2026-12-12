@@ -1,0 +1,160 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme/theme.dart';
+import '../scene_common.dart';
+import 'science_common.dart';
+
+/// A simple outline of a cell or virus with numbered parts, and a legend that names each part.
+/// The number (not a colour) links a part in the picture to its legend line.
+class CellScene extends SceneBase {
+  const CellScene({super.key, required super.scene, required super.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = objs(scene, 'parts');
+    final kind = scene.str('kind');
+    return ScienceCanvas(
+      scene: scene,
+      accent: accent,
+      aspect: 0.95,
+      loop: true,
+      summary:
+          '${kind.isEmpty ? 'Cell' : kind} with ${parts.length} parts: ${parts.map((p) => '${p['name']}, ${p['note']}').join('; ')}',
+      painter: (t, loop) => _CellPainter(t, loop, accent, kind, parts),
+    );
+  }
+}
+
+class _CellPainter extends SciencePainter {
+  _CellPainter(super.t, super.loop, super.accent, this.kind, this.parts);
+  final String kind;
+  final List<Map<String, dynamic>> parts;
+
+  void _outline(Canvas canvas, Rect box, Paint fill, Paint stroke) {
+    switch (kind) {
+      case 'bacterium':
+        final rr = RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: box.center,
+            width: box.width,
+            height: box.height * 0.6,
+          ),
+          Radius.circular(box.height * 0.3),
+        );
+        canvas.drawRRect(rr, fill);
+        canvas.drawRRect(rr, stroke);
+      case 'virus':
+        final c = box.center, r = box.shortestSide * 0.32;
+        for (var i = 0; i < 14; i++) {
+          final a = 2 * math.pi * i / 14;
+          final p1 = c + Offset(math.cos(a), math.sin(a)) * r,
+              p2 = c + Offset(math.cos(a), math.sin(a)) * (r + 16);
+          canvas.drawLine(p1, p2, stroke);
+          canvas.drawCircle(p2, 4, Paint()..color = Colors.white);
+        }
+        canvas.drawCircle(c, r, fill);
+        canvas.drawCircle(c, r, stroke);
+      case 'neuron':
+        final c = box.center + Offset(-box.width * 0.18, 0),
+            r = box.shortestSide * 0.16;
+        for (var i = 0; i < 5; i++) {
+          final a = math.pi * 0.55 + i * math.pi * 0.22;
+          final tip = c + Offset(math.cos(a), math.sin(a)) * box.width * 0.2;
+          canvas.drawLine(c, tip, stroke);
+        }
+        canvas.drawLine(c, Offset(box.right - 10, box.center.dy), stroke);
+        canvas.drawCircle(c, r, fill);
+        canvas.drawCircle(c, r, stroke);
+      default:
+        final oval = Rect.fromCenter(
+          center: box.center,
+          width: box.width * 0.9,
+          height: box.height * 0.8,
+        );
+        canvas.drawOval(oval, fill);
+        canvas.drawOval(oval, stroke);
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Rect.fromLTWH(10, 6, size.width - 20, size.height * 0.5);
+    final fill = Paint()..color = accent.withValues(alpha: 0.16 * t);
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.5
+      ..color = accent.withValues(alpha: t)
+      ..strokeCap = StrokeCap.round;
+    _outline(canvas, box, fill, stroke);
+    final n = parts.length;
+    // numbered markers are spread over the outline in a loose spiral
+    for (var i = 0; i < n; i++) {
+      final a = 2.4 * i + 0.6;
+      final rr = 0.12 + 0.28 * ((i * 0.37) % 1.0);
+      final at =
+          box.center +
+          Offset(
+            math.cos(a) * box.width * (0.1 + rr),
+            math.sin(a) * box.height * (0.08 + rr * 0.6),
+          );
+      final p = part(t, 0.12 * i, 0.5 + 0.12 * i);
+      final bob = math.sin(loop * 2 * math.pi + i) * 1.5;
+      canvas.drawCircle(
+        at + Offset(0, bob),
+        12 * p,
+        Paint()..color = Colors.white,
+      );
+      paintText(
+        canvas,
+        '${i + 1}',
+        at + Offset(0, bob),
+        size: 14,
+        weight: FontWeight.w700,
+        color: inkBlack.withValues(alpha: p),
+        maxLines: 1,
+      );
+    }
+    final top = size.height * 0.6;
+    final row = (size.height * 0.4 - 6) / math.max(n, 1);
+    for (var i = 0; i < n; i++) {
+      final y = top + row * (i + 0.5);
+      final p = part(t, 0.3 + 0.08 * i, 0.7 + 0.08 * i);
+      canvas.drawCircle(Offset(26, y), 11 * p, Paint()..color = Colors.white);
+      paintText(
+        canvas,
+        '${i + 1}',
+        Offset(26, y),
+        size: 13,
+        weight: FontWeight.w700,
+        color: inkBlack,
+        maxLines: 1,
+      );
+      paintText(
+        canvas,
+        '${parts[i]['name']}',
+        Offset(48, y - (row > 30 ? 8 : 0)),
+        size: 14,
+        align: TextAlign.left,
+        weight: FontWeight.w700,
+        maxWidth: size.width - 60,
+        maxLines: 1,
+        color: Colors.white.withValues(alpha: p),
+      );
+      if (row > 30) {
+        paintText(
+          canvas,
+          '${parts[i]['note']}',
+          Offset(48, y + 9),
+          size: 12,
+          align: TextAlign.left,
+          maxWidth: size.width - 60,
+          maxLines: 1,
+          color: Colors.white.withValues(alpha: 0.75 * p),
+          weight: FontWeight.w500,
+        );
+      }
+    }
+  }
+}

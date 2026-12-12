@@ -1,0 +1,22 @@
+{
+  "type": "timeline_chart",
+  "title": "How the trial ran",
+  "events": [
+    {
+      "when": "Week 0",
+      "label": "Enrolment",
+      "value": 120
+    },
+    {
+      "when": "Week 6",
+      "label": "First check"
+    },
+    {
+      "when": "Week 12",
+      "label": "Final check",
+      "value": 96
+    }
+  ],
+  "caption": "A hundred and twenty people joined and ninety-six finished.",
+  "ms": 5000
+}

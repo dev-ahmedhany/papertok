@@ -1,0 +1,7 @@
+{
+  "type": "question",
+  "question": "How can a tiny model reason so well?",
+  "answer": "It practises, checks its own work and learns from its mistakes.",
+  "caption": "Question: how can a tiny model reason so well? It practises and learns from its mistakes.",
+  "ms": 6000
+}

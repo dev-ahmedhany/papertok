@@ -1,0 +1,9 @@
+{
+  "questions": [
+    "Does it work outside the lab?",
+    "What about rare cases?"
+  ],
+  "caption": "The paper leaves two questions open: outside the lab, and rare cases.",
+  "type": "open_questions",
+  "ms": 5000
+}

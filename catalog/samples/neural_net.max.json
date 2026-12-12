@@ -1,0 +1,31 @@
+{
+  "type": "neural_net",
+  "ms": 5000,
+  "layers": [
+    {
+      "name": "Embed",
+      "size": 512
+    },
+    {
+      "name": "Attention",
+      "size": 4096
+    },
+    {
+      "name": "Feed-fwd",
+      "size": 2048
+    },
+    {
+      "name": "Attn 2",
+      "size": 4096
+    },
+    {
+      "name": "Norm",
+      "size": 512
+    },
+    {
+      "name": "Output",
+      "size": 32000
+    }
+  ],
+  "caption": "Six stages carry a 512-wide token embedding through attention and feed-forward blocks to a 32000-way output."
+}

@@ -1,0 +1,12 @@
+{
+  "type": "matrix_2x2",
+  "x_label": "Cost",
+  "y_label": "Accuracy",
+  "top_left": "Cheap and accurate",
+  "top_right": "Costly and accurate",
+  "bottom_left": "Cheap and weak",
+  "bottom_right": "Costly and weak",
+  "highlight": "top_left",
+  "caption": "The new method lands in the best corner: cheap and accurate.",
+  "ms": 5500
+}

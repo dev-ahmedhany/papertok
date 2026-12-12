@@ -1,0 +1,10 @@
+{
+  "headline": "What comes next",
+  "items": [
+    "Test on real patients",
+    "Scale to more languages"
+  ],
+  "caption": "The authors plan to test the method on real patients next.",
+  "type": "future_work",
+  "ms": 5000
+}

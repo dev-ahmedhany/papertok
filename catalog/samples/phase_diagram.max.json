@@ -1,0 +1,15 @@
+{
+  "type": "phase_diagram",
+  "ms": 5000,
+  "x_label": "Coupling strength",
+  "y_label": "Disorder level",
+  "regions": [
+    "Ordered",
+    "Critical",
+    "Glassy",
+    "Random"
+  ],
+  "marker_label": "This system",
+  "marker_region": "Critical",
+  "caption": "Four regimes from ordered to random; the system studied here sits between them, in the critical region."
+}

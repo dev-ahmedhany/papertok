@@ -17,7 +17,7 @@ class PaperTokApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'PaperTok',
+      title: 'PaperReels',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       // On wide screens (desktop browser) keep a phone-shaped column in the middle.

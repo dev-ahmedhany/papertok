@@ -1,0 +1,8 @@
+{
+  "type": "cause_effect",
+  "cause": "The model practises on its own mistakes",
+  "effect": "Accuracy rises round after round",
+  "via": "More practice",
+  "caption": "When the model practises on its own mistakes, accuracy rises round after round.",
+  "ms": 5500
+}

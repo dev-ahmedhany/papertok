@@ -1,0 +1,27 @@
+{
+  "type": "map_pins",
+  "ms": 5000,
+  "pins": [
+    {
+      "place": "Kenya",
+      "region": "africa"
+    },
+    {
+      "place": "India",
+      "region": "asia"
+    },
+    {
+      "place": "Peru",
+      "region": "south_america"
+    },
+    {
+      "place": "Canada",
+      "region": "north_america"
+    },
+    {
+      "place": "New Zealand",
+      "region": "oceania"
+    }
+  ],
+  "caption": "Data came from five countries on five continents, listed here with their region."
+}

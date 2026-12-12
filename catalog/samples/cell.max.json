@@ -1,0 +1,32 @@
+{
+  "type": "cell",
+  "ms": 5000,
+  "kind": "neuron",
+  "parts": [
+    {
+      "name": "Soma",
+      "note": "the cell body"
+    },
+    {
+      "name": "Dendrites",
+      "note": "receive signals"
+    },
+    {
+      "name": "Axon",
+      "note": "carries signals away"
+    },
+    {
+      "name": "Terminals",
+      "note": "pass signals on"
+    },
+    {
+      "name": "Myelin",
+      "note": "insulates the axon"
+    },
+    {
+      "name": "Nucleus",
+      "note": "holds the DNA"
+    }
+  ],
+  "caption": "A neuron with six labelled parts, from the cell body to the terminals that pass the signal on."
+}

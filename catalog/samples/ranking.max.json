@@ -1,0 +1,32 @@
+{
+  "type": "ranking",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "items": [
+    {
+      "label": "Item Item Item Item Item",
+      "value": 1234.5
+    },
+    {
+      "label": "Item Item Item Item Item",
+      "value": 1234.5
+    },
+    {
+      "label": "Item Item Item Item Item",
+      "value": 1234.5
+    },
+    {
+      "label": "Item Item Item Item Item",
+      "value": 1234.5
+    },
+    {
+      "label": "Item Item Item Item Item",
+      "value": 1234.5
+    },
+    {
+      "label": "Item Item Item Item Item",
+      "value": 1234.5
+    }
+  ],
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

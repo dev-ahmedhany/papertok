@@ -1,4 +1,675 @@
 {
   "family": "explain",
-  "scenes": []
+  "scenes": [
+    {
+      "type": "definition",
+      "level": 2,
+      "summary": "One term with a plain-words definition and an optional example",
+      "use_when": "the paper introduces or relies on a term the viewer may not know",
+      "fields": {
+        "term": {
+          "kind": "text",
+          "max": 28
+        },
+        "definition": {
+          "kind": "text",
+          "max": 110
+        },
+        "example": {
+          "kind": "text",
+          "max": 80,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "lightbulb",
+        "title": "{term}",
+        "text": "{definition}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "analogy",
+      "level": 2,
+      "summary": "Explain an idea by comparing it to something familiar",
+      "use_when": "a technical idea has a good everyday comparison",
+      "fields": {
+        "thing": {
+          "kind": "text",
+          "max": 24
+        },
+        "analogy": {
+          "kind": "text",
+          "max": 24
+        },
+        "explanation": {
+          "kind": "text",
+          "max": 100
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "lightbulb",
+        "title": "{thing}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "eli5",
+      "level": 2,
+      "summary": "Explain like I am five: one concept in the simplest words",
+      "use_when": "the key idea is hard to say simply and a child's version helps",
+      "fields": {
+        "concept": {
+          "kind": "text",
+          "max": 28
+        },
+        "simple": {
+          "kind": "text",
+          "max": 110
+        },
+        "emoji": {
+          "kind": "emoji"
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "school",
+        "title": "{concept}",
+        "text": "{simple}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "tldr",
+      "level": 2,
+      "summary": "Two or three short points that sum the paper up",
+      "use_when": "a quick summary of the main takeaways, usually near the end",
+      "fields": {
+        "points": {
+          "kind": "list",
+          "min": 2,
+          "max": 3,
+          "item": {
+            "kind": "text",
+            "max": 60
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "why",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "faq",
+      "level": 2,
+      "summary": "One question people ask and a short answer",
+      "use_when": "readers are likely to wonder one specific thing about the work",
+      "fields": {
+        "question": {
+          "kind": "text",
+          "max": 70
+        },
+        "answer": {
+          "kind": "text",
+          "max": 130
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "compare",
+        "before_label": "Question",
+        "before": "{question}",
+        "after_label": "Answer",
+        "after": "{answer}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "glossary",
+      "level": 2,
+      "summary": "Two to four terms with one-line meanings",
+      "use_when": "the story uses several unfamiliar words that need quick explaining",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "terms": {
+          "kind": "list",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "term": {
+              "kind": "text",
+              "max": 18
+            },
+            "meaning": {
+              "kind": "text",
+              "max": 48
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "translate",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "myth_fact",
+      "level": 2,
+      "summary": "A common myth next to the fact",
+      "use_when": "the work corrects a widespread misunderstanding",
+      "fields": {
+        "myth": {
+          "kind": "text",
+          "max": 80
+        },
+        "fact": {
+          "kind": "text",
+          "max": 100
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "compare",
+        "before_label": "Myth",
+        "before": "{myth}",
+        "after_label": "Fact",
+        "after": "{fact}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "pros_cons",
+      "level": 2,
+      "summary": "Up to three strengths and three limits side by side",
+      "use_when": "the paper reports clear benefits and clear limits of an approach",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "pros": {
+          "kind": "list",
+          "min": 1,
+          "max": 3,
+          "item": {
+            "kind": "text",
+            "max": 40
+          }
+        },
+        "cons": {
+          "kind": "list",
+          "min": 1,
+          "max": 3,
+          "item": {
+            "kind": "text",
+            "max": 40
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "cause_effect",
+      "level": 2,
+      "summary": "One cause leading to one effect, with an optional link between them",
+      "use_when": "the paper shows that one thing leads to another",
+      "fields": {
+        "cause": {
+          "kind": "text",
+          "max": 60
+        },
+        "effect": {
+          "kind": "text",
+          "max": 60
+        },
+        "via": {
+          "kind": "text",
+          "max": 40,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "compare",
+        "before_label": "Cause",
+        "before": "{cause}",
+        "after_label": "Effect",
+        "after": "{effect}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "matrix_2x2",
+      "level": 2,
+      "summary": "Four quadrants along two axes, one optionally highlighted",
+      "use_when": "two dimensions split the ideas into four groups",
+      "fields": {
+        "x_label": {
+          "kind": "text",
+          "max": 16
+        },
+        "y_label": {
+          "kind": "text",
+          "max": 16
+        },
+        "top_left": {
+          "kind": "text",
+          "max": 22
+        },
+        "top_right": {
+          "kind": "text",
+          "max": 22
+        },
+        "bottom_left": {
+          "kind": "text",
+          "max": 22
+        },
+        "bottom_right": {
+          "kind": "text",
+          "max": 22
+        },
+        "highlight": {
+          "kind": "enum",
+          "values": [
+            "top_left",
+            "top_right",
+            "bottom_left",
+            "bottom_right"
+          ],
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{x_label} vs {y_label}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "venn",
+      "level": 2,
+      "summary": "Two overlapping sets with what is unique to each and what they share",
+      "use_when": "the paper compares two things that overlap",
+      "fields": {
+        "left_label": {
+          "kind": "text",
+          "max": 16
+        },
+        "right_label": {
+          "kind": "text",
+          "max": 16
+        },
+        "left_only": {
+          "kind": "text",
+          "max": 28
+        },
+        "shared": {
+          "kind": "text",
+          "max": 28
+        },
+        "right_only": {
+          "kind": "text",
+          "max": 28
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "compare",
+        "before_label": "{left_label}",
+        "before": "{left_only}",
+        "after_label": "{right_label}",
+        "after": "{right_only}. Both: {shared}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "checklist",
+      "level": 2,
+      "summary": "Two to five items with a done or to-do state",
+      "use_when": "the paper lists requirements or steps and shows which are met",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "items": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "text": {
+              "kind": "text",
+              "max": 36
+            },
+            "done": {
+              "kind": "bool"
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "check_circle",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "flowchart",
+      "level": 2,
+      "summary": "A start, a yes/no question and the two outcomes",
+      "use_when": "the method makes a decision with two possible paths",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "start": {
+          "kind": "text",
+          "max": 24
+        },
+        "question": {
+          "kind": "text",
+          "max": 40
+        },
+        "yes": {
+          "kind": "text",
+          "max": 30
+        },
+        "no": {
+          "kind": "text",
+          "max": 30
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "hub",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "pipeline",
+      "level": 2,
+      "summary": "Three to five stages in a row",
+      "use_when": "the method is a chain of stages where each feeds the next",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "stages": {
+          "kind": "list",
+          "min": 3,
+          "max": 5,
+          "item": {
+            "kind": "text",
+            "max": 18
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "steps",
+        "title": "{title}",
+        "items": [
+          "{stages.0}",
+          "{stages.1}",
+          "{stages.2}",
+          "{stages.3}"
+        ]
+      },
+      "disabled": false
+    },
+    {
+      "type": "layers",
+      "level": 2,
+      "summary": "Two to five stacked layers from top to bottom",
+      "use_when": "the system is built in layers, each resting on the one below",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "layers": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "text",
+            "max": 28
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "steps",
+        "title": "{title}",
+        "items": [
+          "{layers.0}",
+          "{layers.1}",
+          "{layers.2}",
+          "{layers.3}"
+        ]
+      },
+      "disabled": false
+    },
+    {
+      "type": "tree",
+      "level": 2,
+      "summary": "A root idea with two or three branches and their leaves",
+      "use_when": "the paper sorts things into a hierarchy",
+      "fields": {
+        "root": {
+          "kind": "text",
+          "max": 24
+        },
+        "branches": {
+          "kind": "list",
+          "min": 2,
+          "max": 3,
+          "item": {
+            "label": {
+              "kind": "text",
+              "max": 20
+            },
+            "leaves": {
+              "kind": "list",
+              "min": 1,
+              "max": 3,
+              "item": {
+                "kind": "text",
+                "max": 18
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "steps",
+        "title": "{root}",
+        "items": [
+          "{branches.0.label}",
+          "{branches.1.label}",
+          "{branches.2.label}"
+        ]
+      },
+      "disabled": false
+    },
+    {
+      "type": "cycle",
+      "level": 2,
+      "summary": "Three to five stages that repeat in a loop",
+      "use_when": "the method repeats: the last stage leads back to the first",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "stages": {
+          "kind": "list",
+          "min": 3,
+          "max": 5,
+          "item": {
+            "kind": "text",
+            "max": 16
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "steps",
+        "title": "{title}",
+        "items": [
+          "{stages.0}",
+          "{stages.1}",
+          "{stages.2}",
+          "{stages.3}"
+        ]
+      },
+      "disabled": false
+    },
+    {
+      "type": "timeline",
+      "level": 2,
+      "summary": "Three to five dated events in order",
+      "use_when": "the story unfolds over time with clear dates or stages",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "events": {
+          "kind": "list",
+          "min": 3,
+          "max": 5,
+          "item": {
+            "when": {
+              "kind": "text",
+              "max": 10
+            },
+            "what": {
+              "kind": "text",
+              "max": 32
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "steps",
+        "title": "{title}",
+        "items": [
+          "{events.0.when}: {events.0.what}",
+          "{events.1.when}: {events.1.what}",
+          "{events.2.when}: {events.2.what}",
+          "{events.3.when}: {events.3.what}"
+        ]
+      },
+      "disabled": false
+    }
+  ]
 }

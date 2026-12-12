@@ -1,0 +1,7 @@
+{
+  "type": "did_you_know",
+  "fact": "The tiny model learned by checking its own answers, not by reading more data.",
+  "more": "That cut the cost of training a lot.",
+  "caption": "Did you know? The tiny model learned by checking its own answers, not by reading more data.",
+  "ms": 5500
+}

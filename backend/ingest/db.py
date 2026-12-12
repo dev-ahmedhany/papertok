@@ -4,7 +4,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from .config import DB_PATH
+from .config import DB_PATH, arxiv_track_of
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS papers (
@@ -43,7 +43,7 @@ INSERT INTO papers (id, title, authors, abstract, primary_category, categories,
                     source, paper_url, license)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(id) DO UPDATE SET
-  arxiv_track = excluded.arxiv_track,
+  arxiv_track = COALESCE(excluded.arxiv_track, papers.arxiv_track),
   title = excluded.title,
   authors = excluded.authors,
   abstract = excluded.abstract,
@@ -94,13 +94,22 @@ def _transaction(conn: sqlite3.Connection, work) -> None:
         raise
 
 
+def arxiv_track_for(r: dict) -> str | None:
+    """The arXiv archive track: the value the caller set, else derived from an arXiv paper's primary category."""
+    if r.get("arxiv_track"):
+        return r["arxiv_track"]
+    if r.get("source", "arxiv") == "arxiv":
+        return arxiv_track_of(r["primary_category"])
+    return None
+
+
 def upsert_papers(conn, records: list[dict], upvotes: dict[str, int | None], fetched_at: str) -> None:
     def work():
         for r in records:
             conn.execute(UPSERT_PAPER, (
                 r["id"], r["title"], json.dumps(r["authors"]), r["abstract"],
                 r["primary_category"], json.dumps(r["categories"]), r["track"],
-                r.get("arxiv_track"), r["published"], upvotes.get(r["id"]), fetched_at,
+                arxiv_track_for(r), r["published"], upvotes.get(r["id"]), fetched_at,
                 r.get("source", "arxiv"), r.get("paper_url"), r.get("license"),
             ))
     _transaction(conn, work)

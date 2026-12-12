@@ -1,0 +1,21 @@
+{
+  "type": "tree",
+  "root": "Learning",
+  "branches": [
+    {
+      "label": "Supervised",
+      "leaves": [
+        "Labels",
+        "Regression"
+      ]
+    },
+    {
+      "label": "Unsupervised",
+      "leaves": [
+        "Clusters"
+      ]
+    }
+  ],
+  "caption": "Learning splits into supervised, with labels, and unsupervised, which finds clusters.",
+  "ms": 5500
+}

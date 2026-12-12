@@ -1,0 +1,45 @@
+{
+  "type": "coord_plot",
+  "ms": 5000,
+  "x_label": "Training steps (thousands)",
+  "y_label": "Accuracy (%)",
+  "points": [
+    {
+      "x": 10,
+      "y": 41.5,
+      "label": "Step 10"
+    },
+    {
+      "x": 20,
+      "y": 55.2
+    },
+    {
+      "x": 30,
+      "y": 63.8
+    },
+    {
+      "x": 40,
+      "y": 70.1
+    },
+    {
+      "x": 50,
+      "y": 74.9,
+      "label": "Step 50"
+    },
+    {
+      "x": 60,
+      "y": 77.3
+    },
+    {
+      "x": 70,
+      "y": 78.6
+    },
+    {
+      "x": 80,
+      "y": 79.2,
+      "label": "Step 80"
+    }
+  ],
+  "connect": true,
+  "caption": "Accuracy climbs fast at first, then flattens near 79% by step 80."
+}

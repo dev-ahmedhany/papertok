@@ -1,0 +1,12 @@
+{
+  "type": "delta",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "from": 1234.5,
+  "to": 99999.5,
+  "unit": "percent pts",
+  "change": 98765,
+  "direction": "up",
+  "label": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

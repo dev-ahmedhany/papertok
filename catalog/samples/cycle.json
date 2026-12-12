@@ -1,0 +1,11 @@
+{
+  "type": "cycle",
+  "title": "The loop",
+  "stages": [
+    "Try",
+    "Check",
+    "Learn"
+  ],
+  "caption": "The model loops: try, check, learn, and then try again.",
+  "ms": 5500
+}

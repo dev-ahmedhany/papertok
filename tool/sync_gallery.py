@@ -8,7 +8,7 @@ import json, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 families = []
-for fam_file in sorted((root / "catalog/scenes").glob("*.json")):
+for fam_file in sorted((root / "catalog/scenes").glob("*.json"), key=lambda p: (p.stem != "core", p.stem)):  # core first
     fam = json.loads(fam_file.read_text())
     scenes = []
     for s in fam["scenes"]:

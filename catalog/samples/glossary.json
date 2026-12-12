@@ -1,0 +1,16 @@
+{
+  "type": "glossary",
+  "title": "Words to know",
+  "terms": [
+    {
+      "term": "Token",
+      "meaning": "A small piece of text the model reads."
+    },
+    {
+      "term": "Prompt",
+      "meaning": "The question you give the model."
+    }
+  ],
+  "caption": "Two words to know: a token is a piece of text, a prompt is your question.",
+  "ms": 5500
+}

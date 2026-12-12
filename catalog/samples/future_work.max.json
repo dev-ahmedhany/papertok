@@ -1,0 +1,10 @@
+{
+  "type": "future_work",
+  "ms": 5000,
+  "headline": "What the authors plan next",
+  "items": [
+    "Test the method on real patients",
+    "Add more hospitals and scanner types"
+  ],
+  "caption": "The authors plan a prospective trial with real patients, and a larger archive with more scanner types."
+}

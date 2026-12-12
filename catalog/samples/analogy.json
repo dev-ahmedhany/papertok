@@ -1,0 +1,8 @@
+{
+  "type": "analogy",
+  "thing": "A neural network",
+  "analogy": "A team of tiny voters",
+  "explanation": "Each unit casts a weak vote, and together they decide.",
+  "caption": "A neural network is like a team of tiny voters who decide together.",
+  "ms": 5500
+}

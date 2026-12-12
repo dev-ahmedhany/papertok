@@ -1,0 +1,9 @@
+{
+  "type": "wave",
+  "ms": 5000,
+  "shape": "sine",
+  "frequency": 50,
+  "amplitude": 3,
+  "unit": "Hz",
+  "caption": "A clean 50 Hz oscillation with an amplitude of 3."
+}

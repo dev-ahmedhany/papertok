@@ -1,0 +1,49 @@
+{
+  "type": "histogram",
+  "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "unit": "percent pts",
+  "bins": [
+    {
+      "label": "bbbbbbbb",
+      "count": 1000
+    },
+    {
+      "label": "bbbbbbbb",
+      "count": 1001
+    },
+    {
+      "label": "bbbbbbbb",
+      "count": 1002
+    },
+    {
+      "label": "bbbbbbbb",
+      "count": 1003
+    },
+    {
+      "label": "bbbbbbbb",
+      "count": 1004
+    },
+    {
+      "label": "bbbbbbbb",
+      "count": 1005
+    },
+    {
+      "label": "bbbbbbbb",
+      "count": 1006
+    },
+    {
+      "label": "bbbbbbbb",
+      "count": 1007
+    },
+    {
+      "label": "bbbbbbbb",
+      "count": 1008
+    },
+    {
+      "label": "bbbbbbbb",
+      "count": 1009
+    }
+  ],
+  "caption": "Layouts must survive the longest caption allowed: one hundred and twenty characters of plain words that fill every linex",
+  "ms": 5000
+}

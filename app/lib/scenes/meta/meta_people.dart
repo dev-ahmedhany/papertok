@@ -1,0 +1,216 @@
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../api/models.dart';
+
+import '../../theme/theme.dart';
+import '../scene_common.dart';
+import 'meta_common.dart';
+
+/// Who wrote it: a short list of names.
+class AuthorsScene extends SceneBase {
+  const AuthorsScene({super.key, required super.scene, required super.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    final names = metaStrs(scene, 'names');
+    final team = scene.str('team');
+    return MetaFrame(
+      scene: scene,
+      accent: accent,
+      summary: names.join(', '),
+      child: MetaCard(
+        accent: accent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < names.length; i++)
+              Padding(
+                padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+                child: animateIn(
+                  context,
+                  Text(names[i], style: display(i == 0 ? 30 : 24, color: i == 0 ? Colors.white : Colors.white.withValues(alpha: 0.9))),
+                  [FadeEffect(duration: 400.ms), SlideEffect(begin: const Offset(-0.1, 0), end: Offset.zero, duration: 400.ms)],
+                  delay: (200 * i).ms,
+                ),
+              ),
+            if (team.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(team, style: body(16, color: accent)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Where it was published, and what kind of review it had (the kind is written out, never just a colour).
+class VenueScene extends SceneBase {
+  const VenueScene({super.key, required super.scene, required super.accent});
+
+  static const _kinds = {
+    'peer_reviewed': 'Peer-reviewed journal',
+    'preprint': 'Preprint, not yet peer reviewed',
+    'conference': 'Conference paper',
+    'thesis': 'Thesis',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final name = scene.str('name');
+    final kind = _kinds[scene.str('kind')] ?? scene.str('kind');
+    return MetaFrame(
+      scene: scene,
+      accent: accent,
+      summary: '$name. $kind',
+      child: MetaCard(
+        accent: accent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(name, style: display(26)),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Text('●', style: body(16, color: accent)),
+                const SizedBox(width: 8),
+                Expanded(child: Text(kind, style: body(16, color: Colors.white.withValues(alpha: 0.85)))),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A link to the paper's code. Tapping opens it in the system browser.
+class CodeLinkScene extends SceneBase {
+  const CodeLinkScene({super.key, required super.scene, required super.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    final url = scene.str('url');
+    final label = scene.str('label');
+    return _LinkFrame(scene: scene, accent: accent, url: url, label: label, symbol: '</>');
+  }
+}
+
+/// The full paper as a PDF.
+class ReadPdfScene extends SceneBase {
+  const ReadPdfScene({super.key, required super.scene, required super.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    final url = scene.str('url');
+    final label = scene.str('label');
+    return _LinkFrame(scene: scene, accent: accent, url: url, label: label, symbol: 'PDF', note: scene.str('note'));
+  }
+}
+
+class _LinkFrame extends StatelessWidget {
+  const _LinkFrame({
+    required this.scene,
+    required this.accent,
+    required this.url,
+    required this.label,
+    required this.symbol,
+    this.note = '',
+  });
+
+  final Scene scene;
+  final Color accent;
+  final String url;
+  final String label;
+  final String symbol;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) => MetaFrame(
+    scene: scene,
+    accent: accent,
+    interactive: true,
+    summary: '$label. $url',
+    child: Semantics(
+      button: true,
+      label: '$label, opens in the browser',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: url.isEmpty ? null : () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+          child: MetaCard(
+            accent: accent,
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(color: accent.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
+                  child: Text(symbol, style: display(18, color: accent)),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(label, style: display(22)),
+                      if (note.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(note, style: body(15, color: Colors.white.withValues(alpha: 0.8))),
+                      ],
+                      const SizedBox(height: 6),
+                      Text('Opens in your browser', style: body(13, color: Colors.white.withValues(alpha: 0.6))),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The paper's dataset: its name, its size (from the abstract) and how to get it.
+class DatasetScene extends SceneBase {
+  const DatasetScene({super.key, required super.scene, required super.accent});
+
+  static const _access = {
+    'public': 'Public: download it',
+    'on_request': 'Available on request',
+    'private': 'Not public',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final size = scene.str('size');
+    final access = _access[scene.str('access')] ?? scene.str('access');
+    return MetaFrame(
+      scene: scene,
+      accent: accent,
+      summary: '${scene.str('name')}. $size. $access',
+      child: MetaCard(
+        accent: accent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(scene.str('name'), style: display(26)),
+            if (size.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(size, style: display(22, color: accent)),
+            ],
+            const SizedBox(height: 10),
+            Text(access, style: body(16, color: Colors.white.withValues(alpha: 0.85))),
+          ],
+        ),
+      ),
+    );
+  }
+}

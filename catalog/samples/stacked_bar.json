@@ -1,0 +1,27 @@
+{
+  "type": "stacked_bar",
+  "title": "Where the errors came from",
+  "unit": "%",
+  "series": [
+    "Missed",
+    "Wrong"
+  ],
+  "rows": [
+    {
+      "label": "Before",
+      "values": [
+        30,
+        20
+      ]
+    },
+    {
+      "label": "After",
+      "values": [
+        8,
+        5
+      ]
+    }
+  ],
+  "caption": "Both kinds of error fell sharply.",
+  "ms": 5000
+}

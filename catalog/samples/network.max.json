@@ -1,0 +1,89 @@
+{
+  "type": "network",
+  "ms": 5000,
+  "nodes": [
+    {
+      "label": "Node one 1",
+      "role": "accent"
+    },
+    {
+      "label": "Node two 2",
+      "role": "positive"
+    },
+    {
+      "label": "Node three",
+      "role": "negative"
+    },
+    {
+      "label": "Node four 4",
+      "role": "neutral"
+    },
+    {
+      "label": "Node five 5",
+      "role": "muted"
+    },
+    {
+      "label": "Node six 6",
+      "role": "accent"
+    },
+    {
+      "label": "Node seven",
+      "role": "positive"
+    },
+    {
+      "label": "Node eight",
+      "role": "negative"
+    }
+  ],
+  "edges": [
+    {
+      "from": "Node one 1",
+      "to": "Node two 2"
+    },
+    {
+      "from": "Node two 2",
+      "to": "Node three"
+    },
+    {
+      "from": "Node three",
+      "to": "Node four 4"
+    },
+    {
+      "from": "Node four 4",
+      "to": "Node five 5"
+    },
+    {
+      "from": "Node five 5",
+      "to": "Node six 6"
+    },
+    {
+      "from": "Node six 6",
+      "to": "Node seven"
+    },
+    {
+      "from": "Node seven",
+      "to": "Node eight"
+    },
+    {
+      "from": "Node eight",
+      "to": "Node one 1"
+    },
+    {
+      "from": "Node one 1",
+      "to": "Node five 5"
+    },
+    {
+      "from": "Node two 2",
+      "to": "Node six 6"
+    },
+    {
+      "from": "Node three",
+      "to": "Node seven"
+    },
+    {
+      "from": "Node four 4",
+      "to": "Node eight"
+    }
+  ],
+  "caption": "Eight nodes in a ring with four cross links: every node reaches every other in at most two steps, by design."
+}

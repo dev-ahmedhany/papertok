@@ -131,14 +131,15 @@ def _num_str(v) -> str:
 def check_numbers(errs, where, spec, value, pool):
     """Every number a scene shows must be in the abstract. `pool` = set of floats from the abstract.
     number/int fields are checked unless the spec says "free": true (axis scales and other decoration);
-    text fields only when the spec says "numeric": true (the text must then contain a number)."""
+    text fields only when the spec says "numeric": true (the text must then contain a number) or
+    "check_numbers": true (any numbers in it must be in the abstract; captions and table cells use this)."""
     kind = spec.get("kind")
     if kind in ("number", "int") and not spec.get("free"):
         if isinstance(value, (int, float)) and not isinstance(value, bool) and abs(float(value)) not in pool:
             errs.append(f"{where}: number {_num_str(value)} is not in the abstract")
-    elif kind == "text" and spec.get("numeric") and isinstance(value, str):
+    elif kind == "text" and (spec.get("numeric") or spec.get("check_numbers")) and isinstance(value, str):
         nums = numbers_in(value)
-        if not nums:
+        if not nums and spec.get("numeric"):
             errs.append(f"{where}: has no number")
         errs += [f"{where}: number {n} is not in the abstract" for n in nums if float(n) not in pool]
     elif kind == "object" and isinstance(value, dict):

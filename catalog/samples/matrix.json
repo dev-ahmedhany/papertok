@@ -1,0 +1,27 @@
+{
+  "type": "matrix",
+  "ms": 5000,
+  "rows": [
+    {
+      "cells": [
+        90,
+        10
+      ]
+    },
+    {
+      "cells": [
+        5,
+        95
+      ]
+    }
+  ],
+  "row_labels": [
+    "Healthy",
+    "Sick"
+  ],
+  "col_labels": [
+    "Healthy",
+    "Sick"
+  ],
+  "caption": "Of 100 healthy cases 90 were called healthy; of 100 sick cases 95 were called sick."
+}

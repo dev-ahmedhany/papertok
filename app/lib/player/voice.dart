@@ -18,8 +18,8 @@ String speakableText(Scene s) {
     'stat' => [s.str('value'), s.str('label')],
     'steps' => [s.str('title'), ...s.items],
     'compare' => ['Before', s.str('before'), 'After', s.str('after')],
-    // hook, why, outro (and anything unknown with a text field)
-    _ => [s.str('text')],
+    // hook, why, outro; newer scene families have no `text`, they carry a spoken `caption`
+    _ => [s.str('text').isNotEmpty ? s.str('text') : s.str('caption')],
   };
   return parts.where((e) => e.isNotEmpty).join('. ');
 }

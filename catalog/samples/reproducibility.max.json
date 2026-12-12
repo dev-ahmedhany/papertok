@@ -1,0 +1,7 @@
+{
+  "type": "reproducibility",
+  "ms": 5000,
+  "status": "partial",
+  "detail": "The code and trained weights are public; the training scans are not, for patient privacy.",
+  "caption": "The code and trained weights are public, but the training scans stay private for patient privacy."
+}

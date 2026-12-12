@@ -1,0 +1,7 @@
+{
+  "type": "flip_card",
+  "front": "How does it learn without more data?",
+  "back": "It practises, checks its own answers and keeps what worked.",
+  "caption": "Flip card: how does it learn without more data? It practises and checks its own answers.",
+  "ms": 6000
+}

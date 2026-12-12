@@ -1,0 +1,21 @@
+{
+  "type": "error_bars",
+  "title": "Effect with 95% interval",
+  "unit": "%",
+  "items": [
+    {
+      "label": "Drug A",
+      "value": 12,
+      "low": 8,
+      "high": 16
+    },
+    {
+      "label": "Drug B",
+      "value": 5,
+      "low": 1,
+      "high": 9
+    }
+  ],
+  "caption": "Drug A showed the larger effect.",
+  "ms": 5000
+}

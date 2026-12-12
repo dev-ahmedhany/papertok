@@ -1,4 +1,622 @@
 {
   "family": "story",
-  "scenes": []
+  "scenes": [
+    {
+      "type": "quiz",
+      "level": 2,
+      "summary": "A multiple-choice question; a tap shows the answer, untouched it reveals itself",
+      "use_when": "the paper has one clear finding the viewer can guess before they see it",
+      "fields": {
+        "question": {
+          "kind": "text",
+          "max": 80
+        },
+        "options": {
+          "kind": "list",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "kind": "text",
+            "max": 28
+          }
+        },
+        "answer": {
+          "kind": "int",
+          "min": 0,
+          "max": 3,
+          "free": true
+        },
+        "explain": {
+          "kind": "text",
+          "max": 90
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "school",
+        "title": "Quick quiz",
+        "text": "{caption}"
+      },
+      "voice": "{question}",
+      "disabled": false
+    },
+    {
+      "type": "true_false",
+      "level": 2,
+      "summary": "A statement the viewer judges true or false, then the verdict",
+      "use_when": "the paper corrects a common belief or confirms a surprising claim",
+      "fields": {
+        "statement": {
+          "kind": "text",
+          "max": 100
+        },
+        "answer": {
+          "kind": "bool"
+        },
+        "explain": {
+          "kind": "text",
+          "max": 100
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "check_circle",
+        "title": "True or false?",
+        "text": "{caption}"
+      },
+      "voice": "{statement}",
+      "disabled": false
+    },
+    {
+      "type": "poll",
+      "level": 2,
+      "summary": "A question with 2-4 options; the vote stays on the device",
+      "use_when": "the paper raises a question people have an opinion on (no results are collected)",
+      "fields": {
+        "question": {
+          "kind": "text",
+          "max": 80
+        },
+        "options": {
+          "kind": "list",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "kind": "text",
+            "max": 28
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "groups",
+        "title": "Your take",
+        "text": "{caption}"
+      },
+      "voice": "{question}",
+      "disabled": false
+    },
+    {
+      "type": "guess_number",
+      "level": 2,
+      "summary": "Guess a number with a slider, then see the real one and how far off you were",
+      "use_when": "the paper has one striking number the viewer can estimate",
+      "fields": {
+        "question": {
+          "kind": "text",
+          "max": 90
+        },
+        "answer": {
+          "kind": "number"
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "low": {
+          "kind": "number",
+          "free": true
+        },
+        "high": {
+          "kind": "number",
+          "free": true
+        },
+        "explain": {
+          "kind": "text",
+          "max": 100
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "Guess the number",
+        "text": "{caption}"
+      },
+      "voice": "{question}",
+      "disabled": false
+    },
+    {
+      "type": "flip_card",
+      "level": 2,
+      "summary": "A card with a question on the front and the answer on the back; tap to flip",
+      "use_when": "a term or claim that is better shown as question and answer",
+      "fields": {
+        "front": {
+          "kind": "text",
+          "max": 60
+        },
+        "back": {
+          "kind": "text",
+          "max": 110
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "lightbulb",
+        "title": "{front}",
+        "text": "{back}"
+      },
+      "voice": "{front}",
+      "disabled": false
+    },
+    {
+      "type": "slider_compare",
+      "level": 2,
+      "summary": "Drag a handle to wipe between before and now",
+      "use_when": "the paper improves on something and both states fit in one line",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 24,
+          "optional": true
+        },
+        "before_label": {
+          "kind": "text",
+          "max": 12
+        },
+        "before": {
+          "kind": "text",
+          "max": 70
+        },
+        "after_label": {
+          "kind": "text",
+          "max": 12
+        },
+        "after": {
+          "kind": "text",
+          "max": 70
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "compare",
+        "before_label": "{before_label}",
+        "before": "{before}",
+        "after_label": "{after_label}",
+        "after": "{after}"
+      },
+      "voice": "{before_label}: {before}. {after_label}: {after}",
+      "disabled": false
+    },
+    {
+      "type": "dialogue",
+      "level": 2,
+      "summary": "A short exchange between a researcher and a skeptic",
+      "use_when": "the paper's claim invites an obvious objection that the abstract answers",
+      "fields": {
+        "lines": {
+          "kind": "list",
+          "min": 2,
+          "max": 3,
+          "item": {
+            "who": {
+              "kind": "enum",
+              "values": [
+                "researcher",
+                "skeptic"
+              ]
+            },
+            "text": {
+              "kind": "text",
+              "max": 70
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "groups",
+        "title": "Researcher vs skeptic",
+        "text": "{caption}"
+      },
+      "voice": "{lines.0.text} {lines.1.text}",
+      "disabled": false
+    },
+    {
+      "type": "headline",
+      "level": 2,
+      "summary": "A newspaper-style headline card with a kicker and a source",
+      "use_when": "the finding reads like news and a headline says it in one line",
+      "fields": {
+        "kicker": {
+          "kind": "text",
+          "max": 24
+        },
+        "headline": {
+          "kind": "text",
+          "max": 90
+        },
+        "source": {
+          "kind": "text",
+          "max": 30,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "hook",
+        "text": "{headline}"
+      },
+      "voice": "{headline}",
+      "disabled": false
+    },
+    {
+      "type": "takeaway",
+      "level": 2,
+      "summary": "The one thing to remember, with an optional detail line",
+      "use_when": "right before the end, to state the single lesson",
+      "fields": {
+        "text": {
+          "kind": "text",
+          "max": 110
+        },
+        "detail": {
+          "kind": "text",
+          "max": 80,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "why",
+        "text": "{text}"
+      },
+      "voice": "{text}",
+      "disabled": false
+    },
+    {
+      "type": "hot_take",
+      "level": 2,
+      "summary": "A bold claim, then a verdict: backed up by the paper, partly, or not",
+      "use_when": "a common claim the paper supports, qualifies or contradicts",
+      "fields": {
+        "claim": {
+          "kind": "text",
+          "max": 90
+        },
+        "verdict": {
+          "kind": "enum",
+          "values": [
+            "supported",
+            "mixed",
+            "unsupported"
+          ]
+        },
+        "evidence": {
+          "kind": "text",
+          "max": 110
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "warning",
+        "title": "Hot take",
+        "text": "{caption}"
+      },
+      "voice": "{claim}",
+      "disabled": false
+    },
+    {
+      "type": "countdown",
+      "level": 2,
+      "summary": "A count down from 2-5, then the result; a tap skips ahead",
+      "use_when": "a number or outcome that deserves a drumroll",
+      "fields": {
+        "label": {
+          "kind": "text",
+          "max": 50
+        },
+        "from": {
+          "kind": "int",
+          "min": 2,
+          "max": 5,
+          "free": true
+        },
+        "result": {
+          "kind": "text",
+          "max": 40
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "speed",
+        "title": "{label}",
+        "text": "{result}"
+      },
+      "voice": "{label}",
+      "disabled": false
+    },
+    {
+      "type": "emoji_burst",
+      "level": 2,
+      "summary": "One emoji bursts out in all directions with a short line",
+      "use_when": "a celebratory or striking moment, used rarely",
+      "fields": {
+        "emoji": {
+          "kind": "emoji"
+        },
+        "text": {
+          "kind": "text",
+          "max": 60
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "hook",
+        "text": "{text}"
+      },
+      "voice": "{text}",
+      "disabled": false
+    },
+    {
+      "type": "split_screen",
+      "level": 2,
+      "summary": "Two sides, top and bottom, with VS; a tap puts one in focus",
+      "use_when": "two approaches, groups or results that are best seen next to each other",
+      "fields": {
+        "left_title": {
+          "kind": "text",
+          "max": 12
+        },
+        "left_text": {
+          "kind": "text",
+          "max": 70
+        },
+        "right_title": {
+          "kind": "text",
+          "max": 12
+        },
+        "right_text": {
+          "kind": "text",
+          "max": 70
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "compare",
+        "before_label": "{left_title}",
+        "before": "{left_text}",
+        "after_label": "{right_title}",
+        "after": "{right_text}"
+      },
+      "voice": "{left_title}: {left_text}. {right_title}: {right_text}",
+      "disabled": false
+    },
+    {
+      "type": "question",
+      "level": 2,
+      "summary": "An open question; the answer appears on a tap or by itself",
+      "use_when": "a question the abstract answers directly",
+      "fields": {
+        "question": {
+          "kind": "text",
+          "max": 100
+        },
+        "answer": {
+          "kind": "text",
+          "max": 110
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "psychology",
+        "title": "A question",
+        "text": "{answer}"
+      },
+      "voice": "{question}",
+      "disabled": false
+    },
+    {
+      "type": "surprise_fact",
+      "level": 2,
+      "summary": "A closed gift card that opens to a surprising fact",
+      "use_when": "one striking fact from the abstract deserves a reveal",
+      "fields": {
+        "teaser": {
+          "kind": "text",
+          "max": 40
+        },
+        "fact": {
+          "kind": "text",
+          "max": 120
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "lightbulb",
+        "title": "{teaser}",
+        "text": "{fact}"
+      },
+      "voice": "{teaser}",
+      "disabled": false
+    },
+    {
+      "type": "recap",
+      "level": 2,
+      "summary": "The 3-5 main points, ticked off one by one",
+      "use_when": "near the end of a reel with several findings",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "items": {
+          "kind": "list",
+          "min": 3,
+          "max": 5,
+          "item": {
+            "kind": "text",
+            "max": 40
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "steps",
+        "title": "{title}",
+        "items": [
+          "{items.0}",
+          "{items.1}",
+          "{items.2}"
+        ]
+      },
+      "voice": "{title}. {items.0}. {items.1}. {items.2}.",
+      "disabled": false
+    },
+    {
+      "type": "did_you_know",
+      "level": 2,
+      "summary": "A fact with an optional tell-me-more line",
+      "use_when": "a fun or little-known detail from the paper",
+      "fields": {
+        "fact": {
+          "kind": "text",
+          "max": 120
+        },
+        "more": {
+          "kind": "text",
+          "max": 90,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "lightbulb",
+        "title": "Did you know?",
+        "text": "{fact}"
+      },
+      "voice": "{fact}",
+      "disabled": false
+    },
+    {
+      "type": "next_step",
+      "level": 2,
+      "summary": "One concrete next step: read, try, ask or share, with an optional link",
+      "use_when": "the last or second to last scene, when there is something to do",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "action": {
+          "kind": "text",
+          "max": 90
+        },
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "read",
+            "try",
+            "ask",
+            "share"
+          ]
+        },
+        "label": {
+          "kind": "text",
+          "max": 20,
+          "optional": true
+        },
+        "url": {
+          "kind": "url",
+          "max": 200,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "rocket_launch",
+        "title": "{title}",
+        "text": "{action}"
+      },
+      "voice": "{title}. {action}",
+      "disabled": false
+    }
+  ]
 }

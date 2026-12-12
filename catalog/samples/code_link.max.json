@@ -1,0 +1,7 @@
+{
+  "type": "code_link",
+  "ms": 5000,
+  "url": "https://github.com/example-lab/medical-scan-model-release",
+  "label": "Code and training scripts",
+  "caption": "The authors released their code and training scripts, so you can run the model yourself."
+}

@@ -1,4 +1,817 @@
 {
   "family": "charts",
-  "scenes": []
+  "scenes": [
+    {
+      "type": "bar",
+      "level": 2,
+      "summary": "Compare 2-6 values as horizontal bars",
+      "use_when": "the abstract gives 2-6 comparable numbers with the same unit",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "bars": {
+          "kind": "list",
+          "min": 2,
+          "max": 6,
+          "item": {
+            "label": {
+              "kind": "text",
+              "max": 18
+            },
+            "value": {
+              "kind": "number"
+            },
+            "highlight": {
+              "kind": "bool",
+              "optional": true
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "stacked_bar",
+      "level": 2,
+      "summary": "Split 1-4 totals into 2-4 parts",
+      "use_when": "the abstract splits a total into parts, such as error types or groups",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "series": {
+          "kind": "list",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "kind": "text",
+            "max": 14
+          }
+        },
+        "rows": {
+          "kind": "list",
+          "min": 1,
+          "max": 4,
+          "item": {
+            "label": {
+              "kind": "text",
+              "max": 18
+            },
+            "values": {
+              "kind": "list",
+              "min": 2,
+              "max": 4,
+              "item": {
+                "kind": "number"
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "line",
+      "level": 2,
+      "summary": "Show how a value changes over 3-8 steps",
+      "use_when": "the abstract reports a value at several points in time or size",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "x_label": {
+          "kind": "text",
+          "max": 14,
+          "optional": true
+        },
+        "points": {
+          "kind": "list",
+          "min": 3,
+          "max": 8,
+          "item": {
+            "x": {
+              "kind": "text",
+              "max": 8
+            },
+            "y": {
+              "kind": "number"
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "sparkline",
+      "level": 2,
+      "summary": "One headline number with its small trend line",
+      "use_when": "the abstract gives a latest value and a short series behind it",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "last": {
+          "kind": "number"
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "points": {
+          "kind": "list",
+          "min": 4,
+          "max": 16,
+          "item": {
+            "kind": "number"
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "donut",
+      "level": 2,
+      "summary": "Show 2-5 parts of a whole as a ring",
+      "use_when": "the abstract splits a whole into 2-5 shares",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "parts": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "label": {
+              "kind": "text",
+              "max": 16
+            },
+            "value": {
+              "kind": "number"
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "gauge",
+      "level": 2,
+      "summary": "A single value on a dial between a minimum and maximum",
+      "use_when": "the abstract gives one score that sits on a known scale",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "value": {
+          "kind": "number"
+        },
+        "min": {
+          "kind": "number",
+          "free": true
+        },
+        "max": {
+          "kind": "number",
+          "free": true
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "stat",
+        "value": "{value}",
+        "label": "{title}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "percent_ring",
+      "level": 2,
+      "summary": "One percentage as a ring",
+      "use_when": "the abstract gives one percentage",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "percent": {
+          "kind": "number",
+          "min": 0,
+          "max": 100
+        },
+        "label": {
+          "kind": "text",
+          "max": 30
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "stat",
+        "value": "{percent}%",
+        "label": "{label}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "histogram",
+      "level": 2,
+      "summary": "Show how values spread over 3-10 bins",
+      "use_when": "the abstract gives counts per range",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "bins": {
+          "kind": "list",
+          "min": 3,
+          "max": 10,
+          "item": {
+            "label": {
+              "kind": "text",
+              "max": 8
+            },
+            "count": {
+              "kind": "number"
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "scatter",
+      "level": 2,
+      "summary": "Plot 3-12 points on two axes",
+      "use_when": "the abstract gives pairs of numbers for two measures",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "x_label": {
+          "kind": "text",
+          "max": 14
+        },
+        "y_label": {
+          "kind": "text",
+          "max": 14
+        },
+        "points": {
+          "kind": "list",
+          "min": 3,
+          "max": 12,
+          "item": {
+            "x": {
+              "kind": "number"
+            },
+            "y": {
+              "kind": "number"
+            },
+            "label": {
+              "kind": "text",
+              "max": 12,
+              "optional": true
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "error_bars",
+      "level": 2,
+      "summary": "Show 2-5 values with their low and high bounds",
+      "use_when": "the abstract gives values with confidence intervals or ranges",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "items": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "label": {
+              "kind": "text",
+              "max": 16
+            },
+            "value": {
+              "kind": "number"
+            },
+            "low": {
+              "kind": "number"
+            },
+            "high": {
+              "kind": "number"
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "ranking",
+      "level": 2,
+      "summary": "Rank 3-6 items from best to worst",
+      "use_when": "the abstract orders methods or results",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "items": {
+          "kind": "list",
+          "min": 3,
+          "max": 6,
+          "item": {
+            "label": {
+              "kind": "text",
+              "max": 24
+            },
+            "value": {
+              "kind": "number",
+              "optional": true
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "steps",
+        "title": "{title}",
+        "items": [
+          "{items.0.label}",
+          "{items.1.label}",
+          "{items.2.label}"
+        ]
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "mini_table",
+      "level": 2,
+      "summary": "A small table of up to 5 rows and 4 columns",
+      "use_when": "the abstract compares a few things on a few measures",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "columns": {
+          "kind": "list",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "kind": "text",
+            "max": 12
+          }
+        },
+        "rows": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "cells": {
+              "kind": "list",
+              "min": 2,
+              "max": 4,
+              "item": {
+                "kind": "text",
+                "max": 14,
+                "check_numbers": true
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "waffle",
+      "level": 2,
+      "summary": "Fill squares of a 10 by 10 grid to show a share out of 100",
+      "use_when": "the abstract gives a share of a whole as a number",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "filled": {
+          "kind": "number",
+          "min": 0,
+          "max": 100
+        },
+        "label": {
+          "kind": "text",
+          "max": 30
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "stat",
+        "value": "{filled}%",
+        "label": "{label}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "before_after",
+      "level": 2,
+      "summary": "Two values side by side with the direction of change",
+      "use_when": "the abstract gives a value before and after a change",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "before_label": {
+          "kind": "text",
+          "max": 12
+        },
+        "before": {
+          "kind": "number"
+        },
+        "after_label": {
+          "kind": "text",
+          "max": 12
+        },
+        "after": {
+          "kind": "number"
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "compare",
+        "before_label": "{before_label}",
+        "before": "{before} {unit|}",
+        "after_label": "{after_label}",
+        "after": "{after} {unit|}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "big_counter",
+      "level": 2,
+      "summary": "One huge number that counts up",
+      "use_when": "the abstract has one striking number",
+      "fields": {
+        "value": {
+          "kind": "number"
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "label": {
+          "kind": "text",
+          "max": 60
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "stat",
+        "value": "{value}",
+        "label": "{label}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "heat_grid",
+      "level": 2,
+      "summary": "A grid of numbers shaded by size",
+      "use_when": "the abstract gives a table of results across two dimensions",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "columns": {
+          "kind": "list",
+          "min": 2,
+          "max": 6,
+          "item": {
+            "kind": "text",
+            "max": 8
+          }
+        },
+        "rows": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "label": {
+              "kind": "text",
+              "max": 12
+            },
+            "values": {
+              "kind": "list",
+              "min": 2,
+              "max": 6,
+              "item": {
+                "kind": "number"
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "timeline_chart",
+      "level": 2,
+      "summary": "Events along a time axis, optionally with a value",
+      "use_when": "the abstract gives 3-6 dated steps or milestones",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "events": {
+          "kind": "list",
+          "min": 3,
+          "max": 6,
+          "item": {
+            "when": {
+              "kind": "text",
+              "max": 10
+            },
+            "label": {
+              "kind": "text",
+              "max": 24
+            },
+            "value": {
+              "kind": "number",
+              "optional": true
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "delta",
+      "level": 2,
+      "summary": "A change from one value to another, with its direction",
+      "use_when": "the abstract says a number went up or down",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 40
+        },
+        "from": {
+          "kind": "number"
+        },
+        "to": {
+          "kind": "number"
+        },
+        "unit": {
+          "kind": "text",
+          "max": 12,
+          "optional": true
+        },
+        "change": {
+          "kind": "number",
+          "optional": true
+        },
+        "direction": {
+          "kind": "enum",
+          "values": [
+            "up",
+            "down",
+            "flat"
+          ]
+        },
+        "label": {
+          "kind": "text",
+          "max": 30
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120,
+          "check_numbers": true
+        }
+      },
+      "fallback": {
+        "type": "compare",
+        "before_label": "From",
+        "before": "{from} {unit|}",
+        "after_label": "To",
+        "after": "{to} {unit|}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    }
+  ]
 }

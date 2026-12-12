@@ -1,0 +1,9 @@
+{
+  "type": "open_questions",
+  "ms": 5000,
+  "questions": [
+    "Does the method still work outside the lab, in busy everyday settings?",
+    "How does it handle rare cases that appear in only a few of the scans?"
+  ],
+  "caption": "The paper leaves two questions open: how it works outside the lab, and how it handles rare cases."
+}

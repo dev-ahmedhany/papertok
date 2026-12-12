@@ -1,0 +1,7 @@
+{
+  "type": "compute_cost",
+  "ms": 5000,
+  "value": "64 GPUs",
+  "label": "used for 12 days to train the main model",
+  "caption": "Training the main model used 64 GPUs for 12 days, so reproducing it needs a large lab budget."
+}

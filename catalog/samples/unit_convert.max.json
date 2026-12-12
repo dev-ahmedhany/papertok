@@ -1,0 +1,9 @@
+{
+  "type": "unit_convert",
+  "ms": 5000,
+  "from_value": 1234.5,
+  "from_unit": "km/s",
+  "to_text": "a bullet at 1.2 km/s",
+  "note": "Both speeds are given in the abstract.",
+  "caption": "The object moved at 1234.5 km/s, about a thousand times faster than a rifle bullet at 1.2 km/s."
+}
