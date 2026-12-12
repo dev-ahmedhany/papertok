@@ -293,6 +293,265 @@
       },
       "voice": "{caption}",
       "disabled": false
+    },
+    {
+      "type": "orbit",
+      "level": 2,
+      "summary": "A centre body with orbiters on rings; each orbiter has its own marker shape and a written name and period",
+      "use_when": "the paper is about bodies moving around a centre: planets, moons, electrons, satellites",
+      "fields": {
+        "center": {
+          "kind": "text",
+          "max": 14
+        },
+        "orbiters": {
+          "kind": "list",
+          "min": 1,
+          "max": 4,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max": 12
+              },
+              "period": {
+                "kind": "number",
+                "optional": true
+              }
+            }
+          }
+        },
+        "unit": {
+          "kind": "text",
+          "max": 8,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "public",
+        "title": "{center}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "vector_field",
+      "level": 2,
+      "summary": "A grid of arrows showing the direction of a flow, spin, source or sink",
+      "use_when": "the paper describes a flow, a force field or a pattern of motion",
+      "fields": {
+        "field": {
+          "kind": "enum",
+          "values": [
+            "rotation",
+            "source",
+            "sink",
+            "saddle",
+            "shear",
+            "uniform"
+          ]
+        },
+        "label": {
+          "kind": "text",
+          "max": 34
+        },
+        "strength": {
+          "kind": "number",
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{label}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "molecule",
+      "level": 2,
+      "summary": "Atoms as labelled discs joined by bonds, laid out as a chain, a ring or a star",
+      "use_when": "the paper is about a molecule, a compound or a small structure of named atoms",
+      "fields": {
+        "atoms": {
+          "kind": "list",
+          "min": 2,
+          "max": 10,
+          "item": {
+            "kind": "text",
+            "max": 3
+          }
+        },
+        "layout": {
+          "kind": "enum",
+          "values": [
+            "chain",
+            "ring",
+            "star"
+          ]
+        },
+        "formula": {
+          "kind": "text",
+          "max": 16,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "science",
+        "title": "{formula|A molecule}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "dna",
+      "level": 2,
+      "summary": "A short DNA sequence on a twisting helix; every base is a letter and a shape",
+      "use_when": "the paper is about a sequence, a mutation or a motif of up to 20 bases",
+      "fields": {
+        "sequence": {
+          "kind": "text",
+          "max": 20
+        },
+        "label": {
+          "kind": "text",
+          "max": 34
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "science",
+        "title": "{label}",
+        "text": "{sequence}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "cell",
+      "level": 2,
+      "summary": "An outline of a cell, bacterium, neuron or virus with numbered parts and a legend",
+      "use_when": "the paper is about the parts of a cell or virus and what each does",
+      "fields": {
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "animal",
+            "bacterium",
+            "neuron",
+            "virus",
+            "generic"
+          ]
+        },
+        "parts": {
+          "kind": "list",
+          "min": 2,
+          "max": 6,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max": 14
+              },
+              "note": {
+                "kind": "text",
+                "max": 28
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "steps",
+        "title": "Parts of the cell",
+        "items": [
+          "{parts.0.name}",
+          "{parts.1.name}"
+        ]
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "coord_plot",
+      "level": 2,
+      "summary": "A small scatter or line plot with labelled axes and a few labelled points",
+      "use_when": "the abstract gives a handful of (x, y) numbers: a trend, a before and after, a threshold",
+      "fields": {
+        "x_label": {
+          "kind": "text",
+          "max": 28
+        },
+        "y_label": {
+          "kind": "text",
+          "max": 28
+        },
+        "points": {
+          "kind": "list",
+          "min": 2,
+          "max": 8,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "number"
+              },
+              "y": {
+                "kind": "number"
+              },
+              "label": {
+                "kind": "text",
+                "max": 10,
+                "optional": true
+              }
+            }
+          }
+        },
+        "connect": {
+          "kind": "bool",
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{y_label} vs {x_label}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
     }
   ]
 }

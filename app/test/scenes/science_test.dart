@@ -15,23 +15,37 @@ const spoken = <String, List<String>>{
   'matrix': ['2 by 2 matrix', 'Healthy: 90, 10'],
   'distribution': ['normal distribution', 'mean 72', 'spread 8'],
   'wave': ['sine wave', 'frequency 50 Hz', 'amplitude 3'],
+  'orbit': ['Star with 2 orbiting', 'Planet b · 5 days'],
+  'vector_field': ['rotation field', 'Wind circling a storm', 'strength 40'],
+  'molecule': ['C2H4O', '4 atoms in a chain'],
+  'dna': ['Start of the gene', 'A T G G C G T A C C'],
+  'cell': ['animal with 2 parts', 'Nucleus, holds the DNA'],
+  'coord_plot': ['Response (%) against Dose (mg)', '(10, 20)'],
 };
 
 void main() {
   for (final type in spoken.keys) {
     group(type, () {
       SceneHarness.run(type);
-      testWidgets('$type: the Semantics label has the caption and the data', (tester) async {
+      testWidgets('$type: the Semantics label has the caption and the data', (
+        tester,
+      ) async {
         final sample = SceneHarness.samples(type).first;
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: SizedBox(width: 360, height: 640, child: buildScene(Scene.fromJson(sample), Colors.teal)),
+              body: SizedBox(
+                width: 360,
+                height: 640,
+                child: buildScene(Scene.fromJson(sample), Colors.teal),
+              ),
             ),
           ),
         );
         for (var i = 0; i < 12; i++) {
-          await tester.pump(const Duration(milliseconds: 500)); // let the staggered intro timers finish
+          await tester.pump(
+            const Duration(milliseconds: 500),
+          ); // let the staggered intro timers finish
         }
         final labels = tester
             .widgetList<Semantics>(find.byType(Semantics))

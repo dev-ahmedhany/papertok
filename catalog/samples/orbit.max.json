@@ -1,0 +1,25 @@
+{
+  "type": "orbit",
+  "ms": 5000,
+  "center": "Black hole",
+  "orbiters": [
+    {
+      "name": "Star S2",
+      "period": 16
+    },
+    {
+      "name": "Star S38",
+      "period": 19
+    },
+    {
+      "name": "Star S55",
+      "period": 12
+    },
+    {
+      "name": "Gas cloud",
+      "period": 100
+    }
+  ],
+  "unit": "years",
+  "caption": "Four bodies circle the central black hole, with orbital periods between 12 and 100 years."
+}

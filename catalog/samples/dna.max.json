@@ -1,0 +1,7 @@
+{
+  "type": "dna",
+  "ms": 5000,
+  "sequence": "ATGCGTACGTTAGCCTAGGA",
+  "label": "A 20-base repeated motif",
+  "caption": "The repeated motif the authors found: twenty bases that appear in all of the samples."
+}

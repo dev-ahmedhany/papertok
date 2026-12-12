@@ -1,0 +1,22 @@
+{
+  "type": "coord_plot",
+  "ms": 5000,
+  "x_label": "Dose (mg)",
+  "y_label": "Response (%)",
+  "points": [
+    {
+      "x": 10,
+      "y": 20
+    },
+    {
+      "x": 20,
+      "y": 45
+    },
+    {
+      "x": 40,
+      "y": 80
+    }
+  ],
+  "connect": true,
+  "caption": "The response rises from 20% at 10 mg to 80% at 40 mg."
+}

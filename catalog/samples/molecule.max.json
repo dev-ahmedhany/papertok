@@ -1,0 +1,19 @@
+{
+  "type": "molecule",
+  "ms": 5000,
+  "atoms": [
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "N",
+    "O",
+    "H",
+    "H"
+  ],
+  "layout": "ring",
+  "formula": "C6H12N2O3",
+  "caption": "The ring-shaped compound studied here is built from carbon, nitrogen, oxygen and hydrogen atoms."
+}

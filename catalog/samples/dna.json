@@ -1,0 +1,7 @@
+{
+  "type": "dna",
+  "ms": 5000,
+  "sequence": "ATGGCGTACC",
+  "label": "Start of the gene",
+  "caption": "The first ten bases of the gene studied, written in the four-letter code."
+}

@@ -1,0 +1,8 @@
+{
+  "type": "vector_field",
+  "ms": 5000,
+  "field": "saddle",
+  "label": "Flow near a stagnation point",
+  "strength": 1234.5,
+  "caption": "Flow arrives from above and below and leaves to the sides: the pattern the authors call a saddle point in the field."
+}

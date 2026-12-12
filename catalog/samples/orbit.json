@@ -1,0 +1,17 @@
+{
+  "type": "orbit",
+  "ms": 5000,
+  "center": "Star",
+  "orbiters": [
+    {
+      "name": "Planet b",
+      "period": 5
+    },
+    {
+      "name": "Planet c",
+      "period": 12
+    }
+  ],
+  "unit": "days",
+  "caption": "Two planets circle the star, taking 5 and 12 days per orbit."
+}

@@ -1,0 +1,8 @@
+{
+  "type": "vector_field",
+  "ms": 5000,
+  "field": "rotation",
+  "label": "Wind circling a storm",
+  "strength": 40,
+  "caption": "The wind turns around the storm centre, at about 40 metres per second."
+}
