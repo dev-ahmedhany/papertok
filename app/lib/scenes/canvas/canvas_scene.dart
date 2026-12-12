@@ -84,41 +84,48 @@ class _CanvasBodyState extends State<_CanvasBody>
   @override
   Widget build(BuildContext context) {
     final title = widget.scene.str('title') as String;
-    return liveRegion(
-      _label,
-      Stack(
-        children: [
-          Glow(
-            color: widget.accent,
-            alignment: const Alignment(0.8, -0.7),
-            size: 360,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 100, 24, 150),
-            child: ExcludeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (title.isNotEmpty)
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(title, style: display(26), maxLines: 1),
-                    ),
-                  const SizedBox(height: 10),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, box) => AnimatedBuilder(
-                        animation: _c,
-                        builder: (context, _) => _grid(box.biggest, _c.value),
+    // The grid cells are fixed boxes: past x1.25 the text would not fit them (the full text is in
+    // the Semantics label anyway).
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.25);
+    _textScale = scaler.scale(1);
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: scaler),
+      child: liveRegion(
+        _label,
+        Stack(
+          children: [
+            Glow(
+              color: widget.accent,
+              alignment: const Alignment(0.8, -0.7),
+              size: 360,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 100, 24, 150),
+              child: ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (title.isNotEmpty)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(title, style: display(26), maxLines: 1),
+                      ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) => AnimatedBuilder(
+                          animation: _c,
+                          builder: (context, _) => _grid(box.biggest, _c.value),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -176,6 +183,7 @@ class _CanvasBodyState extends State<_CanvasBody>
   /// Real text never renders under 12 px: long text wraps to the lines the box has, then ellipsizes
   /// (never shrinks, never breaks a word on purpose).
   static const _minPx = 12.0;
+  double _textScale = 1;
 
   Widget _lines(
     String text,
@@ -185,7 +193,8 @@ class _CanvasBodyState extends State<_CanvasBody>
     int? maxLines,
   }) {
     final lines =
-        maxLines ?? math.max(1, (s.height / (style.fontSize! * 1.3)).floor());
+        maxLines ??
+        math.max(1, (s.height / (style.fontSize! * 1.3 * _textScale)).floor());
     return Text(
       text,
       style: style,
@@ -236,6 +245,7 @@ class _CanvasBodyState extends State<_CanvasBody>
         );
         return _box(
           s,
+          align: Alignment.topLeft,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
