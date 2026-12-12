@@ -25,11 +25,16 @@ const _json = {'content-type': 'application/json; charset=utf-8'};
 class FakeInterestApi {
   final calls = <Uri>[];
   bool down = false;
+  Map<String, Duration> delays = {};
   late final PaperApi api = PaperApi(
     client: MockClient((req) async {
       calls.add(req.url);
       if (down) throw http.ClientException('offline');
       final path = req.url.path.replaceFirst('/v1', '');
+      // real servers take time; the order the answers arrive in matters
+      await Future<void>.delayed(
+        delays[path.split('/').take(2).join('/')] ?? Duration.zero,
+      );
       http.Response ok(Object b) =>
           http.Response(jsonEncode(b), 200, headers: _json);
       switch (path) {
@@ -94,6 +99,7 @@ class FakeReferrer implements ReferrerSource {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  liveStartup();
 
   group('path parsing', () {
     test('a single segment is an interest slug', () {
@@ -579,4 +585,94 @@ void main() {
       await close(tester);
     });
   });
+}
+
+/// The live bug: a slow "hot" feed finishes AFTER the interest feed was requested.
+void liveStartup() {
+  testWidgets('slow hot feed + ready interest: no crash, interest feed shown', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final f = FakeInterestApi()
+      ..delays = {
+        '/feed': const Duration(milliseconds: 900),
+        '/interest': const Duration(milliseconds: 100),
+      };
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        title: 'PaperReels',
+        home: FeedScreen(
+          api: f.api,
+          web: true,
+          webUri: Uri.parse('https://paperreels.zadcode.com/dentistry'),
+          links: FakeLinks(),
+          referrer: FakeReferrer(null),
+        ),
+      ),
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(tester.takeException(), isNull);
+    expect(find.text('Picked for dentists'), findsOneWidget);
+    await tester.tap(find.text('Got it'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(tester.takeException(), isNull);
+    expect(find.text('Dentistry'), findsOneWidget);
+    expect(
+      find.text('Dental Caries Study'),
+      findsOneWidget,
+    ); // the interest feed, not the slow hot one
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets(
+    'returning visitor with the link: three loads overlap, nothing crashes',
+    (tester) async {
+      final f = FakeInterestApi()
+        ..delays = {
+          '/feed': const Duration(milliseconds: 50),
+          '/interest': const Duration(milliseconds: 300),
+        };
+      // the interest was picked on an earlier visit and is already welcomed
+      final seed = InterestStore(resolve: f.api.interest);
+      await seed.add(
+        const Interest(
+          slug: 'dentistry',
+          title: 'Dentistry',
+          audience: 'dentists',
+          headline: 'New dental research, one minute each',
+        ),
+      );
+      await seed.markWelcomed('dentistry');
+      f.calls.clear();
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: FeedScreen(
+            api: f.api,
+            web: true,
+            webUri: Uri.parse('https://paperreels.zadcode.com/dentistry'),
+            links: FakeLinks(),
+            referrer: FakeReferrer(null),
+          ),
+        ),
+      );
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      expect(tester.takeException(), isNull);
+      expect(find.text('Dental Caries Study'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    },
+  );
 }

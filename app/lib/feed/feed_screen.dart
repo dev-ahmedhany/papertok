@@ -157,21 +157,30 @@ class _FeedScreenState extends State<FeedScreen> {
     }
   }
 
+  int _loadSeq =
+      0; // bumped by every reload; an answer for an older one is dropped
+
+  /// Loads the first page of the current feed. If another reload started meanwhile (for example
+  /// an interest link arrives while the Hot feed is still loading), the older answer is ignored:
+  /// it must neither replace the newer feed nor dispose the controller the PageView is using.
   Future<void> _reload() async {
+    final seq = ++_loadSeq;
     setState(() {
       _loading = true;
       _reels = [];
       _page = 0;
     });
     final page = await _fetch(0);
-    if (!mounted) return;
-    _pages.dispose();
+    if (!mounted || seq != _loadSeq) return;
+    final old = _pages;
     _pages = PageController();
     setState(() {
       _reels = page.items;
       _next = page.nextCursor;
       _loading = false;
     });
+    // dispose the old controller after the frame that stopped using it
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
     if (_reels.isNotEmpty) _auth.markSeen(_reels.first.paperId);
   }
 
@@ -195,8 +204,12 @@ class _FeedScreenState extends State<FeedScreen> {
   Future<void> _more() async {
     if (_next == null || _loadingMore) return;
     _loadingMore = true;
+    final seq = _loadSeq;
     final page = await _fetch(_next!);
-    if (!mounted) return;
+    if (!mounted || seq != _loadSeq) {
+      _loadingMore = false;
+      return;
+    }
     setState(() {
       _reels = [..._reels, ...page.items];
       _next = page.nextCursor;

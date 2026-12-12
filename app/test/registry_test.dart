@@ -42,7 +42,7 @@ void main() {
         'outro',
       ]),
     );
-    expect(sceneRegistry.keys.toSet(), coreScenes.keys.toSet());
+    expect(sceneRegistry.keys.toSet(), containsAll(coreScenes.keys)); // other families add more
     expect(knownSceneTypes, sceneRegistry.keys.toSet());
   });
 
