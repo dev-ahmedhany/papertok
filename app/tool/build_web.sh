@@ -5,9 +5,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# The Firebase files are not used on web (no web app config, push is mobile only), so FIREBASE_ENABLED=false.
+source ../tool/firebase_files.sh
+prepare_firebase .  # (prints a note when the files are missing; harmless here)
+
 flutter build web --release --pwa-strategy=none --source-maps \
   --dart-define=API_BASE=https://paperreels.zadcode.com/v1 \
   --dart-define=ACCOUNTS_BASE=https://paperreels.zadcode.com/v1 \
+  --dart-define=FIREBASE_ENABLED=false \
   --dart-define=SENTRY_DSN="${SENTRY_DSN:-}" \
   --dart-define=SENTRY_RELEASE="${SENTRY_RELEASE:-}" \
   --dart-define=GOOGLE_WEB_CLIENT_ID="${GOOGLE_WEB_CLIENT_ID:-}" \

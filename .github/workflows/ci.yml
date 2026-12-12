@@ -68,5 +68,7 @@ jobs:
       - run: pip install pillow pyjwt cryptography
       - name: Store listing limits, URLs and image sizes
         run: python3 tool/store_metadata.py check
+      - name: App Links / Universal Links files (assetlinks, AASA, manifest, entitlements)
+        run: python3 tool/check_app_links.py
       - name: Promote scripts (offline tests)
         run: python3 -m unittest discover -s tool/tests

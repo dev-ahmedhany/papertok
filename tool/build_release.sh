@@ -16,7 +16,10 @@ case "$platform" in android | ios) ;; *)
   ;;
 esac
 
-cd "$(dirname "$0")/../app"
+here="$(cd "$(dirname "$0")" && pwd)"
+cd "$here/../app"
+source "$here/firebase_files.sh"
+prepare_firebase .
 
 version=$(grep -E '^version:' pubspec.yaml | awk '{print $2}')   # e.g. 1.0.0+1
 release="papertok@${version}"
@@ -29,7 +32,13 @@ flags=(
   --release
   --obfuscate
   "--split-debug-info=$symbols"
-  "--dart-define=API_BASE=${API_BASE:-https://papertok-api.91-98-12-214.sslip.io/v1}"
+  "--dart-define=API_BASE=${API_BASE:-https://paperreels.zadcode.com/v1}"
+  "--dart-define=ACCOUNTS_BASE=${ACCOUNTS_BASE:-https://paperreels.zadcode.com/v1}"
+  "--dart-define=GOOGLE_SERVER_CLIENT_ID=${GOOGLE_SERVER_CLIENT_ID:-}"
+  "--dart-define=GOOGLE_IOS_CLIENT_ID=${GOOGLE_IOS_CLIENT_ID:-}"
+  "--dart-define=GOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID:-}"
+  "--dart-define=APPLE_SERVICES_ID=${APPLE_SERVICES_ID:-}"
+  "--dart-define=FIREBASE_ENABLED=$FIREBASE_ENABLED"
   "--dart-define=SENTRY_DSN=${SENTRY_DSN:-}"
   "--dart-define=SENTRY_RELEASE=$release"
 )

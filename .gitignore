@@ -12,3 +12,5 @@ app/build/
 showcase/**/raw/
 store/*/metadata/**/images/
 store/appstore/screenshots/
+app/android/app/google-services.json
+app/ios/Runner/GoogleService-Info.plist

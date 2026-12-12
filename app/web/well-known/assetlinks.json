@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.zadcode.paperreels",
+      "sha256_cert_fingerprints": [
+        "24:5D:C7:A0:E0:BB:03:CE:B8:92:8E:CB:35:1C:D9:41:B8:01:67:A4:1B:81:04:64:C3:06:37:39:25:09:1B:AA",
+        "93:BA:AF:CD:E6:68:70:5C:AF:26:4C:15:3D:EC:62:BC:E4:7F:94:C8:BC:A2:1C:02:ED:20:EE:9C:B5:8B:81:56"
+      ]
+    }
+  }
+]

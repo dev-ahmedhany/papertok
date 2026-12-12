@@ -10,12 +10,10 @@ target="${1:-all}"
 # Accounts: ACCOUNTS_BASE has a default; the Google client ids are optional (no id = no Google button);
 # GOOGLE_WEB_CLIENT_ID (web) and APPLE_SERVICES_ID (Apple on Android/web) too: empty = that button is hidden.
 # Push: Firebase is switched on only when the platform config files exist (they come from the presenter).
-firebase=false
-if [[ -f android/app/google-services.json && -f ios/Runner/GoogleService-Info.plist ]]; then
-  firebase=true
-else
-  echo "note: Firebase config files missing -> building WITHOUT push notifications" >&2
-fi
+# Push: Firebase is switched on only when both config files are in place (tool/firebase_files.sh).
+source ../tool/firebase_files.sh
+prepare_firebase .
+firebase=$FIREBASE_ENABLED
 
 defines=(
   --dart-define=API_BASE=https://paperreels.zadcode.com/v1
