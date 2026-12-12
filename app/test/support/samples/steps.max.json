@@ -1,12 +1,1 @@
-{
- "type": "steps",
- "ms": 4000,
- "title": "A long title for the steps list",
- "items": [
-  "Tiny reasoning models can now beat systems a hundr",
-  "Tiny reasoning models can now beat systems a hundr",
-  "Tiny reasoning models can now beat systems a hundr",
-  "Tiny reasoning models can now beat systems a hundr",
-  "Tiny reasoning models can now beat systems a hundr"
- ]
-}
+{"type": "steps", "ms": 4000, "title": "A long steps list title here", "items": ["Tiny models reason now", "Beat systems 100x larger", "Run on hard maths now", "Use far less compute", "Fit on a phone today"]}

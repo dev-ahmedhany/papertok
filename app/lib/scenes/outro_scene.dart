@@ -22,9 +22,10 @@ class OutroScene extends SceneBase {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(text, style: display(26, color: Colors.black)),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: display(26, color: Colors.black),
             ),
           ),
           const SizedBox(width: 10),
@@ -53,8 +54,7 @@ class OutroScene extends SceneBase {
                           end: const Offset(1.08, 1.08),
                           duration: 900.ms,
                           curve: Curves.easeInOut,
-                        )
-                        .shimmer(duration: 1800.ms, color: Colors.white54),
+                        ),
             ),
           ),
         ],

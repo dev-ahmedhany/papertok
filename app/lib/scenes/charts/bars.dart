@@ -116,31 +116,39 @@ class StackedBarScene extends SceneBase {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: 14,
-              runSpacing: 6,
-              children: [
-                for (var i = 0; i < series.length; i++)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: 22,
-                        height: 14,
-                        child: CustomPaint(
-                          painter: _SegmentPainter(
-                            color: accent,
-                            index: i,
-                            from: 0,
-                            to: 1,
+            LayoutBuilder(
+              // A legend entry never gets wider than the chart: a long series name wraps instead of overflowing.
+              builder: (context, box) => Wrap(
+                spacing: 14,
+                runSpacing: 6,
+                children: [
+                  for (var i = 0; i < series.length; i++)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: box.maxWidth),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 22,
+                            height: 14,
+                            child: CustomPaint(
+                              painter: _SegmentPainter(
+                                color: accent,
+                                index: i,
+                                from: 0,
+                                to: 1,
+                              ),
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(series[i], style: labelStyle(13)),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 6),
-                      Flexible(child: Text(series[i], style: labelStyle(13))),
-                    ],
-                  ),
-              ],
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 14),
             for (var r = 0; r < rows.length; r++) ...[

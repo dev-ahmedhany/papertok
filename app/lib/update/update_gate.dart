@@ -171,7 +171,8 @@ class _UpdatePage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: Center(
-        child: Padding(
+        // scrolls when the text is huge (text x2.0 on a 280 px phone)
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(28),
           child: Semantics(
             liveRegion: true,

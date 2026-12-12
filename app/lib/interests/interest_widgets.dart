@@ -12,6 +12,7 @@ Future<bool> showInterestWelcome(BuildContext context, Interest i) async =>
     await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Semantics(
           header: true,
           child: Text(

@@ -32,6 +32,11 @@ NOTICES = {"arxiv": "Preprint, not peer reviewed.",                         # sh
            "medrxiv": "Preprint, not peer reviewed. Not medical advice."}
 HEALTH_NOTICE = "Not medical advice."   # OpenAlex (peer-reviewed) papers tagged with a health interest; other OpenAlex: none
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]*$")
+MAX_ID = 64     # longest paper id we accept in a URL; longer ones are 404 before any file is touched
+
+
+def valid_id(value) -> bool:
+    return isinstance(value, str) and len(value) <= MAX_ID and bool(ID_RE.match(value))
 
 FEEDS = [
     {"id": "hot", "title": "Hot on alphaXiv", "subtitle": "Most discussed this month"},
@@ -118,6 +123,8 @@ class Store:
 
     def reel(self, paper_id: str):
         """The stored reel if the file exists and is valid, else None."""
+        if not valid_id(paper_id):
+            return None
         path = self.reels_dir / f"{paper_id}.json"
         try:
             mtime = path.stat().st_mtime_ns
@@ -419,8 +426,8 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         if resp.status_code == 200 and (path.startswith(("/v1/reel/", "/v1/feed/"))
                                         or (path.startswith("/v1/interest/") and path.endswith("/feed"))):
             resp.headers["X-Scene-Level"] = str(min(parse_sv(request.query_params.get("sv")), catalog.max_level()))
-        if resp.status_code != 200:
-            resp.headers["Cache-Control"] = "no-store"
+        if resp.status_code not in (200, 206) or (resp.status_code == 206 and not path.startswith("/v1/audio/")):
+            resp.headers["Cache-Control"] = "no-store"     # errors are never cached (a 404 clip must not stick for a year)
         elif request.url.path.startswith("/v1/audio/"):
             resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         elif request.url.path.startswith("/v1/reel/"):
@@ -502,7 +509,7 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
 
     @app.get("/v1/reel/{paper_id}")
     def reel(paper_id: str, sv: str = None):
-        if not ID_RE.match(paper_id):
+        if not valid_id(paper_id):
             return not_found()
         found = store.reel(paper_id)
         if found is None:
@@ -541,14 +548,14 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
     @app.get("/v1/audio/{paper_id}/{name}")
     def audio(paper_id: str, name: str):
         # name must be exactly "<scene index>.mp3": no slashes, dots or leading zeros
-        if not ID_RE.match(paper_id) or not re.fullmatch(r"(0|[1-9]\d{0,2})\.mp3", name):
+        if not valid_id(paper_id) or not re.fullmatch(r"(0|[1-9]\d{0,2})\.mp3", name):
             return not_found()
-        root = store.audio_dir.resolve()
         try:
+            root = store.audio_dir.resolve()
             path = (root / paper_id / name).resolve()
             if not path.is_relative_to(root) or not path.is_file():
                 return not_found()
-        except OSError:  # e.g. a 300-character id: "file name too long" is a 404, never a 500
+        except (OSError, ValueError):
             return not_found()
         return FileResponse(path, media_type="audio/mpeg")
 

@@ -16,6 +16,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:papertok/api/models.dart';
 import 'package:papertok/scenes/scene_view.dart';
+import 'package:papertok/theme/theme.dart';
 
 import '../support/scene_harness.dart';
 
@@ -79,58 +80,74 @@ void main() {
     expect(types, isNotEmpty, reason: 'no types in catalog/scenes/$family.json yet');
     Directory(out).createSync(recursive: true);
 
-    const cols = 6;
-    for (final scale in [1.0, 2.0]) {
+    // SHEET_SIZE=280x560 draws smaller phones; each PNG holds one page (2 rows) so it can be looked at.
+    final size = (Platform.environment['SHEET_SIZE'] ?? '360x640').split('x');
+    final pw = double.parse(size[0]), ph = double.parse(size[1]);
+    final cols = pw < 300 ? 5 : 4;
+    const rowsPerPage = 2;
+    final scales = (Platform.environment['SHEET_SCALES'] ?? '1.0,2.0')
+        .split(',')
+        .map(double.parse);
+    for (final scale in scales) {
       final cells = <Widget>[];
       for (final type in types) {
         final samples = SceneHarness.samples(type);
         for (var n = 0; n < samples.length; n++) {
-          cells.add(_cell('$type${n == 0 ? '' : ' (max)'}', samples[n], scale));
+          cells.add(_cell('$type${n == 0 ? '' : ' (max)'}', samples[n], scale, pw, ph));
         }
       }
-      final rows = (cells.length / cols).ceil();
-      final key = GlobalKey();
-      final width = cols * 380.0;
-      final height = rows * 690.0;
-      tester.view.physicalSize = Size(width, height);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        MaterialApp(
-          debugShowCheckedModeBanner: false,
-          home: RepaintBoundary(
-            key: key,
-            child: Container(
-              color: const Color(0xFF202028),
-              child: Wrap(children: cells),
+      final perPage = cols * rowsPerPage;
+      final pages = (cells.length / perPage).ceil();
+      for (var page = 0; page < pages; page++) {
+        final slice = cells.skip(page * perPage).take(perPage).toList();
+        final rows = (slice.length / cols).ceil();
+        final key = GlobalKey();
+        final width = cols * (pw + 20);
+        final height = rows * (ph + 50);
+        tester.view.physicalSize = Size(width, height);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            debugShowCheckedModeBanner: false,
+            // a phone has emoji and Greek fallback fonts; the test machine needs them named
+            theme: ThemeData(fontFamilyFallback: const ['NotoColorEmoji', 'Roboto']),
+            home: RepaintBoundary(
+              key: key,
+              child: Container(
+                color: const Color(0xFF202028),
+                child: Wrap(children: slice),
+              ),
             ),
           ),
-        ),
-      );
-      // Let every entrance animation finish (and the "reveal when the voice ends" timers fire).
-      for (var i = 0; i < 24; i++) {
-        await tester.pump(const Duration(milliseconds: 500));
+        );
+        // Let every entrance animation finish (and the "reveal when the voice ends" timers fire).
+        for (var i = 0; i < 24; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        final boundary =
+            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final file = File(
+          '$out/$family-${pw.toInt()}x${ph.toInt()}-text${scale.toStringAsFixed(1)}-p${page + 1}.png',
+        );
+        await tester.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 1);
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          file.writeAsBytesSync(png!.buffer.asUint8List());
+        });
+        // ignore: avoid_print
+        print('wrote ${file.path}  (${slice.length} phones, text scale $scale)');
+        await tester.pumpWidget(const SizedBox()); // unmount: stops animation timers
+        await tester.pump(const Duration(seconds: 5));
       }
-      final boundary =
-          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final file = File('$out/$family-text${scale.toStringAsFixed(1)}.png');
-      await tester.runAsync(() async {
-        final image = await boundary.toImage(pixelRatio: 1);
-        final png = await image.toByteData(format: ui.ImageByteFormat.png);
-        file.writeAsBytesSync(png!.buffer.asUint8List());
-      });
-      // ignore: avoid_print
-      print('wrote ${file.path}  (${cells.length} phones, text scale $scale)');
-      await tester.pumpWidget(const SizedBox()); // unmount: stops animation timers
-      await tester.pump(const Duration(seconds: 5));
     }
   }, timeout: const Timeout(Duration(minutes: 5)));
 }
 
-Widget _cell(String label, Map<String, dynamic> sample, double scale) {
+Widget _cell(String label, Map<String, dynamic> sample, double scale, double pw, double ph) {
   return SizedBox(
-    width: 380,
-    height: 690,
+    width: pw + 20,
+    height: ph + 50,
     child: Padding(
       padding: const EdgeInsets.all(10),
       child: Column(
@@ -144,18 +161,18 @@ Widget _cell(String label, Map<String, dynamic> sample, double scale) {
             ),
           ),
           Container(
-            width: 360,
-            height: 640 - 20,
+            width: pw,
+            height: ph - 20,
             clipBehavior: Clip.hardEdge,
             decoration: const BoxDecoration(color: Color(0xFF0A0A0F)),
             child: MediaQuery(
               data: MediaQueryData(
-                size: const Size(360, 620),
+                size: Size(pw, ph - 20),
                 textScaler: TextScaler.linear(scale),
               ),
               child: Material(
                 color: Colors.transparent,
-                child: buildScene(Scene.fromJson(sample), Colors.deepPurpleAccent),
+                child: buildScene(Scene.fromJson(sample), accentColors['violet']!),
               ),
             ),
           ),

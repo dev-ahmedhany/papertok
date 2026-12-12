@@ -88,8 +88,9 @@ class _BenchmarkRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(best ? '●' : '○', style: body(14, color: accent)),
+            Text(best ? '●' : '○', style: body(16, color: accent)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -163,7 +164,7 @@ class ResultHighlightScene extends SceneBase {
               const SizedBox(height: 10),
               Text(
                 context_,
-                style: body(15, color: Colors.white.withValues(alpha: 0.8)),
+                style: body(16, color: Colors.white.withValues(alpha: 0.9)),
               ),
             ],
           ],

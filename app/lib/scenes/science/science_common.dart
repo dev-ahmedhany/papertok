@@ -41,7 +41,7 @@ Color roleColor(String role, Color accent) => switch (role) {
   'positive' => accentColors['lime']!,
   'negative' => accentColors['rose']!,
   'neutral' => Colors.white.withValues(alpha: 0.85),
-  'muted' => Colors.white.withValues(alpha: 0.45),
+  'muted' => Colors.white.withValues(alpha: 0.6),
   _ => accent,
 };
 

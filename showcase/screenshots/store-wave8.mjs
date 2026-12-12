@@ -8,10 +8,11 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.resolve(here, '../out');
+const OUT = process.env.OUT_DIR ? path.resolve(process.env.OUT_DIR) : path.resolve(here, '../out');
 const RAW = path.join(here, 'raw');
 const API = 'https://paperreels.zadcode.com/v1';
-const SITE = 'https://paperreels.zadcode.com/';
+// SITE_URL can point at a local build of the same commit (the live site may not have it yet).
+const SITE = process.env.SITE_URL || 'https://paperreels.zadcode.com/';
 fs.mkdirSync(RAW, { recursive: true });
 const ICON = 'data:image/png;base64,' + fs.readFileSync(path.resolve(here, '../../app/assets/brand/icon-1024.png')).toString('base64');
 
@@ -29,12 +30,13 @@ const UI = { hot: [129, 25], trending: [191, 25], new: [254, 25], forYou: [313, 
   saved: [407, 28], voice: [300, 133], save: [355, 'bottom'] };
 
 const SHOTS = [
-  { name: 'chart', caption: 'Numbers from the paper, charted.', feed: 'hot', id: '2612.13385', scene: 'bar', wait: 2600 },
+  { name: 'chart', caption: 'Numbers from the paper, charted.', feed: 'hot', id: '2612.13385', scene: 'bar', wait: 1800 },
   { name: 'story', caption: 'Takeaways, quizzes and surprises.', feed: 'hot', id: '2612.16829', scene: 'hot_take', wait: 2400 },
   { name: 'dentistry', caption: 'Dental research, one minute at a time.', dentistry: true, wait: 2500 },
-  { name: 'all-topics', caption: 'Every topic, one feed.', feed: 'hot', wait: 1800 },
-  { name: 'for-you', caption: 'For you, from what you like.', feed: 'forYou', wait: 1800 },
-  { name: 'saved', caption: 'Save papers for later.', feed: 'hot', id: '2612.13694', scene: 'hook', wait: 300, then: 'saved' },
+  // Shows the real "All topics" archive picker (chip row under the track chips), not a plain Hot feed.
+  { name: 'all-topics', caption: 'Every topic, one feed.', feed: 'hot', id: '2612.13385', picker: /^All topics/, wait: 2400 },
+  { name: 'for-you', caption: 'For you, from what you like.', feed: 'forYou', id: '2612.13385', scene: 'bar', wait: 1800 },
+  { name: 'saved', caption: 'Save papers for later.', feed: 'hot', id: '2612.13694', wait: 300, then: 'saved' },
 ];
 const COLOURS = { chart: ['#FFB020', '#6B4A0A'], story: ['#8B5CF6', '#2B1B6B'], dentistry: ['#2EC4B6', '#0B4A44'],
   'all-topics': ['#4DA3FF', '#123A6B'], 'for-you': ['#FF5C8A', '#6B1B3A'], saved: ['#8B5CF6', '#2B1B6B'] };
@@ -46,7 +48,8 @@ async function reelById(id) {
 }
 
 async function pinReel(context, reel) {
-  await context.route(/\/v1\/feed\//, async (route) => {
+  // Hot/Trending/New use /v1/feed/...; the signed-out For you feed POSTs /v1/recommend.
+  await context.route(/\/v1\/(feed\/|recommend)/, async (route) => {
     const res = await route.fetch();
     const body = await res.json();
     body.items = [reel, ...body.items.filter((r) => r.paper_id !== reel.paper_id)];
@@ -61,25 +64,60 @@ const scale = (dev, [x, y]) => {
 };
 async function tap(page, dev, pos) { const [x, y] = scale(dev, pos); await page.mouse.click(x, y); await page.waitForTimeout(450); }
 
+// Tap a control by its semantics label (works at any width). Returns false if there is no such node.
+// Names are matched EXACTLY: a substring match made "Save" hit "Saved reels" (opened the empty list).
+async function semTap(page, name) {
+  const b = page.getByRole('button', { name, exact: typeof name === 'string' }).first();
+  if (!(await b.count())) return false;
+  await b.click({ force: true });
+  await page.waitForTimeout(450);
+  return true;
+}
+
 async function captureOne(browser, dev, shot) {
   const context = await browser.newContext({ viewport: { width: dev.vw, height: dev.vh }, deviceScaleFactor: dev.dpr, isMobile: dev.vw < 700, hasTouch: false });
+  // Normal motion on purpose: reduced motion makes the player finish every scene at once (it opens on the end card).
+  // Scene shots are taken ~2.5 s into the target scene, when its entrance animation has settled.
   const reel = shot.id ? await reelById(shot.id) : null;
   if (reel) await pinReel(context, reel);
   const page = await context.newPage();
   await page.goto(shot.dentistry ? SITE + 'dentistry' : SITE, { waitUntil: 'load' });
   await page.waitForSelector('flt-glass-pane', { state: 'attached', timeout: 60000 });
   await page.waitForTimeout(1800);
-  if (shot.feed && shot.feed !== 'hot') { await tap(page, dev, UI[shot.feed]); await page.waitForTimeout(1500); }
+  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+  await page.waitForTimeout(1500);
+  if (shot.feed && shot.feed !== 'hot') {
+    const label = { forYou: /^For you/ }[shot.feed];
+    if (!label || !(await semTap(page, label))) await tap(page, dev, UI[shot.feed]);
+    await page.waitForTimeout(1500);
+  }
+  if (shot.picker) {
+    if (!(await semTap(page, shot.picker))) throw new Error(`no "${shot.picker}" control`);
+    await page.mouse.move(dev.vw / 2, dev.vh * 0.7); // move the pointer off the chip so its tooltip stays out of the frame
+    await page.waitForTimeout(600);
+  }
   if (reel && shot.scene) {
-    const idx = Math.max(0, reel.scenes.map((s) => s.type).indexOf(shot.scene));
-    for (let i = 0; i < idx; i++) { await page.mouse.click(dev.vw * 0.85, dev.vh * 0.5); await page.waitForTimeout(450); }
+    // The reel auto-advances while the page loads, so step by the on-screen counter ("Scene N of M"), not by a fixed count.
+    const want = Math.max(0, reel.scenes.map((s) => s.type).indexOf(shot.scene)) + 1;
+    for (let i = 0; i < 12; i++) {
+      const m = (await page.locator('body').ariaSnapshot()).match(/Scene (\d+) of/);
+      const now = m ? Number(m[1]) : 0;
+      if (now === want) break; // shot.wait is short enough to land inside this 5 s scene (pausing shows a "Paused" pill)
+      if (now > want) break; // the reel moved on while the page loaded; take the shot where it is
+      await page.mouse.click(dev.vw * 0.85, dev.vh * 0.5); await page.waitForTimeout(350);
+    }
   }
   await page.waitForTimeout(shot.wait);
   if (shot.then === 'saved') {
-    for (let i = 0; i < 4; i++) { await tap(page, dev, UI.save); await page.mouse.move(dev.vw / 2, dev.vh / 2); await page.mouse.wheel(0, 900); await page.waitForTimeout(1200); }
-    await tap(page, dev, UI.saved); await page.waitForTimeout(1200);
+    for (let i = 0; i < 4; i++) {
+      if (!(await semTap(page, 'Save'))) await tap(page, dev, UI.save);
+      await page.mouse.move(dev.vw / 2, dev.vh / 2); await page.mouse.wheel(0, 900); await page.waitForTimeout(1200);
+    }
+    if (!(await semTap(page, 'Saved reels'))) await tap(page, dev, UI.saved);
+    await page.waitForTimeout(1200);
   }
   const file = path.join(RAW, `store-${dev.key}-${shot.name}.png`);
+  // (shot.wait runs after the pause, so the Paused pill has faded by the capture)
   await page.screenshot({ path: file });
   await context.close();
   return file;

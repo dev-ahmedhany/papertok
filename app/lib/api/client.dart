@@ -114,12 +114,12 @@ class PaperApi {
             },
           );
       final res = await _client.get(uri).timeout(const Duration(seconds: 8));
-      if (res.statusCode != 200) return const FeedPage([], null);
+      if (res.statusCode != 200) return const FeedPage([], null, failed: true);
       return FeedPage.fromJson(
         jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
       );
     } catch (_) {
-      return const FeedPage([], null);
+      return const FeedPage([], null, failed: true);
     }
   }
 

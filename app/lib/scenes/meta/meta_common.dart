@@ -29,7 +29,7 @@ Color metaRoleColor(String role, Color accent) => switch (role) {
   'positive' => accentColors['lime']!,
   'negative' => accentColors['rose']!,
   'neutral' => Colors.white.withValues(alpha: 0.85),
-  'muted' => Colors.white.withValues(alpha: 0.45),
+  'muted' => Colors.white.withValues(alpha: 0.6),
   _ => accent,
 };
 
@@ -107,6 +107,10 @@ class MetaFrame extends StatelessWidget {
     );
   }
 }
+
+/// A lighter tint of the accent for small text on the dark background (>= 4.5:1).
+Color metaTextAccent(Color accent) =>
+    Color.lerp(accent, Colors.white, 0.35) ?? accent;
 
 /// A rounded card with an accent border (the look every meta scene shares).
 class MetaCard extends StatelessWidget {
