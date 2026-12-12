@@ -33,7 +33,7 @@ class DefinitionScene extends SceneBase {
           const SizedBox(height: 10),
           Container(width: 56, height: 4, color: accent),
           const SizedBox(height: 14),
-          enter(context, fit(def, body(20, height: 1.4), 6), 1),
+          enter(context, fit(def, body(20, height: 1.4), 12), 1),
           if (example.isNotEmpty) ...[
             const SizedBox(height: 18),
             enter(
@@ -49,7 +49,7 @@ class DefinitionScene extends SceneBase {
                       child: fit(
                         'For example: $example',
                         body(16, color: Colors.white70),
-                        4,
+                        8,
                       ),
                     ),
                   ],
@@ -81,7 +81,7 @@ class AnalogyScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, panel(accent: accent, fit(thing, display(26), 3)), 0),
+          enter(context, panel(accent: accent, fit(thing, display(26), 6)), 0),
           enter(
             context,
             Padding(
@@ -98,11 +98,11 @@ class AnalogyScene extends SceneBase {
           ),
           enter(
             context,
-            panel(accent: accent, strong: true, fit(analogy, display(26), 3)),
+            panel(accent: accent, strong: true, fit(analogy, display(26), 6)),
             2,
           ),
           const SizedBox(height: 16),
-          enter(context, fit(why, body(17, color: Colors.white70), 4), 3),
+          enter(context, fit(why, body(17, color: Colors.white70), 10), 3),
         ],
       ),
     );
@@ -149,7 +149,7 @@ class Eli5Scene extends SceneBase {
               accent: accent,
               strong: true,
               padding: const EdgeInsets.all(18),
-              fit('“$simple”', body(20, height: 1.4), 6),
+              fit('“$simple”', body(20, height: 1.4), 12),
             ),
             2,
           ),
@@ -189,7 +189,7 @@ class TldrScene extends SceneBase {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.only(top: 3),
-                        child: fit(points[i], display(24, height: 1.2), 3),
+                        child: fit(points[i], display(24, height: 1.2), 6),
                       ),
                     ),
                   ],
@@ -226,7 +226,7 @@ class FaqScene extends SceneBase {
               children: [
                 badge('Q', accent, filled: false, size: 38),
                 const SizedBox(width: 14),
-                Expanded(child: fit(q, display(26, height: 1.2), 3)),
+                Expanded(child: fit(q, display(26, height: 1.2), 6)),
               ],
             ),
             0,
@@ -239,7 +239,7 @@ class FaqScene extends SceneBase {
               children: [
                 badge('A', accent, size: 38),
                 const SizedBox(width: 14),
-                Expanded(child: fit(a, body(20, height: 1.4), 5)),
+                Expanded(child: fit(a, body(20, height: 1.4), 10)),
               ],
             ),
             2,
@@ -286,13 +286,13 @@ class GlossaryScene extends SceneBase {
                       fit(
                         field(terms[i], 'term'),
                         display(20, color: Colors.white),
-                        2,
+                        3,
                       ),
                       const SizedBox(height: 2),
                       fit(
                         field(terms[i], 'meaning'),
                         body(15, color: Colors.white70),
-                        2,
+                        5,
                       ),
                     ],
                   ),
