@@ -13,16 +13,26 @@ class UnitConvertScene extends SceneBase {
     required super.accent,
   });
 
+  /// Spoken text has no joiners.
+  static String plain(String s) =>
+      s.replaceAll('\u2060', '').replaceAll('\u00A0', ' ');
+
   @override
   Widget build(BuildContext context) {
-    final from =
-        '${fmtNum(scene.data['from_value'])} ${scene.str('from_unit')}';
-    final to = scene.str('to_text');
-    final note = scene.str('note');
+    final from = glueUnits(
+      '${fmtNum(scene.data['from_value'])} ${scene.str('from_unit')}',
+    );
+    var to = glueUnits(scene.str('to_text'));
+    // "a virus is about 100" ends on a bare number: the number is in the same unit as the left side
+    final unit = scene.str('from_unit');
+    if (unit.isNotEmpty && RegExp(r'\d\s*$').hasMatch(to)) {
+      to = '${to.trimRight()} $unit';
+    }
+    final note = glueUnits(scene.str('note'));
     return ScienceFrame(
       scene: scene,
       accent: accent,
-      summary: '$from equals $to${note.isEmpty ? '' : '. $note'}',
+      summary: plain('$from equals $to${note.isEmpty ? '' : '. $note'}'),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

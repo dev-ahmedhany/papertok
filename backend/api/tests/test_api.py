@@ -381,3 +381,30 @@ def test_stats_are_cached_and_refreshed_in_the_background(data_dir, monkeypatch)
         if c.get("/v1/healthz").json()["reels"] == 1:
             break
     assert c.get("/v1/healthz").json()["reels"] == 1
+
+
+# ---- client ip: X-Client-IP only with the edge secret -----------------------------------------------------------------
+def hits(c, n, **headers):
+    return [c.get("/v1/healthz", headers=headers).status_code for _ in range(n)]
+
+
+def test_x_client_ip_counts_only_with_the_edge_secret(data_dir, monkeypatch):
+    monkeypatch.setenv("PAPERTOK_EDGE_SECRET", "edge-s3cret")
+    c = TestClient(create_app(data_dir, rate_limit=2), client=("172.64.0.9", 1))      # a Cloudflare egress address
+    good = {"X-Edge-Secret": "edge-s3cret"}
+    assert hits(c, 3, **good, **{"X-Client-IP": "1.1.1.1"}) == [200, 200, 429]
+    assert hits(c, 2, **good, **{"X-Client-IP": "2.2.2.2"}) == [200, 200]              # another visitor, own budget
+    # wrong or missing secret: the header is ignored (the peer address is the key) and the call is NOT refused
+    assert hits(c, 3, **{"X-Edge-Secret": "nope", "X-Client-IP": "3.3.3.3"}) == [200, 200, 429]
+    assert hits(c, 1, **{"X-Client-IP": "4.4.4.4"}) == [429]                           # same peer bucket, spoofing does not help
+
+
+def test_without_the_env_secret_nothing_changes(data_dir, monkeypatch):
+    monkeypatch.delenv("PAPERTOK_EDGE_SECRET", raising=False)
+    c = TestClient(create_app(data_dir, rate_limit=2), client=("172.64.0.9", 1))
+    assert hits(c, 3, **{"X-Edge-Secret": "", "X-Client-IP": "1.1.1.1"}) == [200, 200, 429]
+    assert hits(c, 1, **{"X-Edge-Secret": "x", "X-Client-IP": "9.9.9.9"}) == [429]
+    # behind Caddy (loopback peer) the first X-Forwarded-For entry is still the visitor
+    d = TestClient(create_app(data_dir, rate_limit=1), client=("127.0.0.1", 1))
+    assert hits(d, 2, **{"X-Forwarded-For": "5.5.5.5, 10.0.0.1"}) == [200, 429]
+    assert hits(d, 1, **{"X-Forwarded-For": "6.6.6.6"}) == [200]

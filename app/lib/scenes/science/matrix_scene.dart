@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -35,6 +38,14 @@ class MatrixScene extends SceneBase {
   }
 }
 
+double _width(String text, double size) => (TextPainter(
+  text: TextSpan(
+    text: text,
+    style: body(size, weight: FontWeight.w700),
+  ),
+  textDirection: TextDirection.ltr,
+)..layout()).width;
+
 class _MatrixPainter extends SciencePainter {
   _MatrixPainter(
     super.t,
@@ -54,7 +65,13 @@ class _MatrixPainter extends SciencePainter {
     if (rows.isEmpty) return;
     final hasRowLabels = rowLabels.isNotEmpty,
         hasColLabels = colLabels.isNotEmpty;
-    final left = hasRowLabels ? size.width * 0.2 : 14.0;
+    // room for the longest row-label word (never broken), but not more than a third of the width
+    final longestRow = rowLabels
+        .expand((l) => l.split(' '))
+        .fold<double>(0, (m, w) => math.max(m, textWidth(w, 12)));
+    final left = hasRowLabels
+        ? (longestRow + 14).clamp(size.width * 0.16, size.width * 0.36)
+        : 14.0;
     final top = hasColLabels ? 34.0 : 10.0;
     final gridW = size.width - left - 14, gridH = size.height - top - 10;
     final cw = gridW / cols, ch = gridH / rows.length;
@@ -121,13 +138,19 @@ class _MatrixPainter extends SciencePainter {
           ),
           Paint()..color = Colors.white.withValues(alpha: 0.8 * p),
         );
+        // numbers are never cut: the type shrinks (down to 12) until the whole number fits the cell
+        final text = '${rows[i][j] < 0 ? '−' : ''}${fmtNum(rows[i][j].abs())}';
+        var fs = ch > 54 ? 20.0 : 16.0;
+        while (fs > 12 && _width(text, fs) > cw - 6) {
+          fs -= 1;
+        }
         paintText(
           canvas,
-          '${rows[i][j] < 0 ? '−' : ''}${fmtNum(rows[i][j].abs())}',
+          text,
           rect.center,
-          size: ch > 54 ? 20 : 16,
+          size: fs,
           weight: FontWeight.w700,
-          maxWidth: cw - 8,
+          maxWidth: math.max(cw - 8, _width(text, fs)),
           maxLines: 1,
           color: Colors.white.withValues(alpha: p),
         );

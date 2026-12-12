@@ -40,7 +40,7 @@ class LineScene extends SceneBase {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              height: 230,
+              height: 250,
               width: double.infinity,
               child: CustomPaint(
                 painter: _LinePainter(
@@ -52,13 +52,15 @@ class LineScene extends SceneBase {
               ),
             ),
             if (xLabel.isNotEmpty || unit.isNotEmpty) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
               Text(
                 [
                   if (xLabel.isNotEmpty) 'Across: $xLabel',
                   if (unit.isNotEmpty) 'Values in $unit',
                 ].join(' · '),
-                style: labelStyle(12, 0.6),
+                style: labelStyle(12, 0.75),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ],
@@ -86,9 +88,26 @@ class _LinePainter extends CustomPainter {
     final ys = [for (final p in points) dbl(p['y'])];
     final lo = math.min(0.0, ys.reduce(math.min)), hi = ys.reduce(math.max);
     final span = hi - lo == 0 ? 1.0 : hi - lo;
-    const top = 26.0, bottom = 26.0, side = 16.0;
+    final xStyle = labelStyle(12, 0.85), yStyle = valueStyle(12);
+    final top = lineHeight(yStyle, scaler) + 14;
+    final bottom = lineHeight(xStyle, scaler) + 12;
+    const side = 16.0;
     final w = size.width - side * 2, h = size.height - top - bottom;
     final slot = w / (points.length - 1);
+    // when the labels are wider than their slot, show every n-th (the last one always)
+    final n = points.length;
+    final xStep = thinStep(
+      points
+          .map((p) => textWidth(field(p, 'x'), xStyle, scaler))
+          .reduce(math.max),
+      slot,
+    );
+    final yStep = thinStep(
+      points
+          .map((p) => textWidth(fmt(p['y']), yStyle, scaler))
+          .reduce(math.max),
+      slot,
+    );
     Offset at(int i) =>
         Offset(side + slot * i, top + h * (1 - (ys[i] - lo) / span));
     canvas.drawLine(
@@ -139,24 +158,33 @@ class _LinePainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3,
       );
-      drawText(
-        canvas,
-        fmt(points[i]['y']),
-        pts[i] + const Offset(0, -12),
-        valueStyle(12),
-        anchor: Alignment.bottomCenter,
-        maxWidth: slot * 1.3,
-        scaler: scaler,
-      );
-      drawText(
-        canvas,
-        field(points[i], 'x'),
-        Offset(pts[i].dx, top + h + 8),
-        labelStyle(12, 0.8),
-        anchor: Alignment.topCenter,
-        maxWidth: slot * 1.3,
-        scaler: scaler,
-      );
+      if (showLabel(i, n, yStep)) {
+        drawText(
+          canvas,
+          fmt(points[i]['y']),
+          pts[i] + const Offset(0, -12),
+          yStyle,
+          anchor: Alignment.bottomCenter,
+          maxWidth: slot * yStep * 1.4,
+          scaler: scaler,
+        );
+      }
+      if (showLabel(i, n, xStep)) {
+        // the first and last labels are kept inside the chart edges
+        final half = math.min(
+          slot * xStep * 0.5 - 2,
+          math.min(pts[i].dx, size.width - pts[i].dx),
+        );
+        drawText(
+          canvas,
+          field(points[i], 'x'),
+          Offset(pts[i].dx, top + h + 10),
+          xStyle,
+          anchor: Alignment.topCenter,
+          maxWidth: math.max(24, half * 2),
+          scaler: scaler,
+        );
+      }
     }
   }
 
@@ -198,7 +226,7 @@ class SparklineScene extends SceneBase {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       valueText(scene.data['last'], unit),
-                      style: display(64, color: accent),
+                      style: display(64, color: readable(accent)),
                     ),
                   ),
                 ),
@@ -218,10 +246,10 @@ class SparklineScene extends SceneBase {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('start ${fmt(first)}', style: labelStyle(13, 0.7)),
+                Text('start ${fmt(first)}', style: labelStyle(13, 0.85)),
                 Text(
                   'now ${fmt(pts.isEmpty ? last : pts.last)}',
-                  style: labelStyle(13, 0.7),
+                  style: labelStyle(13, 0.85),
                 ),
               ],
             ),
@@ -261,7 +289,15 @@ class _SparkPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
-    canvas.drawCircle(pts.first, 5, Paint()..color = Colors.white54);
+    canvas.drawCircle(pts.first, 6, Paint()..color = inkBlack);
+    canvas.drawCircle(
+      pts.first,
+      6,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5,
+    );
     if (t >= 1) {
       canvas.drawCircle(pts.last, 8, Paint()..color = accent);
     }
@@ -285,19 +321,48 @@ class ScatterScene extends SceneBase {
       summary:
           '${scene.str('y_label')} against ${scene.str('x_label')}: ${points.map((p) => '${p['label'] == null ? '' : '${p['label']} '}(${fmt(p['x'])}, ${fmt(p['y'])})').join(', ')}',
       child: ChartAnim(
-        builder: (context, t) => SizedBox(
-          height: 250,
-          width: double.infinity,
-          child: CustomPaint(
-            painter: _ScatterPainter(
-              points: points,
-              xLabel: scene.str('x_label'),
-              yLabel: scene.str('y_label'),
-              accent: accent,
-              t: t,
-              scaler: scaler,
+        builder: (context, t) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 260,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: _ScatterPainter(
+                  points: points,
+                  xLabel: scene.str('x_label'),
+                  yLabel: scene.str('y_label'),
+                  accent: accent,
+                  t: t,
+                  scaler: scaler,
+                ),
+              ),
             ),
-          ),
+            if (points.any((p) => p['label'] == null)) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: inkBlack,
+                      border: Border.all(color: accent, width: 2.5),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Hollow dot: a point without a name',
+                      style: labelStyle(12, 0.85),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -321,7 +386,10 @@ class _ScatterPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 30.0, bottom = 28.0, pad = 14.0;
+    final axisStyle = labelStyle(12, 0.85), nameStyle = valueStyle(13);
+    final bottom = lineHeight(axisStyle, scaler) + 14;
+    final left = lineHeight(axisStyle, scaler) + 14;
+    const pad = 14.0;
     final plot = Rect.fromLTRB(
       left,
       pad,
@@ -336,21 +404,21 @@ class _ScatterPainter extends CustomPainter {
     drawText(
       canvas,
       '$xLabel →',
-      Offset(plot.center.dx, size.height - 4),
-      labelStyle(12, 0.8),
+      Offset(plot.center.dx, size.height - 2),
+      axisStyle,
       anchor: Alignment.bottomCenter,
       maxWidth: plot.width,
       scaler: scaler,
     );
     canvas.save();
-    canvas.translate(10, plot.center.dy);
+    canvas.translate(2, plot.center.dy);
     canvas.rotate(-math.pi / 2);
     drawText(
       canvas,
       '$yLabel →',
       Offset.zero,
-      labelStyle(12, 0.8),
-      anchor: Alignment.center,
+      axisStyle,
+      anchor: Alignment.topCenter,
       maxWidth: plot.height,
       scaler: scaler,
     );
@@ -361,18 +429,71 @@ class _ScatterPainter extends CustomPainter {
     final x0 = math.min(0.0, xs.reduce(math.min)), x1 = xs.reduce(math.max);
     final y0 = math.min(0.0, ys.reduce(math.min)), y1 = ys.reduce(math.max);
     final sx = x1 - x0 == 0 ? 1.0 : x1 - x0, sy = y1 - y0 == 0 ? 1.0 : y1 - y0;
+    final centers = [
+      for (var i = 0; i < points.length; i++)
+        Offset(
+          plot.left + 14 + (plot.width - 28) * (xs[i] - x0) / sx,
+          plot.bottom - 14 - (plot.height - 28) * (ys[i] - y0) / sy,
+        ),
+    ];
+    // a label goes right, left, above or below its dot: the first spot that stays inside the plot and
+    // touches no dot and no earlier label
+    final taken = <Rect>[
+      for (final c in centers) Rect.fromCircle(center: c, radius: 11),
+    ];
+    final labelRects = <int, Rect>{};
+    final labelPaints = <int, TextPainter>{};
+    for (var i = 0; i < points.length; i++) {
+      if (points[i]['label'] == null) continue;
+      final tp = TextPainter(
+        text: TextSpan(text: field(points[i], 'label'), style: nameStyle),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+        ellipsis: '…',
+      )..layout(maxWidth: math.min(110, plot.width * 0.4));
+      final c = centers[i];
+      final w = tp.width, h = tp.height;
+      final options = [
+        Rect.fromLTWH(c.dx + 13, c.dy - h / 2, w, h),
+        Rect.fromLTWH(c.dx - 13 - w, c.dy - h / 2, w, h),
+        Rect.fromLTWH(c.dx - w / 2, c.dy - 13 - h, w, h),
+        Rect.fromLTWH(c.dx - w / 2, c.dy + 13, w, h),
+      ];
+      // inside the plot (never over the axes or their names); fewest clashes wins when none is free
+      final minX = plot.left + 3, maxX = size.width - 3;
+      Rect? pick;
+      var bestClash = 1 << 30;
+      for (final o in options) {
+        final r = o.shift(
+          Offset(
+            math.max(0, minX - o.left) + math.min(0, maxX - o.right),
+            math.max(0, 2 - o.top) + math.min(0, plot.bottom - 3 - o.bottom),
+          ),
+        );
+        final clashes = taken.indexed
+            .where((e) => e.$1 != i && e.$2.inflate(1).overlaps(r))
+            .length;
+        if (clashes < bestClash) {
+          bestClash = clashes;
+          pick = r;
+        }
+        if (clashes == 0 && r == o) break;
+      }
+      pick ??= options.first;
+      labelRects[i] = pick;
+      labelPaints[i] = tp;
+      taken.add(pick);
+    }
     for (var i = 0; i < points.length; i++) {
       final k = stagger(t, i, points.length);
       if (k <= 0) continue;
-      final c = Offset(
-        plot.left + 12 + (plot.width - 24) * (xs[i] - x0) / sx,
-        plot.bottom - 12 - (plot.height - 24) * (ys[i] - y0) / sy,
-      );
+      final c = centers[i];
       final labelled = points[i]['label'] != null;
       canvas.drawCircle(
         c,
         9 * k,
-        Paint()..color = labelled ? accent : accent.withValues(alpha: 0.25),
+        Paint()..color = labelled ? accent : inkBlack,
       );
       canvas.drawCircle(
         c,
@@ -383,16 +504,7 @@ class _ScatterPainter extends CustomPainter {
           ..strokeWidth = 2.5,
       );
       if (labelled && k >= 1) {
-        final right = c.dx < plot.center.dx;
-        drawText(
-          canvas,
-          field(points[i], 'label'),
-          c + Offset(right ? 14 : -14, 0),
-          valueStyle(13),
-          anchor: right ? Alignment.centerLeft : Alignment.centerRight,
-          maxWidth: 90,
-          scaler: scaler,
-        );
+        labelPaints[i]!.paint(canvas, labelRects[i]!.topLeft);
       }
     }
   }
@@ -455,13 +567,17 @@ class TimelineChartScene extends SceneBase {
                                 field(events[i], 'when').toUpperCase(),
                                 style: body(
                                   12,
-                                  color: accent,
+                                  color: readable(accent),
                                   weight: FontWeight.w800,
                                 ).copyWith(letterSpacing: 1.1),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                               Text(
                                 field(events[i], 'label'),
                                 style: labelStyle(17, 1),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
                               ),
                               if (events[i]['value'] != null)
                                 Text(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,10 +101,10 @@ class Kicker extends StatelessWidget {
     child: Text(
       text.toUpperCase(),
       style: body(
-        12,
+        13,
         color: Colors.white,
         weight: FontWeight.w700,
-      ).copyWith(letterSpacing: 1.2),
+      ).copyWith(letterSpacing: 1.0),
     ),
   );
 }
@@ -157,6 +159,85 @@ Widget badge(
   ),
   child: Text(
     text,
-    style: display(size * 0.5, color: filled ? Colors.black : Colors.white),
+    style: display(
+      math.max(13, size * 0.5),
+      color: filled ? Colors.black : Colors.white,
+    ),
   ),
 );
+
+/// Text that never breaks a word in the middle and never goes below [minSize]: if the longest
+/// word is wider than the box the font shrinks down to [minSize], and if it still does not fit the
+/// text becomes one ellipsized line. Otherwise it wraps normally and is cut with "…" after
+/// [maxLines].
+class FitText extends StatelessWidget {
+  const FitText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.maxLines = 2,
+    this.textAlign,
+    this.minSize = 12,
+  });
+  final String text;
+  final TextStyle style;
+  final int maxLines;
+  final TextAlign? textAlign;
+  final double minSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final size = fitFontSize(context, [text], style, c.maxWidth, minSize);
+        final fits = size != null;
+        return Text(
+          text,
+          style: style.copyWith(fontSize: size ?? minSize),
+          maxLines: fits ? maxLines : 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: textAlign,
+        );
+      },
+    );
+  }
+}
+
+/// The largest font size (not below [minSize]) at which the longest word of every text in [texts]
+/// fits [width]; null when even [minSize] is too big (the caller should then ellipsize).
+double? fitFontSize(
+  BuildContext context,
+  List<String> texts,
+  TextStyle style,
+  double width,
+  double minSize,
+) {
+  var size = style.fontSize ?? 14;
+  if (!width.isFinite) return size;
+  final scaler = MediaQuery.textScalerOf(context);
+  final words = [for (final t in texts) ...t.split(RegExp(r'\s+'))];
+  final longest = words.fold<String>('', (a, b) => b.length > a.length ? b : a);
+  while (true) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: longest,
+        style: style.copyWith(fontSize: size),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout();
+    if (tp.width <= width) return size;
+    if (size <= minSize) return null;
+    size = math.max(minSize, size - 0.5);
+  }
+}
+
+/// A plain wrapped text that is cut with "…" after [lines].
+Widget clip(String text, TextStyle style, int lines, {TextAlign? align}) =>
+    Text(
+      text,
+      style: style,
+      maxLines: lines,
+      overflow: TextOverflow.ellipsis,
+      textAlign: align,
+    );

@@ -114,3 +114,14 @@ def test_only_successful_audio_responses_are_immutable(api):
     for path in ("/v1/audio/1111.00001/99.mp3", "/v1/audio/" + "a" * 3000 + "/0.mp3", "/v1/audio/x/y"):
         r = api.get(path)
         assert r.status_code == 404 and r.headers["cache-control"] == "no-store", path
+
+
+def test_api_is_read_only_cookie_free_and_nosniff(api):
+    for m in ("post", "put", "delete", "patch"):
+        for path in ("/v1/feed/hot", "/v1/reel/1111.00001", "/v1/audio/1111.00001/0.mp3", "/v1/app-config", "/v1/healthz"):
+            r = api.request(m.upper(), path, content=b"x" * 200_000)
+            assert r.status_code in (404, 405), (m, path, r.status_code)         # nothing accepts a body
+    for path in ("/v1/feed/hot", "/v1/reel/1111.00001", "/nope"):
+        r = api.get(path)
+        assert "set-cookie" not in r.headers and r.headers["x-content-type-options"] == "nosniff"
+        assert r.headers["access-control-allow-origin"] == "*"

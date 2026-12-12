@@ -157,13 +157,27 @@ class AccountsApi {
     await _call('POST', '/auth/google', body: {'id_token': idToken}),
   );
 
-  Future<Session> apple(String identityToken, {String? name}) async => _session(
+  Future<Session> apple(
+    String identityToken, {
+    String? name,
+    String? nonce,
+    String? authorizationCode,
+  }) async => _session(
     await _call(
       'POST',
       '/auth/apple',
-      body: {'identity_token': identityToken, 'name': ?name},
+      body: {
+        'identity_token': identityToken,
+        'name': ?name,
+        'nonce': ?nonce,
+        'authorization_code': ?authorizationCode,
+      },
     ),
   );
+
+  /// Ends this session on the server (the token stops working at once).
+  Future<void> logout(String token) =>
+      _call('POST', '/auth/logout', token: token);
 
   Future<Account> me(String token) async {
     final j = await _call('GET', '/me', token: token);

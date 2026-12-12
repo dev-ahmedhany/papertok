@@ -8,8 +8,8 @@
   "title": "Dentistry",
   "audience": "dentists",
   "health": true,
-  "headline": "New dental research, one minute at a time",
-  "description": "Fresh preprints on oral health, periodontics, orthodontics and dental AI as 60-second reels. Free.",
+  "headline": "New dental research in 30-second reels",
+  "description": "Fresh preprints on oral health, periodontics, orthodontics and dental AI as 30-second reels. Free.",
   "match": {
     "categories": [
       "medrxiv:dentistry and oral medicine"

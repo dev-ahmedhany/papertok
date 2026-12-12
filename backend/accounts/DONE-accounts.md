@@ -80,3 +80,20 @@ Embeddings: one 384-dim vector per paper (title + abstract) from `BAAI/bge-small
   Page by sending the ids you got back in `seen`.
 - Not-configured states: `mail_not_configured`, `google_not_configured`, `apple_not_configured` (all 503).
 - New env: `APPLE_SERVICES_ID`, `APPLE_WEB_RETURN_URL` (both optional).
+
+## Security review (wave 8)
+Full report: `~/coord/wave8/security-review.md`. What changed for clients and operators:
+- **Edge secret enforced.** With `ACCOUNTS_EDGE_SECRET` set, every call needs the Worker's `X-Edge-Secret`, or must be a direct
+  loopback call with no `X-Forwarded-For`; anything else is 403 `forbidden`. `X-Forwarded-For` is never trusted then.
+- **`POST /v1/auth/logout`** (Bearer): revokes this session only.
+- **`POST /v1/auth/apple`** accepts an optional `nonce` (8-256 chars): the token's `nonce` claim must be it or its sha256.
+- Bodies over 64 KB are 413 `payload_too_large`; sign-in calls (verify, google, apple, logout) are limited to 60/min per client IP.
+- `APPLE_WEB_RETURN_URL` must be plain https without a fragment, or it counts as unset.
+
+## Sign in with Apple token revocation (wave 8)
+`POST /v1/auth/apple` accepts an optional `authorization_code`. With `APPLE_TEAM_ID`, `APPLE_SIGNIN_KEY_ID`,
+`APPLE_SIGNIN_KEY_P8` (path) and `PAPERTOK_DATA_KEY` set, the code is exchanged at Apple's `/auth/token` (client secret =
+ES256 JWT) and the refresh token is stored Fernet-encrypted in `apple_tokens`. `DELETE /v1/me` calls `/auth/revoke` with it
+before deleting the rows. Anything missing or failing is logged and skipped: sign-in and deletion never fail because of it.
+`client_id` is the audience of the identity token (bundle id, or the services id for Android/web).
+The feed API now reads `PAPERTOK_EDGE_SECRET` the same way accounts reads `ACCOUNTS_EDGE_SECRET` (no 403 without it).

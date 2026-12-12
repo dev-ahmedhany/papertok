@@ -8,7 +8,7 @@ import 'canvas_model.dart';
 
 /// Free-form scene: primitives placed on a 9x16 grid, each with keyframes. New visuals ship as data.
 /// Nothing here carries meaning by colour alone: bars and counters always print their label and number,
-/// and positive / negative get a ▲ / ▼ in front of the label.
+/// and positive / negative get a + / − (not an arrow: it could point the wrong way) in front of the label.
 class CanvasScene extends SceneBase {
   const CanvasScene({super.key, required super.scene, required super.accent});
 
@@ -26,8 +26,8 @@ Color roleColor(String role, Color accent) => switch (role) {
 };
 
 String roleMark(String role) => switch (role) {
-  'positive' => '▲ ',
-  'negative' => '▼ ',
+  'positive' => '+ ',
+  'negative' => '− ',
   _ => '',
 };
 
@@ -84,41 +84,48 @@ class _CanvasBodyState extends State<_CanvasBody>
   @override
   Widget build(BuildContext context) {
     final title = widget.scene.str('title') as String;
-    return liveRegion(
-      _label,
-      Stack(
-        children: [
-          Glow(
-            color: widget.accent,
-            alignment: const Alignment(0.8, -0.7),
-            size: 360,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 100, 24, 150),
-            child: ExcludeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (title.isNotEmpty)
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(title, style: display(26), maxLines: 1),
-                    ),
-                  const SizedBox(height: 10),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, box) => AnimatedBuilder(
-                        animation: _c,
-                        builder: (context, _) => _grid(box.biggest, _c.value),
+    // The grid cells are fixed boxes: past x1.25 the text would not fit them (the full text is in
+    // the Semantics label anyway).
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.25);
+    _textScale = scaler.scale(1);
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: scaler),
+      child: liveRegion(
+        _label,
+        Stack(
+          children: [
+            Glow(
+              color: widget.accent,
+              alignment: const Alignment(0.8, -0.7),
+              size: 360,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 100, 24, 150),
+              child: ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (title.isNotEmpty)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(title, style: display(26), maxLines: 1),
+                      ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) => AnimatedBuilder(
+                          animation: _c,
+                          builder: (context, _) => _grid(box.biggest, _c.value),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -126,13 +133,40 @@ class _CanvasBodyState extends State<_CanvasBody>
   Widget _grid(Size size, double t) {
     final cw = size.width / gridCols, ch = size.height / gridRows;
     final eased = Curves.easeOutCubic.transform(t.clamp(0.0, 1.0));
+    final hidden = _collidingText(cw, ch);
     return Stack(
       clipBehavior: Clip.hardEdge,
       children: [
         for (var i = 0; i < _prims.length; i++)
-          _placed(_prims[i], i, cw, ch, t, eased),
+          if (!hidden.contains(i)) _placed(_prims[i], i, cw, ch, t, eased),
       ],
     );
+  }
+
+  static bool _hasText(Prim p) =>
+      p.kind != 'line' &&
+      p.kind != 'arrow' &&
+      p.kind != 'icon' &&
+      p.kind != 'emoji' &&
+      (p.text.isNotEmpty || p.kind == 'counter' || p.kind == 'bar');
+
+  /// Text must never be drawn over other text: a text-bearing primitive whose box overlaps an earlier
+  /// one is left out (its words are still in the Semantics label).
+  Set<int> _collidingText(double cw, double ch) {
+    final kept = <Rect>[];
+    final hidden = <int>{};
+    for (var i = 0; i < _prims.length; i++) {
+      final p = _prims[i];
+      if (!_hasText(p)) continue;
+      final r = Rect.fromLTWH(p.x * cw, p.y * ch, p.w * cw, p.h * ch);
+      final inner = r.deflate(2);
+      if (kept.any((k) => k.overlaps(inner))) {
+        hidden.add(i);
+      } else {
+        kept.add(r);
+      }
+    }
+    return hidden;
   }
 
   Widget _placed(Prim p, int i, double cw, double ch, double t, double eased) {
@@ -173,26 +207,54 @@ class _CanvasBodyState extends State<_CanvasBody>
     );
   }
 
-  Widget _fit(Size s, Widget child, {Alignment align = Alignment.centerLeft}) =>
+  /// Real text never renders under 12 px: long text wraps to the lines the box has, then ellipsizes
+  /// (never shrinks, never breaks a word on purpose).
+  static const _minPx = 12.0;
+  double _textScale = 1;
+
+  Widget _lines(
+    String text,
+    Size s,
+    TextStyle style, {
+    TextAlign align = TextAlign.left,
+    int? maxLines,
+  }) {
+    final lines =
+        maxLines ??
+        math.max(1, (s.height / (style.fontSize! * 1.3 * _textScale)).floor());
+    return Text(
+      text,
+      style: style,
+      textAlign: align,
+      maxLines: lines,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  Widget _box(Size s, Widget child, {Alignment align = Alignment.centerLeft}) =>
       SizedBox(
         width: s.width,
         height: s.height,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: align,
-          child: SizedBox(width: s.width, child: child),
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: align,
+            minHeight: 0,
+            maxHeight: double.infinity,
+            child: child,
+          ),
         ),
       );
 
   Widget _content(Prim p, Size s, double ch, Color color, double progress) {
-    final base = (ch * 0.62).clamp(11.0, 26.0);
+    final base = math.max(_minPx, (ch * 0.62).clamp(11.0, 26.0));
     switch (p.kind) {
       case 'text':
-        return _fit(
+        return _box(
           s,
-          Text(
+          _lines(
             '${roleMark(p.role)}${p.text}',
-            style: display(
+            s,
+            display(
               base,
               color: p.role == 'accent' ? Colors.white : color,
               weight: FontWeight.w600,
@@ -203,20 +265,32 @@ class _CanvasBodyState extends State<_CanvasBody>
         final from = p.from ?? 0;
         final v = from + (p.value! - from) * progress;
         final shown = '${formatNumber(v, p.value!)}${p.unit}';
-        return _fit(
+        final big = base * 2.2;
+        final labelStyle = body(
+          base,
+          color: Colors.white.withValues(alpha: 0.9),
+        );
+        return _box(
           s,
+          align: Alignment.topLeft,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(shown, style: display(base * 2.2, color: color)),
+              // numbers are never ellipsized: they shrink, but only the number
+              SizedBox(
+                width: s.width,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(shown, style: display(big, color: color)),
+                ),
+              ),
               if (p.text.isNotEmpty)
-                Text(
+                _lines(
                   '${roleMark(p.role)}${p.text}',
-                  style: body(
-                    base,
-                    color: Colors.white.withValues(alpha: 0.85),
-                  ),
+                  Size(s.width, math.max(0, s.height - big * 1.2)),
+                  labelStyle,
                 ),
             ],
           ),
@@ -224,7 +298,12 @@ class _CanvasBodyState extends State<_CanvasBody>
       case 'bar':
         final full = (p.of == null || p.of == 0) ? p.value! : p.of!;
         final ratio = full == 0 ? 0.0 : (p.value! / full).clamp(0.0, 1.0);
-        return _fit(
+        // the bar takes what the label row leaves, so nothing is cut at the top
+        final barH = math.max(
+          6.0,
+          math.min(ch * 0.5, s.height - base * 1.4 * _textScale - 4),
+        );
+        return _box(
           s,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,16 +315,17 @@ class _CanvasBodyState extends State<_CanvasBody>
                     child: Text(
                       '${roleMark(p.role)}${p.text}',
                       style: body(
-                        base * 0.8,
+                        base,
                         color: Colors.white.withValues(alpha: 0.9),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '${formatNumber(p.value!, p.value!)}${p.unit}',
-                    style: display(base * 0.9, color: color),
+                    style: display(base, color: color),
                   ),
                 ],
               ),
@@ -253,7 +333,7 @@ class _CanvasBodyState extends State<_CanvasBody>
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: SizedBox(
-                  height: math.max(8, ch * 0.5),
+                  height: barH,
                   child: CustomPaint(
                     painter: _BarPainter(
                       ratio: ratio * progress,
@@ -266,6 +346,7 @@ class _CanvasBodyState extends State<_CanvasBody>
               ),
             ],
           ),
+          align: Alignment.topLeft,
         );
       case 'shape':
         return CustomPaint(
@@ -277,12 +358,13 @@ class _CanvasBodyState extends State<_CanvasBody>
           child: p.text.isEmpty
               ? null
               : Center(
-                  child: _fit(
-                    Size(s.width * 0.8, s.height * 0.6),
-                    Text(
+                  child: _box(
+                    Size(s.width * 0.8, s.height * 0.7),
+                    _lines(
                       p.text,
-                      style: display(base, weight: FontWeight.w600),
-                      textAlign: TextAlign.center,
+                      Size(s.width * 0.8, s.height * 0.7),
+                      display(base, weight: FontWeight.w600),
+                      align: TextAlign.center,
                     ),
                     align: Alignment.center,
                   ),

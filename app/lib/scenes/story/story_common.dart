@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -141,6 +142,79 @@ num numberOf(Scene s, String key, [num fallback = 0]) {
   return v is num ? v : (num.tryParse('$v') ?? fallback);
 }
 
+/// Accent for SMALL text on the dark background / on an accent-tinted fill: lightened until the
+/// contrast is at least 4.5:1 (dark violet text on a violet fill was only ~3.5:1).
+Color readableAccent(Color accent) {
+  const bg = Color(0xFF0A0A0F);
+  final fill = Color.alphaBlend(accent.withValues(alpha: 0.22), bg);
+  var c = accent;
+  for (var i = 0; i < 10 && _contrast(c, fill) < 4.8; i++) {
+    c = Color.lerp(c, Colors.white, 0.12)!;
+  }
+  return c;
+}
+
+double _contrast(Color a, Color b) {
+  final la = a.computeLuminance(), lb = b.computeLuminance();
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+/// How much SceneBody scaled the content down (1 = not at all). Small labels use it to stay readable.
+class StoryScale extends InheritedWidget {
+  const StoryScale({super.key, required this.scale, required super.child});
+  final double scale;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<StoryScale>()?.scale ?? 1;
+
+  @override
+  bool updateShouldNotify(StoryScale old) => old.scale != scale;
+}
+
+/// A small label (chip, hint, caption of a control) that never renders under [floor] px: when the
+/// scene is scaled down it is drawn bigger. Long text wraps to [maxLines], then ellipsizes.
+/// It ignores the system text scale on purpose, so every chip of every scene looks the same.
+class FloorText extends StatelessWidget {
+  const FloorText(
+    this.text, {
+    super.key,
+    this.size = 13,
+    this.floor = 12.5,
+    this.weight = FontWeight.w600,
+    this.color,
+    this.letterSpacing,
+    this.maxLines = 2,
+    this.align,
+  });
+  final String text;
+  final double size, floor;
+  final FontWeight weight;
+  final Color? color;
+  final double? letterSpacing;
+  final int maxLines;
+  final TextAlign? align;
+
+  @override
+  Widget build(BuildContext context) {
+    final px = math.min(
+      size * 1.8,
+      math.max(size, floor / StoryScale.of(context)),
+    );
+    return Text(
+      text,
+      maxLines: maxLines,
+      overflow: TextOverflow.ellipsis,
+      textAlign: align,
+      textScaler: TextScaler.noScaling,
+      style: body(
+        px,
+        weight: weight,
+        color: color ?? Colors.white70,
+      ).copyWith(letterSpacing: letterSpacing),
+    );
+  }
+}
+
 /// The little label pill at the top of every story scene.
 class StoryTag extends StatelessWidget {
   const StoryTag({
@@ -156,6 +230,7 @@ class StoryTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    constraints: const BoxConstraints(minHeight: 30),
     decoration: BoxDecoration(
       color: accent.withValues(alpha: 0.18),
       borderRadius: BorderRadius.circular(20),
@@ -164,16 +239,15 @@ class StoryTag extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: accent),
+        Icon(icon, size: 16, color: readableAccent(accent)),
         const SizedBox(width: 6),
         Flexible(
-          child: Text(
+          child: FloorText(
             label.toUpperCase(),
-            style: body(
-              13,
-              weight: FontWeight.w800,
-              color: accent,
-            ).copyWith(letterSpacing: 1.4),
+            weight: FontWeight.w800,
+            color: readableAccent(accent),
+            letterSpacing: 1.4,
+            maxLines: 1,
           ),
         ),
       ],
@@ -213,47 +287,66 @@ class StoryFrame extends StatelessWidget {
         Glow(color: accent, alignment: const Alignment(0.6, -0.5)),
         SceneBody(
           align: align,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ExcludeSemantics(
-                child: StoryTag(icon: tagIcon, label: tagLabel, accent: accent),
-              ),
-              const SizedBox(height: 18),
-              child,
-              if (hint != null) ...[
-                const SizedBox(height: 14),
-                ExcludeSemantics(
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 300),
-                    opacity: showHint ? 0.6 : 0,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.touch_app,
-                          size: 16,
-                          color: Colors.white70,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            hint!,
-                            style: body(14, color: Colors.white70),
-                          ),
-                        ),
-                      ],
+          child: LayoutBuilder(
+            builder: (context, box) => StoryScale(
+              scale: _contentScale(context, box.maxWidth),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ExcludeSemantics(
+                    child: StoryTag(
+                      icon: tagIcon,
+                      label: tagLabel,
+                      accent: accent,
                     ),
                   ),
-                ),
-              ],
-            ],
+                  const SizedBox(height: 18),
+                  child,
+                  if (hint != null) ...[
+                    const SizedBox(height: 14),
+                    ExcludeSemantics(
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 300),
+                        opacity: showHint ? 1 : 0,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.touch_app,
+                              size: 16,
+                              color: Colors.white70,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: FloorText(
+                                hint!,
+                                size: 14,
+                                weight: FontWeight.w500,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ],
     ),
   );
+}
+
+/// SceneBody lays the content out [scale] times wider and scales it down: recover that factor.
+double _contentScale(BuildContext context, double layoutWidth) {
+  final w = MediaQuery.sizeOf(context).width;
+  final avail = w - 2 * (w < 330 ? 14 : 28);
+  if (!layoutWidth.isFinite || layoutWidth <= 0) return 1;
+  return (avail / layoutWidth).clamp(0.3, 1.0);
 }
 
 enum TileState { idle, picked, correct, wrong, dim }
@@ -284,6 +377,9 @@ class OptionTile extends StatelessWidget {
       _ => (Colors.white24, null, ''),
     };
     final dim = state == TileState.dim;
+    // SceneBody may have scaled the scene down: grow text and row so they stay ~12px and >=44px.
+    final k = StoryScale.of(context);
+    final textPx = math.min(18 * 1.6, math.max(18.0, 12.5 / k));
     return Semantics(
       button: onTap != null,
       label: '$letter. $text${word.isEmpty ? '' : ', $word'}',
@@ -295,7 +391,8 @@ class OptionTile extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          constraints: BoxConstraints(minHeight: math.max(54, 46 / k)),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: edge.withValues(
               alpha: state == TileState.idle || dim ? 0.06 : 0.2,
@@ -307,7 +404,7 @@ class OptionTile extends StatelessWidget {
             ),
           ),
           child: Opacity(
-            opacity: dim ? 0.5 : 1,
+            opacity: dim ? 0.75 : 1,
             child: Row(
               children: [
                 Container(
@@ -318,11 +415,23 @@ class OptionTile extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white54),
                   ),
-                  child: Text(letter, style: body(14, weight: FontWeight.w800)),
+                  child: FloorText(
+                    letter,
+                    size: 14,
+                    floor: 12,
+                    weight: FontWeight.w800,
+                    color: Colors.white,
+                    maxLines: 1,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(text, style: body(18, weight: FontWeight.w600)),
+                  child: Text(
+                    text,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: body(textPx, weight: FontWeight.w600),
+                  ),
                 ),
                 if (mark != null) ...[
                   const SizedBox(width: 8),
@@ -362,8 +471,12 @@ class VerdictLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: color, size: 24),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(icon, color: color, size: 24),
+              ),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(title, style: display(22, color: color)),

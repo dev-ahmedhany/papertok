@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -43,7 +45,7 @@ class _SplitState extends State<SplitScreenScene> {
             border: Border.all(color: color, width: on ? 3 : 1.5),
           ),
           child: Opacity(
-            opacity: dim ? 0.55 : 1,
+            opacity: dim ? 0.75 : 1,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -56,13 +58,12 @@ class _SplitState extends State<SplitScreenScene> {
                     ),
                     const SizedBox(width: 8),
                     Flexible(
-                      child: Text(
+                      child: FloorText(
                         title.toUpperCase(),
-                        style: body(
-                          14,
-                          weight: FontWeight.w800,
-                          color: color,
-                        ).copyWith(letterSpacing: 1.3),
+                        size: 14,
+                        weight: FontWeight.w800,
+                        color: i == 0 ? readableAccent(accent) : Colors.white70,
+                        letterSpacing: 1.3,
                       ),
                     ),
                   ],
@@ -156,13 +157,11 @@ class _QuestionState extends State<QuestionScene> with Reveals {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      FloorText(
                         'ANSWER',
-                        style: body(
-                          13,
-                          weight: FontWeight.w800,
-                          color: accent,
-                        ).copyWith(letterSpacing: 1.5),
+                        weight: FontWeight.w800,
+                        color: readableAccent(accent),
+                        letterSpacing: 1.5,
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -308,14 +307,17 @@ class _RecapState extends State<RecapScene> with Sequence {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        i < shown
-                            ? Icons.check_circle
-                            : Icons.radio_button_unchecked,
-                        color: i < shown
-                            ? roleColor('positive', accent)
-                            : Colors.white54,
-                        size: 26,
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Icon(
+                          i < shown
+                              ? Icons.check_circle
+                              : Icons.radio_button_unchecked,
+                          color: i < shown
+                              ? roleColor('positive', accent)
+                              : Colors.white54,
+                          size: 26,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -435,6 +437,7 @@ class _NextStepState extends State<NextStepScene> {
     final kind = _icons.containsKey(s.str('kind')) ? s.str('kind') : 'read';
     final url = s.str('url');
     final label = s.str('label').isEmpty ? _labels[kind]! : s.str('label');
+    // SceneBody may have scaled the scene down: grow the button text so it stays ~12px.
     void open() {
       final uri = Uri.tryParse(url);
       if (uri != null && uri.scheme == 'https') {
@@ -480,37 +483,50 @@ class _NextStepState extends State<NextStepScene> {
             ),
             if (url.isNotEmpty) ...[
               const SizedBox(height: 18),
-              Semantics(
-                button: true,
-                label: label,
-                excludeSemantics: true,
-                onTap: open,
-                child: GestureDetector(
-                  onTap: open,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 22,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: accent,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            label,
-                            style: body(18, weight: FontWeight.w800),
-                          ),
+              Builder(
+                builder: (context) {
+                  // StoryFrame's scale is only visible below it, hence the Builder.
+                  final k = StoryScale.of(context);
+                  final labelPx = math.min(18 * 1.6, math.max(18.0, 12.5 / k));
+                  return Semantics(
+                    button: true,
+                    label: label,
+                    excludeSemantics: true,
+                    onTap: open,
+                    child: GestureDetector(
+                      onTap: open,
+                      child: Container(
+                        constraints: BoxConstraints(
+                          minHeight: math.max(48, 46 / k),
                         ),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.open_in_new, size: 18),
-                      ],
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 22,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: accent,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                label,
+                                maxLines: 4,
+                                overflow: TextOverflow.ellipsis,
+                                style: body(labelPx, weight: FontWeight.w800),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(Icons.open_in_new, size: math.max(18, 14 / k)),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ],
           ],

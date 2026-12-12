@@ -56,7 +56,7 @@ class _DialogueState extends State<DialogueScene> with Sequence {
             margin: EdgeInsets.only(
               bottom: 10,
               left: researcher ? 0 : 36,
-              right: researcher ? 36 : 0,
+              right: researcher ? 36 : 10,
             ),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -83,17 +83,21 @@ class _DialogueState extends State<DialogueScene> with Sequence {
                     Icon(
                       researcher ? Icons.science : Icons.help_outline,
                       size: 16,
-                      color: researcher ? accent : Colors.white70,
+                      color: researcher
+                          ? readableAccent(accent)
+                          : Colors.white70,
                     ),
                     const SizedBox(width: 6),
                     Flexible(
-                      child: Text(
+                      child: FloorText(
                         researcher ? 'RESEARCHER' : 'SKEPTIC',
-                        style: body(
-                          12,
-                          weight: FontWeight.w800,
-                          color: researcher ? accent : Colors.white70,
-                        ).copyWith(letterSpacing: 1.3),
+                        size: 12,
+                        weight: FontWeight.w800,
+                        color: researcher
+                            ? readableAccent(accent)
+                            : Colors.white70,
+                        letterSpacing: 1.3,
+                        maxLines: 1,
                       ),
                     ),
                   ],
@@ -140,13 +144,12 @@ class HeadlineScene extends SceneBase {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                FloorText(
                   scene.str('kicker').toUpperCase(),
-                  style: body(
-                    14,
-                    weight: FontWeight.w800,
-                    color: accent,
-                  ).copyWith(letterSpacing: 2),
+                  size: 14,
+                  weight: FontWeight.w800,
+                  color: readableAccent(accent),
+                  letterSpacing: 2,
                 ),
                 const SizedBox(height: 12),
                 Text(scene.str('headline'), style: display(34, height: 1.08)),
@@ -355,8 +358,8 @@ class _CountdownState extends State<CountdownScene> {
                 style: display(24),
               ),
               const SizedBox(height: 18),
-              SizedBox(
-                height: 150,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 150),
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
                   transitionBuilder: (c, a) => ScaleTransition(
@@ -368,20 +371,18 @@ class _CountdownState extends State<CountdownScene> {
                           key: const ValueKey('result'),
                           alignment: Alignment.center,
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              s.str('result'),
-                              textAlign: TextAlign.center,
-                              style: display(
-                                52,
-                                color: roleColor('positive', accent),
-                              ),
+                          child: Text(
+                            s.str('result'),
+                            textAlign: TextAlign.center,
+                            style: display(
+                              40,
+                              color: roleColor('positive', accent),
                             ),
                           ),
                         )
                       : Container(
                           key: ValueKey(n),
+                          height: 150,
                           alignment: Alignment.center,
                           child: Text(
                             '$n',

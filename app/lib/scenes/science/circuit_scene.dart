@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ClipOp;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -18,7 +19,7 @@ class CircuitScene extends SceneBase {
     return ScienceCanvas(
       scene: scene,
       accent: accent,
-      aspect: 1.25,
+      aspect: 1.1,
       loop: true,
       summary:
           'Series circuit of ${parts.length} parts: ${parts.map((p) => '${p['kind']} ${label(p)}').join(', ')}',
@@ -27,7 +28,12 @@ class CircuitScene extends SceneBase {
         loop,
         accent,
         [for (final p in parts) '${p['kind']}'],
-        [for (final p in parts) label(p)],
+        [
+          // the unit stays on the line of its value (the spoken label keeps a normal space)
+          for (final p in parts)
+            label(p)
+                .replaceFirstMapped(RegExp(r' (\S+)$'), (m) => '\u00A0${m[1]}'),
+        ],
       ),
     );
   }
@@ -36,6 +42,16 @@ class CircuitScene extends SceneBase {
 class _CircuitPainter extends SciencePainter {
   _CircuitPainter(super.t, super.loop, super.accent, this.kinds, this.labels);
   final List<String> kinds, labels;
+
+  /// A small "+" drawn with lines (not text), so it can be rotated with the symbol.
+  void _plus(Canvas canvas, Offset c, Paint p) {
+    final q = Paint()
+      ..color = p.color
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(c + const Offset(-4, 0), c + const Offset(4, 0), q);
+    canvas.drawLine(c + const Offset(0, -4), c + const Offset(0, 4), q);
+  }
 
   void _symbol(Canvas canvas, String kind, Offset at, Paint p) {
     switch (kind) {
@@ -74,13 +90,7 @@ class _CircuitPainter extends SciencePainter {
           p,
         );
         canvas.drawLine(at + const Offset(6, -9), at + const Offset(6, 9), p);
-        paintText(
-          canvas,
-          '+',
-          at + const Offset(-16, -18),
-          size: 14,
-          maxLines: 1,
-        );
+        _plus(canvas, at + const Offset(-16, -19), p);
       case 'led':
         canvas.drawPath(
           Path()
@@ -121,13 +131,11 @@ class _CircuitPainter extends SciencePainter {
             ..close(),
           p,
         );
-        paintText(canvas, '+', at + const Offset(-9, 8), size: 13, maxLines: 1);
-        paintText(
-          canvas,
-          '−',
-          at + const Offset(-9, -8),
-          size: 13,
-          maxLines: 1,
+        _plus(canvas, at + const Offset(-9, 9), p);
+        canvas.drawLine(
+          at + const Offset(-13, -9),
+          at + const Offset(-6, -9),
+          p..strokeWidth = 2,
         );
     }
   }
@@ -136,15 +144,11 @@ class _CircuitPainter extends SciencePainter {
   void paint(Canvas canvas, Size size) {
     final n = kinds.length;
     if (n == 0) return;
-    final loopRect = Rect.fromLTRB(30, 34, size.width - 30, size.height - 46);
+    final loopRect = Rect.fromLTRB(30, 58, size.width - 30, size.height - 58);
     final wire = Paint()
       ..color = Colors.white.withValues(alpha: 0.55)
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(loopRect, const Radius.circular(16)),
-      wire,
-    );
     // points around the loop, 0..1 starting top-left, clockwise; parts sit on the 4 sides in order
     Offset at(double f) {
       final per = loopRect.width * 2 + loopRect.height * 2;
@@ -158,6 +162,29 @@ class _CircuitPainter extends SciencePainter {
       return loopRect.bottomLeft - Offset(0, d);
     }
 
+    bool vertical(int i) {
+      final q = at((i + 0.5) / n);
+      return q.dx <= loopRect.left + 1 || q.dx >= loopRect.right - 1;
+    }
+
+    // the wire is cut where a part sits (clip, no coloured plate), so symbols stay clean
+    final gaps = [
+      for (var i = 0; i < n; i++)
+        Rect.fromCenter(
+          center: at((i + 0.5) / n),
+          width: (vertical(i) ? 44 : 60) * part(t, 0.1 * i, 0.5 + 0.1 * i),
+          height: (vertical(i) ? 60 : 44) * part(t, 0.1 * i, 0.5 + 0.1 * i),
+        ),
+    ];
+    canvas.save();
+    for (final g in gaps) {
+      canvas.clipRect(g, clipOp: ClipOp.difference);
+    }
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(loopRect, const Radius.circular(16)),
+      wire,
+    );
+    canvas.restore();
     final stroke = Paint()
       ..color = Colors.white
       ..strokeWidth = 3.5
@@ -167,43 +194,50 @@ class _CircuitPainter extends SciencePainter {
       final p = part(t, 0.1 * i, 0.5 + 0.1 * i);
       final f = (i + 0.5) / n;
       final pos = at(f);
-      // blank the wire under the symbol
-      canvas.drawRect(
-        Rect.fromCenter(center: pos, width: 56 * p, height: 40 * p),
-        Paint()..color = const Color(0xFF0B0B12),
-      );
       if (p > 0.1) {
+        // on the vertical sides the symbol is turned to lie along the wire
+        canvas.save();
+        canvas.translate(pos.dx, pos.dy);
+        if (vertical(i)) canvas.rotate(math.pi / 2);
         _symbol(
           canvas,
           kinds[i],
-          pos,
+          Offset.zero,
           stroke..color = accent.withValues(alpha: p),
         );
+        canvas.restore();
       }
-      final up =
-          pos.dy <= loopRect.top + 1 ||
-          (pos.dx < loopRect.center.dx && pos.dy < loopRect.center.dy);
       final onRight = pos.dx >= loopRect.right - 1;
       final onLeft = pos.dx <= loopRect.left + 1;
-      final off = onRight
-          ? const Offset(-2, 0)
-          : (onLeft ? const Offset(2, 0) : Offset(0, up ? -30 : 34));
-      final lp = onRight || onLeft
-          ? pos + Offset(onRight ? -84 : 84, 0)
-          : pos + off;
+      final onTop = !onRight && !onLeft && pos.dy <= loopRect.center.dy;
+      // labels stay off the wire: above / below on the horizontal sides, inside the loop on the
+      // vertical ones, each on a dark chip so nothing strikes through the words
+      final room = (loopRect.width - 70) / 2;
       paintText(
         canvas,
         labels[i],
-        lp,
+        onRight || onLeft ? pos + Offset(onRight ? -38 : 38, 0) : pos,
+        away: onRight || onLeft ? null : Offset(0, onTop ? -1 : 1),
+        gap: onTop ? 28 : 26,
         size: 13,
         weight: FontWeight.w700,
-        maxWidth: size.width * 0.32,
+        align: onRight
+            ? TextAlign.right
+            : onLeft
+            ? TextAlign.left
+            : TextAlign.center,
+        maxLines: onRight || onLeft ? 3 : 2,
+        maxWidth: onRight || onLeft ? room : size.width * 0.42,
+        within: Rect.fromLTRB(2, 2, size.width - 2, size.height - 2),
+        chip: true,
         color: Colors.white.withValues(alpha: p),
       );
     }
     if (t > 0.8) {
       for (var k = 0; k < 6; k++) {
-        canvas.drawCircle(at(loop + k / 6), 4, Paint()..color = Colors.white);
+        final dot = at(loop + k / 6);
+        if (gaps.any((g) => g.inflate(2).contains(dot))) continue;
+        canvas.drawCircle(dot, 4, Paint()..color = Colors.white);
       }
     }
   }

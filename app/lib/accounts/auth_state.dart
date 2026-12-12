@@ -121,7 +121,14 @@ class AuthState extends ChangeNotifier {
   Future<bool> signInWithApple() async {
     final c = await social.apple();
     if (c == null) return false;
-    await _adopt(await api.apple(c.identityToken, name: c.name));
+    await _adopt(
+      await api.apple(
+        c.identityToken,
+        name: c.name,
+        nonce: c.nonce,
+        authorizationCode: c.authorizationCode,
+      ),
+    );
     return true;
   }
 
@@ -232,6 +239,13 @@ class AuthState extends ChangeNotifier {
 
   Future<void> signOut() async {
     await onBeforeSignOut?.call();
+    final t = token;
+    if (t != null) {
+      // Best effort: signing out must work offline too, so a failed call never blocks it.
+      try {
+        await api.logout(t);
+      } catch (_) {}
+    }
     await _clearLocal();
     notifyListeners();
   }

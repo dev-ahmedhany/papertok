@@ -22,7 +22,7 @@ class MagnitudeScene extends SceneBase {
     return ScienceCanvas(
       scene: scene,
       accent: accent,
-      aspect: 1.3,
+      aspect: 1.0,
       summary: 'On a log scale: ${items.map(line).join(', ')}',
       painter: (t, loop) => _MagPainter(
         t,
@@ -32,7 +32,7 @@ class MagnitudeScene extends SceneBase {
         [for (final m in items) '${m['label']}'],
         [
           for (final m in items)
-            '${fmtNum(m['value'])}${m['unit'] == null ? '' : ' ${m['unit']}'}',
+            '${groupDigits(fmtNum(m['value']))}${m['unit'] == null ? '' : ' ${m['unit']}'}',
         ],
       ),
     );
@@ -74,7 +74,7 @@ class _MagPainter extends SciencePainter {
     ];
     final lo = logs.reduce(math.min).floor(), hi = logs.reduce(math.max).ceil();
     final span = math.max(hi - lo, 1);
-    final left = 26.0, right = size.width - 26, y = size.height * 0.5;
+    final left = 26.0, right = size.width - 26, y = size.height * 0.46;
     double x(double l) => left + (right - left) * (l - lo) / span;
     final ruler = Paint()
       ..color = Colors.white.withValues(alpha: 0.7)
@@ -102,12 +102,60 @@ class _MagPainter extends SciencePainter {
     }
     final order = List.generate(values.length, (i) => i)
       ..sort((a, b) => logs[a].compareTo(logs[b]));
+    // Each label block (name over value) goes above or below the ruler on the first free "level":
+    // a level is free when no block there overlaps it sideways and no shorter stem crosses it.
+    final maxW = size.width * 0.44;
+    const maxLevels = [3, 2]; // up, down
+    final placed = <List<Rect>>[
+      [],
+      [],
+    ]; // per side: x-extent blocks (y is the level)
+    final levelsOf = <List<int>>[[], []];
     for (var k = 0; k < order.length; k++) {
       final i = order[k];
+      final w = math.min(
+        maxW,
+        math.max(
+          textWidth(labels[i], 14, weight: FontWeight.w700),
+          textWidth(texts[i], 13, weight: FontWeight.w700),
+        ),
+      );
+      final cx = x(logs[i]);
+      final dx = cx.clamp(w / 2 + 2, size.width - w / 2 - 2);
+      final box = Rect.fromLTWH(dx - w / 2 - 4, 0, w + 8, 1);
+      // a marker close to a tick number goes above the ruler, so its stem never crosses that number
+      final nearTick = [
+        for (var e = lo; e <= hi; e += every) (x(e.toDouble()) - cx).abs(),
+      ].any((d) => d < 16);
+      var side = nearTick || k.isEven ? 0 : 1, level = -1;
+      for (final sd in [side, 1 - side]) {
+        for (var l = 0; l < maxLevels[sd] && level < 0; l++) {
+          final clash = [
+            for (var q = 0; q < placed[sd].length; q++)
+              if (levelsOf[sd][q] == l && placed[sd][q].overlaps(box) ||
+                  levelsOf[sd][q] < l &&
+                      cx >= placed[sd][q].left - 3 &&
+                      cx <= placed[sd][q].right + 3)
+                q,
+          ];
+          if (clash.isEmpty) {
+            level = l;
+            side = sd;
+          }
+        }
+        if (level >= 0) break;
+      }
+      // nothing free: overlap is unavoidable, keep the shortest stem
+      if (level < 0) {
+        level = 0;
+      }
+      placed[side].add(box);
+      levelsOf[side].add(level);
       final p = part(t, 0.15 * k, 0.55 + 0.15 * k);
-      final up = k.isEven;
-      final at = Offset(x(logs[i]), y);
-      final tip = at + Offset(0, (up ? -1 : 1) * (46 + 20 * (k ~/ 2 % 2)) * p);
+      final up = side == 0;
+      final at = Offset(cx, y);
+      final tipDist = up ? 30.0 + level * 40 : 48.0 + level * 40;
+      final tip = at + Offset(0, (up ? -1 : 1) * tipDist * p);
       canvas.drawLine(
         at,
         tip,
@@ -117,22 +165,23 @@ class _MagPainter extends SciencePainter {
       );
       drawMark(canvas, at, 9, 'accent', Paint()..color = Colors.white);
       drawMark(canvas, at, 5, 'accent', Paint()..color = accent);
-      final dx = tip.dx.clamp(size.width * 0.16, size.width * 0.84);
       paintText(
         canvas,
         labels[i],
-        Offset(dx, tip.dy + (up ? -24 : 16)),
+        Offset(dx, tip.dy + (up ? -27 : 15)),
         size: 14,
         weight: FontWeight.w700,
-        maxWidth: size.width * 0.3,
+        maxWidth: w + 1,
+        maxLines: 1,
         color: Colors.white.withValues(alpha: p),
       );
       paintText(
         canvas,
         texts[i],
-        Offset(dx, tip.dy + (up ? -8 : 34)),
+        Offset(dx, tip.dy + (up ? -10 : 33)),
         size: 13,
-        maxWidth: size.width * 0.3,
+        maxWidth: w + 1,
+        maxLines: 1,
         color: accent.withValues(alpha: p),
         weight: FontWeight.w700,
       );
@@ -140,7 +189,7 @@ class _MagPainter extends SciencePainter {
     paintText(
       canvas,
       'log scale: each tick is ×10',
-      Offset(size.width / 2, size.height - 10),
+      Offset(size.width / 2, size.height - 9),
       size: 12,
       color: Colors.white.withValues(alpha: 0.6),
       maxWidth: size.width - 20,

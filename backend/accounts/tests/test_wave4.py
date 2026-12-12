@@ -95,8 +95,9 @@ def test_callback_web_redirects_back_to_the_app(env, tmp_path):
 
 def test_callback_rejects_bodies_that_could_break_out_of_the_url(env, tmp_path):
     c = make(env, tmp_path, apple_services_id=SERVICES)
-    for bad in ("a=1#Intent;package=evil;end", "a=1;scheme=x", "a=<b>", "a=1 b", "x" * 20000):
+    for bad in ("a=1#Intent;package=evil;end", "a=1;scheme=x", "a=<b>", "a=1 b"):
         assert post_form(c, bad).status_code == 400, bad
+    assert post_form(c, "x" * 20000).status_code == 413          # over the 16 KB form cap
 
 
 # ---- recommendations without an account --------------------------------------------------------------------
@@ -204,3 +205,8 @@ def test_rate_counter_rows_never_outlive_a_day(tmp_path):
     import sqlite3
     rows = sqlite3.connect(tmp_path / "accounts.db").execute("SELECT k FROM hits").fetchall()
     assert rows == [("other",)]
+
+
+    # without the secret the service refuses the call outright (it can not be reached around the Worker)
+    assert env.client.post("/v1/recommend", json={}, headers=hdr("3.3.3.3", "wrong")).status_code == 403
+    assert env.client.post("/v1/recommend", json={}, headers=hdr("4.4.4.4", "wrong")).status_code == 403

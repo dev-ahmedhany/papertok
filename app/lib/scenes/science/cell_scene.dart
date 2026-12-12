@@ -80,7 +80,7 @@ class _CellPainter extends SciencePainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final box = Rect.fromLTWH(10, 6, size.width - 20, size.height * 0.5);
+    final box = Rect.fromLTWH(10, 6, size.width - 20, size.height * 0.48);
     final fill = Paint()..color = accent.withValues(alpha: 0.16 * t);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
@@ -88,6 +88,54 @@ class _CellPainter extends SciencePainter {
       ..color = accent.withValues(alpha: t)
       ..strokeCap = StrokeCap.round;
     _outline(canvas, box, fill, stroke);
+    // inner structure so the outline is not empty: a nucleus / core, and an inner membrane
+    final core = kind == 'neuron'
+        ? box.center + Offset(-box.width * 0.18, 0)
+        : box.center;
+    final coreR = kind == 'neuron'
+        ? box.shortestSide * 0.07
+        : kind == 'virus'
+        ? box.shortestSide * 0.12
+        : box.shortestSide * 0.15;
+    if (kind != 'virus' && kind != 'neuron') {
+      final inner = kind == 'bacterium'
+          ? RRect.fromRectAndRadius(
+              Rect.fromCenter(
+                center: box.center,
+                width: box.width * 0.88,
+                height: box.height * 0.6 * 0.8,
+              ),
+              Radius.circular(box.height * 0.24),
+            )
+          : RRect.fromRectAndRadius(
+              Rect.fromCenter(
+                center: box.center,
+                width: box.width * 0.9 * 0.86,
+                height: box.height * 0.8 * 0.84,
+              ),
+              Radius.circular(box.height * 0.34),
+            );
+      canvas.drawRRect(
+        inner,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = Colors.white.withValues(alpha: 0.4 * t),
+      );
+    }
+    canvas.drawCircle(
+      core,
+      coreR * t,
+      Paint()..color = accent.withValues(alpha: 0.45 * t),
+    );
+    canvas.drawCircle(
+      core,
+      coreR * t,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = Colors.white.withValues(alpha: 0.7 * t),
+    );
     final n = parts.length;
     // numbered markers are spread over the outline in a loose spiral
     for (var i = 0; i < n; i++) {
@@ -101,23 +149,38 @@ class _CellPainter extends SciencePainter {
           );
       final p = part(t, 0.12 * i, 0.5 + 0.12 * i);
       final bob = math.sin(loop * 2 * math.pi + i) * 1.5;
-      canvas.drawCircle(
-        at + Offset(0, bob),
-        12 * p,
-        Paint()..color = Colors.white,
+      // the part itself (a small blob, shape varies) with its numbered badge beside it
+      final blob = Rect.fromCenter(
+        center: at + Offset(0, bob),
+        width: 24 * p,
+        height: (i.isEven ? 14.0 : 22.0) * p,
       );
+      final bp = Paint()..color = accent.withValues(alpha: 0.55 * p);
+      final bs = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = Colors.white.withValues(alpha: 0.85 * p);
+      if (i % 3 == 2) {
+        canvas.drawRect(blob, bp);
+        canvas.drawRect(blob, bs);
+      } else {
+        canvas.drawOval(blob, bp);
+        canvas.drawOval(blob, bs);
+      }
+      final badge = at + Offset(16, -14 + bob);
+      canvas.drawCircle(badge, 11 * p, Paint()..color = Colors.white);
       paintText(
         canvas,
         '${i + 1}',
-        at + Offset(0, bob),
+        badge,
         size: 14,
         weight: FontWeight.w700,
         color: inkBlack.withValues(alpha: p),
         maxLines: 1,
       );
     }
-    final top = size.height * 0.6;
-    final row = (size.height * 0.4 - 6) / math.max(n, 1);
+    final top = size.height * 0.55;
+    final row = (size.height * 0.45 - 6) / math.max(n, 1);
     for (var i = 0; i < n; i++) {
       final y = top + row * (i + 0.5);
       final p = part(t, 0.3 + 0.08 * i, 0.7 + 0.08 * i);

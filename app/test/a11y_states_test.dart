@@ -169,7 +169,7 @@ void main() {
                     slug: 'dentistry',
                     title: 'Dentistry',
                     audience: 'dentists',
-                    headline: 'New dental research, one minute each',
+                    headline: 'New dental research in 30-second reels',
                   ),
                 ),
                 child: const Text('open'),

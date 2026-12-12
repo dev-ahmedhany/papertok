@@ -176,6 +176,7 @@ class ChartFrame extends StatelessWidget {
     required this.child,
     this.title,
     this.maxWidth = 520,
+    this.dense = false,
   });
   final Scene scene;
   final Color accent;
@@ -183,6 +184,10 @@ class ChartFrame extends StatelessWidget {
   final Widget child;
   final String? title;
   final double maxWidth;
+
+  /// A long list of rows: the title keeps one line and the caption two, to leave the room to the rows
+  /// (the scene would otherwise be scaled down until its text is too small to read).
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -212,14 +217,21 @@ class ChartFrame extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (head.isNotEmpty) ...[
-                          Text(head, style: display(26)),
-                          const SizedBox(height: 18),
+                          Text(
+                            head,
+                            style: display(26),
+                            maxLines: dense ? 1 : 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 14),
                         ],
                         child,
                         if (caption.isNotEmpty) ...[
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 14),
                           Text(
                             caption,
+                            maxLines: dense ? 2 : 3,
+                            overflow: TextOverflow.ellipsis,
                             style: body(
                               16,
                               color: Colors.white.withValues(alpha: 0.8),
@@ -252,9 +264,12 @@ Size drawText(
   TextAlign align = TextAlign.left,
   TextScaler scaler = TextScaler.noScaling,
   bool fit = false,
+  int maxLines = 1,
+  double minPx = 12,
 }) {
   if (fit) {
-    // one line, shrunk (never ellipsised) until it fits maxWidth
+    // one line, shrunk until it fits maxWidth, but never below [minPx] on screen: below that it wraps
+    // (up to [maxLines]) and finally ellipsises, instead of becoming unreadable
     final probe = TextPainter(
       text: TextSpan(text: text, style: style),
       textDirection: TextDirection.ltr,
@@ -262,19 +277,25 @@ Size drawText(
       maxLines: 1,
     )..layout();
     if (probe.width > maxWidth && maxWidth > 0) {
-      final k = maxWidth / probe.width;
+      final px = scaler.scale(style.fontSize ?? 14);
+      final k = math.max(maxWidth / probe.width, math.min(1.0, minPx / px));
+      final tp = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+        textAlign: align,
+        textScaler: scaler,
+        maxLines: maxLines,
+        ellipsis: '…',
+      )..layout(maxWidth: maxWidth / k);
       canvas.save();
       canvas.translate(at.dx, at.dy);
       canvas.scale(k);
-      probe.paint(
+      tp.paint(
         canvas,
-        Offset(
-          -(anchor.x + 1) / 2 * probe.width,
-          -(anchor.y + 1) / 2 * probe.height,
-        ),
+        Offset(-(anchor.x + 1) / 2 * tp.width, -(anchor.y + 1) / 2 * tp.height),
       );
       canvas.restore();
-      return Size(maxWidth, probe.height * k);
+      return Size(tp.width * k, tp.height * k);
     }
   }
   final tp = TextPainter(
@@ -282,7 +303,7 @@ Size drawText(
     textDirection: TextDirection.ltr,
     textAlign: align,
     textScaler: scaler,
-    maxLines: 1,
+    maxLines: maxLines,
     ellipsis: '…',
   )..layout(maxWidth: maxWidth);
   tp.paint(
@@ -319,7 +340,7 @@ void hatch(
 }
 
 /// How strongly the i-th series is filled: 1.0, 0.62, 0.38, 0.2 (and every other one hatched).
-double shadeFor(int i) => const [1.0, 0.62, 0.38, 0.2][i % 4];
+double shadeFor(int i) => const [1.0, 0.7, 0.5, 0.34][i % 4];
 
 /// A filled rounded bar of [fraction] of the width: solid, or outlined and hatched.
 class HBarPainter extends CustomPainter {
@@ -376,3 +397,124 @@ TextStyle labelStyle([double size = 14, double alpha = 0.85]) =>
     body(size, color: Colors.white.withValues(alpha: alpha));
 
 TextStyle valueStyle([double size = 16]) => body(size, weight: FontWeight.w800);
+
+// ---- shared helpers for the painters ----------------------------------------------------------
+
+double textWidth(String text, TextStyle style, TextScaler scaler) {
+  final tp = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: scaler,
+    maxLines: 1,
+  )..layout();
+  return tp.width;
+}
+
+/// Height of one line of [style] at the user's text scale, for reserving rows in a painter.
+double lineHeight(TextStyle style, TextScaler scaler) =>
+    scaler.scale(style.fontSize ?? 14) * 1.3;
+
+/// Show every step-th label so that labels `widest` px wide never touch: the last one always shows.
+int thinStep(double widest, double slot, {double gap = 6}) =>
+    slot <= 0 ? 1 : math.max(1, ((widest + gap) / slot).ceil());
+
+bool showLabel(int i, int n, int step) => step <= 1 || (n - 1 - i) % step == 0;
+
+/// 1234 -> "1.2k", 100000 -> "100k", 2500000 -> "2.5M". Only for tight spots; the full number stays in
+/// the screen-reader label.
+String abbr(Object? v) {
+  if (v is! num) return '$v';
+  final a = v.abs();
+  String one(double x, String suffix) {
+    final t = x.toStringAsFixed(1);
+    return '${t.endsWith('.0') ? t.substring(0, t.length - 2) : t}$suffix';
+  }
+
+  final sign = v < 0 ? '-' : '';
+  if (a >= 1e9) return '$sign${one(a / 1e9, 'B')}';
+  if (a >= 1e6) return '$sign${one(a / 1e6, 'M')}';
+  if (a >= 1e3) return '$sign${one(a / 1e3, 'k')}';
+  return fmt(v);
+}
+
+double _luminance(Color c) => c.computeLuminance();
+
+double contrast(Color a, Color b) {
+  final l1 = _luminance(a), l2 = _luminance(b);
+  return (math.max(l1, l2) + 0.05) / (math.min(l1, l2) + 0.05);
+}
+
+const _bg = Color(0xFF0A0A0F);
+
+/// [c] lightened until it reads (>= 4.5:1) on the dark background: for small coloured text.
+Color readable(Color c) {
+  var out = c;
+  for (var i = 0; i < 10 && contrast(out, _bg) < 4.5; i++) {
+    out = Color.lerp(out, Colors.white, 0.15)!;
+  }
+  return out;
+}
+
+/// Black or white, whichever reads better on [bg] (opaque).
+Color inkOn(Color bg) =>
+    contrast(Colors.black, bg) >= contrast(Colors.white, bg)
+    ? Colors.black
+    : Colors.white;
+
+/// Same as [hatch] with lines the other way: together they make a cross-hatch.
+void hatchBack(
+  Canvas canvas,
+  Path clip,
+  Rect bounds,
+  Color color, {
+  double gap = 6,
+}) {
+  canvas.save();
+  canvas.clipPath(clip);
+  final p = Paint()
+    ..color = color
+    ..strokeWidth = 1.6;
+  for (var x = bounds.left; x < bounds.right + bounds.height; x += gap) {
+    canvas.drawLine(
+      Offset(x, bounds.bottom),
+      Offset(x - bounds.height, bounds.top),
+      p,
+    );
+  }
+  canvas.restore();
+}
+
+/// The texture of the i-th series: odd ones hatched, from the 5th on also cross-hatched, so that
+/// no two of the first eight look alike.
+void paintTexture(
+  Canvas canvas,
+  Path path,
+  Rect rect,
+  int i, {
+  double gap = 5,
+}) {
+  if (i.isOdd) {
+    hatch(canvas, path, rect, Colors.black.withValues(alpha: 0.45), gap: gap);
+  }
+  if (i >= 4) {
+    hatchBack(
+      canvas,
+      path,
+      rect,
+      Colors.black.withValues(alpha: 0.45),
+      gap: gap + 2,
+    );
+  }
+}
+
+/// A value kept on one line (never wrapped or cut), at most [maxWidth] wide: only a value wider than
+/// that is scaled down.
+Widget valueCell(String text, TextStyle style, double maxWidth) =>
+    ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerRight,
+        child: Text(text, style: style, softWrap: false),
+      ),
+    );

@@ -45,7 +45,7 @@ class FakeInterestApi {
             'slug': 'dentistry',
             'title': 'Dentistry',
             'audience': 'dentists',
-            'headline': 'New dental research, one minute each',
+            'headline': 'New dental research in 30-second reels',
             'description': 'Fresh preprints.',
             'ready': true,
           });
@@ -452,7 +452,7 @@ void main() {
         ); // the tab and the reel badge
         expect(find.text('Picked for dentists'), findsOneWidget);
         expect(
-          find.textContaining('New dental research, one minute each'),
+          find.textContaining('New dental research in 30-second reels'),
           findsOneWidget,
         );
         expect(find.textContaining('Change anytime'), findsOneWidget);
@@ -738,7 +738,7 @@ void liveStartup() {
           slug: 'dentistry',
           title: 'Dentistry',
           audience: 'dentists',
-          headline: 'New dental research, one minute each',
+          headline: 'New dental research in 30-second reels',
         ),
       );
       await seed.markWelcomed('dentistry');

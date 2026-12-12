@@ -20,7 +20,7 @@ Future<bool> showInterestWelcome(BuildContext context, Interest i) async =>
           ),
         ),
         content: Text(
-          '${i.headline.isEmpty ? 'New research, one minute each.' : i.headline}. Change anytime.'
+          '${i.headline.isEmpty ? 'New research in 30-second reels.' : i.headline}. Change anytime.'
               .replaceAll('..', '.'),
         ),
         actions: [

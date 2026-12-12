@@ -100,8 +100,8 @@ def test_ip_limit_uses_x_client_ip_only_with_edge_secret(env):
     assert [go(0, {**cf, "X-Client-IP": "1.1.1.1"}), go(1, {**cf, "X-Client-IP": "1.1.1.1"}),
             go(2, {**cf, "X-Client-IP": "1.1.1.1"})] == [200, 200, 429]
     assert go(3, {**cf, "X-Client-IP": "2.2.2.2"}) == 200               # different visitor
-    spoof = {"X-Forwarded-For": "9.9.9.9", "X-Client-IP": "7.7.7.7"}     # no secret: header ignored
-    assert [go(4, spoof), go(5, {**spoof, "X-Client-IP": "8.8.8.8"}), go(6, spoof)] == [200, 200, 429]
+    spoof = {"X-Forwarded-For": "9.9.9.9", "X-Client-IP": "7.7.7.7"}     # no secret: refused, spoofed IPs never count
+    assert [go(4, spoof), go(5, {**spoof, "X-Client-IP": "8.8.8.8"}), go(6, {**spoof, "X-Edge-Secret": "nope"})] == [403, 403, 403]
 
 
 def test_mail_failure_is_502_and_not_leaked(env):
