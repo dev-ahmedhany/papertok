@@ -9,6 +9,7 @@ mechanical fields from the database (authors, track, dates, links) and validates
 import json
 import os
 import re
+import shutil
 import sqlite3
 
 from .validate import ID_RE as ID_ARXIV, validate_reel
@@ -26,6 +27,9 @@ def C(before, after, before_label="Before", after_label="Now", ms=5000):
             "after_label": after_label, "after": after, "ms": ms}
 def St(title, items, ms=5000): return {"type": "steps", "title": title, "items": items, "ms": ms}
 def W(text, ms=4500): return {"type": "why", "text": text, "ms": ms}
+def N(type, caption, ms=5000, **fields):
+    """A scene from the newer families (explain, story, meta, charts, science...): N("tldr", "Caption", points=[...])."""
+    return {"type": type, "ms": ms, **fields, "caption": caption}
 def O(text="Read the paper", ms=3000): return {"type": "outro", "text": text, "ms": ms}
 
 
@@ -52,7 +56,7 @@ def _paper(pid):
         con.close()
 
 
-def write_reel(pid, accent, emoji, scenes, meta=None, out=None):
+def write_reel(pid, accent, emoji, scenes, meta=None, out=None, backup_dir=None):
     """Write <data>/reels/<pid>.json. Returns the list of validation errors ([] = ok).
 
     The paper comes from the database; `meta` (same keys, authors as a list) is only for a paper that is not
@@ -78,9 +82,17 @@ def write_reel(pid, accent, emoji, scenes, meta=None, out=None):
     if not errs:
         folder = out or OUT
         os.makedirs(folder, exist_ok=True)
-        with open(os.path.join(folder, f"{pid}.json"), "w", encoding="utf-8") as f:
-            json.dump(reel, f, ensure_ascii=False, indent=2)
-            f.write("\n")
+        path = os.path.join(folder, f"{pid}.json")
+        if backup_dir and os.path.exists(path):  # wave 7 rule: keep the old reel once, before the first overwrite
+            os.makedirs(backup_dir, exist_ok=True)
+            keep = os.path.join(backup_dir, f"{pid}.json")
+            if not os.path.exists(keep):
+                shutil.copy2(path, keep)
+        tmp = path + ".tmp"  # atomic: readers never see half a file
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(reel, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
+        os.replace(tmp, path)
     return errs
 
 
@@ -97,3 +109,35 @@ def run_batch(reels):
             ok += 1
     done = len([f for f in os.listdir(OUT) if f.endswith(".json")])
     print(f"batch: {len(reels)} written / {ok} valid  |  total reels on disk: {done}")
+
+
+def run_wave7(reels, agent="agent2"):
+    """Wave 7 rewrite: back up first, write atomically, log the id in ~/coord/wave7/<agent>.done.
+    reels: list of (pid, accent, emoji, scenes). Skips a paper another agent already logged."""
+    home = os.path.expanduser("~")
+    done_dir = os.path.join(home, "coord", "wave7")
+    os.makedirs(done_dir, exist_ok=True)
+    taken = set()
+    for fn in os.listdir(done_dir):
+        if fn.endswith(".done") and fn != f"{agent}.done":
+            taken |= {l.strip() for l in open(os.path.join(done_dir, fn))}
+    mine = os.path.join(done_dir, f"{agent}.done")
+    mine_ids = {l.strip() for l in open(mine)} if os.path.exists(mine) else set()
+    backup = os.path.join(DATA, "reels-wave7-backup")
+    ok = 0
+    for pid, accent, emoji, scenes in reels:
+        if pid in taken:
+            print(f"SKIP {pid}: another agent already rewrote it")
+            continue
+        errs = write_reel(pid, accent, emoji, scenes, backup_dir=backup)
+        if errs:
+            print(f"FAIL {pid}")
+            for e in errs:
+                print("   -", e)
+            continue
+        ok += 1
+        if pid not in mine_ids:
+            with open(mine, "a") as fh:
+                fh.write(pid + "\n")
+            mine_ids.add(pid)
+    print(f"wave7: {len(reels)} given / {ok} written")
