@@ -4,10 +4,11 @@
   python3 tool/render_og.py            # every catalog/interests/*.json  ->  app/web/og/<slug>.png + default.png
   python3 tool/render_og.py dentistry   # only some slugs (default.png is always refreshed)
 
-One HTML template, rendered with headless Chrome (no extra Python packages). Text is big on purpose:
-WhatsApp shows the image as a small thumbnail. Set CHROME=/path/to/chrome to override the browser.
+One HTML template, rendered with headless Chrome. Text is big on purpose: WhatsApp shows the image as a
+small thumbnail. WhatsApp drops preview images over ~300 KB, so every PNG is quantized to a palette
+(Pillow) and must end up under 200 KB. Set CHROME=/path/to/chrome to override the browser.
 """
-import html, json, os, pathlib, shutil, subprocess, sys, tempfile
+import html, io, json, os, pathlib, shutil, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "app/web/og"
@@ -66,6 +67,23 @@ def page(title_html, headline, tag, card_html):
             .replace("__CARD__", card_html))
 
 
+MAX_BYTES = 200 * 1024
+
+
+def shrink(png):
+    """Palette-quantize (dithered, so the glows stay smooth) with as many colours as fit under MAX_BYTES."""
+    from PIL import Image
+    img = Image.open(png).convert("RGB")
+    for colors in (256, 192, 128, 96, 64, 48, 32):
+        q = img.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
+        buf = io.BytesIO()
+        q.save(buf, "PNG", optimize=True)
+        if buf.tell() <= MAX_BYTES:
+            png.write_bytes(buf.getvalue())
+            return colors
+    sys.exit(f"{png.name}: still over {MAX_BYTES // 1024} KB with 32 colours")
+
+
 def shoot(doc, out):
     with tempfile.TemporaryDirectory() as tmp:
         f = pathlib.Path(tmp, "og.html")
@@ -73,7 +91,8 @@ def shoot(doc, out):
         subprocess.run([chrome(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-sandbox",
                         "--window-size=1200,630", "--force-device-scale-factor=1", "--virtual-time-budget=3000",
                         f"--screenshot={out}", f.as_uri()], check=True, capture_output=True)
-    print("wrote", out.relative_to(ROOT))
+    colors = shrink(out)
+    print(f"wrote {out.relative_to(ROOT)}  ({out.stat().st_size // 1024} KB, {colors} colours)")
 
 
 def main():
