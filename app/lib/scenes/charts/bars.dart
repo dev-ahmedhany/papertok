@@ -197,8 +197,9 @@ class _SegmentPainter extends CustomPainter {
       path,
       Paint()..color = color.withValues(alpha: shadeFor(index)),
     );
-    if (index.isOdd)
+    if (index.isOdd) {
       hatch(canvas, path, rect, Colors.black.withValues(alpha: 0.45), gap: 5);
+    }
     canvas.drawPath(
       path,
       Paint()
@@ -596,6 +597,7 @@ class BeforeAfterScene extends SceneBase {
       child: ChartAnim(
         builder: (context, t) => SizedBox(
           height: 250,
+          width: double.infinity,
           child: CustomPaint(
             painter: _BeforeAfterPainter(
               before: before,
