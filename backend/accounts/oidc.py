@@ -41,6 +41,7 @@ class Identity:
     email: Optional[str]   # lower-cased, verified; None if the token carries none
     name: str = ""
     private_relay: bool = False
+    audience: str = ""     # which of our client ids the token was issued for (needed to exchange its authorization code)
 
 
 def _truthy(v) -> bool:
@@ -81,4 +82,6 @@ def verify_apple(token: str, keys: KeyProvider, audiences, name: str = "", nonce
     # "Hide My Email" gives an address like xyz@privaterelay.appleid.com: real and stable per app, so we
     # accept it as the account email. It only merges with an account that used the same relay address.
     relay = bool(email) and (_truthy(claims.get("is_private_email")) or email.endswith("@" + RELAY_DOMAIN))
-    return Identity("apple", str(claims["sub"]), email, name.strip()[:100], relay)
+    aud = claims.get("aud")
+    aud = next((a for a in ([aud] if isinstance(aud, str) else aud or []) if a in audiences), "")
+    return Identity("apple", str(claims["sub"]), email, name.strip()[:100], relay, aud)

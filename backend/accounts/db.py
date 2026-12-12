@@ -53,6 +53,9 @@ CREATE TABLE IF NOT EXISTS interests (          -- the interest links the user p
   slug TEXT NOT NULL, position INTEGER NOT NULL, PRIMARY KEY (account_id, slug));
 CREATE TABLE IF NOT EXISTS embeddings (          -- public paper data, not tied to any account
   paper_id TEXT PRIMARY KEY, model TEXT NOT NULL, dim INTEGER NOT NULL, vec BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS apple_tokens (        -- the Sign in with Apple refresh token, encrypted (see apple_revoke.py)
+  account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+  client_id TEXT NOT NULL, token_enc TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS hits (k TEXT NOT NULL, ts REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS hits_k ON hits (k, ts);
 CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account_id);
@@ -174,6 +177,20 @@ class Db:
         finally:
             con.close()
 
+    def put_apple_token(self, account_id: str, client_id: str, token_enc: str):
+        con = self.connect()
+        con.execute("INSERT INTO apple_tokens VALUES (?,?,?,?) ON CONFLICT(account_id) DO UPDATE "
+                    "SET client_id=?, token_enc=?, created_at=?", (account_id, client_id, token_enc, now_iso(),
+                                                                 client_id, token_enc, now_iso()))
+        con.close()
+
+    def get_apple_token(self, account_id: str):
+        con = self.connect()
+        try:
+            return con.execute("SELECT client_id, token_enc FROM apple_tokens WHERE account_id=?", (account_id,)).fetchone()
+        finally:
+            con.close()
+
     def delete_session(self, token_hash: str):
         con = self.connect()
         con.execute("DELETE FROM sessions WHERE token_hash=?", (token_hash,))
@@ -191,7 +208,7 @@ class Db:
         """Hard delete: the account and everything hanging off it."""
         con = self._tx()
         try:
-            for table in ("sessions", "devices", "saved", "likes", "topics", "interests", "identities"):
+            for table in ("sessions", "devices", "saved", "likes", "topics", "interests", "identities", "apple_tokens"):
                 con.execute(f"DELETE FROM {table} WHERE account_id=?", (account_id,))
             con.execute("DELETE FROM email_codes WHERE email_hash=?", (email_hash,))
             con.execute("DELETE FROM accounts WHERE id=?", (account_id,))

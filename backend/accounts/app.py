@@ -20,11 +20,13 @@ import numpy as np
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import db as dbm
 from . import foryou
 from backend import interests as interest_catalog
+from .apple_revoke import AppleAuth
 from .db import Db, sha256
 from .embeddings import FastEmbedder, embed_missing, from_blob
 from .mail import mailer_from_env, mask_email
@@ -189,7 +191,7 @@ class HttpReelSource:
             return None
 
 
-def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=None,
+def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=None, apple_auth=None,
                embedder=None, reel_source=None, clock=time.time) -> FastAPI:
     cfg = config or default_config()
     db = Db(cfg.data_dir / "accounts.db")
@@ -198,6 +200,7 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
     google_keys = google_keys or JwksKeyProvider(GOOGLE_JWKS)
     apple_keys = apple_keys or JwksKeyProvider(APPLE_JWKS)
 
+    apple_auth = apple_auth if apple_auth is not None else AppleAuth.from_env()   # None: revocation is off
     papers = PapersDb(cfg.papers_db)
     embedder = embedder or FastEmbedder()
     reel_source = reel_source or HttpReelSource(cfg.api_base)
@@ -328,6 +331,7 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
             return limited
         body = await json_body(request) or {}
         token, name, nonce = body.get("identity_token"), body.get("name"), body.get("nonce")
+        code = body.get("authorization_code")
         if not isinstance(token, str) or not token or not (nonce is None or (isinstance(nonce, str) and 8 <= len(nonce) <= 256)):
             return err(400, "bad_request")
         if not apple_all:
@@ -340,7 +344,19 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         account = db.resolve_account("apple", ident.subject, ident.email, ident.name)
         if account is None:  # new Apple user whose token carries no email: we cannot create an account
             return err(400, "no_email")
+        if isinstance(code, str) and 0 < len(code) <= 2048 and apple_auth and apple_auth.can_store and ident.audience:
+            await run_in_threadpool(keep_apple_token, account["id"], code, ident.audience)
         return new_session(account)
+
+    def keep_apple_token(account_id: str, code: str, client_id: str):
+        """Exchange the authorization code and keep the refresh token (encrypted) for revocation at deletion.
+        Best effort: any failure is logged by AppleAuth and the sign-in carries on."""
+        try:
+            refresh = apple_auth.exchange(code, client_id)
+            if refresh:
+                db.put_apple_token(account_id, client_id, apple_auth.encrypt(refresh))
+        except Exception as e:      # never fail a sign-in because of this
+            log.warning("apple token keep failed: %s", type(e).__name__)
 
     @app.get("/v1/auth/providers")
     def providers():
@@ -381,6 +397,24 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         db.delete_session(sha256(auth[7:].strip()))
         return {"ok": True}
 
+    def revoke_apple_token(account_id: str):
+        """Revoke the user's Sign in with Apple token at Apple before the rows are deleted. Best effort: the deletion
+        always goes on (missing config or key, no stored token, Apple down: logged and skipped)."""
+        try:
+            row = db.get_apple_token(account_id)
+            if row is None:
+                return
+            if not (apple_auth and apple_auth.can_store):
+                log.info("apple token not revoked: revocation is not configured")
+                return
+            token = apple_auth.decrypt(row["token_enc"])
+            if token:
+                apple_auth.revoke(token, row["client_id"])
+            else:
+                log.warning("apple token not revoked: it can not be decrypted (data key changed?)")
+        except Exception as e:
+            log.warning("apple revoke skipped: %s", type(e).__name__)
+
     # ---- me ---------------------------------------------------------------------------------------
     @app.get("/v1/me")
     def me(request: Request):
@@ -395,6 +429,7 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         account, bad = authed(request)
         if bad:
             return bad
+        revoke_apple_token(account["id"])
         db.delete_account(account["id"], sha256(account["email"]))
         log.info("account deleted: %s", account["id"][:6])
         return {"ok": True, "deleted": True}
