@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../theme/theme.dart';
+import 'core_common.dart';
 import 'scene_common.dart';
 
 /// Count-up of the big number. "98.5%" -> prefix "", 98.5, suffix "%".
@@ -55,8 +56,9 @@ class StatScene extends SceneBase {
                   const SizedBox(height: 18),
                   animateIn(
                     context,
-                    Text(
+                    FitText(
                       label,
+                      maxLines: 4,
                       textAlign: TextAlign.center,
                       style: body(
                         22,
@@ -77,6 +79,6 @@ class StatScene extends SceneBase {
 
   Widget _big(String s) => FittedBox(
     fit: BoxFit.scaleDown,
-    child: Text(s, style: display(104, color: accent, height: 1)),
+    child: Text(glueUnits(s), style: display(104, color: accent, height: 1)),
   );
 }
