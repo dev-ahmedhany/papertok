@@ -94,3 +94,10 @@ If real use is heavier than ~3000 requests/min from the venue IP, raise it: add 
 - Accounts: `GET/PUT /v1/me/interests`; `sv` on For you / `/v1/recommend` (papers from other sources only for sv >= 2; reels are
   fetched with that `sv`); with < 3 likes the centroid of the interests' papers seeds the taste (also `interests` in the anonymous body).
 - The db may be older than the ingest migration: every new column/table is optional.
+
+## Voice rules (wave 7)
+- `audio` is added to a scene only when its clip FILE exists, `index.json` lists it, and the clip was made from the scene's
+  current text (`audio/<id>/hashes.json`; a clip with no hash is trusted). The URL is `audio/<id>/<i>.mp3?v=<text hash>`,
+  so a re-voiced clip never collides with a year-long cached copy. The hash code mirrors `~/voice-gen/gen.py` (`backend/api/voice.py`).
+- `/v1/feed/*`, `/v1/interest/*/feed` and the interest `reels`/`ready` count serve only reels whose every spoken scene has
+  a clip. `/v1/reel/{id}` still serves any stored reel (gaps simply have no audio). With no `audio/index.json` at all nothing is held back.

@@ -165,3 +165,17 @@ def test_cli_list_and_show(setup, data_dir, capsys):
     assert "papers:  4 tagged 2 arxiv, 2 medrxiv" in out
     assert "reels:   3 (needs 2)  ready: yes" in out and "https://paperreels.zadcode.com/dentistry" in out
     assert cli.main(["show", "retired"], data_dir) == 1 and cli.main(["show"], data_dir) == 2
+
+
+def test_interest_feed_and_ready_count_need_fully_voiced_reels(setup, data_dir):
+    from backend.api.tests.test_api import make_audio
+    for pid in ("1111.00001", MED, MED2):
+        make_audio(data_dir, pid=pid)
+    info = lambda: setup.get("/v1/interest/dentistry").json()
+    assert info()["reels"] == 3 and info()["ready"] is True
+    (data_dir / "audio" / MED / "2.mp3").unlink()               # one clip missing: MED is held back
+    ids = [i["paper_id"] for i in setup.get("/v1/interest/dentistry/feed").json()["items"]]
+    assert MED not in ids and set(ids) == {"1111.00001", MED2}
+    assert info()["reels"] == 2 and info()["ready"] is True     # min_reels is 2
+    (data_dir / "audio" / MED2 / "4.mp3").unlink()
+    assert info()["reels"] == 1 and info()["ready"] is False     # the count follows the same rule as the feed

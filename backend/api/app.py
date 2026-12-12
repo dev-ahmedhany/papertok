@@ -18,7 +18,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from backend import interests as interest_catalog
 from backend.reels import catalog
 
-from . import appconfig, chaos
+from . import appconfig, chaos, voice
 
 DATA_DIR = Path(os.environ.get("PAPERTOK_DATA", Path(__file__).resolve().parents[1] / "data"))
 # Venue Wi-Fi: ~100 people share one public IP, so the per-IP default is generous.
@@ -145,18 +145,51 @@ class Store:
             self._audio_index = (mtime, data)
         return self._audio_index[1]
 
+    def clip_hashes(self, paper_id: str) -> dict:
+        """audio/<id>/hashes.json: {"<scene i>": hash of the text that clip was made from}. Missing -> {}."""
+        try:
+            data = json.loads((self.audio_dir / paper_id / "hashes.json").read_text())
+            return data if isinstance(data, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def voiced(self, reel: dict) -> tuple:
+        """(reel with audio fields, complete). A scene gets `audio` only when its clip FILE exists, the index
+        lists it, and the clip was made from the scene's current text (a re-written scene has no clip until it
+        is re-voiced). The URL ends in ?v=<hash of the text>, so a re-voiced clip never collides with a copy
+        that a browser or the edge cached for a year. `complete` = every scene that is spoken has a clip."""
+        pid = reel.get("paper_id")
+        entry = self.audio_index().get(pid)
+        entry = entry if isinstance(entry, dict) else {}
+        hashes = self.clip_hashes(pid) if entry else {}
+        scenes, complete = [], True
+        for i, scene in enumerate(reel["scenes"]):
+            text = voice.speakable(scene)
+            ms = entry.get(str(i))
+            if text and isinstance(ms, int) and not isinstance(ms, bool) \
+                    and (self.audio_dir / pid / f"{i}.mp3").is_file():
+                now = voice.text_hash(text)
+                made_from = hashes.get(str(i), now)  # a clip from before hashes existed is trusted
+                if made_from == now:
+                    scene = {**scene, "audio": f"audio/{pid}/{i}.mp3?v={now}", "audio_ms": ms}
+                else:
+                    complete = False
+            elif text:
+                complete = False
+            scenes.append(scene)
+        return {**reel, "scenes": scenes}, complete
+
     def add_audio(self, reel: dict) -> dict:
         """Give each original scene its audio path + duration (before chaos inserts anything)."""
-        entry = self.audio_index().get(reel.get("paper_id"))
-        if not isinstance(entry, dict) or not entry:
-            return reel
-        pid, scenes = reel["paper_id"], []
-        for i, scene in enumerate(reel["scenes"]):
-            ms = entry.get(str(i))
-            if isinstance(ms, int) and not isinstance(ms, bool):
-                scene = {**scene, "audio": f"audio/{pid}/{i}.mp3", "audio_ms": ms}
-            scenes.append(scene)
-        return {**reel, "scenes": scenes}
+        return self.voiced(reel)[0]
+
+    def playable(self, reel: dict) -> bool:
+        """Feeds serve a reel only when every spoken scene has its clip, so the app never has to fall back to
+        a robot voice. With no audio/index.json at all (no voice job yet, e.g. a dev checkout) nothing is
+        held back."""
+        if not (self.audio_dir / "index.json").is_file():
+            return True
+        return self.voiced(reel)[1]
 
     def serve(self, reel: dict, abstract: str, sv: int = 0, source: str = None, paper_url: str = None) -> dict:
         """What clients get: the stored reel + audio, plus the chaos scene when the switch is on, then every
@@ -185,13 +218,18 @@ class Store:
         rows = self.query(f"SELECT p.abstract AS abstract{self.source_cols()} FROM papers p WHERE p.id = ?", (paper_id,))
         return dict(rows[0]) if rows else {}
 
+    def servable(self, paper_id: str):
+        """The reel for feeds: stored, valid and fully voiced; else None."""
+        reel = self.reel(paper_id)
+        return reel if reel is not None and self.playable(reel) else None
+
     def interest_rows(self, slug: str) -> list:
         """Papers tagged with this interest, newest first (the reel may still be missing: check store.reel)."""
         return self.query(f"SELECT p.id AS paper_id, p.abstract AS abstract{self.source_cols()} FROM paper_interests pi "
                           "JOIN papers p ON p.id = pi.paper_id WHERE pi.slug = ? ORDER BY p.published DESC, p.id DESC", (slug,))
 
     def interest_info(self, d: dict) -> dict:
-        reels = sum(1 for r in self.interest_rows(d["slug"]) if self.reel(r["paper_id"]))
+        reels = sum(1 for r in self.interest_rows(d["slug"]) if self.servable(r["paper_id"]))
         return {"slug": d["slug"], "aliases": d.get("aliases", []), "title": d["title"], "audience": d["audience"],
                 "headline": d["headline"], "description": d["description"], "reels": reels,
                 "ready": not d.get("disabled") and reels >= d.get("min_reels", 10)}
@@ -341,7 +379,7 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
             args.append(track)
         items = []
         for row in store.query(sql + " ORDER BY f.rank", args):
-            reel = store.reel(row["paper_id"])
+            reel = store.servable(row["paper_id"])
             if reel is None:
                 continue
             item = {**store.serve(reel, row["abstract"], sv, *source_of(row)), "feed_rank": row["rank"]}
@@ -379,7 +417,7 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         sv, limit, cursor = parse_sv(sv), max(1, min(limit, 20)), max(0, cursor)
         items = []
         for row in store.interest_rows(d["slug"]):
-            reel = store.reel(row["paper_id"])
+            reel = store.servable(row["paper_id"])
             if reel is not None:
                 items.append(store.serve(reel, row["abstract"], sv, *source_of(row)))
         more = cursor + limit < len(items)
