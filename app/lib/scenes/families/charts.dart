@@ -1,5 +1,7 @@
 import '../charts/bars.dart';
+import '../charts/lines.dart';
 import '../charts/rings.dart';
+import '../charts/tables.dart';
 import 'core.dart';
 
 /// The charts family: numbers drawn as shapes. Every chart labels its data directly and never relies on colour alone.
@@ -16,4 +18,10 @@ final Map<String, SceneBuilder> chartsScenes = {
   'waffle': (s, a) => WaffleScene(scene: s, accent: a),
   'big_counter': (s, a) => BigCounterScene(scene: s, accent: a),
   'delta': (s, a) => DeltaScene(scene: s, accent: a),
+  'line': (s, a) => LineScene(scene: s, accent: a),
+  'sparkline': (s, a) => SparklineScene(scene: s, accent: a),
+  'scatter': (s, a) => ScatterScene(scene: s, accent: a),
+  'timeline_chart': (s, a) => TimelineChartScene(scene: s, accent: a),
+  'mini_table': (s, a) => MiniTableScene(scene: s, accent: a),
+  'heat_grid': (s, a) => HeatGridScene(scene: s, accent: a),
 };

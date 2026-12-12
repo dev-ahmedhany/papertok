@@ -354,6 +354,7 @@ class _HistogramPainter extends CustomPainter {
         anchor: Alignment.bottomCenter,
         maxWidth: slot,
         scaler: scaler,
+        fit: true,
       );
       drawText(
         canvas,
@@ -678,6 +679,7 @@ class _BeforeAfterPainter extends CustomPainter {
         anchor: Alignment.bottomCenter,
         maxWidth: w + 40,
         scaler: scaler,
+        fit: true,
       );
       drawText(
         canvas,
@@ -689,14 +691,12 @@ class _BeforeAfterPainter extends CustomPainter {
         scaler: scaler,
       );
     }
-    drawText(
+    paintArrow(
       canvas,
-      arrow,
       Offset(size.width / 2, valueH + plotH / 2),
-      display(46, color: accent),
-      anchor: Alignment.center,
-      maxWidth: 80,
-      scaler: scaler,
+      44,
+      arrow,
+      Paint()..color = accent,
     );
   }
 

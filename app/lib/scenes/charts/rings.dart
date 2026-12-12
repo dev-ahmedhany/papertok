@@ -184,7 +184,7 @@ class GaugeScene extends SceneBase {
           '${valueText(scene.data['value'], unit)} on a scale from ${fmt(lo)} to ${fmt(hi)}',
       child: ChartAnim(
         builder: (context, t) => SizedBox(
-          height: 190,
+          height: 250,
           width: double.infinity,
           child: CustomPaint(
             painter: _GaugePainter(
@@ -220,7 +220,7 @@ class _GaugePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = math.min(size.width / 2 - 14, size.height - 40);
+    final r = math.min(size.width / 2 - 14, size.height - 100);
     final c = Offset(size.width / 2, r + 14);
     final rect = Rect.fromCircle(center: c, radius: r);
     final track = Paint()
@@ -267,7 +267,8 @@ class _GaugePainter extends CustomPainter {
       c + const Offset(0, 22),
       display(34),
       anchor: Alignment.topCenter,
-      maxWidth: size.width - 20,
+      maxWidth: math.max(40, 2 * r - 90),
+      fit: true,
       scaler: scaler,
     );
     drawText(
@@ -378,6 +379,7 @@ class _RingPainter extends CustomPainter {
       display(46),
       anchor: Alignment.center,
       maxWidth: r * 1.5,
+      fit: true,
       scaler: scaler,
       align: TextAlign.center,
     );
@@ -543,7 +545,7 @@ class DeltaScene extends SceneBase {
     final from = scene.data['from'], to = scene.data['to'];
     final unit = scene.str('unit');
     final dir = scene.str('direction');
-    final glyph = dir == 'up' ? '▲' : (dir == 'down' ? '▼' : '►');
+
     final sign = dir == 'up' ? '+' : (dir == 'down' ? '−' : '±');
     final word = dir == 'up' ? 'up' : (dir == 'down' ? 'down' : 'no change');
     final change = scene.data['change'];
@@ -563,7 +565,7 @@ class DeltaScene extends SceneBase {
             children: [
               Row(
                 children: [
-                  Text(glyph, style: display(64, color: accent)),
+                  arrowIcon(dir, 52, accent),
                   const SizedBox(width: 14),
                   if (change != null)
                     Expanded(

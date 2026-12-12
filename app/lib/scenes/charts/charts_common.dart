@@ -56,9 +56,59 @@ String withUnit(String text, String unit) =>
 
 String valueText(Object? v, String unit) => withUnit(fmt(v), unit);
 
-/// ▲ up, ▼ down, ► flat: a shape that says the direction without colour.
+/// 'up', 'down' or 'flat'. Drawn as a triangle (see [arrowIcon]): a shape that says the direction without
+/// colour, and without relying on a font having the ▲ ▼ glyphs.
 String arrowFor(double from, double to) =>
-    to > from ? '▲' : (to < from ? '▼' : '►');
+    to > from ? 'up' : (to < from ? 'down' : 'flat');
+
+/// Paints a triangle pointing up, down or (flat) right, centred on [c], [s] px tall.
+void paintArrow(Canvas canvas, Offset c, double s, String dir, Paint paint) {
+  final h = s / 2;
+  final path = Path();
+  switch (dir) {
+    case 'up':
+      path
+        ..moveTo(c.dx, c.dy - h)
+        ..lineTo(c.dx + h, c.dy + h)
+        ..lineTo(c.dx - h, c.dy + h);
+    case 'down':
+      path
+        ..moveTo(c.dx, c.dy + h)
+        ..lineTo(c.dx + h, c.dy - h)
+        ..lineTo(c.dx - h, c.dy - h);
+    default:
+      path
+        ..moveTo(c.dx + h, c.dy)
+        ..lineTo(c.dx - h, c.dy - h)
+        ..lineTo(c.dx - h, c.dy + h);
+  }
+  canvas.drawPath(path..close(), paint);
+}
+
+class _ArrowPainter extends CustomPainter {
+  _ArrowPainter(this.dir, this.color);
+  final String dir;
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) => paintArrow(
+    canvas,
+    size.center(Offset.zero),
+    size.height * 0.9,
+    dir,
+    Paint()..color = color,
+  );
+  @override
+  bool shouldRepaint(_ArrowPainter o) => o.dir != dir || o.color != color;
+}
+
+Widget arrowIcon(String dir, double size, Color color) => SizedBox(
+  width: size,
+  height: size,
+  child: CustomPaint(painter: _ArrowPainter(dir, color)),
+);
+
+String directionWord(String dir) =>
+    dir == 'up' ? 'up' : (dir == 'down' ? 'down' : 'unchanged');
 
 // ---- motion -----------------------------------------------------------------------------------
 
@@ -201,7 +251,32 @@ Size drawText(
   double maxWidth = 160,
   TextAlign align = TextAlign.left,
   TextScaler scaler = TextScaler.noScaling,
+  bool fit = false,
 }) {
+  if (fit) {
+    // one line, shrunk (never ellipsised) until it fits maxWidth
+    final probe = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    if (probe.width > maxWidth && maxWidth > 0) {
+      final k = maxWidth / probe.width;
+      canvas.save();
+      canvas.translate(at.dx, at.dy);
+      canvas.scale(k);
+      probe.paint(
+        canvas,
+        Offset(
+          -(anchor.x + 1) / 2 * probe.width,
+          -(anchor.y + 1) / 2 * probe.height,
+        ),
+      );
+      canvas.restore();
+      return Size(maxWidth, probe.height * k);
+    }
+  }
   final tp = TextPainter(
     text: TextSpan(text: text, style: style),
     textDirection: TextDirection.ltr,
