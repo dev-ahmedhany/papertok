@@ -10,7 +10,7 @@ Language: English (US). Character counts are checked by `python3 docs/check-list
 | App name (both stores) | 30 | `PaperReels` |
 | Play — short description | 80 | `Research papers as 30-second animated reels. Swipe, listen, learn.` |
 | App Store — subtitle | 30 | `Research papers, as reels` |
-| App Store — promotional text | 170 | `Hot, trending and brand-new research papers, retold as 30-second animated reels in plain English. Swipe up, listen, save what you like. No ads.` |
+| App Store — promotional text | 170 | `Research papers from every arXiv topic, retold as 30-second animated reels in plain English, with voice. Open a topic from a link. Swipe up, listen, save. No ads.` |
 | App Store — keywords | 100 | `research,papers,arxiv,science,ai,study,learn,students,reels,news,alphaxiv,machine learning,reading` |
 
 ## Play — full description (max 4000)
@@ -23,8 +23,9 @@ Every day, thousands of papers are published. Most are written for specialists. 
 WHAT YOU GET
 • A vertical swipe feed. Swipe up for the next paper, tap to move between scenes, press and hold to pause.
 • Three feeds: "Hot on alphaXiv" (most discussed this month), "Trending today" (papers upvoted on Hugging Face) and "New" (submitted to arXiv this week).
-• Topic filters: AI, Security, Cloud, Apps & Software, Robotics and Science.
-• Natural voice: have each reel read aloud, so you can learn hands-free.
+• Every arXiv topic: Computer Science, Mathematics, Physics, Statistics, Biology, Economics and more, from the All topics picker, plus AI, Security, Cloud, Apps & Software, Robotics and Science filters.
+• Topic links: send a friend a link such as paperreels.zadcode.com/dentistry and the app opens straight on that topic.
+• Reels with voice: each reel is read aloud, so you can learn hands-free.
 • A daily notification with the top paper of the day (you can turn it off at any time).
 • "For you": recommendations that learn from the papers you save and like.
 • Saved papers: keep the ones you want to come back to.
@@ -42,6 +43,17 @@ YOUR DATA
 We collect only what the app needs: your email (and name, if you give it), the papers you save and like, a push-notification token, and crash reports. We never sell data and there is no advertising. You can delete your account and all its data inside the app. Full policy: see the Privacy Policy link on this page.
 
 Built by Zad Code.
+```
+
+## Release notes — 1.0.0 (2)
+
+```
+- Papers from every arXiv topic, with an All topics picker.
+- Open a topic from a link, for example paperreels.zadcode.com/dentistry.
+- New reel scenes: charts, step-by-step explainers, quizzes and "did you know" facts.
+- Every reel has a voice; a reel without audio now plays silently with its text.
+- Easier to read: bigger text and small screens are supported.
+- Fixes and speed-ups.
 ```
 
 ## Categories (suggestions)

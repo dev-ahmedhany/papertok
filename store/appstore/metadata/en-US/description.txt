@@ -5,8 +5,9 @@ Every day, thousands of papers are published. Most are written for specialists. 
 WHAT YOU GET
 • A vertical swipe feed. Swipe up for the next paper, tap to move between scenes, press and hold to pause.
 • Three feeds: "Hot on alphaXiv" (most discussed this month), "Trending today" (papers upvoted on Hugging Face) and "New" (submitted to arXiv this week).
-• Topic filters: AI, Security, Cloud, Apps & Software, Robotics and Science.
-• Natural voice: have each reel read aloud, so you can learn hands-free.
+• Every arXiv topic: Computer Science, Mathematics, Physics, Statistics, Biology, Economics and more, from the All topics picker, plus AI, Security, Cloud, Apps & Software, Robotics and Science filters.
+• Topic links: send a friend a link such as paperreels.zadcode.com/dentistry and the app opens straight on that topic.
+• Reels with voice: each reel is read aloud, so you can learn hands-free.
 • A daily notification with the top paper of the day (you can turn it off at any time).
 • "For you": recommendations that learn from the papers you save and like.
 • Saved papers: keep the ones you want to come back to.
