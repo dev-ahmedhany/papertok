@@ -429,6 +429,247 @@
         "text": "{caption}"
       },
       "disabled": false
+    },
+    {
+      "type": "flowchart",
+      "level": 2,
+      "summary": "A start, a yes/no question and the two outcomes",
+      "use_when": "the method makes a decision with two possible paths",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "start": {
+          "kind": "text",
+          "max": 24
+        },
+        "question": {
+          "kind": "text",
+          "max": 40
+        },
+        "yes": {
+          "kind": "text",
+          "max": 30
+        },
+        "no": {
+          "kind": "text",
+          "max": 30
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "hub",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "pipeline",
+      "level": 2,
+      "summary": "Three to five stages in a row",
+      "use_when": "the method is a chain of stages where each feeds the next",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "stages": {
+          "kind": "list",
+          "min": 3,
+          "max": 5,
+          "item": {
+            "kind": "text",
+            "max": 18
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "steps",
+        "title": "{title}",
+        "items": [
+          "{stages.0}",
+          "{stages.1}",
+          "{stages.2}",
+          "{stages.3}"
+        ]
+      },
+      "disabled": false
+    },
+    {
+      "type": "layers",
+      "level": 2,
+      "summary": "Two to five stacked layers from top to bottom",
+      "use_when": "the system is built in layers, each resting on the one below",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "layers": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "text",
+            "max": 28
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "steps",
+        "title": "{title}",
+        "items": [
+          "{layers.0}",
+          "{layers.1}",
+          "{layers.2}",
+          "{layers.3}"
+        ]
+      },
+      "disabled": false
+    },
+    {
+      "type": "tree",
+      "level": 2,
+      "summary": "A root idea with two or three branches and their leaves",
+      "use_when": "the paper sorts things into a hierarchy",
+      "fields": {
+        "root": {
+          "kind": "text",
+          "max": 24
+        },
+        "branches": {
+          "kind": "list",
+          "min": 2,
+          "max": 3,
+          "item": {
+            "label": {
+              "kind": "text",
+              "max": 20
+            },
+            "leaves": {
+              "kind": "list",
+              "min": 1,
+              "max": 3,
+              "item": {
+                "kind": "text",
+                "max": 18
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "steps",
+        "title": "{root}",
+        "items": [
+          "{branches.0.label}",
+          "{branches.1.label}",
+          "{branches.2.label}"
+        ]
+      },
+      "disabled": false
+    },
+    {
+      "type": "cycle",
+      "level": 2,
+      "summary": "Three to five stages that repeat in a loop",
+      "use_when": "the method repeats: the last stage leads back to the first",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "stages": {
+          "kind": "list",
+          "min": 3,
+          "max": 5,
+          "item": {
+            "kind": "text",
+            "max": 16
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "steps",
+        "title": "{title}",
+        "items": [
+          "{stages.0}",
+          "{stages.1}",
+          "{stages.2}",
+          "{stages.3}"
+        ]
+      },
+      "disabled": false
+    },
+    {
+      "type": "timeline",
+      "level": 2,
+      "summary": "Three to five dated events in order",
+      "use_when": "the story unfolds over time with clear dates or stages",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "events": {
+          "kind": "list",
+          "min": 3,
+          "max": 5,
+          "item": {
+            "when": {
+              "kind": "text",
+              "max": 10
+            },
+            "what": {
+              "kind": "text",
+              "max": 32
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "steps",
+        "title": "{title}",
+        "items": [
+          "{events.0.when}: {events.0.what}",
+          "{events.1.when}: {events.1.what}",
+          "{events.2.when}: {events.2.what}",
+          "{events.3.when}: {events.3.what}"
+        ]
+      },
+      "disabled": false
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "type": "timeline",
+  "title": "How it grew",
+  "events": [
+    {
+      "when": "Start",
+      "what": "First small model"
+    },
+    {
+      "when": "Later",
+      "what": "Trained on mistakes"
+    },
+    {
+      "when": "Now",
+      "what": "Runs on a phone"
+    }
+  ],
+  "caption": "It started as a small model, learned from its mistakes, and now runs on a phone.",
+  "ms": 5500
+}

@@ -16,10 +16,10 @@ def sample(t, kind=""):
     return json.loads((catalog.SAMPLES_DIR / f"{t}{kind}.json").read_text(encoding="utf-8"))
 
 
-def test_explain_family_has_eighteen_unique_types_when_complete():
+def test_explain_family_has_exactly_the_eighteen_planned_types():
     expected = {"definition", "analogy", "myth_fact", "pros_cons", "cause_effect", "flowchart", "pipeline", "layers",
                 "venn", "tree", "cycle", "matrix_2x2", "checklist", "timeline", "glossary", "faq", "tldr", "eli5"}
-    assert set(TYPES) <= expected  # no strays; the full set is asserted once the family is finished
+    assert set(TYPES) == expected and len(TYPES) == 18
 
 
 def test_catalog_selfcheck_is_clean():

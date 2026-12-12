@@ -1,0 +1,12 @@
+{
+  "type": "pipeline",
+  "title": "The pipeline",
+  "stages": [
+    "Collect",
+    "Clean",
+    "Train",
+    "Test"
+  ],
+  "caption": "The pipeline has four stages: collect, clean, train and test.",
+  "ms": 5500
+}

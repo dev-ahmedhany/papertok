@@ -1,4 +1,5 @@
 import '../explain/contrast.dart';
+import '../explain/diagrams.dart';
 import '../explain/words.dart';
 import 'core.dart';
 
@@ -16,4 +17,10 @@ final Map<String, SceneBuilder> explainScenes = {
   'matrix_2x2': (s, a) => Matrix2x2Scene(scene: s, accent: a),
   'venn': (s, a) => VennScene(scene: s, accent: a),
   'checklist': (s, a) => ChecklistScene(scene: s, accent: a),
+  'flowchart': (s, a) => FlowchartScene(scene: s, accent: a),
+  'pipeline': (s, a) => PipelineScene(scene: s, accent: a),
+  'layers': (s, a) => LayersScene(scene: s, accent: a),
+  'tree': (s, a) => TreeScene(scene: s, accent: a),
+  'cycle': (s, a) => CycleScene(scene: s, accent: a),
+  'timeline': (s, a) => TimelineScene(scene: s, accent: a),
 };

@@ -1,0 +1,10 @@
+{
+  "type": "flowchart",
+  "title": "How it decides",
+  "start": "Read the question",
+  "question": "Is it easy?",
+  "yes": "Answer directly",
+  "no": "Think step by step",
+  "caption": "The model answers easy questions directly and thinks step by step on hard ones.",
+  "ms": 5500
+}
