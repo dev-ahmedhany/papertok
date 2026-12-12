@@ -129,11 +129,17 @@ class Eli5Scene extends SceneBase {
             children: [
               enter(
                 context,
-                Text(scene.str('emoji'), style: const TextStyle(fontSize: 56)),
+                Text(scene.str('emoji'), style: const TextStyle(fontSize: 40)),
                 0,
               ),
-              const SizedBox(width: 14),
-              Expanded(child: enter(context, clip(concept, display(32), 2), 1)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: enter(
+                  context,
+                  FitText(concept, style: display(32), maxLines: 2),
+                  1,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 16),

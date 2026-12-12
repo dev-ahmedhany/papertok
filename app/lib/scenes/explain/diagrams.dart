@@ -301,7 +301,8 @@ class TreeScene extends SceneBase {
         builder: (context, c) {
           List leavesOf(Map<String, dynamic> b) =>
               b['leaves'] is List ? b['leaves'] as List : const [];
-          final colW = (c.maxWidth - n * 6) / n - 18;
+          // Real text width inside a column: minus the gaps, the panel padding and the border.
+          final colW = (c.maxWidth - n * 6) / n - 18 - 10;
           final labels = [for (final b in branches) field(b, 'label')];
           final leaves = [
             for (final b in branches)

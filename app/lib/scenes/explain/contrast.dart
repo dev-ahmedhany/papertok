@@ -229,7 +229,7 @@ class Matrix2x2Scene extends SceneBase {
   Widget build(BuildContext context) {
     final hi = scene.str('highlight');
     const keys = ['top_left', 'top_right', 'bottom_left', 'bottom_right'];
-    Widget cell(String key, int i, double size) {
+    Widget cell(String key, int i, double size, bool fits) {
       final on = hi == key;
       return Expanded(
         child: enter(
@@ -251,7 +251,12 @@ class Matrix2x2Scene extends SceneBase {
                 if (on) Icon(Icons.star_rounded, color: accent, size: 20),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: clip(scene.str(key), body(size, height: 1.25), 4),
+                  child: Text(
+                    scene.str(key),
+                    style: body(size, height: 1.25),
+                    maxLines: fits ? 4 : 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -278,31 +283,30 @@ class Matrix2x2Scene extends SceneBase {
       child: LayoutBuilder(
         builder: (context, c) {
           // one font size for all four cells: the longest word must fit a cell
-          final size =
-              fitFontSize(
-                context,
-                [for (final k in keys) scene.str(k)],
-                body(15),
-                (c.maxWidth - 8) / 2 - 26,
-                13,
-              ) ??
-              13;
+          final fitted = fitFontSize(
+            context,
+            [for (final k in keys) scene.str(k)],
+            body(15),
+            (c.maxWidth - 8) / 2 - 32,
+            12,
+          );
+          final fits = fitted != null;
+          final size = fitted ?? 12;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              clip(
+              FitText(
                 '↑ ${scene.str('y_label')}',
-                body(14, color: Colors.white70, weight: FontWeight.w700),
-                2,
+                style: body(14, color: Colors.white70, weight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    cell('top_left', 0, size),
+                    cell('top_left', 0, size, fits),
                     const SizedBox(width: 8),
-                    cell('top_right', 1, size),
+                    cell('top_right', 1, size, fits),
                   ],
                 ),
               ),
@@ -311,20 +315,23 @@ class Matrix2x2Scene extends SceneBase {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    cell('bottom_left', 2, size),
+                    cell('bottom_left', 2, size, fits),
                     const SizedBox(width: 8),
-                    cell('bottom_right', 3, size),
+                    cell('bottom_right', 3, size, fits),
                   ],
                 ),
               ),
               const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerRight,
-                child: clip(
+                child: FitText(
                   '${scene.str('x_label')} →',
-                  body(14, color: Colors.white70, weight: FontWeight.w700),
-                  2,
-                  align: TextAlign.right,
+                  style: body(
+                    14,
+                    color: Colors.white70,
+                    weight: FontWeight.w700,
+                  ),
+                  textAlign: TextAlign.right,
                 ),
               ),
             ],
