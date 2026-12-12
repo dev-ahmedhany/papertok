@@ -1,0 +1,77 @@
+{
+ "messages": [
+  {
+   "status": "ok",
+   "category": "dentistry and oral medicine",
+   "cursor": 0,
+   "count": 4,
+   "total": "4"
+  }
+ ],
+ "collection": [
+  {
+   "title": "DKK1 and CKAP4 expression is associated with cervical lymph node metastasis in tongue squamous cell carcinoma",
+   "authors": "Fujita, H.; Takahashi, O.; Yada, N.; Tanaka, J.; Haraguchi, K.; Morioka, M.; Yaginuma, T.; Sasaguri, M.; Kokabu, S.; Habu, M.",
+   "author_corresponding": "Manabu Habu",
+   "author_corresponding_institution": "Kyushu Dental University",
+   "doi": "10.64898/2026.05.29.26354440",
+   "date": "2026-06-01",
+   "version": "1",
+   "type": "PUBLISHAHEADOFPRINT",
+   "license": "",
+   "category": "dentistry and oral medicine",
+   "jatsxml": "https://www.medrxiv.org/content/early/2026/06/01/2026.05.29.26354440.source.xml",
+   "abstract": "ObjectiveTo identify Dickkopf-1 (DKK1) as a prognostically relevant candidate in head and neck squamous cell carcinoma and to evaluate whether DKK1 and cytoskeleton-associated protein 4 (CKAP4) expression is associated with cervical lymph node metastasis in tongue squamous cell carcinoma (TSCC).\n\nMethodsDKK1 was screened using the Human Protein Atlas Pathology Atlas. Immunohistochemical expression of DKK1 and CKAP4 was examined in 54 patients with primary TSCC (cT1-4N0) treated surgically between 2015 and 2020. Nine cases were excluded because of insufficient tissue blocks or inadequate staining quality, leaving 45 evaluable cases. Associations with delayed cervical lymph node metastasis were assessed together with conventional clinicopathological factors, including infiltrative growth pattern (INF) and pathological depth of invasion (pDOI).\n\nResultsIn public database analysis, high DKK1 expression was associated with poorer overall survival in head and neck squamous cell carcinoma. In the TSCC cohort, pDOI [&ge;]5 mm and INF pattern c were significantly associated with cervical lymph node metastasis. Positive DKK1 and CKAP4 expression were also significantly associated with cervical lymph node metastasis. Furthermore, combined DKK1/CKAP4 positivity, when incorporated with INF and pDOI, provided additional risk stratification, and cases with all 3 factors showed a markedly increased likelihood of cervical lymph node metastasis.\n\nConclusionsExpression of DKK1 and CKAP4 was associated with cervical lymph node metastasis in TSCC. Combined assessment of DKK1/CKAP4 expression with INF and pDOI may improve pathological risk stratification and may help identify patients who require closer neck evaluation and postoperative management.",
+   "published": "NA",
+   "server": "medRxiv"
+  },
+  {
+   "title": "The use of generative artificial intelligence applications by undergraduate dental students",
+   "authors": "Brondani, M.; Garbin, J. R.; Soheilipour, S.; Lee, V.",
+   "author_corresponding": "Mario Brondani",
+   "author_corresponding_institution": "University of British Columbia",
+   "doi": "10.64898/2026.05.25.26353910",
+   "date": "2026-06-02",
+   "version": "1",
+   "type": "PUBLISHAHEADOFPRINT",
+   "license": "cc0_ng",
+   "category": "dentistry and oral medicine",
+   "jatsxml": "https://www.medrxiv.org/content/early/2026/06/02/2026.05.25.26353910.source.xml",
+   "abstract": "BackgroundHigher education has been transformed by the rapid integration of generative artificial intelligence (GenAI) tools into academia. The objective of the present study was to examine how and for what purposes senior undergraduate dental students use GenAI tools in academic assignments.\n\nMethodsThis cross-sectional study uses data from three written assignments submitted by two consecutive cohorts of graduating fourth-year dental students at the Faculty of Dentistry at the University of British Columbia, for a total of 120 students. The assignments focused on different subjects where students had to offer their views, including community water fluoridation. When using GenAI, students were asked to disclose whether and how such tools were used, and for what purpose. Descriptive statistics (e.g., means, frequencies, and proportions) were conducted via IBM SPSS Statistics (Version 27.0).\n\nResultsFrom the two cohort of students, 102 (85%) disclosed the use of GenAI tools in at least one assignment; of these, 69 (67.6%) reported using these tools in all three assignments. ChatGPT was by far the most frequently used GenAI tool, reported by 89 students (87.2%). Nine students (8.8%) did not specify which tool they had used. The majority of the students (91.2%, n = 93) reported using GenAI for proofreading or grammatical editing. About 9.8% of the students (n = 10) reported more substantive uses, such as relying on GenAI to generate in part or in full the assignment, and/or assessing the credibility of references.\n\nConclusionsIn our study, the use of GenAI tools was highly prevalent among senior undergraduate dental students for editorial purposes. A smaller but notable proportion of students engaged in more substantive uses that may carry academic and ethical risks. There is a need for structured AI literacy training and clear, dentistry-specific guidelines to promote responsible and transparent use while safeguarding critical thinking, academic integrity, and professional judgment in dental education.",
+   "published": "NA",
+   "server": "medRxiv"
+  },
+  {
+   "title": "DentaCoPilot: An LLM-Augmented Next-Procedure Recommender for General Dentistry, Designed for Dentist Augmentation",
+   "authors": "Rodrigues, C. C.; Rebello, S. D.",
+   "author_corresponding": "Carson Conception Rodrigues",
+   "author_corresponding_institution": "Celabe",
+   "doi": "10.64898/2026.05.07.26352635",
+   "date": "2026-06-07",
+   "version": "2",
+   "type": "PUBLISHAHEADOFPRINT",
+   "license": "cc_by",
+   "category": "dentistry and oral medicine",
+   "jatsxml": "https://www.medrxiv.org/content/early/2026/06/07/2026.05.07.26352635.source.xml",
+   "abstract": "We evaluate calibrated, abstaining recommenders for what a dentist should do after the procedure just completed. On the public MEPS 2023 Dental Visits corpus (11,016 next-visit transitions, 5,088 patients, treatment-category granularity), a first-order history model reaches 0.479 top-1 (95% patient-clustered CI 0.457 to 0.500) against 0.297 for a most-frequent baseline, is well calibrated (expected calibration error, ECE, 0.031), and supports split-conformal selective prediction with a distribution-free coverage guarantee: on 1,637 held-out transitions, selective risk falls from 51.5% to 42.0% at 48.7% coverage. A zero-shot chat large language model (LLM) given the same history reaches 21.3% top-1 against 53.3% on a 150-transition probe. Jev, a decision model that returns a probability for every option, matches the trained models top-1 zero-shot (0.485; paired difference +0.008, CI -0.001 to +0.017) but is overconfident (ECE 0.098, 0.014 after isotonic recalibration) and ranks its own errors worse (area under the risk-coverage curve +0.077, CI +0.050 to +0.102), so the reject option is best built on the classical model. Because MEPS lacks procedure codes, we also built DentaCoPilot, a Current Dental Terminology-level recommender returning a top-K distribution, a confidence label, an abstain flag and a rationale, and compared classical and LLM designs on a synthetic corpus as a pipeline check. On 200 stratified examples Sonnet reaches 0.360 against 0.500 for the classical model (p=0.0003), and 0.440 with the classical models candidates in its prompt, still below it (p=0.036); Jev Router, given the same prompts, reaches 0.300 and 0.425, matching Sonnet with the prior (p=0.66). Validation on real charts and a clinician-in-the-loop study remain future work.",
+   "published": "NA",
+   "server": "medRxiv"
+  },
+  {
+   "title": "DKK1 and CKAP4 expression is associated with cervical lymph node metastasis in tongue squamous cell carcinoma (revised)",
+   "authors": "Fujita, H.; Takahashi, O.; Yada, N.; Tanaka, J.; Haraguchi, K.; Morioka, M.; Yaginuma, T.; Sasaguri, M.; Kokabu, S.; Habu, M.",
+   "author_corresponding": "Manabu Habu",
+   "author_corresponding_institution": "Kyushu Dental University",
+   "doi": "10.64898/2026.05.29.26354440",
+   "date": "2026-06-01",
+   "version": "2",
+   "type": "PUBLISHAHEADOFPRINT",
+   "license": "",
+   "category": "dentistry and oral medicine",
+   "jatsxml": "https://www.medrxiv.org/content/early/2026/06/01/2026.05.29.26354440.source.xml",
+   "abstract": "ObjectiveTo identify Dickkopf-1 (DKK1) as a prognostically relevant candidate in head and neck squamous cell carcinoma and to evaluate whether DKK1 and cytoskeleton-associated protein 4 (CKAP4) expression is associated with cervical lymph node metastasis in tongue squamous cell carcinoma (TSCC).\n\nMethodsDKK1 was screened using the Human Protein Atlas Pathology Atlas. Immunohistochemical expression of DKK1 and CKAP4 was examined in 54 patients with primary TSCC (cT1-4N0) treated surgically between 2015 and 2020. Nine cases were excluded because of insufficient tissue blocks or inadequate staining quality, leaving 45 evaluable cases. Associations with delayed cervical lymph node metastasis were assessed together with conventional clinicopathological factors, including infiltrative growth pattern (INF) and pathological depth of invasion (pDOI).\n\nResultsIn public database analysis, high DKK1 expression was associated with poorer overall survival in head and neck squamous cell carcinoma. In the TSCC cohort, pDOI [&ge;]5 mm and INF pattern c were significantly associated with cervical lymph node metastasis. Positive DKK1 and CKAP4 expression were also significantly associated with cervical lymph node metastasis. Furthermore, combined DKK1/CKAP4 positivity, when incorporated with INF and pDOI, provided additional risk stratification, and cases with all 3 factors showed a markedly increased likelihood of cervical lymph node metastasis.\n\nConclusionsExpression of DKK1 and CKAP4 was associated with cervical lymph node metastasis in TSCC. Combined assessment of DKK1/CKAP4 expression with INF and pDOI may improve pathological risk stratification and may help identify patients who require closer neck evaluation and postoperative management.",
+   "published": "NA",
+   "server": "medRxiv"
+  }
+ ]
+}

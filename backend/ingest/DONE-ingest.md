@@ -81,3 +81,25 @@ $ pytest backend/ingest/tests -q  ->  29 passed
 - **Caveat:** the live hourly timer runs the code in `~/papertok`, not this branch. Until the store branch is
   deployed, the next hourly `run` rebuilds the New feed and drops the extra rows. Running `reel-feed` again
   restores them.
+
+## Interest links (section 2): new sources and tagging
+
+- **Schema (live migrated; backup `papertok.db.bak-interests-20261212T114319Z`):** `papers.source`
+  (default `arxiv`), `papers.paper_url`, `papers.license`, and table `paper_interests(paper_id, slug)`.
+  Existing arXiv rows get `paper_url = https://arxiv.org/abs/<id>`. `connect()` migrates old databases.
+- **medRxiv** (`backend/ingest/medrxiv.py`): bioRxiv details API, 30 per page, 1 request/second. Keeps the
+  latest version of each DOI. Id `medrxiv-<DOI suffix>`, track `science`, `arxiv_track` NULL,
+  `primary_category` `medrxiv:<category>`, `paper_url` `https://www.medrxiv.org/content/<doi>v<version>`.
+  Authors "Fujita, H." become "H. Fujita". Abstract headings glued to the text get a colon. Licence codes are readable.
+- **arXiv query source:** `arxiv.search_query` runs an interest's `arxiv_query` (newest 50 hits, 3 s pacing).
+  These are stored as normal arXiv papers.
+- **Feeds:** medRxiv papers never enter `feed_entries`. The reel-feed step only takes `source = 'arxiv'`.
+- **Commands:**
+  - `medrxiv --category "<name>" [--from YYYY-MM-DD] [--to YYYY-MM-DD]` backfills one category.
+  - `interest-sources [--days 7]` runs every enabled interest in `catalog/interests/*.json`, then retags.
+  - `tag-interests` retags every paper (idempotent).
+  - The hourly `run` also calls `interest-sources` after the feeds. A failure there is logged and changes nothing else.
+- **Tagging** (`backend/ingest/tagging.py`) calls `backend.interests.match(title, abstract, categories)` from the API
+  agent's loader. That loader hasn't landed yet, so `tag-interests` fails with an ImportError until it does.
+- **Live backfill, 2026-12-12:** medRxiv "dentistry and oral medicine", 2026-01-01 to 2026-12-12: 86 preprints.
+  arXiv dental query: 50 hits.

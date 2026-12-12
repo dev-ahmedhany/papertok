@@ -18,7 +18,15 @@ CREATE TABLE IF NOT EXISTS papers (
   arxiv_track TEXT,               -- arXiv archive track: cs | math | physics | q-bio | q-fin | stat | eess | econ
   published TEXT NOT NULL,        -- ISO date YYYY-MM-DD
   hf_upvotes INTEGER,             -- NULL unless from Hugging Face
-  fetched_at TEXT NOT NULL
+  fetched_at TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'arxiv',  -- arxiv | medrxiv
+  paper_url TEXT,                 -- where the paper lives (arxiv.org or medrxiv.org)
+  license TEXT                    -- e.g. CC BY 4.0; NULL when unknown
+);
+CREATE TABLE IF NOT EXISTS paper_interests (
+  paper_id TEXT NOT NULL,
+  slug TEXT NOT NULL,             -- interest slug from catalog/interests
+  PRIMARY KEY (paper_id, slug)
 );
 CREATE TABLE IF NOT EXISTS feed_entries (
   feed TEXT NOT NULL,             -- hot | trending | new
@@ -31,8 +39,9 @@ CREATE TABLE IF NOT EXISTS feed_entries (
 
 UPSERT_PAPER = """
 INSERT INTO papers (id, title, authors, abstract, primary_category, categories,
-                    track, arxiv_track, published, hf_upvotes, fetched_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    track, arxiv_track, published, hf_upvotes, fetched_at,
+                    source, paper_url, license)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(id) DO UPDATE SET
   arxiv_track = excluded.arxiv_track,
   title = excluded.title,
@@ -43,7 +52,10 @@ ON CONFLICT(id) DO UPDATE SET
   track = excluded.track,
   published = excluded.published,
   hf_upvotes = COALESCE(excluded.hf_upvotes, papers.hf_upvotes),
-  fetched_at = excluded.fetched_at
+  fetched_at = excluded.fetched_at,
+  source = excluded.source,
+  paper_url = COALESCE(excluded.paper_url, papers.paper_url),
+  license = COALESCE(excluded.license, papers.license)
 """
 
 
@@ -62,6 +74,14 @@ def _add_missing_columns(conn: sqlite3.Connection) -> None:
     columns = {row["name"] for row in conn.execute("PRAGMA table_info(papers)")}
     if "arxiv_track" not in columns:
         conn.execute("ALTER TABLE papers ADD COLUMN arxiv_track TEXT")
+    if "source" not in columns:
+        conn.execute("ALTER TABLE papers ADD COLUMN source TEXT NOT NULL DEFAULT 'arxiv'")
+    if "paper_url" not in columns:
+        conn.execute("ALTER TABLE papers ADD COLUMN paper_url TEXT")
+        conn.execute("UPDATE papers SET paper_url = 'https://arxiv.org/abs/' || id "
+                     "WHERE source = 'arxiv' AND paper_url IS NULL")
+    if "license" not in columns:
+        conn.execute("ALTER TABLE papers ADD COLUMN license TEXT")
 
 
 def _transaction(conn: sqlite3.Connection, work) -> None:
@@ -81,6 +101,7 @@ def upsert_papers(conn, records: list[dict], upvotes: dict[str, int | None], fet
                 r["id"], r["title"], json.dumps(r["authors"]), r["abstract"],
                 r["primary_category"], json.dumps(r["categories"]), r["track"],
                 r.get("arxiv_track"), r["published"], upvotes.get(r["id"]), fetched_at,
+                r.get("source", "arxiv"), r.get("paper_url"), r.get("license"),
             ))
     _transaction(conn, work)
 
