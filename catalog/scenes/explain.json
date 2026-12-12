@@ -1,4 +1,196 @@
 {
   "family": "explain",
-  "scenes": []
+  "scenes": [
+    {
+      "type": "definition",
+      "level": 2,
+      "summary": "One term with a plain-words definition and an optional example",
+      "use_when": "the paper introduces or relies on a term the viewer may not know",
+      "fields": {
+        "term": {
+          "kind": "text",
+          "max": 28
+        },
+        "definition": {
+          "kind": "text",
+          "max": 110
+        },
+        "example": {
+          "kind": "text",
+          "max": 80,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "lightbulb",
+        "title": "{term}",
+        "text": "{definition}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "analogy",
+      "level": 2,
+      "summary": "Explain an idea by comparing it to something familiar",
+      "use_when": "a technical idea has a good everyday comparison",
+      "fields": {
+        "thing": {
+          "kind": "text",
+          "max": 24
+        },
+        "analogy": {
+          "kind": "text",
+          "max": 24
+        },
+        "explanation": {
+          "kind": "text",
+          "max": 100
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "lightbulb",
+        "title": "{thing}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "eli5",
+      "level": 2,
+      "summary": "Explain like I am five: one concept in the simplest words",
+      "use_when": "the key idea is hard to say simply and a child's version helps",
+      "fields": {
+        "concept": {
+          "kind": "text",
+          "max": 28
+        },
+        "simple": {
+          "kind": "text",
+          "max": 110
+        },
+        "emoji": {
+          "kind": "emoji"
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "school",
+        "title": "{concept}",
+        "text": "{simple}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "tldr",
+      "level": 2,
+      "summary": "Two or three short points that sum the paper up",
+      "use_when": "a quick summary of the main takeaways, usually near the end",
+      "fields": {
+        "points": {
+          "kind": "list",
+          "min": 2,
+          "max": 3,
+          "item": {
+            "kind": "text",
+            "max": 60
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "why",
+        "text": "{caption}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "faq",
+      "level": 2,
+      "summary": "One question people ask and a short answer",
+      "use_when": "readers are likely to wonder one specific thing about the work",
+      "fields": {
+        "question": {
+          "kind": "text",
+          "max": 70
+        },
+        "answer": {
+          "kind": "text",
+          "max": 130
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "compare",
+        "before_label": "Question",
+        "before": "{question}",
+        "after_label": "Answer",
+        "after": "{answer}"
+      },
+      "disabled": false
+    },
+    {
+      "type": "glossary",
+      "level": 2,
+      "summary": "Two to four terms with one-line meanings",
+      "use_when": "the story uses several unfamiliar words that need quick explaining",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "terms": {
+          "kind": "list",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "term": {
+              "kind": "text",
+              "max": 18
+            },
+            "meaning": {
+              "kind": "text",
+              "max": 48
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "voice": "{caption}",
+      "fallback": {
+        "type": "point",
+        "icon": "translate",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "disabled": false
+    }
+  ]
 }

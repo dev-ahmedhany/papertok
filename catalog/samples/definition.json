@@ -1,0 +1,8 @@
+{
+  "type": "definition",
+  "term": "Distillation",
+  "definition": "Training a small model to copy the answers of a much bigger one.",
+  "example": "Like a student learning from a teacher.",
+  "caption": "Distillation means training a small model to copy a bigger one's answers.",
+  "ms": 5500
+}

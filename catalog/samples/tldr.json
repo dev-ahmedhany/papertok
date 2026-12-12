@@ -1,0 +1,10 @@
+{
+  "type": "tldr",
+  "points": [
+    "Small models can reason well.",
+    "Training on mistakes is the key.",
+    "It runs on a phone."
+  ],
+  "caption": "In short: small models trained on their mistakes can reason on a phone.",
+  "ms": 5500
+}
