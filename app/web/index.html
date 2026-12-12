@@ -41,10 +41,30 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
+  <meta name="theme-color" content="#0A0A0F">
   <title>PaperReels</title>
+  <style>
+    html,body{margin:0;height:100%;background:#0A0A0F}
+    #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0A0A0F;color:#fff;font:500 14px system-ui,sans-serif;z-index:1}
+    #splash svg{width:88px;height:88px}
+  </style>
+  <script>
+    // Google's sign-in script is held back until the sign-in sheet needs it (the plugin would
+    // load it at every start). Dart calls paperreelsLoadGsi() when the Google button is shown.
+    (function(){var h=document.head,add=h.appendChild,held=null;
+      h.appendChild=function(n){
+        if(n&&n.tagName==='SCRIPT'&&String(n.src).indexOf('accounts.google.com/gsi/client')>=0){held=n;return n}
+        return add.call(h,n)};
+      window.paperreelsLoadGsi=function(){if(held){var n=held;held=null;add.call(h,n)}};
+    })();
+  </script>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <div id="splash" role="status" aria-label="Loading PaperReels">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="6" width="36" height="46" rx="5" fill="#F43F5E" opacity=".6" transform="rotate(-6 32 30)"/><rect x="16" y="9" width="34" height="46" rx="5" fill="#FBF7EF"/><path d="M27 24v18l15-9z" fill="#8B5CF6"/></svg>
+    <span>Loading…</span>
+  </div>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
