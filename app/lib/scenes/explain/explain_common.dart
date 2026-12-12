@@ -7,6 +7,7 @@ import '../../api/models.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 
+import '../fit_text.dart';
 export '../fit_text.dart';
 
 /// Tolerant readers: a missing or odd field gives an empty list, never an exception.
@@ -167,3 +168,9 @@ Widget badge(
     ),
   ),
 );
+
+/// A label or heading on the shared text rule (see FitText): never splits a word, shrinks to the
+/// 12 px floor, wraps at word boundaries, then ends with "…". Use inside IntrinsicHeight only
+/// through fitFontSize + Text.
+Widget fit(String text, TextStyle style, int lines, {TextAlign? align}) =>
+    FitText(text, style: style, maxLines: lines, textAlign: align);

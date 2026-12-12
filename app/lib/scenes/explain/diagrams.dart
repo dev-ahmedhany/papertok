@@ -22,7 +22,7 @@ Widget _pill(
       width: strong ? 2.5 : 1,
     ),
   ),
-  child: clip(text, body(size, weight: FontWeight.w600), 2),
+  child: fit(text, body(size, weight: FontWeight.w600), 2),
 );
 
 Widget _arrowDown(Color accent) => Padding(
@@ -71,7 +71,7 @@ class FlowchartScene extends SceneBase {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  clip(text, body(15, height: 1.25), 5),
+                  fit(text, body(15, height: 1.25), 5),
                 ],
               ),
             ),
@@ -88,7 +88,7 @@ class FlowchartScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, clip(scene.str('title'), display(26), 2), 0),
+          enter(context, fit(scene.str('title'), display(26), 2), 0),
           const SizedBox(height: 10),
           Center(child: enter(context, _pill(scene.str('start'), accent), 1)),
           Center(child: _arrowDown(accent)),
@@ -102,7 +102,7 @@ class FlowchartScene extends SceneBase {
                   Icon(Icons.diamond_outlined, color: accent, size: 28),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: clip(
+                    child: fit(
                       scene.str('question'),
                       display(19, height: 1.2),
                       4,
@@ -144,7 +144,7 @@ class PipelineScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, clip(scene.str('title'), display(28), 2), 0),
+          enter(context, fit(scene.str('title'), display(28), 2), 0),
           const SizedBox(height: 16),
           Wrap(
             spacing: 6,
@@ -225,7 +225,7 @@ class LayersScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, clip(scene.str('title'), display(28), 2), 0),
+          enter(context, fit(scene.str('title'), display(28), 2), 0),
           const SizedBox(height: 14),
           for (var i = 0; i < layers.length; i++)
             Padding(
@@ -425,7 +425,7 @@ class TreeScene extends SceneBase {
           accent: accent,
           strong: true,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-          clip(scene.str('root'), display(22), 2, align: TextAlign.center),
+          fit(scene.str('root'), display(22), 2, align: TextAlign.center),
         ),
         0,
       ),
@@ -442,15 +442,11 @@ class TreeScene extends SceneBase {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  clip(field(branches[i], 'label'), display(16), 2),
+                  fit(field(branches[i], 'label'), display(16), 2),
                   for (final leaf in leavesOf(branches[i]))
                     Padding(
                       padding: const EdgeInsets.only(top: 4, left: 10),
-                      child: clip(
-                        '– $leaf',
-                        body(14, color: Colors.white70),
-                        2,
-                      ),
+                      child: fit('– $leaf', body(14, color: Colors.white70), 2),
                     ),
                 ],
               ),
@@ -518,11 +514,7 @@ class CycleScene extends SceneBase {
                   badge('${i + 1}', accent, size: 26),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: clip(
-                      stages[i],
-                      body(16, weight: FontWeight.w600),
-                      2,
-                    ),
+                    child: fit(stages[i], body(16, weight: FontWeight.w600), 2),
                   ),
                 ],
               ),
@@ -536,7 +528,7 @@ class CycleScene extends SceneBase {
             Icon(Icons.loop_rounded, color: accent, size: 24),
             const SizedBox(width: 8),
             Expanded(
-              child: clip(
+              child: fit(
                 'Then back to 1',
                 body(14, color: Colors.white70, weight: FontWeight.w700),
                 2,
@@ -559,7 +551,7 @@ class CycleScene extends SceneBase {
           '${scene.str('title')}: ${stages.join(', then ')}, and back to ${stages.isEmpty ? '' : stages.first}',
       child: Column(
         children: [
-          enter(context, clip(scene.str('title'), display(26), 2), 0),
+          enter(context, fit(scene.str('title'), display(26), 2), 0),
           const SizedBox(height: 8),
           LayoutBuilder(
             builder: (context, c) {
@@ -712,57 +704,72 @@ class TimelineScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, clip(scene.str('title'), display(28), 2), 0),
+          enter(context, fit(scene.str('title'), display(28), 2), 0),
           const SizedBox(height: 14),
           for (var i = 0; i < events.length; i++)
-            IntrinsicHeight(
-              child: enter(
-                context,
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Column(
+            LayoutBuilder(
+              builder: (context, c) {
+                // FitText cannot sit inside IntrinsicHeight: measure the text width here.
+                final style = display(19, height: 1.2);
+                final what = glueUnits(field(events[i], 'what'));
+                final size = fitFontSize(
+                  context,
+                  [what],
+                  style,
+                  c.maxWidth - 44,
+                  12,
+                );
+                return IntrinsicHeight(
+                  child: enter(
+                    context,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        badge('${i + 1}', accent, size: 30),
-                        if (i < events.length - 1)
-                          Expanded(
-                            child: Container(
-                              width: 2,
-                              color: accent.withValues(alpha: 0.6),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        Column(
                           children: [
-                            Text(
-                              field(events[i], 'when').toUpperCase(),
-                              style: body(
-                                13,
-                                color: Colors.white70,
-                                weight: FontWeight.w700,
-                              ).copyWith(letterSpacing: 1.0),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            clip(
-                              field(events[i], 'what'),
-                              display(19, height: 1.2),
-                              2,
-                            ),
+                            badge('${i + 1}', accent, size: 30),
+                            if (i < events.length - 1)
+                              Expanded(
+                                child: Container(
+                                  width: 2,
+                                  color: accent.withValues(alpha: 0.6),
+                                ),
+                              ),
                           ],
                         ),
-                      ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  field(events[i], 'when').toUpperCase(),
+                                  style: body(
+                                    13,
+                                    color: Colors.white70,
+                                    weight: FontWeight.w700,
+                                  ).copyWith(letterSpacing: 1.0),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  what,
+                                  style: style.copyWith(fontSize: size ?? 12),
+                                  maxLines: size == null ? 1 : 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                i + 1,
-              ),
+                    i + 1,
+                  ),
+                );
+              },
             ),
         ],
       ),

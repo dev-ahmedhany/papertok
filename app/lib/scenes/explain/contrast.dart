@@ -46,7 +46,7 @@ class MythFactScene extends SceneBase {
                 children: [
                   _tag(Icons.close_rounded, 'Myth', accent),
                   const SizedBox(height: 8),
-                  clip(
+                  fit(
                     myth,
                     body(19, color: Colors.white70).copyWith(
                       decoration: TextDecoration.lineThrough,
@@ -71,7 +71,7 @@ class MythFactScene extends SceneBase {
                 children: [
                   _tag(Icons.check_rounded, 'Fact', accent, strong: true),
                   const SizedBox(height: 8),
-                  clip(fact, display(22, height: 1.25), 5),
+                  fit(fact, display(22, height: 1.25), 5),
                 ],
               ),
             ),
@@ -115,7 +115,7 @@ class ProsConsScene extends SceneBase {
                     children: [
                       badge(sign, accent, size: 26, filled: sign == '+'),
                       const SizedBox(width: 10),
-                      Expanded(child: clip(t, body(17), 3)),
+                      Expanded(child: fit(t, body(17), 3)),
                     ],
                   ),
                 ),
@@ -131,7 +131,7 @@ class ProsConsScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, clip(scene.str('title'), display(28), 2), 0),
+          enter(context, fit(scene.str('title'), display(28), 2), 0),
           const SizedBox(height: 12),
           enter(context, group('Pros', '+', pros, 0), 1),
           const SizedBox(height: 10),
@@ -171,7 +171,7 @@ class CauseEffectScene extends SceneBase {
                 children: [
                   _tag(Icons.flag_outlined, 'Cause', accent),
                   const SizedBox(height: 6),
-                  clip(cause, display(22, height: 1.2), 4),
+                  fit(cause, display(22, height: 1.2), 4),
                 ],
               ),
             ),
@@ -187,7 +187,7 @@ class CauseEffectScene extends SceneBase {
                   if (via.isNotEmpty) ...[
                     const SizedBox(width: 10),
                     Expanded(
-                      child: clip(via, body(16, color: Colors.white70), 2),
+                      child: fit(via, body(16, color: Colors.white70), 2),
                     ),
                   ],
                 ],
@@ -205,7 +205,7 @@ class CauseEffectScene extends SceneBase {
                 children: [
                   _tag(Icons.bolt_rounded, 'Effect', accent, strong: true),
                   const SizedBox(height: 6),
-                  clip(effect, display(22, height: 1.2), 4),
+                  fit(effect, display(22, height: 1.2), 4),
                 ],
               ),
             ),
@@ -291,7 +291,27 @@ class Matrix2x2Scene extends SceneBase {
             12,
           );
           final fits = fitted != null;
+          // A word too wide for a half-width cell at 12 px: one cell per row (full width).
+          final stacked = !fits;
           final size = fitted ?? 12;
+          Widget pair(String a, int ia, String b, int ib) => stacked
+              ? Column(
+                  children: [
+                    Row(children: [cell(a, ia, size, true)]),
+                    const SizedBox(height: 8),
+                    Row(children: [cell(b, ib, size, true)]),
+                  ],
+                )
+              : IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      cell(a, ia, size, true),
+                      const SizedBox(width: 8),
+                      cell(b, ib, size, true),
+                    ],
+                  ),
+                );
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -300,27 +320,9 @@ class Matrix2x2Scene extends SceneBase {
                 style: body(14, color: Colors.white70, weight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    cell('top_left', 0, size, fits),
-                    const SizedBox(width: 8),
-                    cell('top_right', 1, size, fits),
-                  ],
-                ),
-              ),
+              pair('top_left', 0, 'top_right', 1),
               const SizedBox(height: 8),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    cell('bottom_left', 2, size, fits),
-                    const SizedBox(width: 8),
-                    cell('bottom_right', 3, size, fits),
-                  ],
-                ),
-              ),
+              pair('bottom_left', 2, 'bottom_right', 3),
               const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerRight,
@@ -380,7 +382,7 @@ class VennScene extends SceneBase {
                   badge(n, accent, size: 26),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: clip('$name: $text', body(16, height: 1.25), 3),
+                    child: fit('$name: $text', body(16, height: 1.25), 3),
                   ),
                 ],
               ),
@@ -391,10 +393,10 @@ class VennScene extends SceneBase {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: clip(l, display(17), 2)),
+                    Expanded(child: fit(l, display(17), 2)),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: clip(r, display(17), 2, align: TextAlign.right),
+                      child: fit(r, display(17), 2, align: TextAlign.right),
                     ),
                   ],
                 ),
@@ -490,7 +492,7 @@ class ChecklistScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, clip(scene.str('title'), display(28), 2), 0),
+          enter(context, fit(scene.str('title'), display(28), 2), 0),
           const SizedBox(height: 12),
           for (var i = 0; i < items.length; i++)
             Padding(
@@ -515,7 +517,7 @@ class ChecklistScene extends SceneBase {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: clip(field(items[i], 'text'), body(17), 3),
+                        child: fit(field(items[i], 'text'), body(17), 3),
                       ),
                       const SizedBox(width: 8),
                       Text(
