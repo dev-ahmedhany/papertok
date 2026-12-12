@@ -69,6 +69,10 @@ def check_definition(d, name="interest") -> list:
             errs.append(f"{name}.match: needs at least one category or keyword")
     if "sources" in d and not isinstance(d["sources"], dict):
         errs.append(f"{name}.sources: must be an object")
+    elif "openalex_field" in d.get("sources", {}):
+        f = d["sources"]["openalex_field"]     # OpenAlex field id, e.g. 35 = Dentistry
+        if isinstance(f, bool) or not isinstance(f, int) or f <= 0:
+            errs.append(f"{name}.sources.openalex_field: must be a positive int (an OpenAlex field id)")
     mr = d.get("min_reels", 10)
     if isinstance(mr, bool) or not isinstance(mr, int) or mr < 0:
         errs.append(f"{name}.min_reels: must be an int >= 0")

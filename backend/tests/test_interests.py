@@ -22,6 +22,13 @@ def test_real_catalog_loads_and_dentist_is_there():
     assert d["sources"]["medrxiv"] == ["dentistry and oral medicine"] and "abs:dental" in d["sources"]["arxiv_query"]
 
 
+def test_dentist_uses_openalex_field_35_and_the_field_is_validated():
+    assert load()["dentist"]["sources"]["openalex_field"] == 35
+    assert check_definition({**GOOD, "sources": {"openalex_field": 35}}) == []
+    for bad in (0, -1, "35", 3.5, True, None):
+        assert any("openalex_field" in e for e in check_definition({**GOOD, "sources": {"openalex_field": bad}})), bad
+
+
 def test_get_resolves_aliases_case_insensitively():
     assert interests.get("dentist") == "dentist"
     assert [interests.get(a) for a in ("Dentists", "DENTISTRY", " dental ")] == ["dentist"] * 3

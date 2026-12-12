@@ -48,6 +48,9 @@ CREATE TABLE IF NOT EXISTS likes (
 CREATE TABLE IF NOT EXISTS topics (
   account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   track TEXT NOT NULL, PRIMARY KEY (account_id, track));
+CREATE TABLE IF NOT EXISTS interests (          -- the interest links the user picked (catalog/interests slugs)
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  slug TEXT NOT NULL, position INTEGER NOT NULL, PRIMARY KEY (account_id, slug));
 CREATE TABLE IF NOT EXISTS embeddings (          -- public paper data, not tied to any account
   paper_id TEXT PRIMARY KEY, model TEXT NOT NULL, dim INTEGER NOT NULL, vec BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS hits (k TEXT NOT NULL, ts REAL NOT NULL);
@@ -183,7 +186,7 @@ class Db:
         """Hard delete: the account and everything hanging off it."""
         con = self._tx()
         try:
-            for table in ("sessions", "devices", "saved", "likes", "topics", "identities"):
+            for table in ("sessions", "devices", "saved", "likes", "topics", "interests", "identities"):
                 con.execute(f"DELETE FROM {table} WHERE account_id=?", (account_id,))
             con.execute("DELETE FROM email_codes WHERE email_hash=?", (email_hash,))
             con.execute("DELETE FROM accounts WHERE id=?", (account_id,))
@@ -284,6 +287,22 @@ class Db:
         con = self.connect()
         try:
             return [r["track"] for r in con.execute("SELECT track FROM topics WHERE account_id=? ORDER BY rowid", (account_id,))]
+        finally:
+            con.close()
+
+    def set_interests(self, account_id: str, slugs: list):
+        con = self._tx()
+        try:
+            con.execute("DELETE FROM interests WHERE account_id=?", (account_id,))
+            con.executemany("INSERT INTO interests VALUES (?,?,?)", [(account_id, s, i) for i, s in enumerate(slugs)])
+            con.execute("COMMIT")
+        finally:
+            con.close()
+
+    def get_interests(self, account_id: str) -> list:
+        con = self.connect()
+        try:
+            return [r["slug"] for r in con.execute("SELECT slug FROM interests WHERE account_id=? ORDER BY position", (account_id,))]
         finally:
             con.close()
 

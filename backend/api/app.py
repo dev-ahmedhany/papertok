@@ -25,7 +25,8 @@ DATA_DIR = Path(os.environ.get("PAPERTOK_DATA", Path(__file__).resolve().parents
 RATE_LIMIT = int(os.environ.get("PAPERTOK_RATE_LIMIT", "3000"))         # per IP per window
 GLOBAL_LIMIT = int(os.environ.get("PAPERTOK_GLOBAL_LIMIT", "30000"))    # all IPs together (safety cap)
 RATE_WINDOW = 60.0        # seconds
-MEDRXIV_NOTICE = "Preprint, not peer reviewed. Not medical advice."
+NOTICES = {"medrxiv": "Preprint, not peer reviewed. Not medical advice.",   # shown on the reel and the outro
+           "openalex": "Not medical advice."}                               # peer-reviewed journal articles
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]*$")
 
 FEEDS = [
@@ -167,8 +168,8 @@ class Store:
         source = source or "arxiv"
         extra = {"source": source,
                  "paper_url": paper_url or (f"https://arxiv.org/abs/{reel['paper_id']}" if source == "arxiv" else None)}
-        if source == "medrxiv":
-            extra["notice"] = MEDRXIV_NOTICE
+        if source in NOTICES:
+            extra["notice"] = NOTICES[source]
         return {**reel, **extra, "scenes": catalog.downgrade_scenes(reel["scenes"], sv)}
 
     def has_columns(self, *names) -> bool:

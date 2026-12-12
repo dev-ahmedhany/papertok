@@ -12,6 +12,7 @@
                  "dental implant", "gingival", "malocclusion", "intraoral"]
   },
   "sources": {
+    "openalex_field": 35,
     "medrxiv": ["dentistry and oral medicine"],
     "arxiv_query": "abs:dental OR abs:dentistry OR abs:orthodontic OR abs:periodontal OR abs:intraoral OR ti:teeth OR ti:tooth"
   },

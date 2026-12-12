@@ -6,7 +6,8 @@ Score = cosine(taste, paper) x 0.6 + freshness x 0.2 + hotness x 0.2
   unstretched they would be drowned out by freshness and hotness). Set STRETCH_COSINE = False for the literal formula.
 - freshness: 1 for today, 0 at 14 days old.
 - hotness: 1 / (1 + rank / 10) for the better of the Hot and Trending ranks (rank 0 = 1.0); not in either = 0.
-Cold start (no usable likes): papers in the chosen topics first, then the rest; each group in Trending order.
+Interest seed: with fewer than 3 likes the centroid of the chosen interests' papers counts as (3 - likes) extra likes.
+Cold start (no usable likes and no seed): papers in the chosen topics first, then the rest; each group in Trending order.
 Diversity: never more than 3 papers of the same track in a row.
 """
 from dataclasses import dataclass
@@ -41,9 +42,13 @@ def hotness(c: Candidate) -> float:
     return 1.0 / (1.0 + min(ranks) / 10.0) if ranks else 0.0
 
 
-def taste_vector(likes: list, now: float) -> Optional[np.ndarray]:
-    """likes: [(vec, liked_at_epoch)] -> unit vector, or None if there is nothing to go on."""
-    total = None
+SEED_LIKES = 3   # below this many likes, the interest centroid still steers For you
+
+
+def taste_vector(likes: list, now: float, seed: Optional[np.ndarray] = None, n_likes: int = 0) -> Optional[np.ndarray]:
+    """likes: [(vec, liked_at_epoch)] -> unit vector, or None if there is nothing to go on.
+    `seed` (unit centroid of the user's interest papers) counts as (3 - n_likes) likes while they have fewer than 3."""
+    total = seed * (SEED_LIKES - n_likes) if seed is not None and n_likes < SEED_LIKES else None
     for vec, liked_at in likes:
         age_days = max(0.0, (now - liked_at) / 86400.0)
         weighted = vec * (0.5 ** (age_days / HALF_LIFE_DAYS))

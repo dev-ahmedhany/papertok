@@ -127,6 +127,16 @@ def test_every_reel_has_source_and_paper_url(setup):
     assert med["notice"] == "Preprint, not peer reviewed. Not medical advice."
 
 
+def test_openalex_reels_say_only_not_medical_advice(setup, data_dir):
+    con = sqlite3.connect(data_dir / "papertok.db")
+    con.execute("UPDATE papers SET source='openalex', paper_url='https://doi.org/10.1/x' WHERE id=?", (MED2,))
+    con.commit()
+    con.close()
+    r = setup.get(f"/v1/reel/{MED2}").json()
+    assert (r["source"], r["paper_url"], r["notice"]) == ("openalex", "https://doi.org/10.1/x", "Not medical advice.")
+    assert setup.get(f"/v1/reel/{MED}").json()["notice"].startswith("Preprint, not peer reviewed")
+
+
 def test_feed_items_carry_the_fields_too(setup):
     for item in setup.get("/v1/feed/hot").json()["items"]:
         assert item["source"] == "arxiv" and item["paper_url"].startswith("https://arxiv.org/abs/")

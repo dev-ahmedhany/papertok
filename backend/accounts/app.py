@@ -24,6 +24,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import db as dbm
 from . import foryou
+from backend import interests as interest_catalog
 from .db import Db, sha256
 from .embeddings import FastEmbedder, embed_missing, from_blob
 from .mail import mailer_from_env, mask_email
@@ -36,6 +37,7 @@ PAPER_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]{0,31}$")
 BUNDLE_ID = "com.zadcode.paperreels"          # the native iOS app; Android's intent package is the same id
 APPLE_FORM_RE = re.compile(r"^[A-Za-z0-9%&=._~+*\-]{0,16384}$")   # a urlencoded form body: safe to put in a URL
 MAX_LIKED, MAX_SEEN, MAX_RECOMMEND = 50, 300, 30
+MAX_INTERESTS = 10
 MAX_SAVED = 500
 MAX_LIKES = 2000
 TRACKS = ["ai", "security", "cloud", "apps", "robotics", "science"]
@@ -68,6 +70,14 @@ def default_config() -> Config:
     return cfg
 
 
+def parse_sv(value) -> int:
+    """The client's scene level (?sv=): absent, invalid or negative = 0."""
+    try:
+        return max(0, int(value))
+    except (TypeError, ValueError):
+        return 0
+
+
 def date_of(iso: str):
     try:
         return datetime.strptime(iso[:10], "%Y-%m-%d").date()
@@ -98,9 +108,9 @@ class HttpReelSource:
         self.base = api_base.rstrip("/")
         self.http = httpx.Client(timeout=10, headers={"User-Agent": "PaperReels-accounts/0.1"})
 
-    def get(self, paper_id: str):
+    def get(self, paper_id: str, sv: int = 0):
         try:
-            r = self.http.get(f"{self.base}/reel/{paper_id}")
+            r = self.http.get(f"{self.base}/reel/{paper_id}", params={"sv": sv} if sv else None)
             return r.json() if r.status_code == 200 else None
         except (httpx.HTTPError, ValueError):
             return None
@@ -341,12 +351,27 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         return {"tracks": tracks}
 
     # ---- For you ------------------------------------------------------------------------------------
-    def recommend(likes: list, skip: set, topics: list, limit: int, cursor: int) -> dict:
-        """The mix behind both For you endpoints. likes: [(paper_id, liked_at_epoch)]."""
+    def interest_seed(slugs: list):
+        """Unit centroid of the vectors of the newest papers tagged with these interests (None if there are none)."""
+        ids = [i for slug in slugs for i in papers.interest_paper_ids(slug)]
+        if not ids:
+            return None
+        embed_missing(db, papers, embedder, ids, cap=EMBED_ON_REQUEST_CAP)
+        vecs = db.get_embeddings(embedder.model, ids)
+        if not vecs:
+            return None
+        total = np.sum([from_blob(v[1]) for v in vecs.values()], axis=0)
+        norm = np.linalg.norm(total)
+        return total / norm if norm > 1e-9 else None
+
+    def recommend(likes: list, skip: set, topics: list, limit: int, cursor: int, sv: int = 0, slugs: list = ()) -> dict:
+        """The mix behind both For you endpoints. likes: [(paper_id, liked_at_epoch)]. sv: the client's scene level
+        (medRxiv papers only for sv >= 2). slugs: the user's interests."""
         now = clock()
         today = datetime.fromtimestamp(now, timezone.utc).date()
         skip = skip | {p for p, _ in likes}
-        rows = [r for r in papers.recent((today - timedelta(days=foryou.WINDOW_DAYS)).isoformat()) if r["id"] not in skip]
+        rows = [r for r in papers.recent((today - timedelta(days=foryou.WINDOW_DAYS)).isoformat(), medrxiv=sv >= 2)
+                if r["id"] not in skip]
         ranks = papers.ranks()
 
         # Vectors: embed what is new (bounded), then load what we have.
@@ -354,7 +379,9 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         vecs = db.get_embeddings(embedder.model, [r["id"] for r in rows] + [p for p, _ in likes])
         vec = lambda pid: from_blob(vecs[pid][1]) if pid in vecs else None
 
-        taste = foryou.taste_vector([(vec(p), t) for p, t in likes if vec(p) is not None], now)
+        usable = [(vec(p), t) for p, t in likes if vec(p) is not None]
+        seed = interest_seed(list(slugs)) if slugs and len(usable) < foryou.SEED_LIKES else None
+        taste = foryou.taste_vector(usable, now, seed, len(usable))
         cands = [foryou.Candidate(r["id"], r["track"], date_of(r["published"]), vec(r["id"]),
                                   ranks["hot"].get(r["id"]), ranks["trending"].get(r["id"]))
                  for r in rows if date_of(r["published"])]
@@ -363,11 +390,33 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         # Fetch the reels; a paper whose reel is not servable is skipped and the page is topped up.
         items, pos = [], cursor
         while pos < len(ranked) and len(items) < limit:
-            reel = reel_source.get(ranked[pos])
+            reel = reel_source.get(ranked[pos], sv)
             pos += 1
             if reel:
                 items.append(reel)
         return {"items": items, "next_cursor": pos if pos < len(ranked) else None}
+
+    @app.get("/v1/me/interests")
+    def interests_get(request: Request):
+        account, bad = authed(request)
+        return bad or {"interests": db.get_interests(account["id"])}
+
+    @app.put("/v1/me/interests")
+    async def interests_put(request: Request):
+        """Replace the list. Slugs or aliases from catalog/interests/; stored as canonical slugs."""
+        account, bad = authed(request)
+        if bad:
+            return bad
+        body = await json_body(request) or {}
+        raw = body.get("interests")
+        if not isinstance(raw, list) or len(raw) > MAX_INTERESTS or not all(isinstance(x, str) for x in raw):
+            return err(400, "bad_request")
+        slugs = [interest_catalog.get(x) for x in raw]
+        if None in slugs:
+            return err(400, "unknown_interest", unknown=[x for x, s in zip(raw, slugs) if s is None])
+        slugs = list(dict.fromkeys(slugs))
+        db.set_interests(account["id"], slugs)
+        return {"interests": slugs}
 
     @app.get("/v1/me/for-you")
     def for_you(request: Request):
@@ -380,7 +429,8 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         except ValueError:
             return err(400, "bad_request")
         return recommend(db.get_likes(account["id"]), set(db.get_saved(account["id"])),
-                         db.get_topics(account["id"]), limit, cursor)
+                         db.get_topics(account["id"]), limit, cursor, parse_sv(request.query_params.get("sv")),
+                         db.get_interests(account["id"]))
 
     @app.post("/v1/recommend")
     async def recommend_anonymous(request: Request):
@@ -389,18 +439,21 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         if body is None:
             return err(400, "bad_request")
         liked, seen, topics = body.get("liked", []), body.get("seen", []), body.get("topics", [])
-        limit, cursor = body.get("limit", 10), body.get("cursor", 0)
+        limit, cursor, sv = body.get("limit", 10), body.get("cursor", 0), body.get("sv", 0)
+        slugs = body.get("interests", [])
+        slugs = [interest_catalog.get(x) for x in slugs] if isinstance(slugs, list) and len(slugs) <= MAX_INTERESTS else None
         lists_ok = all(isinstance(x, list) and all(isinstance(i, str) and PAPER_ID_RE.match(i) for i in x)
                        for x in (liked, seen)) and isinstance(topics, list) and all(t in TRACKS for t in topics)
-        ints_ok = all(isinstance(n, int) and not isinstance(n, bool) for n in (limit, cursor))
-        if not (lists_ok and ints_ok):
+        ints_ok = all(isinstance(n, int) and not isinstance(n, bool) for n in (limit, cursor, sv))
+        if not (lists_ok and ints_ok and slugs is not None and None not in slugs):
             return err(400, "bad_request")
         if len(liked) > MAX_LIKED or len(seen) > MAX_SEEN:
             return err(400, "too_many")
         if not db.hit(f"rec:{sha256(client_ip(request, cfg.edge_secret))}", cfg.recommend_per_ip_minute, 60, clock()):
             return err(429, "rate_limited", retry_after=60)
         now = clock()
-        return recommend([(p, now) for p in liked], set(seen), topics, max(1, min(limit, MAX_RECOMMEND)), max(0, cursor))
+        return recommend([(p, now) for p in liked], set(seen), topics, max(1, min(limit, MAX_RECOMMEND)), max(0, cursor),
+                         max(0, sv), list(dict.fromkeys(slugs)))
 
     # ---- push devices -----------------------------------------------------------------------------
     @app.post("/v1/me/devices")
