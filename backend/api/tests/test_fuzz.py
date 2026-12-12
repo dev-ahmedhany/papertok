@@ -104,3 +104,13 @@ def strict_fs(monkeypatch):
 def test_enametoolong_from_the_filesystem_is_404(api, strict_fs, path):
     for n in (256, 300, 3000):
         assert api.get(path % ("a" * n)).status_code == 404, (path, n)
+
+
+def test_only_successful_audio_responses_are_immutable(api):
+    ok = api.get("/v1/audio/1111.00001/0.mp3")
+    assert ok.status_code == 200 and "immutable" in ok.headers["cache-control"]
+    part = api.get("/v1/audio/1111.00001/0.mp3", headers={"Range": "bytes=0-3"})
+    assert part.status_code == 206 and "immutable" in part.headers["cache-control"]
+    for path in ("/v1/audio/1111.00001/99.mp3", "/v1/audio/" + "a" * 3000 + "/0.mp3", "/v1/audio/x/y"):
+        r = api.get(path)
+        assert r.status_code == 404 and r.headers["cache-control"] == "no-store", path

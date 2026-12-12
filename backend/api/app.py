@@ -426,8 +426,8 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         if resp.status_code == 200 and (path.startswith(("/v1/reel/", "/v1/feed/"))
                                         or (path.startswith("/v1/interest/") and path.endswith("/feed"))):
             resp.headers["X-Scene-Level"] = str(min(parse_sv(request.query_params.get("sv")), catalog.max_level()))
-        if resp.status_code != 200:
-            resp.headers["Cache-Control"] = "no-store"
+        if resp.status_code not in (200, 206) or (resp.status_code == 206 and not path.startswith("/v1/audio/")):
+            resp.headers["Cache-Control"] = "no-store"     # errors are never cached (a 404 clip must not stick for a year)
         elif request.url.path.startswith("/v1/audio/"):
             resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         elif request.url.path.startswith("/v1/reel/"):
