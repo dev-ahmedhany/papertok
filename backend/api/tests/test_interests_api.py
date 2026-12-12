@@ -17,7 +17,7 @@ URL = "https://www.medrxiv.org/content/10.1101/2026.06.01.26354321v1"
 
 
 def definition(**kw):
-    return {"slug": "dentistry", "aliases": ["dentist", "dentists", "dental"], "title": "Dentistry", "audience": "dentists",
+    return {"slug": "dentistry", "aliases": ["dentist", "dentists", "dental"], "title": "Dentistry", "audience": "dentists", "health": True,
             "headline": "New dental research", "description": "Dental preprints.", "min_reels": 2,
             "match": {"categories": [], "keywords": ["dental"]}, **kw}
 
@@ -121,7 +121,7 @@ def test_feed_with_chaos_follows_the_same_sv_rule(setup, data_dir):
 # ---- source / paper_url / notice ---------------------------------------------------------------------------------------
 def test_every_reel_has_source_and_paper_url(setup):
     arx = setup.get("/v1/reel/1111.00001").json()
-    assert arx["source"] == "arxiv" and arx["paper_url"] == "https://arxiv.org/abs/1111.00001" and "notice" not in arx
+    assert arx["source"] == "arxiv" and arx["paper_url"] == "https://arxiv.org/abs/1111.00001" and arx["notice"] == "Preprint, not peer reviewed."
     med = setup.get(f"/v1/reel/{MED}").json()
     assert med["source"] == "medrxiv" and med["paper_url"] == URL
     assert med["notice"] == "Preprint, not peer reviewed. Not medical advice."
@@ -137,12 +137,23 @@ def test_openalex_reels_say_only_not_medical_advice(setup, data_dir):
     assert setup.get(f"/v1/reel/{MED}").json()["notice"].startswith("Preprint, not peer reviewed")
 
 
+def test_openalex_outside_a_health_interest_has_no_notice(setup, data_dir):
+    con = sqlite3.connect(data_dir / "papertok.db")
+    con.execute("UPDATE papers SET source='openalex', paper_url='https://doi.org/10.1/y' WHERE id=?", ("1111.00002",))
+    con.commit()
+    con.close()
+    r = setup.get("/v1/reel/1111.00002").json()
+    assert r["source"] == "openalex" and "notice" not in r
+    assert "notice" not in setup.get("/v1/reel/1111.00002").json()
+
+
 def test_feed_items_carry_the_fields_too(setup):
     for item in setup.get("/v1/feed/hot").json()["items"]:
         assert item["source"] == "arxiv" and item["paper_url"].startswith("https://arxiv.org/abs/")
     for item in setup.get("/v1/interest/dentistry/feed").json()["items"]:
         assert item["source"] in ("arxiv", "medrxiv") and item["paper_url"]
-        assert ("notice" in item) == (item["source"] == "medrxiv")
+        assert item["notice"].startswith("Preprint, not peer reviewed")
+        assert item["notice"].endswith("Not medical advice.") == (item["source"] == "medrxiv")
 
 
 def test_old_db_without_the_new_columns_still_serves(data_dir):
