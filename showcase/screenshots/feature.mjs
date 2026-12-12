@@ -25,7 +25,7 @@ p{position:absolute;left:66px;top:318px;width:430px;text-wrap:balance;font-size:
 .phone{position:absolute;width:190px;height:412px;border-radius:30px;padding:7px;background:#101018;box-shadow:0 0 0 2px #3a3a48,0 24px 50px #000a}
 .phone img{width:100%;height:100%;border-radius:23px;object-fit:cover;display:block}
 </style>
-<img class="logo" src="${icon}"><h1>Paper<b>Reels</b></h1><p>Research papers, as one-minute reels.</p>
+<img class="logo" src="${icon}"><h1>Paper<b>Reels</b></h1><p>Research papers, as 30-second reels.</p>
 ${phone(raw('physics'), 7, 790, 120)}${phone(raw('feed'), -6, 585, 62)}`;
 
 const browser = await chromium.launch({ channel: 'chrome' });

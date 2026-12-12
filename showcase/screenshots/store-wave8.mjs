@@ -32,7 +32,7 @@ const UI = { hot: [129, 25], trending: [191, 25], new: [254, 25], forYou: [313, 
 const SHOTS = [
   { name: 'chart', caption: 'Numbers from the paper, charted.', feed: 'hot', id: '2612.13385', scene: 'bar', wait: 1800 },
   { name: 'story', caption: 'Takeaways, quizzes and surprises.', feed: 'hot', id: '2612.16829', scene: 'hot_take', wait: 2400 },
-  { name: 'dentistry', caption: 'Dental research, one minute at a time.', dentistry: true, wait: 2500 },
+  { name: 'dentistry', caption: 'Dental research in 30-second reels.', dentistry: true, wait: 2500 },
   // Shows the real "All topics" archive picker (chip row under the track chips), not a plain Hot feed.
   { name: 'all-topics', caption: 'Every topic, one feed.', feed: 'hot', id: '2612.13385', picker: /^All topics/, wait: 2400 },
   { name: 'for-you', caption: 'For you, from what you like.', feed: 'forYou', id: '2612.13385', scene: 'bar', wait: 1800 },
@@ -152,7 +152,7 @@ async function feature(browser) {
     img{width:200px;height:200px;border-radius:44px}
     h1{font-size:96px;font-weight:800;letter-spacing:-.03em}h1 b{color:#8B5CF6}
     p{font-size:34px;margin-top:18px;opacity:.9;font-weight:600}</style>
-    <img src="${ICON}"><div><h1>Paper<b>Reels</b></h1><p>Research papers as one-minute reels</p></div>`, { waitUntil: 'load' });
+    <img src="${ICON}"><div><h1>Paper<b>Reels</b></h1><p>Research papers as 30-second reels</p></div>`, { waitUntil: 'load' });
   const file = path.join(OUT, 'store', 'feature-graphic-1024x500.png');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   await page.screenshot({ path: file });
@@ -163,6 +163,7 @@ async function feature(browser) {
 async function main() {
   const only = process.argv.slice(2);
   const browser = await chromium.launch({ channel: 'chrome' });
+  if (process.env.FEATURE_ONLY) { await feature(browser); await browser.close(); return; } // re-render just the feature graphic
   const pageC = await browser.newPage({ viewport: { width: 1024, height: 500 } });
   for (const dev of DEVICES) {
     const folder = path.join(OUT, dev.folder);
