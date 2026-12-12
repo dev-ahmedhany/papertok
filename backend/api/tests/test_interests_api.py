@@ -28,7 +28,7 @@ def setup(data_dir, tmp_path, monkeypatch):
     cat.mkdir()
     (cat / "dentistry.json").write_text(json.dumps(definition()))
     (cat / "doctor.json").write_text(json.dumps(definition(slug="doctor", aliases=["doctors"], title="Medicine",
-                                                           min_reels=1, match={"keywords": ["clinic"]})))
+                                                           min_reels=1, health=False, match={"keywords": ["clinic"]})))
     (cat / "retired.json").write_text(json.dumps(definition(slug="retired", aliases=["old"], disabled=True)))
     monkeypatch.setattr(interests, "INTERESTS_DIR", cat)
 
