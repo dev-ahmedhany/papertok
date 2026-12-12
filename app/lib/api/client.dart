@@ -44,6 +44,7 @@ class PaperApi {
   Future<FeedPage> feed(
     String feed, {
     String? track,
+    String? archive,
     int cursor = 0,
     int limit = 10,
   }) async {
@@ -52,6 +53,7 @@ class PaperApi {
       'limit': '$limit',
       'sv': '$kSceneLevel',
       'track': ?track,
+      'archive': ?archive,
     };
     try {
       final uri = Uri.parse('$base/feed/$feed').replace(queryParameters: q);
@@ -118,6 +120,36 @@ class PaperApi {
       );
     } catch (_) {
       return const FeedPage([], null);
+    }
+  }
+
+  /// arXiv archives from `/v1/archives`. Archives without reels are left out; any error gives
+  /// an empty list (the picker is then simply hidden).
+  Future<List<ArchiveInfo>> archives() async {
+    try {
+      final res = await _client
+          .get(
+            Uri.parse('$base/archives')
+                .replace(queryParameters: {'sv': '$kSceneLevel'}),
+          )
+          .timeout(const Duration(seconds: 5));
+      if (res.statusCode != 200) return const [];
+      final list = jsonDecode(utf8.decode(res.bodyBytes));
+      return [
+        if (list is List)
+          for (final a in list)
+            if (a is Map &&
+                a['id'] != null &&
+                (a['reels'] is num) &&
+                (a['reels'] as num) > 0)
+              ArchiveInfo(
+                a['id'].toString(),
+                (a['title'] ?? a['id']).toString(),
+                (a['reels'] as num).toInt(),
+              ),
+      ];
+    } catch (_) {
+      return const [];
     }
   }
 

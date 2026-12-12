@@ -92,6 +92,8 @@ class _FeedScreenState extends State<FeedScreen> {
 
   String _feed = 'hot';
   String? _track;
+  String? _archive; // "All topics" picker: an arXiv archive id, null = all
+  List<ArchiveInfo> _archives = const [];
   List<Reel> _reels = [];
   int? _next;
   int _page = 0;
@@ -109,6 +111,9 @@ class _FeedScreenState extends State<FeedScreen> {
     _interests.addListener(_onInterestsChanged);
     _api.tracks().then((t) {
       if (mounted) setState(() => _tracks = t);
+    });
+    _api.archives().then((a) {
+      if (mounted) setState(() => _archives = a);
     });
     _reload();
     // Restore the interest picked earlier (it opens first), then handle a link / referrer.
@@ -136,6 +141,7 @@ class _FeedScreenState extends State<FeedScreen> {
     if (!mounted) return;
     _feed = '$_interestPrefix${i.slug}';
     _track = null;
+    _archive = null;
     _reload();
     if (_interests.wasWelcomed(i.slug)) return;
     _interests.markWelcomed(i.slug);
@@ -202,7 +208,7 @@ class _FeedScreenState extends State<FeedScreen> {
         return const FeedPage([], null); // shows the empty state with Retry
       }
     }
-    return _api.feed(_feed, track: _track, cursor: cursor);
+    return _api.feed(_feed, track: _track, archive: _archive, cursor: cursor);
   }
 
   Future<void> _more() async {
@@ -327,7 +333,10 @@ class _FeedScreenState extends State<FeedScreen> {
               ),
               _tabs(),
               // Track chips do not filter an interest feed, so they are hidden there.
-              if (!_feed.startsWith(_interestPrefix)) _chips(),
+              if (!_feed.startsWith(_interestPrefix)) ...[
+                _chips(),
+                if (_archives.isNotEmpty) _archiveChips(),
+              ],
               if (_api.offline)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
@@ -520,8 +529,33 @@ class _FeedScreenState extends State<FeedScreen> {
     ),
   );
 
-  Widget _chip(String label, String? id) {
-    final on = _track == id;
+  Widget _archiveChips() => SizedBox(
+    height: 44,
+    child: ListView(
+      key: const ValueKey('archives'),
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      children: [
+        _pill('All topics', _archive == null, () => _pickArchive(null)),
+        for (final a in _archives)
+          _pill(a.title, _archive == a.id, () => _pickArchive(a.id)),
+      ],
+    ),
+  );
+
+  void _pickArchive(String? id) {
+    if (_archive == id) return;
+    _archive = id;
+    _reload();
+  }
+
+  Widget _chip(String label, String? id) => _pill(label, _track == id, () {
+    _track = id;
+    _reload();
+  });
+
+  /// A selectable chip: the selected one is white with a check mark (never colour alone).
+  Widget _pill(String label, bool on, VoidCallback pick) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Semantics(
@@ -534,8 +568,7 @@ class _FeedScreenState extends State<FeedScreen> {
             borderRadius: BorderRadius.circular(20),
             onTap: () {
               if (on) return;
-              _track = id;
-              _reload();
+              pick();
             },
             child: Container(
               alignment: Alignment.center,
@@ -625,7 +658,9 @@ class _FeedScreenState extends State<FeedScreen> {
           itemBuilder: (_, i) => Listener(
             onPointerSignal: _onWheelSignal,
             child: ReelPlayer(
-              key: ValueKey('${_feed}_${_track}_${_reels[i].paperId}'),
+              key: ValueKey(
+                '${_feed}_${_track}_${_archive}_${_reels[i].paperId}',
+              ),
               reel: _reels[i],
               active: i == _page,
               saved: _saved,

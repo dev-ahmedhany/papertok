@@ -153,6 +153,13 @@ class FeedInfo {
   final String id, title, subtitle;
 }
 
+/// One arXiv archive for the "All topics" picker (`/v1/archives`).
+class ArchiveInfo {
+  const ArchiveInfo(this.id, this.title, this.reels);
+  final String id, title;
+  final int reels;
+}
+
 class TrackInfo {
   const TrackInfo(this.id, this.title);
   final String id, title;
