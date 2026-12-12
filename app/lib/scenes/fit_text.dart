@@ -59,6 +59,8 @@ double? fitFontSize(
   double width,
   double minSize,
 ) {
+  // Measure with the same style Text will really use (DefaultTextStyle merged in).
+  style = DefaultTextStyle.of(context).style.merge(style);
   var size = math.max(style.fontSize ?? 14, minSize);
   if (!width.isFinite) return size;
   final scaler = MediaQuery.textScalerOf(context);

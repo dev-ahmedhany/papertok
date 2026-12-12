@@ -63,4 +63,13 @@ for p in android ios web; do
   st="$st $p=$c"
 done
 case "$st" in *"=1 1"*"=1 1"*"=1 1"*) say PASS "app-config at 1" "(min latest)$st";; *) say FAIL "app-config at 1" "(min latest)$st";; esac
+# 9. accounts lock-down: the accounts origin answers 403 without the edge secret, the site still works
+ACC=${ACC:-https://papertok-accounts.91-98-12-214.sslip.io}
+d1=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$ACC/v1/auth/providers")
+d2=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H 'x-edge-secret: guess' -H 'x-client-ip: 1.2.3.4' "$ACC/v1/auth/providers")
+s1=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$API/auth/providers?sv=2")
+s2=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$API/me?sv=2")
+if [ "$d1" = 403 ] && [ "$d2" = 403 ] && [ "$s1" = 200 ] && [ "$s2" = 401 ]; then
+  say PASS "Accounts lock-down" "direct $d1 (forged secret $d2); via site providers $s1, /me signed-out $s2"
+else say FAIL "Accounts lock-down" "direct $d1 (forged secret $d2) want 403; via site providers $s1 want 200, /me $s2 want 401"; fi
 exit $fail

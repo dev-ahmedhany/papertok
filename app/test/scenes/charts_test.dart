@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:papertok/api/models.dart';
+import 'package:papertok/scenes/charts/charts_common.dart';
 import 'package:papertok/scenes/families/charts.dart';
 import 'package:papertok/scenes/scene_view.dart';
 
@@ -60,4 +61,34 @@ void main() {
       });
     });
   }
+
+  // the one text rule on a canvas: never split a word, shrink to the 12 px floor, then ellipsize
+  test('FitLabel never breaks a word and never goes below 12 px', () {
+    const style = TextStyle(fontSize: 20);
+    final unit = FitLabel(
+      '9 min',
+      style,
+      40,
+      TextScaler.noScaling,
+      maxLines: 2,
+    );
+    expect(
+      unit.tp.computeLineMetrics().length,
+      1,
+      reason: '"9 min" stays together',
+    );
+    final long = FitLabel(
+      'Overfitting',
+      style,
+      30,
+      TextScaler.noScaling,
+      maxLines: 3,
+    );
+    expect(long.k * 20, greaterThanOrEqualTo(12 - 1e-9));
+    expect(
+      long.tp.computeLineMetrics().length,
+      1,
+      reason: 'a word that cannot fit is cut, not split',
+    );
+  });
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../theme/theme.dart';
+import '../fit_text.dart';
 import '../scene_common.dart';
 import 'charts_common.dart';
 
@@ -137,10 +138,9 @@ class MiniTableScene extends SceneBase {
                 width: widths[i] - (i == 0 ? 0 : 0),
                 child: Padding(
                   padding: const EdgeInsets.only(right: 6),
-                  child: Text(
+                  child: FitText(
                     header ? cells[i].toUpperCase() : cells[i],
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: _cellStyle(i, header),
                   ),
                 ),

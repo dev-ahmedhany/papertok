@@ -53,7 +53,7 @@ class MythFactScene extends SceneBase {
                       decorationColor: Colors.white70,
                       decorationThickness: 2,
                     ),
-                    4,
+                    8,
                   ),
                 ],
               ),
@@ -71,7 +71,7 @@ class MythFactScene extends SceneBase {
                 children: [
                   _tag(Icons.check_rounded, 'Fact', accent, strong: true),
                   const SizedBox(height: 8),
-                  fit(fact, display(22, height: 1.25), 5),
+                  fit(fact, display(22, height: 1.25), 10),
                 ],
               ),
             ),
@@ -171,7 +171,7 @@ class CauseEffectScene extends SceneBase {
                 children: [
                   _tag(Icons.flag_outlined, 'Cause', accent),
                   const SizedBox(height: 6),
-                  fit(cause, display(22, height: 1.2), 4),
+                  fit(cause, display(22, height: 1.2), 8),
                 ],
               ),
             ),
@@ -187,7 +187,7 @@ class CauseEffectScene extends SceneBase {
                   if (via.isNotEmpty) ...[
                     const SizedBox(width: 10),
                     Expanded(
-                      child: fit(via, body(16, color: Colors.white70), 2),
+                      child: fit(via, body(16, color: Colors.white70), 4),
                     ),
                   ],
                 ],
@@ -205,7 +205,7 @@ class CauseEffectScene extends SceneBase {
                 children: [
                   _tag(Icons.bolt_rounded, 'Effect', accent, strong: true),
                   const SizedBox(height: 6),
-                  fit(effect, display(22, height: 1.2), 4),
+                  fit(effect, display(22, height: 1.2), 8),
                 ],
               ),
             ),
