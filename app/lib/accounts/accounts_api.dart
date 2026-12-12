@@ -195,6 +195,18 @@ class AccountsApi {
     token: token,
   );
 
+  Future<List<String>> getInterests(String token) async {
+    final j = await _call('GET', '/me/interests', token: token);
+    final l = j['interests'] ?? j['slugs'] ?? j['items'];
+    return [
+      if (l is List)
+        for (final e in l) '$e',
+    ];
+  }
+
+  Future<void> putInterests(String token, List<String> slugs) =>
+      _call('PUT', '/me/interests', token: token, body: {'interests': slugs});
+
   Future<List<String>> getLikes(String token) async =>
       _ids(await _call('GET', '/me/likes', token: token));
 

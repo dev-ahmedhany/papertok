@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 
 import '../scenes/scene_level.dart';
+import '../interests/interest.dart';
 import 'models.dart';
 
 /// Defaults to the public API so a build made without flags still works.
@@ -76,6 +77,45 @@ class PaperApi {
   Future<FeedPage> _loadSample() async {
     final raw = await rootBundle.loadString('assets/sample-feed.json');
     return FeedPage.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  }
+
+  /// `GET /interest/{slug}` (aliases resolve to the canonical slug). Null for unknown, not ready,
+  /// or ANY error: the caller then just shows the normal home.
+  Future<Interest?> interest(String slug) async {
+    try {
+      final res = await _client
+          .get(Uri.parse('$base/interest/${Uri.encodeComponent(slug)}'))
+          .timeout(const Duration(seconds: 6));
+      if (res.statusCode != 200) return null;
+      return Interest.fromJson(jsonDecode(utf8.decode(res.bodyBytes)));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// `GET /interest/{slug}/feed`; an error gives an empty page (the feed shows Retry).
+  Future<FeedPage> interestFeed(
+    String slug, {
+    int cursor = 0,
+    int limit = 10,
+  }) async {
+    try {
+      final uri = Uri.parse('$base/interest/${Uri.encodeComponent(slug)}/feed')
+          .replace(
+            queryParameters: {
+              'cursor': '$cursor',
+              'limit': '$limit',
+              'sv': '$kSceneLevel',
+            },
+          );
+      final res = await _client.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return const FeedPage([], null);
+      return FeedPage.fromJson(
+        jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>,
+      );
+    } catch (_) {
+      return const FeedPage([], null);
+    }
   }
 
   /// Track chips from `/v1/tracks`; the fixed list from SPEC §2 is the fallback.

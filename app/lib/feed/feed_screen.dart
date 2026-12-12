@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../accounts/account_sheet.dart';
@@ -9,6 +10,11 @@ import '../accounts/auth_state.dart';
 import '../accounts/push_service.dart';
 import '../api/client.dart';
 import '../api/models.dart';
+import '../interests/interest.dart';
+import '../interests/interest_entry.dart';
+import '../interests/interest_store.dart';
+import '../interests/interest_widgets.dart';
+import '../interests/link_sources.dart';
 import '../player/reel_keyboard.dart';
 import '../player/reel_player.dart';
 import '../theme/labelled_icon_button.dart';
@@ -26,22 +32,41 @@ class FeedScreen extends StatefulWidget {
     this.pushBackend,
     this.updateClient,
     this.buildNumber,
+    this.links,
+    this.referrer,
+    this.webUri,
+    this.web,
+    this.platform,
+    this.openLegal,
+    this.openStoreUrl,
   });
   final PaperApi? api;
   final AuthState? auth;
   final PushBackend? pushBackend; // tests pass a fake
   final http.Client? updateClient; // tests: fake app-config server
   final Future<int?> Function()? buildNumber; // tests: fixed build number
+  // Interest-link entry points; tests pass fakes (null = the real platform sources).
+  final AppLinkSource? links;
+  final ReferrerSource? referrer;
+  final Uri? webUri;
+  final bool? web; // pretend to run on the web (tests)
+  final TargetPlatform? platform;
+  final void Function(Uri uri)? openLegal;
+  final Future<void> Function(String url)? openStoreUrl;
 
   @override
   State<FeedScreen> createState() => _FeedScreenState();
 }
 
 const _forYouId = 'foryou';
+const _interestPrefix = 'interest:';
 
 class _FeedScreenState extends State<FeedScreen> {
   /// The tabs. "For you" works signed out too (ranked from likes kept on this device).
   List<FeedInfo> get _feeds => [
+    // Picked interests come first (e.g. "Dentistry").
+    for (final i in _interests.items)
+      FeedInfo('$_interestPrefix${i.slug}', i.title, i.headline),
     ...defaultFeeds,
     const FeedInfo(_forYouId, 'For you', 'Picked from your likes'),
   ];
@@ -49,6 +74,8 @@ class _FeedScreenState extends State<FeedScreen> {
   late final PaperApi _api = widget.api ?? PaperApi();
   final SavedStore _saved = SavedStore();
   late final AuthState _auth = widget.auth ?? AuthState();
+  late final InterestStore _interests = InterestStore(resolve: _api.interest);
+  InterestEntry? _entry;
   PushService? _push;
   PageController _pages = PageController();
   final ReelController _ctl = ReelController();
@@ -74,10 +101,60 @@ class _FeedScreenState extends State<FeedScreen> {
     _auth.attachSaved(_saved);
     _auth.addListener(_onAuthChanged);
     _auth.loadLocal().then((_) => _auth.restore()).then((_) => _startPush());
+    _auth.attachInterests(_interests);
+    _interests.addListener(_onInterestsChanged);
     _api.tracks().then((t) {
       if (mounted) setState(() => _tracks = t);
     });
     _reload();
+    // Restore the interest picked earlier (it opens first), then handle a link / referrer.
+    _interests.load().then((_) {
+      if (!mounted) return;
+      if (_interests.items.isNotEmpty && _feed == 'hot') {
+        _feed = '$_interestPrefix${_interests.items.first.slug}';
+        _reload();
+      }
+      _entry = InterestEntry(
+        api: _api,
+        store: _interests,
+        links: widget.links,
+        referrer: widget.referrer,
+        webUri: widget.webUri,
+        web: widget.web,
+        onOpen: _showInterest,
+        openLegal: widget.openLegal ?? _openLegalTab,
+      )..start();
+    });
+  }
+
+  /// A link or the install referrer picked an interest: open its feed, welcome the user once.
+  void _showInterest(Interest i) {
+    if (!mounted) return;
+    _feed = '$_interestPrefix${i.slug}';
+    _track = null;
+    _reload();
+    if (_interests.wasWelcomed(i.slug)) return;
+    _interests.markWelcomed(i.slug);
+    showInterestWelcome(context, i).then((remove) {
+      if (remove) _interests.remove(i.slug);
+    });
+  }
+
+  /// Privacy / terms / support reach the app on Android through the App Link filter: show them in
+  /// an in-app browser tab (an external intent would come straight back here).
+  void _openLegalTab(Uri uri) {
+    launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+  }
+
+  void _onInterestsChanged() {
+    if (!mounted) return;
+    if (_feed.startsWith(_interestPrefix) &&
+        !_interests.slugs.contains(_feed.substring(_interestPrefix.length))) {
+      _feed = 'hot'; // the current interest was removed
+      _reload();
+    } else {
+      setState(() {});
+    }
   }
 
   Future<void> _reload() async {
@@ -99,6 +176,12 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   Future<FeedPage> _fetch(int cursor) async {
+    if (_feed.startsWith(_interestPrefix)) {
+      return _api.interestFeed(
+        _feed.substring(_interestPrefix.length),
+        cursor: cursor,
+      );
+    }
     if (_feed == _forYouId) {
       try {
         return await _auth.forYou(cursor: cursor);
@@ -187,6 +270,9 @@ class _FeedScreenState extends State<FeedScreen> {
   @override
   void dispose() {
     _auth.removeListener(_onAuthChanged);
+    _interests.removeListener(_onInterestsChanged);
+    _entry?.dispose();
+    _interests.dispose();
     _push?.dispose();
     if (widget.auth == null) _auth.dispose();
     _pages.dispose();
@@ -213,6 +299,14 @@ class _FeedScreenState extends State<FeedScreen> {
           onPrevReel: () => _goto(_page - 1),
           child: Column(
             children: [
+              GetAppBar(
+                slug: _feed.startsWith(_interestPrefix)
+                    ? _feed.substring(_interestPrefix.length)
+                    : null,
+                platform: widget.platform,
+                web: widget.web,
+                open: widget.openStoreUrl,
+              ),
               _tabs(),
               _chips(),
               if (_api.offline)
@@ -229,6 +323,36 @@ class _FeedScreenState extends State<FeedScreen> {
         ),
       ),
     );
+  }
+
+  /// Long-press on an interest tab: remove it.
+  Future<void> _confirmRemove(FeedInfo f) async {
+    final ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text('Remove ${f.title}?'),
+            content: const Text('You can pick it again from its link.'),
+            actions: [
+              Tooltip(
+                message: 'Cancel',
+                child: TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('Cancel'),
+                ),
+              ),
+              Tooltip(
+                message: 'Remove ${f.title}',
+                child: TextButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('Remove'),
+                ),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (ok) _interests.remove(f.id.substring(_interestPrefix.length));
   }
 
   void _goto(int i) {
@@ -295,6 +419,9 @@ class _FeedScreenState extends State<FeedScreen> {
                       message: '${f.title}: ${f.subtitle}',
                       child: InkWell(
                         borderRadius: BorderRadius.circular(20),
+                        onLongPress: f.id.startsWith(_interestPrefix)
+                            ? () => _confirmRemove(f)
+                            : null,
                         onTap: () {
                           if (f.id == _feed) return;
                           _feed = f.id;

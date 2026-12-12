@@ -61,6 +61,9 @@ class Reel {
     required this.alphaxivUrl,
     this.feedRank,
     this.upvotes,
+    this.source = '',
+    this.paperUrl = '',
+    this.notice = '',
   });
 
   final String paperId, title, track, category, published, accent, emoji;
@@ -69,6 +72,22 @@ class Reel {
   final List<Scene> scenes;
   final String arxivUrl, pdfUrl, alphaxivUrl;
   final int? feedRank, upvotes;
+
+  /// Where the paper comes from ("arxiv", "medrxiv"…), its page, and a short notice to show
+  /// (e.g. "Preprint, not peer reviewed. Not medical advice."). All optional.
+  final String source, paperUrl, notice;
+
+  /// The "read the paper" link: the paper's own page when the API gives one.
+  String get paperLink => paperUrl.isNotEmpty ? paperUrl : arxivUrl;
+
+  bool get isArxiv => source.isEmpty || source == 'arxiv';
+
+  String get sourceLabel => switch (source) {
+    '' || 'arxiv' => 'arXiv',
+    'medrxiv' => 'medRxiv',
+    'biorxiv' => 'bioRxiv',
+    _ => 'Paper',
+  };
 
   int get totalMs => scenes.fold(0, (a, s) => a + s.ms);
 
@@ -105,6 +124,9 @@ class Reel {
       alphaxivUrl: _s(links['alphaxiv'], 'https://www.alphaxiv.org/abs/$id'),
       feedRank: j['feed_rank'] is num ? (j['feed_rank'] as num).toInt() : null,
       upvotes: j['upvotes'] is num ? (j['upvotes'] as num).toInt() : null,
+      source: _s(j['source']),
+      paperUrl: _s(j['paper_url']),
+      notice: _s(j['notice']),
     );
   }
 }

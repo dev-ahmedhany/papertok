@@ -1,0 +1,149 @@
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../theme/theme.dart';
+import 'interest.dart';
+
+/// One-time card after an interest was picked. Returns true if the user chose "Remove".
+Future<bool> showInterestWelcome(BuildContext context, Interest i) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Semantics(
+          header: true,
+          child: Text(
+            i.audience.isEmpty ? 'Picked for you' : 'Picked for ${i.audience}',
+          ),
+        ),
+        content: Text(
+          '${i.headline.isEmpty ? 'New research, one minute each.' : i.headline}. Change anytime.'
+              .replaceAll('..', '.'),
+        ),
+        actions: [
+          Tooltip(
+            message: 'Remove ${i.title} from my feeds',
+            child: TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Remove'),
+            ),
+          ),
+          Tooltip(
+            message: 'Keep ${i.title}',
+            child: FilledButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Got it'),
+            ),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+const _playId = 'com.zadcode.paperreels';
+const appStoreUrl = 'https://apps.apple.com/app/id6845496455';
+
+/// The Play link carries the interest, so a fresh install opens on it (install referrer).
+String playStoreUrl(String? slug) =>
+    'https://play.google.com/store/apps/details?id=$_playId${slug == null ? '' : '&referrer=${Uri.encodeComponent('interest=$slug')}'}';
+
+const _dismissedKey = 'get_app_bar_dismissed';
+
+/// On the web on a phone: "Get the app". Dismissible; the choice is remembered.
+class GetAppBar extends StatefulWidget {
+  const GetAppBar({super.key, this.slug, this.platform, this.web, this.open});
+  final String? slug;
+  final TargetPlatform? platform; // tests
+  final bool? web; // tests
+  final Future<void> Function(String url)? open;
+
+  @override
+  State<GetAppBar> createState() => _GetAppBarState();
+}
+
+class _GetAppBarState extends State<GetAppBar> {
+  bool _dismissed = true; // hidden until we know
+
+  TargetPlatform get _platform => widget.platform ?? defaultTargetPlatform;
+  bool get _onPhoneWeb =>
+      (widget.web ?? kIsWeb) &&
+      (_platform == TargetPlatform.android || _platform == TargetPlatform.iOS);
+
+  @override
+  void initState() {
+    super.initState();
+    if (_onPhoneWeb) {
+      SharedPreferences.getInstance().then((p) {
+        if (mounted) {
+          setState(() => _dismissed = p.getBool(_dismissedKey) ?? false);
+        }
+      });
+    }
+  }
+
+  Future<void> _dismiss() async {
+    setState(() => _dismissed = true);
+    final p = await SharedPreferences.getInstance();
+    await p.setBool(_dismissedKey, true);
+  }
+
+  Future<void> _open() async {
+    final url = _platform == TargetPlatform.iOS
+        ? appStoreUrl
+        : playStoreUrl(widget.slug);
+    if (widget.open != null) {
+      await widget.open!(url);
+      return;
+    }
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_onPhoneWeb || _dismissed) return const SizedBox.shrink();
+    final label = Text(
+      'PaperReels is better in the app',
+      style: body(13, color: Colors.white),
+    );
+    final get = Tooltip(
+      message: 'Get the app',
+      child: TextButton(onPressed: _open, child: const Text('Get the app')),
+    );
+    final close = Tooltip(
+      message: 'Dismiss',
+      child: IconButton(
+        onPressed: _dismiss,
+        icon: const Icon(Icons.close_rounded),
+      ),
+    );
+    // With big text the three parts no longer fit in one row: stack them.
+    final big = MediaQuery.textScalerOf(context).scale(13) > 17;
+    return Material(
+      color: const Color(0xFF1F1B3A),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+        child: big
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: label),
+                      close,
+                    ],
+                  ),
+                  get,
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(child: label),
+                  get,
+                  close,
+                ],
+              ),
+      ),
+    );
+  }
+}
