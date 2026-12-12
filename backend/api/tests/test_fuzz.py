@@ -72,3 +72,35 @@ def test_broken_db_and_reel_files_do_not_break_endpoints(data_dir):
     c = TestClient(create_app(data_dir), raise_server_exceptions=False)
     for p in PATHS:
         assert c.get(p).status_code < 500, p
+
+
+@pytest.mark.parametrize("path", ["/v1/reel/%s", "/v1/audio/%s/0.mp3", "/v1/interest/%s", "/v1/interest/%s/feed", "/v1/feed/%s"])
+@pytest.mark.parametrize("n", [65, 200, 256, 300, 5000])
+def test_overlong_ids_are_404_never_500(api, path, n):
+    """A name longer than the filesystem allows (ENAMETOOLONG on Linux) must be a plain 404."""
+    r = api.get(path % ("a" * n))
+    assert r.status_code == 404, (path, n, r.status_code)
+
+
+@pytest.fixture
+def strict_fs(monkeypatch):
+    """Python before 3.14 lets ENAMETOOLONG escape from Path.is_file()/is_dir()/exists() (CI runs 3.12): emulate that."""
+    import errno
+    import pathlib
+
+    def strict(name):
+        orig = getattr(pathlib.Path, name)
+
+        def wrapper(self, *a, **k):
+            if any(len(part) > 255 for part in self.parts):
+                raise OSError(errno.ENAMETOOLONG, "File name too long", str(self)[:40])
+            return orig(self, *a, **k)
+        monkeypatch.setattr(pathlib.Path, name, wrapper)
+    for n in ("is_file", "is_dir", "exists", "stat"):
+        strict(n)
+
+
+@pytest.mark.parametrize("path", ["/v1/reel/%s", "/v1/audio/%s/0.mp3", "/v1/interest/%s", "/v1/interest/%s/feed", "/v1/feed/%s"])
+def test_enametoolong_from_the_filesystem_is_404(api, strict_fs, path):
+    for n in (256, 300, 3000):
+        assert api.get(path % ("a" * n)).status_code == 404, (path, n)
