@@ -1,0 +1,524 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme/theme.dart';
+import '../scene_common.dart';
+import 'charts_common.dart';
+
+/// Draws [pts] as a line that grows with [t] (0..1).
+void _growingLine(Canvas canvas, List<Offset> pts, double t, Paint paint) {
+  if (pts.length < 2) return;
+  final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+  for (final p in pts.skip(1)) {
+    path.lineTo(p.dx, p.dy);
+  }
+  for (final m in path.computeMetrics()) {
+    canvas.drawPath(m.extractPath(0, m.length * t), paint);
+  }
+}
+
+/// A value over 3-8 steps: a line with a dot and the value at every step, the steps named below.
+class LineScene extends SceneBase {
+  const LineScene({super.key, required super.scene, required super.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    final points = objects(scene, 'points');
+    final unit = scene.str('unit');
+    final xLabel = scene.str('x_label');
+    final scaler = MediaQuery.textScalerOf(context);
+    return ChartFrame(
+      scene: scene,
+      accent: accent,
+      summary: points
+          .map((p) => '${field(p, 'x')} ${valueText(p['y'], unit)}')
+          .join(', '),
+      child: ChartAnim(
+        builder: (context, t) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 230,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: _LinePainter(
+                  points: points,
+                  accent: accent,
+                  t: t,
+                  scaler: scaler,
+                ),
+              ),
+            ),
+            if (xLabel.isNotEmpty || unit.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                [
+                  if (xLabel.isNotEmpty) 'Across: $xLabel',
+                  if (unit.isNotEmpty) 'Values in $unit',
+                ].join(' · '),
+                style: labelStyle(12, 0.6),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LinePainter extends CustomPainter {
+  _LinePainter({
+    required this.points,
+    required this.accent,
+    required this.t,
+    required this.scaler,
+  });
+  final List<Map<String, dynamic>> points;
+  final Color accent;
+  final double t;
+  final TextScaler scaler;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.length < 2) return;
+    final ys = [for (final p in points) dbl(p['y'])];
+    final lo = math.min(0.0, ys.reduce(math.min)), hi = ys.reduce(math.max);
+    final span = hi - lo == 0 ? 1.0 : hi - lo;
+    const top = 26.0, bottom = 26.0, side = 16.0;
+    final w = size.width - side * 2, h = size.height - top - bottom;
+    final slot = w / (points.length - 1);
+    Offset at(int i) =>
+        Offset(side + slot * i, top + h * (1 - (ys[i] - lo) / span));
+    canvas.drawLine(
+      Offset(side, top + h),
+      Offset(size.width - side, top + h),
+      Paint()
+        ..color = Colors.white30
+        ..strokeWidth = 1.5,
+    );
+    final pts = [for (var i = 0; i < points.length; i++) at(i)];
+    final area = Path()..moveTo(pts.first.dx, top + h);
+    for (final p in pts) {
+      area.lineTo(p.dx, p.dy);
+    }
+    area.lineTo(pts.last.dx, top + h);
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, 0, size.width * t, size.height));
+    canvas.drawPath(
+      area..close(),
+      Paint()..color = accent.withValues(alpha: 0.12),
+    );
+    canvas.restore();
+    _growingLine(
+      canvas,
+      pts,
+      t,
+      Paint()
+        ..color = accent
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    for (var i = 0; i < pts.length; i++) {
+      final shown = t >= i / (points.length - 1) - 0.001;
+      if (!shown) continue;
+      final last = i == pts.length - 1;
+      canvas.drawCircle(
+        pts[i],
+        last ? 8 : 6,
+        Paint()..color = last ? accent : inkBlack,
+      );
+      canvas.drawCircle(
+        pts[i],
+        last ? 8 : 6,
+        Paint()
+          ..color = accent
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
+      drawText(
+        canvas,
+        fmt(points[i]['y']),
+        pts[i] + const Offset(0, -12),
+        valueStyle(12),
+        anchor: Alignment.bottomCenter,
+        maxWidth: slot * 1.3,
+        scaler: scaler,
+      );
+      drawText(
+        canvas,
+        field(points[i], 'x'),
+        Offset(pts[i].dx, top + h + 8),
+        labelStyle(12, 0.8),
+        anchor: Alignment.topCenter,
+        maxWidth: slot * 1.3,
+        scaler: scaler,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LinePainter o) => true;
+}
+
+/// A headline number with a small trend line and a ▲ / ▼ for where it went.
+class SparklineScene extends SceneBase {
+  const SparklineScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final pts = numbers(scene.data['points']);
+    final unit = scene.str('unit');
+    final first = pts.isEmpty ? 0.0 : pts.first, last = dbl(scene.data['last']);
+    final glyph = arrowFor(first, pts.isEmpty ? last : pts.last);
+    return ChartFrame(
+      scene: scene,
+      accent: accent,
+      summary:
+          '${valueText(scene.data['last'], unit)}, ${directionWord(glyph)} '
+          'from ${fmt(first)}; trend ${pts.map(fmt).join(', ')}',
+      child: ChartAnim(
+        builder: (context, t) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      valueText(scene.data['last'], unit),
+                      style: display(64, color: accent),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                arrowIcon(glyph, 30, accent),
+              ],
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 100,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: _SparkPainter(points: pts, accent: accent, t: t),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('start ${fmt(first)}', style: labelStyle(13, 0.7)),
+                Text(
+                  'now ${fmt(pts.isEmpty ? last : pts.last)}',
+                  style: labelStyle(13, 0.7),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SparkPainter extends CustomPainter {
+  _SparkPainter({required this.points, required this.accent, required this.t});
+  final List<double> points;
+  final Color accent;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.length < 2) return;
+    final lo = points.reduce(math.min), hi = points.reduce(math.max);
+    final span = hi - lo == 0 ? 1.0 : hi - lo;
+    final pts = [
+      for (var i = 0; i < points.length; i++)
+        Offset(
+          8 + (size.width - 16) * i / (points.length - 1),
+          8 + (size.height - 16) * (1 - (points[i] - lo) / span),
+        ),
+    ];
+    _growingLine(
+      canvas,
+      pts,
+      t,
+      Paint()
+        ..color = accent
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawCircle(pts.first, 5, Paint()..color = Colors.white54);
+    if (t >= 1) {
+      canvas.drawCircle(pts.last, 8, Paint()..color = accent);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SparkPainter o) => true;
+}
+
+/// Points on two named axes. Labelled points carry their name; the axes carry their names.
+class ScatterScene extends SceneBase {
+  const ScatterScene({super.key, required super.scene, required super.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    final points = objects(scene, 'points');
+    final scaler = MediaQuery.textScalerOf(context);
+    return ChartFrame(
+      scene: scene,
+      accent: accent,
+      summary:
+          '${scene.str('y_label')} against ${scene.str('x_label')}: ${points.map((p) => '${p['label'] == null ? '' : '${p['label']} '}(${fmt(p['x'])}, ${fmt(p['y'])})').join(', ')}',
+      child: ChartAnim(
+        builder: (context, t) => SizedBox(
+          height: 250,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _ScatterPainter(
+              points: points,
+              xLabel: scene.str('x_label'),
+              yLabel: scene.str('y_label'),
+              accent: accent,
+              t: t,
+              scaler: scaler,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ScatterPainter extends CustomPainter {
+  _ScatterPainter({
+    required this.points,
+    required this.xLabel,
+    required this.yLabel,
+    required this.accent,
+    required this.t,
+    required this.scaler,
+  });
+  final List<Map<String, dynamic>> points;
+  final String xLabel, yLabel;
+  final Color accent;
+  final double t;
+  final TextScaler scaler;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const left = 30.0, bottom = 28.0, pad = 14.0;
+    final plot = Rect.fromLTRB(
+      left,
+      pad,
+      size.width - pad,
+      size.height - bottom,
+    );
+    final axis = Paint()
+      ..color = Colors.white38
+      ..strokeWidth = 1.8;
+    canvas.drawLine(plot.bottomLeft, plot.bottomRight, axis);
+    canvas.drawLine(plot.bottomLeft, plot.topLeft, axis);
+    drawText(
+      canvas,
+      '$xLabel →',
+      Offset(plot.center.dx, size.height - 4),
+      labelStyle(12, 0.8),
+      anchor: Alignment.bottomCenter,
+      maxWidth: plot.width,
+      scaler: scaler,
+    );
+    canvas.save();
+    canvas.translate(10, plot.center.dy);
+    canvas.rotate(-math.pi / 2);
+    drawText(
+      canvas,
+      '$yLabel →',
+      Offset.zero,
+      labelStyle(12, 0.8),
+      anchor: Alignment.center,
+      maxWidth: plot.height,
+      scaler: scaler,
+    );
+    canvas.restore();
+    if (points.isEmpty) return;
+    final xs = [for (final p in points) dbl(p['x'])],
+        ys = [for (final p in points) dbl(p['y'])];
+    final x0 = math.min(0.0, xs.reduce(math.min)), x1 = xs.reduce(math.max);
+    final y0 = math.min(0.0, ys.reduce(math.min)), y1 = ys.reduce(math.max);
+    final sx = x1 - x0 == 0 ? 1.0 : x1 - x0, sy = y1 - y0 == 0 ? 1.0 : y1 - y0;
+    for (var i = 0; i < points.length; i++) {
+      final k = stagger(t, i, points.length);
+      if (k <= 0) continue;
+      final c = Offset(
+        plot.left + 12 + (plot.width - 24) * (xs[i] - x0) / sx,
+        plot.bottom - 12 - (plot.height - 24) * (ys[i] - y0) / sy,
+      );
+      final labelled = points[i]['label'] != null;
+      canvas.drawCircle(
+        c,
+        9 * k,
+        Paint()..color = labelled ? accent : accent.withValues(alpha: 0.25),
+      );
+      canvas.drawCircle(
+        c,
+        9 * k,
+        Paint()
+          ..color = accent
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
+      if (labelled && k >= 1) {
+        final right = c.dx < plot.center.dx;
+        drawText(
+          canvas,
+          field(points[i], 'label'),
+          c + Offset(right ? 14 : -14, 0),
+          valueStyle(13),
+          anchor: right ? Alignment.centerLeft : Alignment.centerRight,
+          maxWidth: 90,
+          scaler: scaler,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScatterPainter o) => true;
+}
+
+/// Events down a vertical line: when, what, and an optional number.
+class TimelineChartScene extends SceneBase {
+  const TimelineChartScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final events = objects(scene, 'events');
+    return ChartFrame(
+      scene: scene,
+      accent: accent,
+      summary: events
+          .map(
+            (e) =>
+                '${field(e, 'when')}: ${field(e, 'label')}${e['value'] == null ? '' : ' ${fmt(e['value'])}'}',
+          )
+          .join('; '),
+      child: ChartAnim(
+        builder: (context, t) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < events.length; i++)
+              Opacity(
+                opacity: stagger(t, i, events.length),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        width: 30,
+                        child: CustomPaint(
+                          painter: _RailPainter(
+                            first: i == 0,
+                            last: i == events.length - 1,
+                            accent: accent,
+                            filled: i == events.length - 1,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                field(events[i], 'when').toUpperCase(),
+                                style: body(
+                                  12,
+                                  color: accent,
+                                  weight: FontWeight.w800,
+                                ).copyWith(letterSpacing: 1.1),
+                              ),
+                              Text(
+                                field(events[i], 'label'),
+                                style: labelStyle(17, 1),
+                              ),
+                              if (events[i]['value'] != null)
+                                Text(
+                                  fmt(events[i]['value']),
+                                  style: display(24),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RailPainter extends CustomPainter {
+  _RailPainter({
+    required this.first,
+    required this.last,
+    required this.accent,
+    required this.filled,
+  });
+  final bool first, last, filled;
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = size.width / 2;
+    final line = Paint()
+      ..color = accent.withValues(alpha: 0.6)
+      ..strokeWidth = 3;
+    canvas.drawLine(
+      Offset(x, first ? 12 : 0),
+      Offset(x, last ? 12 : size.height),
+      line,
+    );
+    canvas.drawCircle(
+      Offset(x, 12),
+      9,
+      Paint()..color = filled ? accent : inkBlack,
+    );
+    canvas.drawCircle(
+      Offset(x, 12),
+      9,
+      Paint()
+        ..color = accent
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RailPainter o) => false;
+}

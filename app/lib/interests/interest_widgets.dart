@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/theme.dart';
+import '../update/app_config.dart' as config;
 import 'interest.dart';
 
 /// One-time card after an interest was picked. Returns true if the user chose "Remove".
@@ -52,11 +53,20 @@ const _dismissedKey = 'get_app_bar_dismissed';
 
 /// On the web on a phone: "Get the app". Dismissible; the choice is remembered.
 class GetAppBar extends StatefulWidget {
-  const GetAppBar({super.key, this.slug, this.platform, this.web, this.open});
+  const GetAppBar({
+    super.key,
+    this.slug,
+    this.platform,
+    this.web,
+    this.open,
+    this.storeLive,
+  });
   final String? slug;
   final TargetPlatform? platform; // tests
   final bool? web; // tests
   final Future<void> Function(String url)? open;
+  final ValueListenable<bool>?
+  storeLive; // tests; default: the app-config flag `store_live`
 
   @override
   State<GetAppBar> createState() => _GetAppBarState();
@@ -101,6 +111,14 @@ class _GetAppBarState extends State<GetAppBar> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: widget.storeLive ?? config.storeLive,
+      builder: (context, live, _) =>
+          live ? _bar(context) : const SizedBox.shrink(),
+    );
+  }
+
+  Widget _bar(BuildContext context) {
     if (!_onPhoneWeb || _dismissed) return const SizedBox.shrink();
     final label = Text(
       'PaperReels is better in the app',

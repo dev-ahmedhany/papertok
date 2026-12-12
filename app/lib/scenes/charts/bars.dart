@@ -197,8 +197,9 @@ class _SegmentPainter extends CustomPainter {
       path,
       Paint()..color = color.withValues(alpha: shadeFor(index)),
     );
-    if (index.isOdd)
+    if (index.isOdd) {
       hatch(canvas, path, rect, Colors.black.withValues(alpha: 0.45), gap: 5);
+    }
     canvas.drawPath(
       path,
       Paint()
@@ -353,6 +354,7 @@ class _HistogramPainter extends CustomPainter {
         anchor: Alignment.bottomCenter,
         maxWidth: slot,
         scaler: scaler,
+        fit: true,
       );
       drawText(
         canvas,
@@ -596,6 +598,7 @@ class BeforeAfterScene extends SceneBase {
       child: ChartAnim(
         builder: (context, t) => SizedBox(
           height: 250,
+          width: double.infinity,
           child: CustomPaint(
             painter: _BeforeAfterPainter(
               before: before,
@@ -676,6 +679,7 @@ class _BeforeAfterPainter extends CustomPainter {
         anchor: Alignment.bottomCenter,
         maxWidth: w + 40,
         scaler: scaler,
+        fit: true,
       );
       drawText(
         canvas,
@@ -687,14 +691,12 @@ class _BeforeAfterPainter extends CustomPainter {
         scaler: scaler,
       );
     }
-    drawText(
+    paintArrow(
       canvas,
-      arrow,
       Offset(size.width / 2, valueH + plotH / 2),
-      display(46, color: accent),
-      anchor: Alignment.center,
-      maxWidth: 80,
-      scaler: scaler,
+      44,
+      arrow,
+      Paint()..color = accent,
     );
   }
 

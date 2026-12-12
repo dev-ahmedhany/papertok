@@ -86,6 +86,7 @@ class Reel {
     '' || 'arxiv' => 'arXiv',
     'medrxiv' => 'medRxiv',
     'biorxiv' => 'bioRxiv',
+    'openalex' => 'OpenAlex',
     _ => 'Paper',
   };
 

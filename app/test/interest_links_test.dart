@@ -55,6 +55,7 @@ class FakeInterestApi {
           final items = (jsonDecode(_fixture) as Map)['items'] as List;
           final first = Map<String, dynamic>.from(items.first as Map)
             ..['title'] = 'Dental Caries Study'
+            ..['track'] = 'science'
             ..['source'] = 'medrxiv'
             ..['paper_url'] = 'https://www.medrxiv.org/content/10.1101/x'
             ..['notice'] = 'Preprint, not peer reviewed. Not medical advice.';
@@ -403,6 +404,7 @@ void main() {
       TargetPlatform? platform,
       List<String>? stores,
       double textScale = 1,
+      bool storeLive = true,
     }) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -424,6 +426,7 @@ void main() {
             links: FakeLinks(),
             referrer: FakeReferrer(null),
             openStoreUrl: (u) async => stores?.add(u),
+            storeLive: ValueNotifier(storeLive),
           ),
         ),
       );
@@ -443,7 +446,10 @@ void main() {
         final semantics = tester.ensureSemantics();
         final f = FakeInterestApi();
         await open(tester, f, path: '/dentist');
-        expect(find.text('Dentistry'), findsOneWidget); // the first tab
+        expect(
+          find.text('Dentistry'),
+          findsNWidgets(2),
+        ); // the tab and the reel badge
         expect(find.text('Picked for dentists'), findsOneWidget);
         expect(
           find.textContaining('New dental research, one minute each'),
@@ -483,7 +489,7 @@ void main() {
         // second visit (same device): restored first, no welcome card again
         await open(tester, f, path: '/dentistry');
         expect(find.text('Picked for dentists'), findsNothing);
-        expect(find.text('Dentistry'), findsOneWidget);
+        expect(find.text('Dentistry'), findsNWidgets(2));
         await close(tester);
       },
     );
@@ -497,7 +503,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await close(tester);
       await open(tester, f); // plain home
-      expect(find.text('Dentistry'), findsOneWidget);
+      expect(find.text('Dentistry'), findsNWidgets(2));
       expect(find.text('Dental Caries Study'), findsOneWidget);
       await close(tester);
     });
@@ -573,6 +579,91 @@ void main() {
       },
     );
 
+    testWidgets(
+      'Get the app stays hidden until the stores are live (store_live)',
+      (tester) async {
+        final f = FakeInterestApi();
+        final live = ValueNotifier(false);
+        await open(tester, f, platform: TargetPlatform.android);
+        expect(
+          find.text('Get the app'),
+          findsOneWidget,
+        ); // open() defaults to live
+        await close(tester);
+        SharedPreferences.setMockInitialValues({});
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FeedScreen(
+              api: f.api,
+              web: true,
+              platform: TargetPlatform.android,
+              storeLive: live,
+              webUri: Uri.parse('https://paperreels.zadcode.com/'),
+              links: FakeLinks(),
+              referrer: FakeReferrer(null),
+            ),
+          ),
+        );
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(find.text('Get the app'), findsNothing); // default: not live
+        live.value = true;
+        await tester.pump();
+        expect(
+          find.text('Get the app'),
+          findsOneWidget,
+        ); // flips when the config says so
+        await close(tester);
+      },
+    );
+
+    testWidgets(
+      'interest feed: no track chips, badge says Dentistry not Science',
+      (tester) async {
+        final f = FakeInterestApi();
+        await open(tester, f, path: '/dentistry');
+        await tester.tap(find.text('Got it'));
+        await tester.pump(const Duration(milliseconds: 800));
+        expect(find.text('Dental Caries Study'), findsOneWidget);
+        expect(
+          find.text('All'),
+          findsNothing,
+        ); // chips hidden on an interest feed
+        expect(find.text('Security'), findsNothing);
+        expect(find.text('Science'), findsNothing);
+        expect(
+          find.text('Dentistry'),
+          findsNWidgets(2),
+        ); // the tab and the reel badge
+        // back on a normal feed the chips return
+        await tester.tap(find.text('Hot'));
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(find.text('All'), findsOneWidget);
+        await close(tester);
+      },
+    );
+
+    testWidgets(
+      'an OpenAlex / medRxiv reel outside an interest feed shows its source',
+      (tester) async {
+        final f = FakeInterestApi();
+        await open(tester, f, path: '/dentistry');
+        await tester.tap(find.text('Got it'));
+        await tester.pump(const Duration(milliseconds: 800));
+        await tester.tap(find.text('Hot'));
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(find.text('Science'), findsNothing);
+        await close(tester);
+      },
+    );
+
     testWidgets('no Get the app bar on desktop web or inside the app', (
       tester,
     ) async {
@@ -623,7 +714,7 @@ void liveStartup() {
       await tester.pump(const Duration(milliseconds: 250));
     }
     expect(tester.takeException(), isNull);
-    expect(find.text('Dentistry'), findsOneWidget);
+    expect(find.text('Dentistry'), findsNWidgets(2));
     expect(
       find.text('Dental Caries Study'),
       findsOneWidget,
