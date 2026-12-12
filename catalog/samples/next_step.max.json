@@ -1,0 +1,10 @@
+{
+  "type": "next_step",
+  "title": "Go deeper and it keeps",
+  "action": "Read the full paper to see how the model checks its answers and it keeps getting better.",
+  "kind": "read",
+  "label": "Open the paper and",
+  "url": "https://arxiv.org/abs/2601.00001",
+  "caption": "Next step: read the full paper to see how the model checks its answers and it keeps getting better with every extra.",
+  "ms": 5000
+}

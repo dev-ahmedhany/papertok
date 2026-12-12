@@ -7,7 +7,6 @@
 // Without SHEET_FAMILY this file does nothing, so the normal test run skips it.
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -35,6 +34,8 @@ Future<void> _loadFonts() async {
   final material = '$flutterRoot/bin/cache/artifacts/material_fonts';
   await _loadFont('MaterialIcons', File('$material/MaterialIcons-Regular.otf'));
   await _loadFont('Roboto', File('$material/Roboto-Regular.ttf'));
+  final emoji = File('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf');
+  if (emoji.existsSync()) await _loadFont('NotoColorEmoji', emoji); // optional: emoji instead of boxes
   final cache = '${Platform.environment['HOME']}/.cache/papertok-fonts';
   for (final entry in {
     'SpaceGrotesk': '$cache/SpaceGrotesk%5Bwght%5D.ttf',
@@ -49,7 +50,7 @@ Future<void> _loadFonts() async {
       );
     }
     // google_fonts asks for "<Family>_<weight>" (w400 is "regular").
-    for (final v in ['regular', '500', '600', '700', 'italic']) {
+    for (final v in ['100', '200', '300', 'regular', '500', '600', '700', '800', '900', 'italic']) {
       await _loadFont('${entry.key}_$v', file);
     }
   }

@@ -1,0 +1,8 @@
+{
+  "type": "true_false",
+  "statement": "A small model can beat one a hundred times its size.",
+  "answer": true,
+  "explain": "On grade-school maths it did, after learning from its own mistakes.",
+  "caption": "True or false: a small model can beat one a hundred times bigger. True, on maths.",
+  "ms": 6000
+}

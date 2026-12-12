@@ -1,0 +1,8 @@
+{
+  "type": "countdown",
+  "label": "And the winner is…",
+  "from": 3,
+  "result": "The tiny model",
+  "caption": "Countdown to the winner: the tiny model.",
+  "ms": 5500
+}

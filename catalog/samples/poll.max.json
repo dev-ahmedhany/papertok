@@ -1,0 +1,12 @@
+{
+  "type": "poll",
+  "question": "Would you run an AI model offline on your phone and it keeps getting better?",
+  "options": [
+    "Yes, always and it keeps",
+    "Only sometimes and it keeps",
+    "No, cloud is fine and it",
+    "Yes, always and it keeps"
+  ],
+  "caption": "Poll: would you run an AI model offline on your phone? Yes always, only sometimes, or no and it keeps getting better.",
+  "ms": 5500
+}

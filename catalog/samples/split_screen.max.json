@@ -1,0 +1,9 @@
+{
+  "type": "split_screen",
+  "left_title": "Giant model",
+  "left_text": "Needs a data centre to run and it keeps getting better with every.",
+  "right_title": "Tiny model",
+  "right_text": "Runs on a phone, offline and it keeps getting better with every extra.",
+  "caption": "Giant model: needs a data centre to run. Tiny model: runs on a phone, offline and it keeps getting better with every.",
+  "ms": 5500
+}

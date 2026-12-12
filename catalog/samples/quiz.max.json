@@ -1,0 +1,14 @@
+{
+  "type": "quiz",
+  "question": "What helped the tiny model most and it keeps getting better with every extra?",
+  "options": [
+    "More GPUs and it keeps",
+    "Practice on its mistakes and",
+    "A bigger dataset and it",
+    "More GPUs and it keeps"
+  ],
+  "answer": 1,
+  "explain": "It tried, checked itself and learned from what went wrong and it keeps getting better.",
+  "caption": "Quiz: what helped the tiny model most? Practice on its own mistakes and it keeps getting better with every extra round.",
+  "ms": 6500
+}

@@ -1,0 +1,8 @@
+{
+  "type": "true_false",
+  "statement": "A small model can beat one a hundred times its size and it keeps getting better with every extra.",
+  "answer": true,
+  "explain": "On grade-school maths it did, after learning from its own mistakes and it keeps getting better with.",
+  "caption": "True or false: a small model can beat one a hundred times bigger. True, on maths and it keeps getting better with every.",
+  "ms": 6000
+}

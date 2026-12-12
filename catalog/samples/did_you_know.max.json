@@ -1,0 +1,7 @@
+{
+  "type": "did_you_know",
+  "fact": "The tiny model learned by checking its own answers, not by reading more data and it keeps getting better with every.",
+  "more": "That cut the cost of training a lot and it keeps getting better with every extra round of.",
+  "caption": "Did you know? The tiny model learned by checking its own answers, not by reading more data and it keeps getting better.",
+  "ms": 5500
+}

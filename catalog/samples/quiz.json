@@ -1,0 +1,13 @@
+{
+  "type": "quiz",
+  "question": "What helped the tiny model most?",
+  "options": [
+    "More GPUs",
+    "Practice on its mistakes",
+    "A bigger dataset"
+  ],
+  "answer": 1,
+  "explain": "It tried, checked itself and learned from what went wrong.",
+  "caption": "Quiz: what helped the tiny model most? Practice on its own mistakes.",
+  "ms": 6500
+}

@@ -1,0 +1,11 @@
+{
+  "type": "poll",
+  "question": "Would you run an AI model offline on your phone?",
+  "options": [
+    "Yes, always",
+    "Only sometimes",
+    "No, cloud is fine"
+  ],
+  "caption": "Poll: would you run an AI model offline on your phone? Yes always, only sometimes, or no.",
+  "ms": 5500
+}

@@ -1,0 +1,7 @@
+{
+  "type": "question",
+  "question": "How can a tiny model reason so well and it keeps getting better with every extra round of careful?",
+  "answer": "It practises, checks its own work and learns from its mistakes and it keeps getting better with every extra.",
+  "caption": "Question: how can a tiny model reason so well? It practises and learns from its mistakes and it keeps getting better.",
+  "ms": 6000
+}
