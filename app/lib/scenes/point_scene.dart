@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../theme/theme.dart';
+import 'core_common.dart';
 import 'scene_common.dart';
 
 /// Icon pop + title slide + text fade.
@@ -49,20 +50,26 @@ class PointScene extends SceneBase {
                     ],
                   ),
                   const SizedBox(height: 28),
-                  animateIn(context, Text(title, style: display(40)), [
-                    FadeEffect(duration: 400.ms),
-                    SlideEffect(
-                      begin: const Offset(-0.3, 0),
-                      end: Offset.zero,
-                      duration: 500.ms,
-                      curve: Curves.easeOutCubic,
-                    ),
-                  ], delay: 350.ms),
+                  animateIn(
+                    context,
+                    FitText(title, maxLines: 4, style: display(40)),
+                    [
+                      FadeEffect(duration: 400.ms),
+                      SlideEffect(
+                        begin: const Offset(-0.3, 0),
+                        end: Offset.zero,
+                        duration: 500.ms,
+                        curve: Curves.easeOutCubic,
+                      ),
+                    ],
+                    delay: 350.ms,
+                  ),
                   const SizedBox(height: 16),
                   animateIn(
                     context,
-                    Text(
+                    FitText(
                       text,
+                      maxLines: 10,
                       style: body(
                         22,
                         color: Colors.white.withValues(alpha: 0.85),

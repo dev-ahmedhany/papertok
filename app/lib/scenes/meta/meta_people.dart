@@ -31,10 +31,10 @@ class AuthorsScene extends SceneBase {
                 padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
                 child: animateIn(
                   context,
-                  Text(
+                  MetaText(
                     names[i],
                     style: display(
-                      i == 0 ? 30 : 24,
+                      metaSz(context, i == 0 ? 30 : 24),
                       color: i == 0
                           ? Colors.white
                           : Colors.white.withValues(alpha: 0.9),
@@ -53,7 +53,10 @@ class AuthorsScene extends SceneBase {
               ),
             if (team.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text(team, style: body(17, color: metaTextAccent(accent))),
+              MetaText(
+                team,
+                style: body(metaSz(context, 17), color: metaTextAccent(accent)),
+              ),
             ],
           ],
         ),
@@ -87,15 +90,15 @@ class VenueScene extends SceneBase {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(name, style: display(26)),
+            MetaText(name, style: display(metaSz(context, 26))),
             const SizedBox(height: 10),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('●', style: body(16, color: accent)),
+                Text('●', style: body(16, color: metaTextAccent(accent))),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: MetaText(
                     kind,
                     style: body(
                       17,
@@ -201,7 +204,10 @@ class _LinkFrame extends StatelessWidget {
                   ),
                   child: Text(
                     symbol,
-                    style: display(18, color: metaTextAccent(accent)),
+                    style: display(
+                      metaSz(context, 18),
+                      color: metaTextAccent(accent),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -210,10 +216,10 @@ class _LinkFrame extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(label, style: display(20)),
+                      MetaText(label, style: display(20)),
                       if (note.isNotEmpty) ...[
                         const SizedBox(height: 6),
-                        Text(
+                        MetaText(
                           note,
                           style: body(
                             16,
@@ -222,7 +228,7 @@ class _LinkFrame extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: 6),
-                      Text(
+                      MetaText(
                         'Opens in your browser',
                         style: body(
                           15,
@@ -265,13 +271,13 @@ class DatasetScene extends SceneBase {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(scene.str('name'), style: display(26)),
+            MetaText(scene.str('name'), style: display(metaSz(context, 26))),
             if (size.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text(size, style: display(22, color: accent)),
+              MetaText(size, style: display(22, color: accent)),
             ],
             const SizedBox(height: 10),
-            Text(
+            MetaText(
               access,
               style: body(16, color: Colors.white.withValues(alpha: 0.85)),
             ),

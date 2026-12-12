@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../theme/theme.dart';
+import 'core_common.dart';
 import 'scene_common.dart';
 
 /// Closing card; the button pulses. Tapping it is handled by the player's footer buttons,
@@ -22,8 +23,9 @@ class OutroScene extends SceneBase {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: Text(
+            child: FitText(
               text,
+              maxLines: 4,
               textAlign: TextAlign.center,
               style: display(26, color: Colors.black),
             ),

@@ -7,6 +7,9 @@ import '../../api/models.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 
+import '../fit_text.dart';
+export '../fit_text.dart';
+
 /// Tolerant readers: a missing or odd field gives an empty list, never an exception.
 List<String> strings(Scene s, String key) => s.data[key] is List
     ? [for (final e in s.data[key] as List) '$e']
@@ -166,78 +169,8 @@ Widget badge(
   ),
 );
 
-/// Text that never breaks a word in the middle and never goes below [minSize]: if the longest
-/// word is wider than the box the font shrinks down to [minSize], and if it still does not fit the
-/// text becomes one ellipsized line. Otherwise it wraps normally and is cut with "…" after
-/// [maxLines].
-class FitText extends StatelessWidget {
-  const FitText(
-    this.text, {
-    super.key,
-    required this.style,
-    this.maxLines = 2,
-    this.textAlign,
-    this.minSize = 12,
-  });
-  final String text;
-  final TextStyle style;
-  final int maxLines;
-  final TextAlign? textAlign;
-  final double minSize;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, c) {
-        final size = fitFontSize(context, [text], style, c.maxWidth, minSize);
-        final fits = size != null;
-        return Text(
-          text,
-          style: style.copyWith(fontSize: size ?? minSize),
-          maxLines: fits ? maxLines : 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: textAlign,
-        );
-      },
-    );
-  }
-}
-
-/// The largest font size (not below [minSize]) at which the longest word of every text in [texts]
-/// fits [width]; null when even [minSize] is too big (the caller should then ellipsize).
-double? fitFontSize(
-  BuildContext context,
-  List<String> texts,
-  TextStyle style,
-  double width,
-  double minSize,
-) {
-  var size = style.fontSize ?? 14;
-  if (!width.isFinite) return size;
-  final scaler = MediaQuery.textScalerOf(context);
-  final words = [for (final t in texts) ...t.split(RegExp(r'\s+'))];
-  final longest = words.fold<String>('', (a, b) => b.length > a.length ? b : a);
-  while (true) {
-    final tp = TextPainter(
-      text: TextSpan(
-        text: longest,
-        style: style.copyWith(fontSize: size),
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-    )..layout();
-    if (tp.width <= width) return size;
-    if (size <= minSize) return null;
-    size = math.max(minSize, size - 0.5);
-  }
-}
-
-/// A plain wrapped text that is cut with "…" after [lines].
-Widget clip(String text, TextStyle style, int lines, {TextAlign? align}) =>
-    Text(
-      text,
-      style: style,
-      maxLines: lines,
-      overflow: TextOverflow.ellipsis,
-      textAlign: align,
-    );
+/// A label or heading on the shared text rule (see FitText): never splits a word, shrinks to the
+/// 12 px floor, wraps at word boundaries, then ends with "…". Use inside IntrinsicHeight only
+/// through fitFontSize + Text.
+Widget fit(String text, TextStyle style, int lines, {TextAlign? align}) =>
+    FitText(text, style: style, maxLines: lines, textAlign: align);

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../theme/theme.dart';
+import 'core_common.dart';
 import 'scene_common.dart';
 
 /// Word-by-word kinetic text.
@@ -29,8 +30,9 @@ class HookScene extends SceneBase {
                   for (var i = 0; i < words.length; i++)
                     animateIn(
                       context,
-                      Text(
+                      FitText(
                         words[i],
+                        maxLines: 1,
                         style: display(
                           46,
                           color: i % 5 == 3 ? accent : Colors.white,

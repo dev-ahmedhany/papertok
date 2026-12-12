@@ -2,6 +2,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
+import 'core_common.dart';
 import 'scene_common.dart';
 
 /// {"type":"quote","text","by","ms"}: a real sentence from the abstract, big, with "— by".
@@ -39,8 +40,9 @@ class QuoteScene extends SceneBase {
                   const SizedBox(height: 12),
                   animateIn(
                     context,
-                    Text(
+                    FitText(
                       text,
+                      maxLines: 10,
                       style: display(32, weight: FontWeight.w600, height: 1.25),
                     ),
                     [
@@ -63,11 +65,12 @@ class QuoteScene extends SceneBase {
                           Container(width: 32, height: 3, color: accent),
                           const SizedBox(width: 10),
                           Flexible(
-                            child: Text(
+                            child: FitText(
                               by, // the rule before it is the dash
+                              maxLines: 2,
                               style: body(
                                 18,
-                                color: accent,
+                                color: readableAccent(accent),
                                 weight: FontWeight.w700,
                               ),
                             ),

@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../theme/theme.dart';
+import '../fit_text.dart';
 import '../scene_common.dart';
+
+export '../fit_text.dart';
 
 /// Shared pieces of the science scene family: colour roles that never rely on hue alone,
 /// text drawing for painters, a frame (glow + caption + Semantics) and an animated canvas.
@@ -107,14 +110,6 @@ String groupDigits(String n) {
   }
   return '${m.group(1)}$out${m.group(3) ?? ''}';
 }
-
-/// No line break inside a unit such as "km/s" or between a number and its unit.
-String glueUnits(String s) => s
-    .replaceAllMapped(RegExp(r'(\d) (?=[A-Za-zµ°%])'), (m) => '${m[1]}\u00A0')
-    .replaceAllMapped(
-      RegExp(r'([A-Za-zµ°²³]+)/([A-Za-zµ°²³]+)'),
-      (m) => '${m[1]}\u2060/\u2060${m[2]}',
-    );
 
 /// Width of a single line of [text] as [paintText] would draw it.
 double textWidth(

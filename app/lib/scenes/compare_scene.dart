@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../theme/theme.dart';
+import 'core_common.dart';
 import 'scene_common.dart';
 
 /// Two cards sliding in from opposite sides, with ✗ / ✓ icons (never colour alone).
@@ -29,7 +30,7 @@ class CompareScene extends SceneBase {
                       bl,
                       b,
                       Icons.close_rounded,
-                      Colors.white.withValues(alpha: 0.5),
+                      Colors.white.withValues(alpha: 0.75),
                       Colors.white.withValues(alpha: 0.06),
                       false,
                     ),
@@ -57,7 +58,7 @@ class CompareScene extends SceneBase {
                       al,
                       a,
                       Icons.check_rounded,
-                      accent,
+                      readableAccent(accent),
                       accent.withValues(alpha: 0.16),
                       true,
                     ),
@@ -116,8 +117,9 @@ class CompareScene extends SceneBase {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              FitText(
                 label.toUpperCase(),
+                maxLines: 1,
                 style: body(
                   13,
                   color: iconColor,
@@ -125,12 +127,15 @@ class CompareScene extends SceneBase {
                 ).copyWith(letterSpacing: 2),
               ),
               const SizedBox(height: 6),
-              Text(
+              FitText(
                 text,
+                maxLines: 6,
                 style: display(
                   24,
                   weight: strong ? FontWeight.w700 : FontWeight.w500,
-                  color: strong ? Colors.white : Colors.white70,
+                  color: strong
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.8),
                   height: 1.2,
                 ),
               ),

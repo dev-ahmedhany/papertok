@@ -33,7 +33,7 @@ class DefinitionScene extends SceneBase {
           const SizedBox(height: 10),
           Container(width: 56, height: 4, color: accent),
           const SizedBox(height: 14),
-          enter(context, clip(def, body(20, height: 1.4), 6), 1),
+          enter(context, fit(def, body(20, height: 1.4), 6), 1),
           if (example.isNotEmpty) ...[
             const SizedBox(height: 18),
             enter(
@@ -46,7 +46,7 @@ class DefinitionScene extends SceneBase {
                     Icon(Icons.lightbulb_outline_rounded, color: accent),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: clip(
+                      child: fit(
                         'For example: $example',
                         body(16, color: Colors.white70),
                         4,
@@ -81,7 +81,7 @@ class AnalogyScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, panel(accent: accent, clip(thing, display(26), 3)), 0),
+          enter(context, panel(accent: accent, fit(thing, display(26), 3)), 0),
           enter(
             context,
             Padding(
@@ -98,11 +98,11 @@ class AnalogyScene extends SceneBase {
           ),
           enter(
             context,
-            panel(accent: accent, strong: true, clip(analogy, display(26), 3)),
+            panel(accent: accent, strong: true, fit(analogy, display(26), 3)),
             2,
           ),
           const SizedBox(height: 16),
-          enter(context, clip(why, body(17, color: Colors.white70), 4), 3),
+          enter(context, fit(why, body(17, color: Colors.white70), 4), 3),
         ],
       ),
     );
@@ -149,7 +149,7 @@ class Eli5Scene extends SceneBase {
               accent: accent,
               strong: true,
               padding: const EdgeInsets.all(18),
-              clip('“$simple”', body(20, height: 1.4), 6),
+              fit('“$simple”', body(20, height: 1.4), 6),
             ),
             2,
           ),
@@ -189,7 +189,7 @@ class TldrScene extends SceneBase {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.only(top: 3),
-                        child: clip(points[i], display(24, height: 1.2), 3),
+                        child: fit(points[i], display(24, height: 1.2), 3),
                       ),
                     ),
                   ],
@@ -226,7 +226,7 @@ class FaqScene extends SceneBase {
               children: [
                 badge('Q', accent, filled: false, size: 38),
                 const SizedBox(width: 14),
-                Expanded(child: clip(q, display(26, height: 1.2), 3)),
+                Expanded(child: fit(q, display(26, height: 1.2), 3)),
               ],
             ),
             0,
@@ -239,7 +239,7 @@ class FaqScene extends SceneBase {
               children: [
                 badge('A', accent, size: 38),
                 const SizedBox(width: 14),
-                Expanded(child: clip(a, body(20, height: 1.4), 5)),
+                Expanded(child: fit(a, body(20, height: 1.4), 5)),
               ],
             ),
             2,
@@ -267,7 +267,7 @@ class GlossaryScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, clip(scene.str('title'), display(30), 2), 0),
+          enter(context, fit(scene.str('title'), display(30), 2), 0),
           const SizedBox(height: 14),
           for (var i = 0; i < terms.length; i++)
             Padding(
@@ -283,13 +283,13 @@ class GlossaryScene extends SceneBase {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      clip(
+                      fit(
                         field(terms[i], 'term'),
                         display(20, color: Colors.white),
                         2,
                       ),
                       const SizedBox(height: 2),
-                      clip(
+                      fit(
                         field(terms[i], 'meaning'),
                         body(15, color: Colors.white70),
                         2,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../theme/theme.dart';
+import 'core_common.dart';
 import 'scene_common.dart';
 
 /// Big quote-style text.
@@ -37,11 +38,12 @@ class WhyScene extends SceneBase {
                   const SizedBox(height: 4),
                   animateIn(
                     context,
-                    Text(
+                    FitText(
                       'WHY IT MATTERS',
+                      maxLines: 1,
                       style: body(
                         14,
-                        color: accent,
+                        color: readableAccent(accent),
                         weight: FontWeight.w800,
                       ).copyWith(letterSpacing: 3),
                     ),
@@ -51,8 +53,9 @@ class WhyScene extends SceneBase {
                   const SizedBox(height: 14),
                   animateIn(
                     context,
-                    Text(
+                    FitText(
                       text,
+                      maxLines: 8,
                       style: display(36, weight: FontWeight.w600, height: 1.2),
                     ),
                     [
