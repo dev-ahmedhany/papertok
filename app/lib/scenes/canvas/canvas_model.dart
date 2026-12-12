@@ -4,7 +4,16 @@ import '../../api/models.dart';
 /// Parsing is forgiving: a primitive that lacks what it needs to be drawn is dropped, never a crash.
 const int gridCols = 9, gridRows = 16, maxPrims = 24, maxKeys = 8;
 
-const _prims = {'text', 'counter', 'bar', 'line', 'arrow', 'shape', 'icon', 'emoji'};
+const _prims = {
+  'text',
+  'counter',
+  'bar',
+  'line',
+  'arrow',
+  'shape',
+  'icon',
+  'emoji',
+};
 const roles = {'accent', 'positive', 'negative', 'neutral', 'muted'};
 
 class Keyframe {
@@ -80,8 +89,19 @@ List<Prim> parsePrims(Scene scene) {
     if (!_prims.contains(kind)) continue;
     final x = (_i(e['x']) ?? 0).clamp(0, gridCols - 1);
     final y = (_i(e['y']) ?? 0).clamp(0, gridRows - 1);
-    final defW = kind == 'text' || kind == 'bar' || kind == 'counter' ? gridCols - x : 2;
-    final defH = {'text': 1, 'counter': 2, 'bar': 2, 'shape': 3, 'icon': 2, 'emoji': 2}[kind] ?? 1;
+    final defW = kind == 'text' || kind == 'bar' || kind == 'counter'
+        ? gridCols - x
+        : 2;
+    final defH =
+        {
+          'text': 1,
+          'counter': 2,
+          'bar': 2,
+          'shape': 3,
+          'icon': 2,
+          'emoji': 2,
+        }[kind] ??
+        1;
     final w = (_i(e['w']) ?? defW).clamp(1, gridCols - x);
     final h = (_i(e['h']) ?? defH).clamp(1, gridRows - y);
     final text = _s(e['text']), value = _d(e['value']);
@@ -106,35 +126,39 @@ List<Prim> parsePrims(Scene scene) {
     if (e['keys'] is List) {
       for (final k in (e['keys'] as List).take(maxKeys)) {
         if (k is! Map || _d(k['at']) == null) continue;
-        keys.add(Keyframe(
-          _d(k['at'])!.clamp(0.0, 1.0),
-          opacity: _d(k['opacity'])?.clamp(0.0, 1.0),
-          scale: _d(k['scale'])?.clamp(0.1, 3.0),
-          dx: _d(k['dx'])?.clamp(-9.0, 9.0),
-          dy: _d(k['dy'])?.clamp(-16.0, 16.0),
-        ));
+        keys.add(
+          Keyframe(
+            _d(k['at'])!.clamp(0.0, 1.0),
+            opacity: _d(k['opacity'])?.clamp(0.0, 1.0),
+            scale: _d(k['scale'])?.clamp(0.1, 3.0),
+            dx: _d(k['dx'])?.clamp(-9.0, 9.0),
+            dy: _d(k['dy'])?.clamp(-16.0, 16.0),
+          ),
+        );
       }
       keys.sort((a, b) => a.at.compareTo(b.at));
     }
-    out.add(Prim(
-      kind: kind,
-      x: x,
-      y: y,
-      w: w,
-      h: h,
-      x2: x2?.clamp(0, gridCols),
-      y2: y2?.clamp(0, gridRows),
-      text: text,
-      value: value,
-      from: _d(e['from']),
-      of: _d(e['of']),
-      unit: _s(e['unit']),
-      icon: _s(e['icon']),
-      emoji: _s(e['emoji']),
-      shape: _s(e['shape']).isEmpty ? 'rounded' : _s(e['shape']),
-      role: roles.contains(role) ? role : 'accent',
-      keys: keys,
-    ));
+    out.add(
+      Prim(
+        kind: kind,
+        x: x,
+        y: y,
+        w: w,
+        h: h,
+        x2: x2?.clamp(0, gridCols),
+        y2: y2?.clamp(0, gridRows),
+        text: text,
+        value: value,
+        from: _d(e['from']),
+        of: _d(e['of']),
+        unit: _s(e['unit']),
+        icon: _s(e['icon']),
+        emoji: _s(e['emoji']),
+        shape: _s(e['shape']).isEmpty ? 'rounded' : _s(e['shape']),
+        role: roles.contains(role) ? role : 'accent',
+        keys: keys,
+      ),
+    );
   }
   return out;
 }
@@ -149,7 +173,10 @@ List<Prim> parsePrims(Scene scene) {
   int count,
 ) {
   double prop(double? Function(Keyframe) get, double fallback) {
-    final pts = [for (final k in p.keys) if (get(k) != null) (k.at, get(k)!)];
+    final pts = [
+      for (final k in p.keys)
+        if (get(k) != null) (k.at, get(k)!),
+    ];
     if (pts.isEmpty) return fallback;
     if (t <= pts.first.$1) return pts.first.$2;
     for (var i = 1; i < pts.length; i++) {

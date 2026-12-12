@@ -8,13 +8,20 @@ import 'meta_common.dart';
 /// A small table of scores. Bars show the size, the text shows the number, and the best row is
 /// marked with a filled dot and bold text, so the highlight never depends on colour alone.
 class BenchmarkTableScene extends SceneBase {
-  const BenchmarkTableScene({super.key, required super.scene, required super.accent});
+  const BenchmarkTableScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
     final rows = metaObjs(scene, 'rows');
     final metric = scene.str('metric');
-    final top = rows.fold<double>(0, (m, r) => metaNum(r['score']) > m ? metaNum(r['score']) : m);
+    final top = rows.fold<double>(
+      0,
+      (m, r) => metaNum(r['score']) > m ? metaNum(r['score']) : m,
+    );
     final summary = rows.map((r) => '${r['name']} ${r['score']}').join(', ');
     return MetaFrame(
       scene: scene,
@@ -40,7 +47,14 @@ class BenchmarkTableScene extends SceneBase {
                     best: rows[i]['highlight'] == true,
                     accent: accent,
                   ),
-                  [FadeEffect(duration: 400.ms), SlideEffect(begin: const Offset(-0.05, 0), end: Offset.zero, duration: 400.ms)],
+                  [
+                    FadeEffect(duration: 400.ms),
+                    SlideEffect(
+                      begin: const Offset(-0.05, 0),
+                      end: Offset.zero,
+                      duration: 400.ms,
+                    ),
+                  ],
                   delay: (150 * i).ms,
                 ),
               ),
@@ -52,7 +66,13 @@ class BenchmarkTableScene extends SceneBase {
 }
 
 class _BenchmarkRow extends StatelessWidget {
-  const _BenchmarkRow({required this.name, required this.score, required this.top, required this.best, required this.accent});
+  const _BenchmarkRow({
+    required this.name,
+    required this.score,
+    required this.top,
+    required this.best,
+    required this.accent,
+  });
 
   final String name;
   final double score;
@@ -74,10 +94,20 @@ class _BenchmarkRow extends StatelessWidget {
             Expanded(
               child: Text(
                 name,
-                style: body(16, color: Colors.white, weight: best ? FontWeight.w800 : FontWeight.w500),
+                style: body(
+                  16,
+                  color: Colors.white,
+                  weight: best ? FontWeight.w800 : FontWeight.w500,
+                ),
               ),
             ),
-            Text(text, style: display(18, color: best ? accent : Colors.white.withValues(alpha: 0.85))),
+            Text(
+              text,
+              style: display(
+                18,
+                color: best ? accent : Colors.white.withValues(alpha: 0.85),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 6),
@@ -96,11 +126,16 @@ class _BenchmarkRow extends StatelessWidget {
 }
 
 /// 84.5 -> "84.5", 79 -> "79" (what the abstract wrote).
-String fmtScore(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+String fmtScore(double v) =>
+    v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
 /// One headline number, large, with the label under it.
 class ResultHighlightScene extends SceneBase {
-  const ResultHighlightScene({super.key, required super.scene, required super.accent});
+  const ResultHighlightScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +161,10 @@ class ResultHighlightScene extends SceneBase {
             Text(label, style: display(22)),
             if (context_.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text(context_, style: body(15, color: Colors.white.withValues(alpha: 0.8))),
+              Text(
+                context_,
+                style: body(15, color: Colors.white.withValues(alpha: 0.8)),
+              ),
             ],
           ],
         ),
@@ -137,7 +175,11 @@ class ResultHighlightScene extends SceneBase {
 
 /// How much compute training took: the number, then what it was used for.
 class ComputeCostScene extends SceneBase {
-  const ComputeCostScene({super.key, required super.scene, required super.accent});
+  const ComputeCostScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -164,7 +206,13 @@ class ComputeCostScene extends SceneBase {
                     child: Text(value, style: display(40)),
                   ),
                   const SizedBox(height: 6),
-                  Text(label, style: body(16, color: Colors.white.withValues(alpha: 0.85))),
+                  Text(
+                    label,
+                    style: body(
+                      16,
+                      color: Colors.white.withValues(alpha: 0.85),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -177,7 +225,11 @@ class ComputeCostScene extends SceneBase {
 
 /// One honest limit: a headline, the detail, and a role mark (▼ for a negative limit) with its colour.
 class LimitationScene extends SceneBase {
-  const LimitationScene({super.key, required super.scene, required super.accent});
+  const LimitationScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -200,11 +252,16 @@ class LimitationScene extends SceneBase {
               children: [
                 Text(metaRoleMark(role), style: body(20, color: color)),
                 const SizedBox(width: 10),
-                Expanded(child: Text(headline, style: display(26, color: color))),
+                Expanded(
+                  child: Text(headline, style: display(26, color: color)),
+                ),
               ],
             ),
             const SizedBox(height: 12),
-            Text(detail, style: body(17, color: Colors.white.withValues(alpha: 0.9))),
+            Text(
+              detail,
+              style: body(17, color: Colors.white.withValues(alpha: 0.9)),
+            ),
           ],
         ),
       ),

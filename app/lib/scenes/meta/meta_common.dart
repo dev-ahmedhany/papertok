@@ -21,7 +21,8 @@ List<String> metaStrs(Scene s, String key) => s.data[key] is List
     ? [for (final e in s.data[key] as List) '$e']
     : const [];
 
-double metaNum(dynamic v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
+double metaNum(dynamic v) =>
+    v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 
 /// Colour for a role. The mark from [metaRoleMark] always goes with it.
 Color metaRoleColor(String role, Color accent) => switch (role) {
@@ -80,7 +81,11 @@ class MetaFrame extends StatelessWidget {
             Text(
               caption,
               textAlign: TextAlign.center,
-              style: body(19, color: Colors.white.withValues(alpha: 0.88), weight: FontWeight.w500),
+              style: body(
+                19,
+                color: Colors.white.withValues(alpha: 0.88),
+                weight: FontWeight.w500,
+              ),
             ),
             [FadeEffect(duration: 500.ms)],
             delay: 500.ms,
@@ -105,7 +110,12 @@ class MetaFrame extends StatelessWidget {
 
 /// A rounded card with an accent border (the look every meta scene shares).
 class MetaCard extends StatelessWidget {
-  const MetaCard({super.key, required this.accent, required this.child, this.borderColor});
+  const MetaCard({
+    super.key,
+    required this.accent,
+    required this.child,
+    this.borderColor,
+  });
 
   final Color accent;
   final Color? borderColor;
@@ -118,7 +128,10 @@ class MetaCard extends StatelessWidget {
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.06),
       borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: borderColor ?? accent.withValues(alpha: 0.8), width: 2),
+      border: Border.all(
+        color: borderColor ?? accent.withValues(alpha: 0.8),
+        width: 2,
+      ),
     ),
     child: child,
   );

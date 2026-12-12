@@ -8,7 +8,11 @@ import 'story_common.dart';
 
 /// split_screen: two sides, top and bottom, with a VS badge. A tap puts one side in focus.
 class SplitScreenScene extends StoryScene {
-  const SplitScreenScene({super.key, required super.scene, required super.accent});
+  const SplitScreenScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
   @override
   State<SplitScreenScene> createState() => _SplitState();
 }
@@ -45,11 +49,21 @@ class _SplitState extends State<SplitScreenScene> {
               children: [
                 Row(
                   children: [
-                    Icon(i == 0 ? Icons.looks_one : Icons.looks_two, size: 20, color: color),
+                    Icon(
+                      i == 0 ? Icons.looks_one : Icons.looks_two,
+                      size: 20,
+                      color: color,
+                    ),
                     const SizedBox(width: 8),
                     Flexible(
-                      child: Text(title.toUpperCase(),
-                          style: body(14, weight: FontWeight.w800, color: color).copyWith(letterSpacing: 1.3)),
+                      child: Text(
+                        title.toUpperCase(),
+                        style: body(
+                          14,
+                          weight: FontWeight.w800,
+                          color: color,
+                        ).copyWith(letterSpacing: 1.3),
+                      ),
                     ),
                   ],
                 ),
@@ -80,8 +94,14 @@ class _SplitState extends State<SplitScreenScene> {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: ExcludeSemantics(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 child: Text('VS', style: display(16, color: Colors.black87)),
               ),
             ),
@@ -136,9 +156,19 @@ class _QuestionState extends State<QuestionScene> with Reveals {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('ANSWER', style: body(13, weight: FontWeight.w800, color: accent).copyWith(letterSpacing: 1.5)),
+                      Text(
+                        'ANSWER',
+                        style: body(
+                          13,
+                          weight: FontWeight.w800,
+                          color: accent,
+                        ).copyWith(letterSpacing: 1.5),
+                      ),
                       const SizedBox(height: 6),
-                      Text(s.str('answer'), style: body(20, weight: FontWeight.w600)),
+                      Text(
+                        s.str('answer'),
+                        style: body(20, weight: FontWeight.w600),
+                      ),
                     ],
                   ),
                 ),
@@ -153,7 +183,11 @@ class _QuestionState extends State<QuestionScene> with Reveals {
 
 /// surprise_fact: a closed gift card; a tap opens it and shows the fact.
 class SurpriseFactScene extends StoryScene {
-  const SurpriseFactScene({super.key, required super.scene, required super.accent});
+  const SurpriseFactScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
   @override
   State<SurpriseFactScene> createState() => _SurpriseState();
 }
@@ -174,14 +208,18 @@ class _SurpriseState extends State<SurpriseFactScene> with Reveals {
       align: Alignment.center,
       child: Semantics(
         button: !revealed,
-        label: revealed ? s.str('fact') : 'Closed gift: ${s.str('teaser')}. Tap to open.',
+        label: revealed
+            ? s.str('fact')
+            : 'Closed gift: ${s.str('teaser')}. Tap to open.',
         excludeSemantics: true,
         onTap: reveal,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: revealed ? null : reveal,
           child: AnimatedContainer(
-            duration: reduce ? Duration.zero : const Duration(milliseconds: 450),
+            duration: reduce
+                ? Duration.zero
+                : const Duration(milliseconds: 450),
             curve: Curves.easeOutBack,
             width: double.infinity,
             constraints: const BoxConstraints(minHeight: 240),
@@ -193,7 +231,9 @@ class _SurpriseState extends State<SurpriseFactScene> with Reveals {
               border: Border.all(color: accent, width: revealed ? 3 : 2),
             ),
             child: AnimatedSwitcher(
-              duration: reduce ? Duration.zero : const Duration(milliseconds: 350),
+              duration: reduce
+                  ? Duration.zero
+                  : const Duration(milliseconds: 350),
               child: revealed
                   ? Column(
                       key: const ValueKey('open'),
@@ -201,7 +241,11 @@ class _SurpriseState extends State<SurpriseFactScene> with Reveals {
                       children: [
                         Icon(Icons.auto_awesome, color: accent, size: 34),
                         const SizedBox(height: 10),
-                        Text(s.str('fact'), textAlign: TextAlign.center, style: display(26)),
+                        Text(
+                          s.str('fact'),
+                          textAlign: TextAlign.center,
+                          style: display(26),
+                        ),
                       ],
                     )
                   : Column(
@@ -210,7 +254,11 @@ class _SurpriseState extends State<SurpriseFactScene> with Reveals {
                       children: [
                         Icon(Icons.card_giftcard, color: accent, size: 64),
                         const SizedBox(height: 12),
-                        Text(s.str('teaser'), textAlign: TextAlign.center, style: display(24)),
+                        Text(
+                          s.str('teaser'),
+                          textAlign: TextAlign.center,
+                          style: display(24),
+                        ),
                       ],
                     ),
             ),
@@ -260,10 +308,22 @@ class _RecapState extends State<RecapScene> with Sequence {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(i < shown ? Icons.check_circle : Icons.radio_button_unchecked,
-                          color: i < shown ? roleColor('positive', accent) : Colors.white54, size: 26),
+                      Icon(
+                        i < shown
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                        color: i < shown
+                            ? roleColor('positive', accent)
+                            : Colors.white54,
+                        size: 26,
+                      ),
                       const SizedBox(width: 12),
-                      Expanded(child: Text('${i + 1}. ${items[i]}', style: body(20, weight: FontWeight.w600))),
+                      Expanded(
+                        child: Text(
+                          '${i + 1}. ${items[i]}',
+                          style: body(20, weight: FontWeight.w600),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -277,7 +337,11 @@ class _RecapState extends State<RecapScene> with Sequence {
 
 /// did_you_know: a fact, with an optional "tell me more" a tap away.
 class DidYouKnowScene extends StoryScene {
-  const DidYouKnowScene({super.key, required super.scene, required super.accent});
+  const DidYouKnowScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
   @override
   State<DidYouKnowScene> createState() => _DidYouKnowState();
 }
@@ -305,7 +369,13 @@ class _DidYouKnowState extends State<DidYouKnowScene> with Reveals {
               animateIn(
                 context,
                 Icon(Icons.lightbulb, size: 54, color: accent),
-                [ScaleEffect(begin: const Offset(0.2, 0.2), duration: 500.ms, curve: Curves.elasticOut)],
+                [
+                  ScaleEffect(
+                    begin: const Offset(0.2, 0.2),
+                    duration: 500.ms,
+                    curve: Curves.elasticOut,
+                  ),
+                ],
               ),
               const SizedBox(height: 14),
               Text(s.str('fact'), style: display(28)),
@@ -316,8 +386,16 @@ class _DidYouKnowState extends State<DidYouKnowScene> with Reveals {
                   opacity: revealed ? 1 : 0,
                   child: Container(
                     padding: const EdgeInsets.only(left: 14),
-                    decoration: BoxDecoration(border: Border(left: BorderSide(color: accent, width: 4))),
-                    child: Text(more, style: body(19, color: Colors.white.withValues(alpha: 0.85))),
+                    decoration: BoxDecoration(
+                      border: Border(left: BorderSide(color: accent, width: 4)),
+                    ),
+                    child: Text(
+                      more,
+                      style: body(
+                        19,
+                        color: Colors.white.withValues(alpha: 0.85),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -343,7 +421,12 @@ class _NextStepState extends State<NextStepScene> {
     'ask': Icons.forum,
     'share': Icons.ios_share,
   };
-  static const _labels = {'read': 'Read it', 'try': 'Try it', 'ask': 'Ask', 'share': 'Share'};
+  static const _labels = {
+    'read': 'Read it',
+    'try': 'Try it',
+    'ask': 'Ask',
+    'share': 'Share',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -354,7 +437,8 @@ class _NextStepState extends State<NextStepScene> {
     final label = s.str('label').isEmpty ? _labels[kind]! : s.str('label');
     void open() {
       final uri = Uri.tryParse(url);
-      if (uri != null && uri.scheme == 'https') launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (uri != null && uri.scheme == 'https')
+        launchUrl(uri, mode: LaunchMode.externalApplication);
     }
 
     return StoryFrame(
@@ -378,12 +462,21 @@ class _NextStepState extends State<NextStepScene> {
                 ),
                 child: Icon(_icons[kind], size: 46, color: accent),
               ),
-              [ScaleEffect(begin: const Offset(0.3, 0.3), duration: 500.ms, curve: Curves.elasticOut)],
+              [
+                ScaleEffect(
+                  begin: const Offset(0.3, 0.3),
+                  duration: 500.ms,
+                  curve: Curves.elasticOut,
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             Text(s.str('title'), style: display(30)),
             const SizedBox(height: 8),
-            Text(s.str('action'), style: body(20, color: Colors.white.withValues(alpha: 0.85))),
+            Text(
+              s.str('action'),
+              style: body(20, color: Colors.white.withValues(alpha: 0.85)),
+            ),
             if (url.isNotEmpty) ...[
               const SizedBox(height: 18),
               Semantics(
@@ -394,12 +487,23 @@ class _NextStepState extends State<NextStepScene> {
                 child: GestureDetector(
                   onTap: open,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                    decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(30)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: accent,
+                      borderRadius: BorderRadius.circular(30),
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Flexible(child: Text(label, style: body(18, weight: FontWeight.w800))),
+                        Flexible(
+                          child: Text(
+                            label,
+                            style: body(18, weight: FontWeight.w800),
+                          ),
+                        ),
                         const SizedBox(width: 8),
                         const Icon(Icons.open_in_new, size: 18),
                       ],

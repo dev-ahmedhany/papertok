@@ -9,16 +9,27 @@ import '../support/scene_harness.dart';
 void main() {
   SceneHarness.run('canvas');
 
-  testWidgets('the screen reader label has the caption and the numbers shown', (tester) async {
+  testWidgets('the screen reader label has the caption and the numbers shown', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     final scene = Scene.fromJson(SceneHarness.samples('canvas').first);
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: buildScene(scene, Colors.purple))));
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: buildScene(scene, Colors.purple))),
+    );
     await tester.pump(const Duration(seconds: 5));
     final label = tester
         .widgetList<Semantics>(find.byType(Semantics))
         .map((w) => w.properties.label ?? '')
         .firstWhere((l) => l.contains('Children in the trial'));
-    expect(label, allOf(contains('32%'), contains('Control group 2.5'), contains('Treated group 1.7')));
+    expect(
+      label,
+      allOf(
+        contains('32%'),
+        contains('Control group 2.5'),
+        contains('Treated group 1.7'),
+      ),
+    );
     handle.dispose();
   });
 

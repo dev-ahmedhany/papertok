@@ -13,7 +13,8 @@ class CanvasScene extends SceneBase {
   const CanvasScene({super.key, required super.scene, required super.accent});
 
   @override
-  Widget build(BuildContext context) => _CanvasBody(scene: scene, accent: accent);
+  Widget build(BuildContext context) =>
+      _CanvasBody(scene: scene, accent: accent);
 }
 
 Color roleColor(String role, Color accent) => switch (role) {
@@ -39,7 +40,8 @@ class _CanvasBody extends StatefulWidget {
   State<_CanvasBody> createState() => _CanvasBodyState();
 }
 
-class _CanvasBodyState extends State<_CanvasBody> with SingleTickerProviderStateMixin {
+class _CanvasBodyState extends State<_CanvasBody>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c;
   late final List<Prim> _prims = parsePrims(widget.scene);
   bool _started = false;
@@ -49,7 +51,10 @@ class _CanvasBodyState extends State<_CanvasBody> with SingleTickerProviderState
     super.initState();
     // The entrance fits inside the scene's time (70% of it, between 1.2 and 4.5 s).
     final ms = ((widget.scene.ms as int) * 0.7).clamp(1200, 4500).round();
-    _c = AnimationController(vsync: this, duration: Duration(milliseconds: ms));
+    _c = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: ms),
+    );
   }
 
   @override
@@ -83,7 +88,11 @@ class _CanvasBodyState extends State<_CanvasBody> with SingleTickerProviderState
       _label,
       Stack(
         children: [
-          Glow(color: widget.accent, alignment: const Alignment(0.8, -0.7), size: 360),
+          Glow(
+            color: widget.accent,
+            alignment: const Alignment(0.8, -0.7),
+            size: 360,
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 100, 24, 150),
             child: ExcludeSemantics(
@@ -164,15 +173,16 @@ class _CanvasBodyState extends State<_CanvasBody> with SingleTickerProviderState
     );
   }
 
-  Widget _fit(Size s, Widget child, {Alignment align = Alignment.centerLeft}) => SizedBox(
-    width: s.width,
-    height: s.height,
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: align,
-      child: SizedBox(width: s.width, child: child),
-    ),
-  );
+  Widget _fit(Size s, Widget child, {Alignment align = Alignment.centerLeft}) =>
+      SizedBox(
+        width: s.width,
+        height: s.height,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: align,
+          child: SizedBox(width: s.width, child: child),
+        ),
+      );
 
   Widget _content(Prim p, Size s, double ch, Color color, double progress) {
     final base = (ch * 0.62).clamp(11.0, 26.0);
@@ -182,7 +192,11 @@ class _CanvasBodyState extends State<_CanvasBody> with SingleTickerProviderState
           s,
           Text(
             '${roleMark(p.role)}${p.text}',
-            style: display(base, color: p.role == 'accent' ? Colors.white : color, weight: FontWeight.w600),
+            style: display(
+              base,
+              color: p.role == 'accent' ? Colors.white : color,
+              weight: FontWeight.w600,
+            ),
           ),
         );
       case 'counter':
@@ -199,7 +213,10 @@ class _CanvasBodyState extends State<_CanvasBody> with SingleTickerProviderState
               if (p.text.isNotEmpty)
                 Text(
                   '${roleMark(p.role)}${p.text}',
-                  style: body(base, color: Colors.white.withValues(alpha: 0.85)),
+                  style: body(
+                    base,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
                 ),
             ],
           ),
@@ -218,7 +235,10 @@ class _CanvasBodyState extends State<_CanvasBody> with SingleTickerProviderState
                   Expanded(
                     child: Text(
                       '${roleMark(p.role)}${p.text}',
-                      style: body(base * 0.8, color: Colors.white.withValues(alpha: 0.9)),
+                      style: body(
+                        base * 0.8,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -235,7 +255,11 @@ class _CanvasBodyState extends State<_CanvasBody> with SingleTickerProviderState
                 child: SizedBox(
                   height: math.max(8, ch * 0.5),
                   child: CustomPaint(
-                    painter: _BarPainter(ratio: ratio * progress, color: color, hatch: p.role == 'negative'),
+                    painter: _BarPainter(
+                      ratio: ratio * progress,
+                      color: color,
+                      hatch: p.role == 'negative',
+                    ),
                     child: const SizedBox.expand(),
                   ),
                 ),
@@ -245,21 +269,35 @@ class _CanvasBodyState extends State<_CanvasBody> with SingleTickerProviderState
         );
       case 'shape':
         return CustomPaint(
-          painter: _ShapePainter(shape: p.shape, color: color, dashed: p.role == 'muted'),
+          painter: _ShapePainter(
+            shape: p.shape,
+            color: color,
+            dashed: p.role == 'muted',
+          ),
           child: p.text.isEmpty
               ? null
               : Center(
                   child: _fit(
                     Size(s.width * 0.8, s.height * 0.6),
-                    Text(p.text, style: display(base, weight: FontWeight.w600), textAlign: TextAlign.center),
+                    Text(
+                      p.text,
+                      style: display(base, weight: FontWeight.w600),
+                      textAlign: TextAlign.center,
+                    ),
                     align: Alignment.center,
                   ),
                 ),
         );
       case 'icon':
-        return FittedBox(fit: BoxFit.contain, child: Icon(iconFor(p.icon), color: color, size: 48));
+        return FittedBox(
+          fit: BoxFit.contain,
+          child: Icon(iconFor(p.icon), color: color, size: 48),
+        );
       case 'emoji':
-        return FittedBox(fit: BoxFit.contain, child: Text(p.emoji, style: const TextStyle(fontSize: 48)));
+        return FittedBox(
+          fit: BoxFit.contain,
+          child: Text(p.emoji, style: const TextStyle(fontSize: 48)),
+        );
     }
     return const SizedBox.shrink();
   }
@@ -273,7 +311,10 @@ class _BarPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white.withValues(alpha: 0.12));
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = Colors.white.withValues(alpha: 0.12),
+    );
     final w = size.width * ratio;
     if (w <= 0) return;
     final fill = Rect.fromLTWH(0, 0, w, size.height);
@@ -286,18 +327,27 @@ class _BarPainter extends CustomPainter {
         ..color = Colors.black.withValues(alpha: 0.35)
         ..strokeWidth = 2;
       for (double x = -size.height; x < w; x += 8) {
-        canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), line);
+        canvas.drawLine(
+          Offset(x, size.height),
+          Offset(x + size.height, 0),
+          line,
+        );
       }
       canvas.restore();
     }
   }
 
   @override
-  bool shouldRepaint(_BarPainter o) => o.ratio != ratio || o.color != color || o.hatch != hatch;
+  bool shouldRepaint(_BarPainter o) =>
+      o.ratio != ratio || o.color != color || o.hatch != hatch;
 }
 
 class _ShapePainter extends CustomPainter {
-  _ShapePainter({required this.shape, required this.color, required this.dashed});
+  _ShapePainter({
+    required this.shape,
+    required this.color,
+    required this.dashed,
+  });
   final String shape;
   final Color color;
   final bool dashed;
@@ -307,18 +357,22 @@ class _ShapePainter extends CustomPainter {
     return switch (shape) {
       'circle' => (Path()..addOval(r)),
       'rect' => (Path()..addRect(r)),
-      'triangle' => (Path()
-        ..moveTo(r.center.dx, r.top)
-        ..lineTo(r.right, r.bottom)
-        ..lineTo(r.left, r.bottom)
-        ..close()),
-      'diamond' => (Path()
-        ..moveTo(r.center.dx, r.top)
-        ..lineTo(r.right, r.center.dy)
-        ..lineTo(r.center.dx, r.bottom)
-        ..lineTo(r.left, r.center.dy)
-        ..close()),
-      _ => (Path()..addRRect(RRect.fromRectAndRadius(r, const Radius.circular(14)))),
+      'triangle' =>
+        (Path()
+          ..moveTo(r.center.dx, r.top)
+          ..lineTo(r.right, r.bottom)
+          ..lineTo(r.left, r.bottom)
+          ..close()),
+      'diamond' =>
+        (Path()
+          ..moveTo(r.center.dx, r.top)
+          ..lineTo(r.right, r.center.dy)
+          ..lineTo(r.center.dx, r.bottom)
+          ..lineTo(r.left, r.center.dy)
+          ..close()),
+      _ =>
+        (Path()
+          ..addRRect(RRect.fromRectAndRadius(r, const Radius.circular(14)))),
     };
   }
 
@@ -342,11 +396,18 @@ class _ShapePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ShapePainter o) => o.shape != shape || o.color != color || o.dashed != dashed;
+  bool shouldRepaint(_ShapePainter o) =>
+      o.shape != shape || o.color != color || o.dashed != dashed;
 }
 
 class _LinePainter extends CustomPainter {
-  _LinePainter({required this.from, required this.to, required this.color, required this.arrow, required this.dashed});
+  _LinePainter({
+    required this.from,
+    required this.to,
+    required this.color,
+    required this.arrow,
+    required this.dashed,
+  });
   final Offset from, to;
   final Color color;
   final bool arrow, dashed;
@@ -363,7 +424,11 @@ class _LinePainter extends CustomPainter {
     final end = arrow ? to - dir * 8 : to;
     if (dashed) {
       for (double d = 0; d < len; d += 12) {
-        canvas.drawLine(from + dir * d, from + dir * math.min(d + 7, len), paint);
+        canvas.drawLine(
+          from + dir * d,
+          from + dir * math.min(d + 7, len),
+          paint,
+        );
       }
     } else {
       canvas.drawLine(from, end, paint);
@@ -380,5 +445,6 @@ class _LinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LinePainter o) => o.from != from || o.to != to || o.color != color;
+  bool shouldRepaint(_LinePainter o) =>
+      o.from != from || o.to != to || o.color != color;
 }

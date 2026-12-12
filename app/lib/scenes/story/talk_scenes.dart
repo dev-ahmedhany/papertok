@@ -53,17 +53,26 @@ class _DialogueState extends State<DialogueScene> with Sequence {
         child: Align(
           alignment: researcher ? Alignment.centerLeft : Alignment.centerRight,
           child: Container(
-            margin: EdgeInsets.only(bottom: 10, left: researcher ? 0 : 36, right: researcher ? 36 : 0),
+            margin: EdgeInsets.only(
+              bottom: 10,
+              left: researcher ? 0 : 36,
+              right: researcher ? 36 : 0,
+            ),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: researcher ? accent.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.07),
+              color: researcher
+                  ? accent.withValues(alpha: 0.2)
+                  : Colors.white.withValues(alpha: 0.07),
               borderRadius: BorderRadius.only(
                 topLeft: const Radius.circular(18),
                 topRight: const Radius.circular(18),
                 bottomLeft: Radius.circular(researcher ? 4 : 18),
                 bottomRight: Radius.circular(researcher ? 18 : 4),
               ),
-              border: Border.all(color: researcher ? accent : Colors.white38, width: researcher ? 2 : 1.5),
+              border: Border.all(
+                color: researcher ? accent : Colors.white38,
+                width: researcher ? 2 : 1.5,
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,18 +80,29 @@ class _DialogueState extends State<DialogueScene> with Sequence {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(researcher ? Icons.science : Icons.help_outline, size: 16, color: researcher ? accent : Colors.white70),
+                    Icon(
+                      researcher ? Icons.science : Icons.help_outline,
+                      size: 16,
+                      color: researcher ? accent : Colors.white70,
+                    ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         researcher ? 'RESEARCHER' : 'SKEPTIC',
-                        style: body(12, weight: FontWeight.w800, color: researcher ? accent : Colors.white70).copyWith(letterSpacing: 1.3),
+                        style: body(
+                          12,
+                          weight: FontWeight.w800,
+                          color: researcher ? accent : Colors.white70,
+                        ).copyWith(letterSpacing: 1.3),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text('${line['text'] ?? ''}', style: body(18, weight: FontWeight.w600)),
+                Text(
+                  '${line['text'] ?? ''}',
+                  style: body(18, weight: FontWeight.w600),
+                ),
               ],
             ),
           ),
@@ -111,14 +131,23 @@ class HeadlineScene extends SceneBase {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.06),
-            border: Border(top: BorderSide(color: accent, width: 6), bottom: const BorderSide(color: Colors.white30, width: 1.5)),
+            border: Border(
+              top: BorderSide(color: accent, width: 6),
+              bottom: const BorderSide(color: Colors.white30, width: 1.5),
+            ),
           ),
           child: ExcludeSemantics(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(scene.str('kicker').toUpperCase(),
-                    style: body(14, weight: FontWeight.w800, color: accent).copyWith(letterSpacing: 2)),
+                Text(
+                  scene.str('kicker').toUpperCase(),
+                  style: body(
+                    14,
+                    weight: FontWeight.w800,
+                    color: accent,
+                  ).copyWith(letterSpacing: 2),
+                ),
                 const SizedBox(height: 12),
                 Text(scene.str('headline'), style: display(34, height: 1.08)),
                 if (source.isNotEmpty) ...[
@@ -131,7 +160,10 @@ class HeadlineScene extends SceneBase {
             ),
           ),
         ),
-        [FadeEffect(duration: 500.ms), SlideEffect(begin: const Offset(0, 0.06), duration: 500.ms)],
+        [
+          FadeEffect(duration: 500.ms),
+          SlideEffect(begin: const Offset(0, 0.06), duration: 500.ms),
+        ],
       ),
     );
   }
@@ -155,8 +187,18 @@ class TakeawayScene extends SceneBase {
           children: [
             animateIn(
               context,
-              Icon(Icons.check_circle, size: 56, color: roleColor('positive', accent)),
-              [ScaleEffect(begin: const Offset(0, 0), duration: 500.ms, curve: Curves.elasticOut)],
+              Icon(
+                Icons.check_circle,
+                size: 56,
+                color: roleColor('positive', accent),
+              ),
+              [
+                ScaleEffect(
+                  begin: const Offset(0, 0),
+                  duration: 500.ms,
+                  curve: Curves.elasticOut,
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             animateIn(context, Text(scene.str('text'), style: display(32)), [
@@ -167,7 +209,10 @@ class TakeawayScene extends SceneBase {
               const SizedBox(height: 14),
               animateIn(
                 context,
-                Text(detail, style: body(19, color: Colors.white.withValues(alpha: 0.82))),
+                Text(
+                  detail,
+                  style: body(19, color: Colors.white.withValues(alpha: 0.82)),
+                ),
                 [FadeEffect(duration: 500.ms)],
                 delay: 700.ms,
               ),
@@ -194,7 +239,11 @@ class _HotTakeState extends State<HotTakeScene> with Reveals {
     final verdict = s.str('verdict');
     final (IconData icon, String word, String role) = switch (verdict) {
       'supported' => (Icons.check_circle, 'The paper backs it up', 'positive'),
-      'unsupported' => (Icons.cancel, 'The paper does not back it up', 'negative'),
+      'unsupported' => (
+        Icons.cancel,
+        'The paper does not back it up',
+        'negative',
+      ),
       _ => (Icons.help, 'Only partly backed up', 'neutral'),
     };
     return StoryFrame(
@@ -228,7 +277,11 @@ class _HotTakeState extends State<HotTakeScene> with Reveals {
 
 /// countdown: 3 · 2 · 1, then the result. A tap skips to it.
 class CountdownScene extends StoryScene {
-  const CountdownScene({super.key, required super.scene, required super.accent});
+  const CountdownScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
   @override
   State<CountdownScene> createState() => _CountdownState();
 }
@@ -249,7 +302,9 @@ class _CountdownState extends State<CountdownScene> {
       return;
     }
     final every = Duration(
-      milliseconds: (autoRevealDelay(widget.scene).inMilliseconds / from).round().clamp(500, 1000),
+      milliseconds: (autoRevealDelay(widget.scene).inMilliseconds / from)
+          .round()
+          .clamp(500, 1000),
     );
     _timer = Timer.periodic(every, (_) => _tick());
   }
@@ -294,13 +349,20 @@ class _CountdownState extends State<CountdownScene> {
           width: double.infinity,
           child: Column(
             children: [
-              Text(s.str('label'), textAlign: TextAlign.center, style: display(24)),
+              Text(
+                s.str('label'),
+                textAlign: TextAlign.center,
+                style: display(24),
+              ),
               const SizedBox(height: 18),
               SizedBox(
                 height: 150,
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
-                  transitionBuilder: (c, a) => ScaleTransition(scale: a, child: FadeTransition(opacity: a, child: c)),
+                  transitionBuilder: (c, a) => ScaleTransition(
+                    scale: a,
+                    child: FadeTransition(opacity: a, child: c),
+                  ),
                   child: done
                       ? Container(
                           key: const ValueKey('result'),
@@ -308,13 +370,23 @@ class _CountdownState extends State<CountdownScene> {
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(s.str('result'), textAlign: TextAlign.center, style: display(52, color: roleColor('positive', accent))),
+                            child: Text(
+                              s.str('result'),
+                              textAlign: TextAlign.center,
+                              style: display(
+                                52,
+                                color: roleColor('positive', accent),
+                              ),
+                            ),
                           ),
                         )
                       : Container(
                           key: ValueKey(n),
                           alignment: Alignment.center,
-                          child: Text('$n', style: display(120, color: accent, height: 1)),
+                          child: Text(
+                            '$n',
+                            style: display(120, color: accent, height: 1),
+                          ),
                         ),
                 ),
               ),
@@ -328,13 +400,21 @@ class _CountdownState extends State<CountdownScene> {
 
 /// emoji_burst: one emoji bursts out in all directions; a tap bursts again.
 class EmojiBurstScene extends StoryScene {
-  const EmojiBurstScene({super.key, required super.scene, required super.accent});
+  const EmojiBurstScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
   @override
   State<EmojiBurstScene> createState() => _EmojiBurstState();
 }
 
-class _EmojiBurstState extends State<EmojiBurstScene> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+class _EmojiBurstState extends State<EmojiBurstScene>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
   bool _started = false;
 
   @override
@@ -384,22 +464,47 @@ class _EmojiBurstState extends State<EmojiBurstScene> with SingleTickerProviderS
                         if (!reduce)
                           for (var i = 0; i < 12; i++)
                             Transform.translate(
-                              offset: Offset.fromDirection(i * math.pi / 6 + 0.3, 20 + t * (i.isEven ? 120 : 85)),
+                              offset: Offset.fromDirection(
+                                i * math.pi / 6 + 0.3,
+                                20 + t * (i.isEven ? 120 : 85),
+                              ),
                               child: Opacity(
                                 opacity: (1 - _c.value).clamp(0.0, 1.0),
-                                child: Text(emoji, style: TextStyle(fontSize: 22 + (i % 3) * 6, fontFamilyFallback: emojiFonts)),
+                                child: Text(
+                                  emoji,
+                                  style: TextStyle(
+                                    fontSize: 22 + (i % 3) * 6,
+                                    fontFamilyFallback: emojiFonts,
+                                  ),
+                                ),
                               ),
                             ),
                         Transform.scale(
-                          scale: reduce ? 1 : 0.7 + 0.5 * Curves.elasticOut.transform(math.min(1.0, _c.value * 1.6)),
-                          child: Text(emoji, style: const TextStyle(fontSize: 96, fontFamilyFallback: emojiFonts)),
+                          scale: reduce
+                              ? 1
+                              : 0.7 +
+                                    0.5 *
+                                        Curves.elasticOut.transform(
+                                          math.min(1.0, _c.value * 1.6),
+                                        ),
+                          child: Text(
+                            emoji,
+                            style: const TextStyle(
+                              fontSize: 96,
+                              fontFamilyFallback: emojiFonts,
+                            ),
+                          ),
                         ),
                       ],
                     );
                   },
                 ),
               ),
-              Text(s.str('text'), textAlign: TextAlign.center, style: display(26)),
+              Text(
+                s.str('text'),
+                textAlign: TextAlign.center,
+                style: display(26),
+              ),
             ],
           ),
         ),

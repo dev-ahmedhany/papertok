@@ -122,7 +122,8 @@ List<String> stringList(Scene s, String key) => s.data[key] is List
     : const <String>[];
 
 /// A JSON list of objects (tolerant).
-List<Map<String, dynamic>> objectList(Scene s, String key) => s.data[key] is List
+List<Map<String, dynamic>> objectList(Scene s, String key) =>
+    s.data[key] is List
     ? [
         for (final e in s.data[key] as List)
           if (e is Map<String, dynamic>) e,
@@ -142,7 +143,12 @@ num numberOf(Scene s, String key, [num fallback = 0]) {
 
 /// The little label pill at the top of every story scene.
 class StoryTag extends StatelessWidget {
-  const StoryTag({super.key, required this.icon, required this.label, required this.accent});
+  const StoryTag({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.accent,
+  });
   final IconData icon;
   final String label;
   final Color accent;
@@ -163,7 +169,11 @@ class StoryTag extends StatelessWidget {
         Flexible(
           child: Text(
             label.toUpperCase(),
-            style: body(13, weight: FontWeight.w800, color: accent).copyWith(letterSpacing: 1.4),
+            style: body(
+              13,
+              weight: FontWeight.w800,
+              color: accent,
+            ).copyWith(letterSpacing: 1.4),
           ),
         ),
       ],
@@ -221,9 +231,18 @@ class StoryFrame extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.touch_app, size: 16, color: Colors.white70),
+                        const Icon(
+                          Icons.touch_app,
+                          size: 16,
+                          color: Colors.white70,
+                        ),
                         const SizedBox(width: 6),
-                        Flexible(child: Text(hint!, style: body(14, color: Colors.white70))),
+                        Flexible(
+                          child: Text(
+                            hint!,
+                            style: body(14, color: Colors.white70),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -278,7 +297,9 @@ class OptionTile extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: edge.withValues(alpha: state == TileState.idle || dim ? 0.06 : 0.2),
+            color: edge.withValues(
+              alpha: state == TileState.idle || dim ? 0.06 : 0.2,
+            ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: edge,
@@ -300,7 +321,9 @@ class OptionTile extends StatelessWidget {
                   child: Text(letter, style: body(14, weight: FontWeight.w800)),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: Text(text, style: body(18, weight: FontWeight.w600))),
+                Expanded(
+                  child: Text(text, style: body(18, weight: FontWeight.w600)),
+                ),
                 if (mark != null) ...[
                   const SizedBox(width: 8),
                   Icon(mark, color: edge, size: 26),
@@ -342,12 +365,17 @@ class VerdictLine extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 24),
               const SizedBox(width: 8),
-              Flexible(child: Text(title, style: display(22, color: color))),
+              Flexible(
+                child: Text(title, style: display(22, color: color)),
+              ),
             ],
           ),
           if (detail.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(detail, style: body(17, color: Colors.white.withValues(alpha: 0.85))),
+            Text(
+              detail,
+              style: body(17, color: Colors.white.withValues(alpha: 0.85)),
+            ),
           ],
         ],
       ),
@@ -358,4 +386,9 @@ class VerdictLine extends StatelessWidget {
 const letters = ['A', 'B', 'C', 'D'];
 
 /// Emoji font fallbacks (the sheet tool registers NotoColorEmoji; phones and browsers have their own).
-const emojiFonts = ['Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'NotoColorEmoji'];
+const emojiFonts = [
+  'Apple Color Emoji',
+  'Segoe UI Emoji',
+  'Noto Color Emoji',
+  'NotoColorEmoji',
+];
