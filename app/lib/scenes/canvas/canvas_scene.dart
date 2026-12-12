@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/theme.dart';
+import '../fit_text.dart';
 import '../scene_common.dart';
 import 'canvas_model.dart';
 
@@ -106,11 +107,7 @@ class _CanvasBodyState extends State<_CanvasBody>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (title.isNotEmpty)
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(title, style: display(26), maxLines: 1),
-                      ),
+                      FitText(title, style: display(26), maxLines: 2),
                     const SizedBox(height: 10),
                     Expanded(
                       child: LayoutBuilder(
@@ -159,6 +156,10 @@ class _CanvasBodyState extends State<_CanvasBody>
       final p = _prims[i];
       if (!_hasText(p)) continue;
       final r = Rect.fromLTWH(p.x * cw, p.y * ch, p.w * cw, p.h * ch);
+      if (!_wordsFit(p, r.size)) {
+        hidden.add(i);
+        continue;
+      }
       final inner = r.deflate(2);
       if (kept.any((k) => k.overlaps(inner))) {
         hidden.add(i);
@@ -167,6 +168,25 @@ class _CanvasBodyState extends State<_CanvasBody>
       }
     }
     return hidden;
+  }
+
+  /// A text primitive whose box cannot hold one line of 12 px text, or whose longest word is wider
+  /// than the box even at 12 px, is dropped instead of drawing "TTTT…" stubs (its words stay in the
+  /// Semantics label).
+  bool _wordsFit(Prim p, Size box) {
+    if (p.kind != 'text' && p.kind != 'shape') return true;
+    if (p.text.isEmpty) return true;
+    final w = p.kind == 'shape' ? box.width * 0.8 : box.width;
+    final h = p.kind == 'shape' ? box.height * 0.7 : box.height;
+    if (h < _minPx * 1.3 * _textScale) return false;
+    return fitFontSize(
+          context,
+          ['${roleMark(p.role)}${p.text}'],
+          display(_minPx, weight: FontWeight.w600),
+          w,
+          _minPx,
+        ) !=
+        null;
   }
 
   Widget _placed(Prim p, int i, double cw, double ch, double t, double eased) {
@@ -222,12 +242,13 @@ class _CanvasBodyState extends State<_CanvasBody>
     final lines =
         maxLines ??
         math.max(1, (s.height / (style.fontSize! * 1.3 * _textScale)).floor());
-    return Text(
+    // The shared rule: never split a word, shrink to 12 px, wrap, then ellipsize.
+    return FitText(
       text,
       style: style,
       textAlign: align,
       maxLines: lines,
-      overflow: TextOverflow.ellipsis,
+      minSize: _minPx,
     );
   }
 
@@ -312,14 +333,13 @@ class _CanvasBodyState extends State<_CanvasBody>
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: FitText(
                       '${roleMark(p.role)}${p.text}',
                       style: body(
                         base,
                         color: Colors.white.withValues(alpha: 0.9),
                       ),
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(width: 8),

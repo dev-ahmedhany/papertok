@@ -103,7 +103,7 @@ class _DialogueState extends State<DialogueScene> with Sequence {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
+                StoryText(
                   '${line['text'] ?? ''}',
                   style: body(18, weight: FontWeight.w600),
                 ),
@@ -152,12 +152,12 @@ class HeadlineScene extends SceneBase {
                   letterSpacing: 2,
                 ),
                 const SizedBox(height: 12),
-                Text(scene.str('headline'), style: display(34, height: 1.08)),
+                StoryText(scene.str('headline'), style: display(34, height: 1.08)),
                 if (source.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   const Divider(color: Colors.white24, height: 1),
                   const SizedBox(height: 10),
-                  Text('— $source', style: body(15, color: Colors.white70)),
+                  StoryText('— $source', style: body(15, color: Colors.white70)),
                 ],
               ],
             ),
@@ -204,7 +204,7 @@ class TakeawayScene extends SceneBase {
               ],
             ),
             const SizedBox(height: 16),
-            animateIn(context, Text(scene.str('text'), style: display(32)), [
+            animateIn(context, StoryText(scene.str('text'), style: display(32)), [
               FadeEffect(duration: 500.ms),
               SlideEffect(begin: const Offset(0, 0.08), duration: 500.ms),
             ], delay: 250.ms),
@@ -212,7 +212,7 @@ class TakeawayScene extends SceneBase {
               const SizedBox(height: 14),
               animateIn(
                 context,
-                Text(
+                StoryText(
                   detail,
                   style: body(19, color: Colors.white.withValues(alpha: 0.82)),
                 ),
@@ -262,7 +262,7 @@ class _HotTakeState extends State<HotTakeScene> with Reveals {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('“${s.str('claim')}”', style: display(30)),
+            StoryText('“${s.str('claim')}”', style: display(30)),
             const SizedBox(height: 20),
             VerdictLine(
               visible: revealed,
@@ -352,7 +352,7 @@ class _CountdownState extends State<CountdownScene> {
           width: double.infinity,
           child: Column(
             children: [
-              Text(
+              StoryText(
                 s.str('label'),
                 textAlign: TextAlign.center,
                 style: display(24),
@@ -371,7 +371,7 @@ class _CountdownState extends State<CountdownScene> {
                           key: const ValueKey('result'),
                           alignment: Alignment.center,
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
+                          child: StoryText(
                             s.str('result'),
                             textAlign: TextAlign.center,
                             style: display(
@@ -501,7 +501,7 @@ class _EmojiBurstState extends State<EmojiBurstScene>
                   },
                 ),
               ),
-              Text(
+              StoryText(
                 s.str('text'),
                 textAlign: TextAlign.center,
                 style: display(26),

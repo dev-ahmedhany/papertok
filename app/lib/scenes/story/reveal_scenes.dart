@@ -69,7 +69,7 @@ class _SplitState extends State<SplitScreenScene> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(text, style: display(22)),
+                StoryText(text, style: display(22)),
               ],
             ),
           ),
@@ -139,7 +139,7 @@ class _QuestionState extends State<QuestionScene> with Reveals {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(s.str('question'), style: display(30)),
+            StoryText(s.str('question'), style: display(30)),
             const SizedBox(height: 20),
             AnimatedOpacity(
               duration: const Duration(milliseconds: 450),
@@ -164,7 +164,7 @@ class _QuestionState extends State<QuestionScene> with Reveals {
                         letterSpacing: 1.5,
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      StoryText(
                         s.str('answer'),
                         style: body(20, weight: FontWeight.w600),
                       ),
@@ -240,7 +240,7 @@ class _SurpriseState extends State<SurpriseFactScene> with Reveals {
                       children: [
                         Icon(Icons.auto_awesome, color: accent, size: 34),
                         const SizedBox(height: 10),
-                        Text(
+                        StoryText(
                           s.str('fact'),
                           textAlign: TextAlign.center,
                           style: display(26),
@@ -253,7 +253,7 @@ class _SurpriseState extends State<SurpriseFactScene> with Reveals {
                       children: [
                         Icon(Icons.card_giftcard, color: accent, size: 64),
                         const SizedBox(height: 12),
-                        Text(
+                        StoryText(
                           s.str('teaser'),
                           textAlign: TextAlign.center,
                           style: display(24),
@@ -296,7 +296,7 @@ class _RecapState extends State<RecapScene> with Sequence {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(widget.scene.str('title'), style: display(28)),
+            StoryText(widget.scene.str('title'), style: display(28)),
             const SizedBox(height: 16),
             for (var i = 0; i < items.length; i++)
               AnimatedOpacity(
@@ -321,7 +321,7 @@ class _RecapState extends State<RecapScene> with Sequence {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
+                        child: StoryText(
                           '${i + 1}. ${items[i]}',
                           style: body(20, weight: FontWeight.w600),
                         ),
@@ -380,7 +380,7 @@ class _DidYouKnowState extends State<DidYouKnowScene> with Reveals {
                 ],
               ),
               const SizedBox(height: 14),
-              Text(s.str('fact'), style: display(28)),
+              StoryText(s.str('fact'), style: display(28)),
               if (more.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 AnimatedOpacity(
@@ -391,7 +391,7 @@ class _DidYouKnowState extends State<DidYouKnowScene> with Reveals {
                     decoration: BoxDecoration(
                       border: Border(left: BorderSide(color: accent, width: 4)),
                     ),
-                    child: Text(
+                    child: StoryText(
                       more,
                       style: body(
                         19,
@@ -475,9 +475,9 @@ class _NextStepState extends State<NextStepScene> {
               ],
             ),
             const SizedBox(height: 16),
-            Text(s.str('title'), style: display(30)),
+            StoryText(s.str('title'), style: display(30)),
             const SizedBox(height: 8),
-            Text(
+            StoryText(
               s.str('action'),
               style: body(20, color: Colors.white.withValues(alpha: 0.85)),
             ),
@@ -512,10 +512,9 @@ class _NextStepState extends State<NextStepScene> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Flexible(
-                              child: Text(
+                              child: StoryText(
                                 label,
                                 maxLines: 4,
-                                overflow: TextOverflow.ellipsis,
                                 style: body(labelPx, weight: FontWeight.w800),
                               ),
                             ),

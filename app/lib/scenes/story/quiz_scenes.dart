@@ -32,7 +32,7 @@ class _QuizState extends State<QuizScene> with Reveals {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(s.str('question'), style: display(26)),
+          StoryText(s.str('question'), style: display(26)),
           const SizedBox(height: 16),
           for (var i = 0; i < options.length; i++)
             OptionTile(
@@ -138,7 +138,7 @@ class _TrueFalseState extends State<TrueFalseScene> with Reveals {
                     color: color == Colors.white54 ? Colors.white : color,
                   ),
                   const SizedBox(height: 4),
-                  Text(value ? 'True' : 'False', style: display(22)),
+                  StoryText(value ? 'True' : 'False', style: display(22)),
                 ],
               ),
             ),
@@ -168,7 +168,7 @@ class _TrueFalseState extends State<TrueFalseScene> with Reveals {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(s.str('statement'), style: display(26)),
+          StoryText(s.str('statement'), style: display(26)),
           const SizedBox(height: 18),
           Row(children: [_button(true), _button(false)]),
           const SizedBox(height: 16),
@@ -208,7 +208,7 @@ class _PollState extends State<PollScene> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(s.str('question'), style: display(26)),
+          StoryText(s.str('question'), style: display(26)),
           const SizedBox(height: 16),
           for (var i = 0; i < options.length; i++)
             OptionTile(
@@ -262,7 +262,7 @@ class _GuessState extends State<GuessNumberScene> with Reveals {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(s.str('question'), style: display(24)),
+          StoryText(s.str('question'), style: display(24)),
           const SizedBox(height: 14),
           Center(
             child: FittedBox(
@@ -347,7 +347,7 @@ class _GuessState extends State<GuessNumberScene> with Reveals {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Center(
-                    child: Text(
+                    child: StoryText(
                       'Lock in',
                       style: body(18, weight: FontWeight.w800),
                     ),
@@ -449,7 +449,7 @@ class _FlipState extends State<FlipCardScene> with Reveals {
                           maxLines: 1,
                         ),
                         const SizedBox(height: 10),
-                        Text(
+                        StoryText(
                           back ? s.str('back') : s.str('front'),
                           textAlign: TextAlign.center,
                           style: display(back ? 24 : 28),
@@ -562,7 +562,7 @@ class _SliderCompareState extends State<SliderCompareScene> with Reveals {
                       width: now ? 3 : 1.5,
                     ),
                   ),
-                  child: Text(
+                  child: StoryText(
                     now ? s.str('after') : s.str('before'),
                     style: display(24),
                   ),

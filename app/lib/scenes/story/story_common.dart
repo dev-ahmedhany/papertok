@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../theme/theme.dart';
+import '../fit_text.dart';
 import '../scene_common.dart';
 
 /// Base class of the interactive story scenes: they keep a little state (revealed? picked?).
@@ -196,23 +197,49 @@ class FloorText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final px = math.min(
-      size * 1.8,
-      math.max(size, floor / StoryScale.of(context)),
-    );
-    return Text(
-      text,
-      maxLines: maxLines,
-      overflow: TextOverflow.ellipsis,
-      textAlign: align,
-      textScaler: TextScaler.noScaling,
-      style: body(
-        px,
-        weight: weight,
-        color: color ?? Colors.white70,
-      ).copyWith(letterSpacing: letterSpacing),
+    final k = StoryScale.of(context);
+    final px = math.min(size * 1.8, math.max(size, floor / k));
+    // The shared rule (never split a word, shrink to the floor, wrap, ellipsize), at a fixed text scale.
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+      child: FitText(
+        text,
+        maxLines: maxLines,
+        textAlign: align,
+        minSize: math.min(px, 12 / k),
+        style: body(
+          px,
+          weight: weight,
+          color: color ?? Colors.white70,
+        ).copyWith(letterSpacing: letterSpacing),
+      ),
     );
   }
+}
+
+/// A scene heading or sentence on the shared FitText rule. SceneBody may have scaled the scene down,
+/// so the 12 px floor is applied to what the viewer really sees (12 / scale in layout pixels).
+class StoryText extends StatelessWidget {
+  const StoryText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.maxLines = 8,
+    this.textAlign,
+  });
+  final String text;
+  final TextStyle style;
+  final int maxLines;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => FitText(
+    text,
+    style: style,
+    maxLines: maxLines,
+    textAlign: textAlign,
+    minSize: math.min(12 / StoryScale.of(context), style.fontSize ?? 14),
+  );
 }
 
 /// The little label pill at the top of every story scene.
@@ -301,7 +328,9 @@ class StoryFrame extends StatelessWidget {
                       accent: accent,
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  SizedBox(
+                    height: StoryScale.of(context) < 1 ? 10 : 18,
+                  ),
                   child,
                   if (hint != null) ...[
                     const SizedBox(height: 14),
@@ -390,9 +419,12 @@ class OptionTile extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
-          margin: const EdgeInsets.only(bottom: 10),
+          margin: EdgeInsets.only(bottom: k < 1 ? 6 : 10),
           constraints: BoxConstraints(minHeight: math.max(54, 46 / k)),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: k < 1 ? 6 : 10,
+          ),
           decoration: BoxDecoration(
             color: edge.withValues(
               alpha: state == TileState.idle || dim ? 0.06 : 0.2,
