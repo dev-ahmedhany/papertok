@@ -112,6 +112,7 @@ class _TrueFalseState extends State<TrueFalseScene> with Reveals {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),
             margin: EdgeInsets.only(left: value ? 0 : 6, right: value ? 6 : 0),
+            constraints: const BoxConstraints(minHeight: 88),
             padding: const EdgeInsets.symmetric(vertical: 18),
             decoration: BoxDecoration(
               color: color.withValues(
@@ -282,29 +283,42 @@ class _GuessState extends State<GuessNumberScene> with Reveals {
             slider: true,
             label: 'Your guess',
             value: '${fmtNumber(value)}$unit',
-            child: Slider(
-              value: value.toDouble(),
-              min: low,
-              max: high,
-              activeColor: accent,
-              onChanged: revealed ? null : (v) => setState(() => guess = v),
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 8,
+                thumbSize: const WidgetStatePropertyAll(Size(28, 28)),
+                activeTrackColor: accent,
+                inactiveTrackColor: Colors.white30,
+                thumbColor: accent,
+                disabledActiveTrackColor: accent,
+                disabledInactiveTrackColor: Colors.white30,
+                disabledThumbColor: accent,
+              ),
+              child: Slider(
+                value: value.toDouble(),
+                min: low,
+                max: high,
+                onChanged: revealed ? null : (v) => setState(() => guess = v),
+              ),
             ),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: Text(
+                child: FloorText(
                   '${fmtNumber(low)}$unit',
-                  style: body(13, color: Colors.white60),
+                  maxLines: 1,
+                  color: Colors.white70,
                 ),
               ),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(
+                child: FloorText(
                   '${fmtNumber(high)}$unit',
-                  textAlign: TextAlign.right,
-                  style: body(13, color: Colors.white60),
+                  maxLines: 1,
+                  align: TextAlign.right,
+                  color: Colors.white70,
                 ),
               ),
             ],
@@ -326,7 +340,8 @@ class _GuessState extends State<GuessNumberScene> with Reveals {
                 },
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
                     color: accent,
                     borderRadius: BorderRadius.circular(14),
@@ -426,13 +441,12 @@ class _FlipState extends State<FlipCardScene> with Reveals {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        FloorText(
                           back ? 'ANSWER' : 'QUESTION',
-                          style: body(
-                            13,
-                            weight: FontWeight.w800,
-                            color: back ? accent : Colors.white60,
-                          ).copyWith(letterSpacing: 1.6),
+                          weight: FontWeight.w800,
+                          color: back ? readableAccent(accent) : Colors.white70,
+                          letterSpacing: 1.6,
+                          maxLines: 1,
                         ),
                         const SizedBox(height: 10),
                         Text(
@@ -514,7 +528,9 @@ class _SliderCompareState extends State<SliderCompareScene> with Reveals {
                 child: SliderTheme(
                   data: SliderTheme.of(context).copyWith(
                     trackHeight: 8,
-                    thumbSize: const WidgetStatePropertyAll(Size(8, 34)),
+                    thumbSize: const WidgetStatePropertyAll(Size(14, 44)),
+                    inactiveTrackColor: Colors.white30,
+                    disabledInactiveTrackColor: Colors.white30,
                   ),
                   child: Slider(
                     value: pos.clamp(0.0, 1.0),
@@ -560,13 +576,12 @@ class _SliderCompareState extends State<SliderCompareScene> with Reveals {
   }
 
   /// The side labels: the active one is bold with a marker, the other plain, so it is not just colour.
-  Widget _label(String text, bool active, TextAlign align) => Text(
+  Widget _label(String text, bool active, TextAlign align) => FloorText(
     '${active ? '● ' : ''}${text.toUpperCase()}',
-    textAlign: align,
-    style: body(
-      14,
-      weight: active ? FontWeight.w800 : FontWeight.w500,
-      color: active ? Colors.white : Colors.white54,
-    ).copyWith(letterSpacing: 1.2),
+    size: 14,
+    align: align,
+    weight: active ? FontWeight.w800 : FontWeight.w500,
+    color: active ? Colors.white : Colors.white70,
+    letterSpacing: 1.2,
   );
 }

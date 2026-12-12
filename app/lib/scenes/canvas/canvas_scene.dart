@@ -8,7 +8,7 @@ import 'canvas_model.dart';
 
 /// Free-form scene: primitives placed on a 9x16 grid, each with keyframes. New visuals ship as data.
 /// Nothing here carries meaning by colour alone: bars and counters always print their label and number,
-/// and positive / negative get a ▲ / ▼ in front of the label.
+/// and positive / negative get a + / − (not an arrow: it could point the wrong way) in front of the label.
 class CanvasScene extends SceneBase {
   const CanvasScene({super.key, required super.scene, required super.accent});
 
@@ -26,8 +26,8 @@ Color roleColor(String role, Color accent) => switch (role) {
 };
 
 String roleMark(String role) => switch (role) {
-  'positive' => '▲ ',
-  'negative' => '▼ ',
+  'positive' => '+ ',
+  'negative' => '− ',
   _ => '',
 };
 
@@ -173,26 +173,52 @@ class _CanvasBodyState extends State<_CanvasBody>
     );
   }
 
-  Widget _fit(Size s, Widget child, {Alignment align = Alignment.centerLeft}) =>
+  /// Real text never renders under 12 px: long text wraps to the lines the box has, then ellipsizes
+  /// (never shrinks, never breaks a word on purpose).
+  static const _minPx = 12.0;
+
+  Widget _lines(
+    String text,
+    Size s,
+    TextStyle style, {
+    TextAlign align = TextAlign.left,
+    int? maxLines,
+  }) {
+    final lines =
+        maxLines ?? math.max(1, (s.height / (style.fontSize! * 1.3)).floor());
+    return Text(
+      text,
+      style: style,
+      textAlign: align,
+      maxLines: lines,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  Widget _box(Size s, Widget child, {Alignment align = Alignment.centerLeft}) =>
       SizedBox(
         width: s.width,
         height: s.height,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: align,
-          child: SizedBox(width: s.width, child: child),
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: align,
+            minHeight: 0,
+            maxHeight: double.infinity,
+            child: child,
+          ),
         ),
       );
 
   Widget _content(Prim p, Size s, double ch, Color color, double progress) {
-    final base = (ch * 0.62).clamp(11.0, 26.0);
+    final base = math.max(_minPx, (ch * 0.62).clamp(11.0, 26.0));
     switch (p.kind) {
       case 'text':
-        return _fit(
+        return _box(
           s,
-          Text(
+          _lines(
             '${roleMark(p.role)}${p.text}',
-            style: display(
+            s,
+            display(
               base,
               color: p.role == 'accent' ? Colors.white : color,
               weight: FontWeight.w600,
@@ -203,20 +229,31 @@ class _CanvasBodyState extends State<_CanvasBody>
         final from = p.from ?? 0;
         final v = from + (p.value! - from) * progress;
         final shown = '${formatNumber(v, p.value!)}${p.unit}';
-        return _fit(
+        final big = base * 2.2;
+        final labelStyle = body(
+          base,
+          color: Colors.white.withValues(alpha: 0.9),
+        );
+        return _box(
           s,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(shown, style: display(base * 2.2, color: color)),
+              // numbers are never ellipsized: they shrink, but only the number
+              SizedBox(
+                width: s.width,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(shown, style: display(big, color: color)),
+                ),
+              ),
               if (p.text.isNotEmpty)
-                Text(
+                _lines(
                   '${roleMark(p.role)}${p.text}',
-                  style: body(
-                    base,
-                    color: Colors.white.withValues(alpha: 0.85),
-                  ),
+                  Size(s.width, math.max(0, s.height - big * 1.2)),
+                  labelStyle,
                 ),
             ],
           ),
@@ -224,7 +261,7 @@ class _CanvasBodyState extends State<_CanvasBody>
       case 'bar':
         final full = (p.of == null || p.of == 0) ? p.value! : p.of!;
         final ratio = full == 0 ? 0.0 : (p.value! / full).clamp(0.0, 1.0);
-        return _fit(
+        return _box(
           s,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,16 +273,17 @@ class _CanvasBodyState extends State<_CanvasBody>
                     child: Text(
                       '${roleMark(p.role)}${p.text}',
                       style: body(
-                        base * 0.8,
+                        base,
                         color: Colors.white.withValues(alpha: 0.9),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '${formatNumber(p.value!, p.value!)}${p.unit}',
-                    style: display(base * 0.9, color: color),
+                    style: display(base, color: color),
                   ),
                 ],
               ),
@@ -266,6 +304,7 @@ class _CanvasBodyState extends State<_CanvasBody>
               ),
             ],
           ),
+          align: Alignment.centerLeft,
         );
       case 'shape':
         return CustomPaint(
@@ -277,12 +316,13 @@ class _CanvasBodyState extends State<_CanvasBody>
           child: p.text.isEmpty
               ? null
               : Center(
-                  child: _fit(
-                    Size(s.width * 0.8, s.height * 0.6),
-                    Text(
+                  child: _box(
+                    Size(s.width * 0.8, s.height * 0.7),
+                    _lines(
                       p.text,
-                      style: display(base, weight: FontWeight.w600),
-                      textAlign: TextAlign.center,
+                      Size(s.width * 0.8, s.height * 0.7),
+                      display(base, weight: FontWeight.w600),
+                      align: TextAlign.center,
                     ),
                     align: Alignment.center,
                   ),

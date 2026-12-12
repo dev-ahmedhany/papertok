@@ -43,7 +43,7 @@ class _SplitState extends State<SplitScreenScene> {
             border: Border.all(color: color, width: on ? 3 : 1.5),
           ),
           child: Opacity(
-            opacity: dim ? 0.55 : 1,
+            opacity: dim ? 0.75 : 1,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -56,13 +56,12 @@ class _SplitState extends State<SplitScreenScene> {
                     ),
                     const SizedBox(width: 8),
                     Flexible(
-                      child: Text(
+                      child: FloorText(
                         title.toUpperCase(),
-                        style: body(
-                          14,
-                          weight: FontWeight.w800,
-                          color: color,
-                        ).copyWith(letterSpacing: 1.3),
+                        size: 14,
+                        weight: FontWeight.w800,
+                        color: i == 0 ? readableAccent(accent) : Colors.white70,
+                        letterSpacing: 1.3,
                       ),
                     ),
                   ],
@@ -156,13 +155,11 @@ class _QuestionState extends State<QuestionScene> with Reveals {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      FloorText(
                         'ANSWER',
-                        style: body(
-                          13,
-                          weight: FontWeight.w800,
-                          color: accent,
-                        ).copyWith(letterSpacing: 1.5),
+                        weight: FontWeight.w800,
+                        color: readableAccent(accent),
+                        letterSpacing: 1.5,
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -308,14 +305,17 @@ class _RecapState extends State<RecapScene> with Sequence {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        i < shown
-                            ? Icons.check_circle
-                            : Icons.radio_button_unchecked,
-                        color: i < shown
-                            ? roleColor('positive', accent)
-                            : Colors.white54,
-                        size: 26,
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Icon(
+                          i < shown
+                              ? Icons.check_circle
+                              : Icons.radio_button_unchecked,
+                          color: i < shown
+                              ? roleColor('positive', accent)
+                              : Colors.white54,
+                          size: 26,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -488,9 +488,11 @@ class _NextStepState extends State<NextStepScene> {
                 child: GestureDetector(
                   onTap: open,
                   child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 22,
-                      vertical: 12,
+                      vertical: 10,
                     ),
                     decoration: BoxDecoration(
                       color: accent,
@@ -502,6 +504,8 @@ class _NextStepState extends State<NextStepScene> {
                         Flexible(
                           child: Text(
                             label,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
                             style: body(18, weight: FontWeight.w800),
                           ),
                         ),
