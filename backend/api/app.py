@@ -2,6 +2,7 @@
 
 Reads the SQLite db read-only and the reel JSON files; writes nothing.
 """
+import hmac
 import json
 import os
 import re
@@ -381,7 +382,20 @@ class RateLimiter:
             con.close()
 
 
+def edge_secret_ok(request: Request) -> bool:
+    """True when the request carries our edge secret (env PAPERTOK_EDGE_SECRET, constant-time compare). Unset = never."""
+    secret = os.environ.get("PAPERTOK_EDGE_SECRET", "")
+    return bool(secret) and hmac.compare_digest(request.headers.get("x-edge-secret", "").encode(), secret.encode())
+
+
 def client_ip(request: Request) -> str:
+    """Who is calling, for the rate limit. X-Client-IP (set by our Cloudflare Worker) counts ONLY with a valid edge
+    secret. Otherwise the peer address; behind Caddy on this machine (peer = loopback) the first X-Forwarded-For entry.
+    A missing or wrong secret never refuses a request: the API stays reachable directly (old workshop kits)."""
+    if edge_secret_ok(request):
+        ip = request.headers.get("x-client-ip", "").strip()
+        if ip:
+            return ip[:64]
     peer = request.client.host if request.client else "?"
     # Behind Caddy on the same machine the real IP is in X-Forwarded-For.
     if peer in ("127.0.0.1", "::1"):
