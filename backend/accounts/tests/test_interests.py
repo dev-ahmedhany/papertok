@@ -71,7 +71,9 @@ def test_recommend_hides_other_sources_from_old_clients(env, papers):
     c = env.client
     for body in ({}, {"sv": 0}, {"sv": 1}):
         assert ids(c.post("/v1/recommend", json=body)) == ["2612.1"], body
-    assert set(ids(c.post("/v1/recommend", json={"sv": 2}))) == {"2612.1", "medrxiv-2026.06.01.1", "openalex-W7"}
+    # sv 2 shows other sources, but dentistry papers only to someone who chose dentistry (wave 8: no leaking)
+    assert set(ids(c.post("/v1/recommend", json={"sv": 2}))) == {"2612.1"}
+    assert set(ids(c.post("/v1/recommend", json={"sv": 2, "interests": ["dentistry"]}))) == {"2612.1", "medrxiv-2026.06.01.1", "openalex-W7"}
     assert c.post("/v1/recommend", json={"sv": "2"}).status_code == 400
 
 
@@ -81,6 +83,8 @@ def test_for_you_honours_sv_and_asks_the_api_for_that_level(env, papers, session
     assert ids(env.client.get("/v1/me/for-you", headers=h)) == ["2612.1"]
     assert env.reels.svs and set(env.reels.svs) == {0}
     env.reels.svs.clear()
+    assert len(ids(env.client.get("/v1/me/for-you?sv=2", headers=h))) == 1             # dental papers need the interest
+    env.client.put("/v1/me/interests", json={"interests": ["dentistry"]}, headers=h)
     assert len(ids(env.client.get("/v1/me/for-you?sv=2", headers=h))) == 3
     assert set(env.reels.svs) == {2}                       # reels are fetched with the client's scene level
     assert len(ids(env.client.get("/v1/me/for-you?sv=abc", headers=h))) == 1
@@ -113,7 +117,8 @@ def test_interest_seeds_a_new_account_without_likes(env, papers, session):
     seeded = ids(c.get("/v1/me/for-you?sv=2&limit=20", headers=h))
     assert cold != seeded and seeded[0] in ("medrxiv-2026.06.01.1", "openalex-W7", "openalex-W8")
     assert set(seeded[:3]) == {"medrxiv-2026.06.01.1", "openalex-W7", "openalex-W8"}      # dental first, then the rest
-    assert set(seeded) == set(cold)
+    dental = {"medrxiv-2026.06.01.1", "openalex-W7"}                           # the TAGGED ones; W8 is untagged
+    assert not (set(cold) & dental) and set(seeded) == set(cold) | dental | {"openalex-W1"}      # no interest: no dental papers; with it the window is 45 days (W1 is 40 days old)
 
 
 def test_seed_fades_with_likes_and_stops_at_three(env, papers, session):
@@ -127,7 +132,8 @@ def test_seed_fades_with_likes_and_stops_at_three(env, papers, session):
     c.post("/v1/me/likes/2612.4", headers=h)                            # three likes: no seed any more
     with_seed = ids(c.get("/v1/me/for-you?sv=2&limit=20", headers=h))
     c.put("/v1/me/interests", json={"interests": []}, headers=h)
-    assert with_seed == ids(c.get("/v1/me/for-you?sv=2&limit=20", headers=h))
+    without = ids(c.get("/v1/me/for-you?sv=2&limit=20", headers=h))
+    assert [i for i in with_seed if i in without] == without       # same order for the non-dental part: the seed is off
 
 
 def test_anonymous_recommend_takes_interests(env, papers):
@@ -140,7 +146,8 @@ def test_anonymous_recommend_takes_interests(env, papers):
     assert c.post("/v1/recommend", json={"interests": ["dentistry"] * 11}).status_code == 400
     # likes come first: three likes turn the seed off
     three = ids(c.post("/v1/recommend", json={"sv": 2, "liked": ["2612.1", "2612.2", "2612.3"], "interests": ["dentistry"], "limit": 20}))
-    assert three == ids(c.post("/v1/recommend", json={"sv": 2, "liked": ["2612.1", "2612.2", "2612.3"], "limit": 20}))
+    plain = ids(c.post("/v1/recommend", json={"sv": 2, "liked": ["2612.1", "2612.2", "2612.3"], "limit": 20}))
+    assert [i for i in three if i in plain] == plain
 
 
 # ---- embeddings job ---------------------------------------------------------------------------------------------------

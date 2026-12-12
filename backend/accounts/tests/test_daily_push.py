@@ -142,3 +142,52 @@ def test_fcm_sender_maps_responses(monkeypatch):
     assert s.send("flaky", "t", "b", {}) == ERROR
     assert sent[0][0] == "Bearer ya29.fake" and sent[0][1]["data"] == {"paper_id": "2612.1"}
     assert sent[0][1]["notification"]["body"] == "Today's #1: X"
+
+
+# ---- wave 8: personal copy ---------------------------------------------------------------------------------------
+def person_db(tmp_path):
+    db = Db(tmp_path / "accounts.db")
+    out = {}
+    for name, tz in (("dentist", "Africa/Cairo"), ("liker", "Europe/Berlin"), ("fresh", "America/Los_Angeles")):
+        acc = db.resolve_account("email", name, f"{name}@example.com")
+        db.upsert_device(acc["id"], f"tok-{name}-aaaaaaaaaaaaaaaaaaa", "android", tz)
+        out[name] = acc["id"]
+    db.set_interests(out["dentist"], ["dentistry"])
+    for p in ("2612.1", "2612.2"):
+        db.like(out["liker"], p, 1.0, 500)
+    db.add_saved(out["liker"], "2612.9") if hasattr(db, "add_saved") else None
+    return db, out
+
+
+def test_each_kind_of_user_gets_its_own_copy(tmp_path):
+    db, _ = person_db(tmp_path)
+    calls = []
+
+    def recommend(liked, seen, interests):
+        calls.append((liked, seen, interests))
+        return {"paper_id": "openalex-W1" if interests else "2612.77", "title": "A Dental Study" if interests else "A Robot Study"}
+
+    s = FakeSender()
+    now = datetime(2026, 12, 11, 7, 0, tzinfo=timezone.utc)
+    daily_push.run(db, s, TOP, now=now, recommend=recommend)
+    bodies = {t.split("-")[1]: b for t, _, b, _ in s.sent}
+    assert bodies["dentist"] == "Dentistry today: A Dental Study"
+    assert bodies["liker"] == "For you: A Robot Study"
+    assert bodies["fresh"] == "Today's #1: Small Models That Practise on Their Own Mistakes"      # no likes, no interest: Hot #1
+    liked_call = next(c for c in calls if c[0])
+    assert set(liked_call[0]) == {"2612.1", "2612.2"} and {"2612.1", "2612.2"} <= set(liked_call[1])   # liked papers are never pushed again
+    assert len(calls) == 2                                                                              # the new user costs no call
+
+
+def test_failed_recommendation_falls_back_to_hot_number_one(tmp_path):
+    db, _ = person_db(tmp_path)
+    s = FakeSender()
+    daily_push.run(db, s, TOP, now=datetime(2026, 12, 11, 7, 0, tzinfo=timezone.utc), recommend=lambda *a: None)
+    assert all(b.startswith("Today's #1: ") for _, _, b, _ in s.sent)
+
+
+def test_copy_is_the_title_only_short_and_clean():
+    t, b, d = daily_push.message_for({"paper_id": "x", "title": "  Scaling   laws for robots:  "}, "For you")
+    assert b == "For you: Scaling laws for robots"
+    long = daily_push.message_for({"paper_id": "x", "title": "word " * 60}, "For you")[1]
+    assert len(long) <= 100 and long.endswith("…") and "  " not in long
