@@ -52,10 +52,11 @@ class FakeEmbedder:
 class FakeReels:
     """Stands in for the public API: {paper_id: reel}. Unknown ids -> None (404)."""
     def __init__(self):
-        self.reels, self.asked = {}, []
+        self.reels, self.asked, self.svs = {}, [], []
 
-    def get(self, paper_id):
+    def get(self, paper_id, sv=0):
         self.asked.append(paper_id)
+        self.svs.append(sv)
         return self.reels.get(paper_id)
 
 

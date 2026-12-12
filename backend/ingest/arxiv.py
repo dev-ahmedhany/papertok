@@ -36,6 +36,9 @@ def parse_entries(xml_text: str) -> list[dict]:
             "primary_category": primary,
             "categories": categories or [primary],
             "published": (entry.findtext(ATOM + "published") or "")[:10],
+            "source": "arxiv",
+            "paper_url": f"https://arxiv.org/abs/{paper_id}",
+            "license": None,
         })
     return records
 
@@ -43,6 +46,17 @@ def parse_entries(xml_text: str) -> list[dict]:
 def search_category(net, category: str, max_results: int) -> list[dict]:
     body = net.get(ARXIV_API, params={
         "search_query": f"cat:{category}",
+        "sortBy": "submittedDate",
+        "sortOrder": "descending",
+        "max_results": max_results,
+    })
+    return parse_entries(body)
+
+
+def search_query(net, query: str, max_results: int) -> list[dict]:
+    """Newest papers matching a raw arXiv search (e.g. "abs:dental OR ti:teeth")."""
+    body = net.get(ARXIV_API, params={
+        "search_query": query,
         "sortBy": "submittedDate",
         "sortOrder": "descending",
         "max_results": max_results,

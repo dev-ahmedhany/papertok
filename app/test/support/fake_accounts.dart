@@ -10,6 +10,7 @@ import 'package:papertok/accounts/social_sign_in.dart';
 class FakeAccountsServer {
   final saved = <String>[];
   final likes = <String>[];
+  final interests = <String>[];
   final devices = <Map<String, dynamic>>[];
   final calls = <String>[];
   bool deleted = false;
@@ -17,7 +18,11 @@ class FakeAccountsServer {
   bool failDelete = false;
   bool sessionValid = true;
   String? lastCode;
-  Map<String, dynamic> providers = {'email': true, 'google': true, 'apple': true};
+  Map<String, dynamic> providers = {
+    'email': true,
+    'google': true,
+    'apple': true,
+  };
   final recommendCalls = <Map<String, dynamic>>[];
 
   static const token = 'pr_test';
@@ -89,6 +94,15 @@ class FakeAccountsServer {
     if (path == '/me/devices' && req.method == 'POST') {
       devices.add(body);
       return ok({'ok': true});
+    }
+    if (path == '/me/interests') {
+      if (req.method == 'PUT') {
+        interests
+          ..clear()
+          ..addAll((body['interests'] as List).cast<String>());
+        return ok({'ok': true});
+      }
+      return ok({'interests': interests});
     }
     if (path == '/me/likes' && req.method == 'GET') {
       return ok({'paper_ids': likes});

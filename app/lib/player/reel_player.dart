@@ -227,7 +227,7 @@ class _ReelPlayerState extends State<ReelPlayer>
 
   Future<void> _share() async {
     await Clipboard.setData(
-      ClipboardData(text: '${widget.reel.title} — ${widget.reel.arxivUrl}'),
+      ClipboardData(text: '${widget.reel.title} — ${widget.reel.paperLink}'),
     );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -474,30 +474,58 @@ class _ReelPlayerState extends State<ReelPlayer>
             overflow: TextOverflow.ellipsis,
             style: body(13, color: Colors.white60),
           ),
+          if (reel.notice.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            // Plain readable line (icon + text, not colour alone); read out as "Notice: …".
+            Semantics(
+              label: 'Notice: ${reel.notice}',
+              excludeSemantics: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 15,
+                    color: Colors.white70,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      reel.notice,
+                      style: body(12, color: Colors.white70, height: 1.3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: _action(
                   Icons.menu_book_rounded,
-                  'arXiv',
-                  'Read on arXiv',
-                  () => _open(reel.arxivUrl),
+                  reel.sourceLabel,
+                  'Read on ${reel.sourceLabel}',
+                  () => _open(reel.paperLink),
                   accent,
                   filled: true,
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(
-                child: _action(
-                  Icons.forum_rounded,
-                  'alphaXiv',
-                  'Discuss on alphaXiv',
-                  () => _open(reel.alphaxivUrl),
-                  accent,
+              // alphaXiv only knows arXiv papers.
+              if (reel.isArxiv) ...[
+                Expanded(
+                  child: _action(
+                    Icons.forum_rounded,
+                    'alphaXiv',
+                    'Discuss on alphaXiv',
+                    () => _open(reel.alphaxivUrl),
+                    accent,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 8),
+              ],
               if (widget.auth != null) ...[
                 _heart(reel, accent),
                 const SizedBox(width: 4),

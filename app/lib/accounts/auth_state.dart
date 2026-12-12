@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../api/models.dart';
 import '../feed/saved_store.dart';
+import '../interests/interest_store.dart';
 import 'accounts_api.dart';
 import 'session_store.dart';
 import 'social_sign_in.dart';
@@ -42,6 +43,18 @@ class AuthState extends ChangeNotifier {
     await likesStore.load();
     await seenStore.load();
     notifyListeners();
+  }
+
+  /// The interests picked on this device; synced with `/me/interests` while signed in.
+  InterestStore? interests;
+
+  void attachInterests(InterestStore store) {
+    interests?.onChanged = null;
+    interests = store;
+    store.onChanged = (slugs) {
+      final t = token;
+      if (t != null) api.putInterests(t, slugs).catchError((Object _) {});
+    };
   }
 
   final AccountsApi api;
@@ -130,6 +143,21 @@ class AuthState extends ChangeNotifier {
     try {
       await syncLikes();
     } catch (_) {}
+    try {
+      await syncInterests();
+    } catch (_) {}
+  }
+
+  /// The server wins; if it has none yet, the interest picked before signing in is uploaded.
+  Future<void> syncInterests() async {
+    final t = token, local = interests;
+    if (t == null || local == null) return;
+    final server = await api.getInterests(t);
+    if (server.isNotEmpty) {
+      await local.setSlugs(server);
+    } else if (local.items.isNotEmpty) {
+      await api.putInterests(t, local.slugs);
+    }
   }
 
   /// Uploads the likes made while signed out, keeps the server's likes: a union, no duplicates.
@@ -230,6 +258,7 @@ class AuthState extends ChangeNotifier {
   @override
   void dispose() {
     saved?.onChanged = null;
+    interests?.onChanged = null;
     super.dispose();
   }
 }

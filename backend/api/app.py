@@ -15,6 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from backend import interests as interest_catalog
 from backend.reels import catalog
 
 from . import appconfig, chaos
@@ -24,6 +25,8 @@ DATA_DIR = Path(os.environ.get("PAPERTOK_DATA", Path(__file__).resolve().parents
 RATE_LIMIT = int(os.environ.get("PAPERTOK_RATE_LIMIT", "3000"))         # per IP per window
 GLOBAL_LIMIT = int(os.environ.get("PAPERTOK_GLOBAL_LIMIT", "30000"))    # all IPs together (safety cap)
 RATE_WINDOW = 60.0        # seconds
+NOTICES = {"medrxiv": "Preprint, not peer reviewed. Not medical advice.",   # shown on the reel and the outro
+           "openalex": "Not medical advice."}                               # peer-reviewed journal articles
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]*$")
 
 FEEDS = [
@@ -155,17 +158,46 @@ class Store:
             scenes.append(scene)
         return {**reel, "scenes": scenes}
 
-    def serve(self, reel: dict, abstract: str, sv: int = 0) -> dict:
+    def serve(self, reel: dict, abstract: str, sv: int = 0, source: str = None, paper_url: str = None) -> dict:
         """What clients get: the stored reel + audio, plus the chaos scene when the switch is on, then every
-        scene the client (scene level `sv`) cannot show is swapped for its fallback."""
+        scene the client (scene level `sv`) cannot show is swapped for its fallback. Every reel also says where
+        the paper comes from (`source`, `paper_url`); medRxiv reels carry a `notice` as well."""
         reel = self.add_audio(reel)
         if chaos.is_on(self.chaos_path):
             reel = chaos.add_quote_scene(reel, abstract)
-        return {**reel, "scenes": catalog.downgrade_scenes(reel["scenes"], sv)}
+        source = source or "arxiv"
+        extra = {"source": source,
+                 "paper_url": paper_url or (f"https://arxiv.org/abs/{reel['paper_id']}" if source == "arxiv" else None)}
+        if source in NOTICES:
+            extra["notice"] = NOTICES[source]
+        return {**reel, **extra, "scenes": catalog.downgrade_scenes(reel["scenes"], sv)}
+
+    def has_columns(self, *names) -> bool:
+        """True when `papers` already has these columns (the db is migrated by the ingest agent, not by us)."""
+        have = {r["name"] for r in self.query("PRAGMA table_info(papers)")}
+        return all(n in have for n in names)
+
+    def source_cols(self) -> str:
+        """SQL to add to a SELECT over `papers p`: the source columns, when they exist."""
+        return ", p.source AS source, p.paper_url AS paper_url" if self.has_columns("source", "paper_url") else ""
+
+    def paper_info(self, paper_id: str) -> dict:
+        rows = self.query(f"SELECT p.abstract AS abstract{self.source_cols()} FROM papers p WHERE p.id = ?", (paper_id,))
+        return dict(rows[0]) if rows else {}
+
+    def interest_rows(self, slug: str) -> list:
+        """Papers tagged with this interest, newest first (the reel may still be missing: check store.reel)."""
+        return self.query(f"SELECT p.id AS paper_id, p.abstract AS abstract{self.source_cols()} FROM paper_interests pi "
+                          "JOIN papers p ON p.id = pi.paper_id WHERE pi.slug = ? ORDER BY p.published DESC, p.id DESC", (slug,))
+
+    def interest_info(self, d: dict) -> dict:
+        reels = sum(1 for r in self.interest_rows(d["slug"]) if self.reel(r["paper_id"]))
+        return {"slug": d["slug"], "aliases": d.get("aliases", []), "title": d["title"], "audience": d["audience"],
+                "headline": d["headline"], "description": d["description"], "reels": reels,
+                "ready": not d.get("disabled") and reels >= d.get("min_reels", 10)}
 
     def abstract(self, paper_id: str) -> str:
-        rows = self.query("SELECT abstract FROM papers WHERE id = ?", (paper_id,))
-        return rows[0]["abstract"] if rows else ""
+        return self.paper_info(paper_id).get("abstract", "")
 
 
 class RateLimiter:
@@ -247,7 +279,9 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         else:
             resp = await call_next(request)
         resp.headers["Access-Control-Allow-Origin"] = "*"
-        if request.url.path.startswith(("/v1/reel/", "/v1/feed/")) and resp.status_code == 200:
+        path = request.url.path
+        if resp.status_code == 200 and (path.startswith(("/v1/reel/", "/v1/feed/"))
+                                        or (path.startswith("/v1/interest/") and path.endswith("/feed"))):
             resp.headers["X-Scene-Level"] = str(min(parse_sv(request.query_params.get("sv")), catalog.max_level()))
         if resp.status_code != 200:
             resp.headers["Cache-Control"] = "no-store"
@@ -270,6 +304,10 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
 
     def not_found():
         return JSONResponse({"error": "not_found"}, status_code=404)
+
+    def source_of(row) -> tuple:
+        keys = row.keys()
+        return (row["source"] if "source" in keys else None, row["paper_url"] if "paper_url" in keys else None)
 
     @app.get("/v1/healthz")
     def healthz():
@@ -295,7 +333,7 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
             return not_found()
         limit = max(1, min(limit, 20))
         cursor = max(0, cursor)
-        sql = ("SELECT f.paper_id, f.rank, p.hf_upvotes, p.abstract FROM feed_entries f "
+        sql = (f"SELECT f.paper_id, f.rank, p.hf_upvotes, p.abstract{store.source_cols()} FROM feed_entries f "
                "JOIN papers p ON p.id = f.paper_id WHERE f.feed = ?")
         args = [feed]
         if track:
@@ -306,7 +344,7 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
             reel = store.reel(row["paper_id"])
             if reel is None:
                 continue
-            item = {**store.serve(reel, row["abstract"], sv), "feed_rank": row["rank"]}
+            item = {**store.serve(reel, row["abstract"], sv, *source_of(row)), "feed_rank": row["rank"]}
             if feed == "trending":
                 item["upvotes"] = row["hf_upvotes"]
             items.append(item)
@@ -321,7 +359,31 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         found = store.reel(paper_id)
         if found is None:
             return not_found()
-        return store.serve(found, store.abstract(paper_id), parse_sv(sv))
+        info = store.paper_info(paper_id)
+        return store.serve(found, info.get("abstract", ""), parse_sv(sv), *source_of(info))
+
+    @app.get("/v1/interests")
+    def interests_list():
+        return [store.interest_info(d) for d in interest_catalog.enabled()]
+
+    @app.get("/v1/interest/{slug}")
+    def interest(slug: str):
+        d = interest_catalog.definition(slug)
+        return store.interest_info(d) if d else not_found()
+
+    @app.get("/v1/interest/{slug}/feed")
+    def interest_feed(slug: str, cursor: int = 0, limit: int = 10, sv: str = None):
+        d = interest_catalog.definition(slug)
+        if not d:
+            return not_found()
+        sv, limit, cursor = parse_sv(sv), max(1, min(limit, 20)), max(0, cursor)
+        items = []
+        for row in store.interest_rows(d["slug"]):
+            reel = store.reel(row["paper_id"])
+            if reel is not None:
+                items.append(store.serve(reel, row["abstract"], sv, *source_of(row)))
+        more = cursor + limit < len(items)
+        return {"items": items[cursor:cursor + limit], "next_cursor": cursor + limit if more else None}
 
     @app.get("/v1/app-config")
     def app_config(platform: str = None, build: int = 0):

@@ -15,6 +15,12 @@ USER_AGENT = "PaperTok/0.1 (workshop demo)"
 ALPHAXIV_URL = "https://api.alphaxiv.org/mcp/v1"
 HF_DAILY_URL = "https://huggingface.co/api/daily_papers"
 ARXIV_API = "https://export.arxiv.org/api/query"
+MEDRXIV_API = "https://api.biorxiv.org/details/medrxiv"
+MEDRXIV_PAGE = 30          # the details API returns 30 items per page
+MEDRXIV_BACKFILL_FROM = "2026-01-01"
+ARXIV_QUERY_HITS = 50      # newest hits kept per interest arXiv query
+INTEREST_WINDOW_DAYS = 7   # medRxiv window on every hourly run
+INTEREST_DIR = REPO / "catalog" / "interests"  # interest files (owned by the API agent)
 
 HOT_LIMIT = 100
 HF_LIMIT = 100
@@ -23,7 +29,7 @@ NEW_FETCH_PER_CATEGORY = 30
 ARXIV_BATCH = 50
 
 # Seconds between two requests to the same host (arXiv asks for 3 s).
-MIN_INTERVAL = {"export.arxiv.org": 3.0}
+MIN_INTERVAL = {"export.arxiv.org": 3.0, "api.biorxiv.org": 1.0}
 # Cached responses older than this are fetched again. Must stay well under the
 # hourly timer interval, or the timer would stamp last hour's data as fresh.
 # A manual re-run within 15 minutes still reuses the responses.

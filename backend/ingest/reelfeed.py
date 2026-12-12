@@ -24,7 +24,8 @@ def reel_is_valid(path: Path, abstract: str | None) -> bool:
 
 def add_reels_to_new(conn, reels_dir: Path, fetched_at: str) -> int:
     """Append every paper with a valid reel that is not in the New feed. Returns how many were added."""
-    rows = conn.execute("SELECT id, abstract, published FROM papers").fetchall()
+    # Only arXiv papers: medRxiv papers stay out of every feed (old apps link them as arxiv.org).
+    rows = conn.execute("SELECT id, abstract, published FROM papers WHERE source = 'arxiv'").fetchall()
     in_new = {r["paper_id"] for r in conn.execute("SELECT paper_id FROM feed_entries WHERE feed = 'new'")}
     if not reels_dir.is_dir():
         return 0

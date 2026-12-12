@@ -83,3 +83,14 @@ If real use is heavier than ~3000 requests/min from the venue IP, raise it: add 
 - `GET /v1/app-config?platform=android|ios|web&build=N` -> `{min_build, latest_build, url, message:{title, body}}` from `backend/data/app-config.json`.
   `python -m backend.api.appconfig show|set --platform P --min-build N --latest-build M [--title T --body B]` (refuses min > latest, atomic write).
 - `python tool/gen_catalog.py` regenerates `app/lib/scenes/catalog.g.dart`; `tool/tests/test_gen_catalog.py` fails when it is stale.
+
+## Interest links (wave 5)
+
+- `catalog/interests/<slug>.json` + `backend/interests.py` (`load`, `get`, `definition`, `enabled`, `match`; whole-word keywords; reserved
+  words; `sources.openalex_field`). A slug is permanent: retire with `"disabled": true`.
+- API: `GET /v1/interests`, `GET /v1/interest/{slug-or-alias}` (404 unknown/disabled), `GET /v1/interest/{slug}/feed?cursor&limit&sv`
+  (newest first, any source). Every reel has `source` + `paper_url`; medRxiv: `notice` "Preprint, not peer reviewed. Not medical advice.";
+  OpenAlex: "Not medical advice.". CLI: `python -m backend.api.interests list|show <slug>`.
+- Accounts: `GET/PUT /v1/me/interests`; `sv` on For you / `/v1/recommend` (papers from other sources only for sv >= 2; reels are
+  fetched with that `sv`); with < 3 likes the centroid of the interests' papers seeds the taste (also `interests` in the anonymous body).
+- The db may be older than the ingest migration: every new column/table is optional.
