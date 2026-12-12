@@ -22,7 +22,7 @@ Widget _pill(
       width: strong ? 2.5 : 1,
     ),
   ),
-  child: Text(text, style: body(size, weight: FontWeight.w600)),
+  child: clip(text, body(size, weight: FontWeight.w600), 2),
 );
 
 Widget _arrowDown(Color accent) => Padding(
@@ -63,7 +63,7 @@ class FlowchartScene extends SceneBase {
                       Text(
                         word.toUpperCase(),
                         style: body(
-                          12,
+                          13,
                           weight: FontWeight.w700,
                           color: Colors.white70,
                         ),
@@ -71,7 +71,7 @@ class FlowchartScene extends SceneBase {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(text, style: body(15, height: 1.25)),
+                  clip(text, body(15, height: 1.25), 5),
                 ],
               ),
             ),
@@ -88,7 +88,7 @@ class FlowchartScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, Text(scene.str('title'), style: display(26)), 0),
+          enter(context, clip(scene.str('title'), display(26), 2), 0),
           const SizedBox(height: 10),
           Center(child: enter(context, _pill(scene.str('start'), accent), 1)),
           Center(child: _arrowDown(accent)),
@@ -102,9 +102,10 @@ class FlowchartScene extends SceneBase {
                   Icon(Icons.diamond_outlined, color: accent, size: 28),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: clip(
                       scene.str('question'),
-                      style: display(19, height: 1.2),
+                      display(19, height: 1.2),
+                      4,
                     ),
                   ),
                 ],
@@ -143,45 +144,63 @@ class PipelineScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, Text(scene.str('title'), style: display(28)), 0),
+          enter(context, clip(scene.str('title'), display(28), 2), 0),
           const SizedBox(height: 16),
           Wrap(
             spacing: 6,
             runSpacing: 12,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              for (var i = 0; i < stages.length; i++) ...[
+              for (var i = 0; i < stages.length; i++)
+                // The arrow belongs to the chip after it, so a wrapped line never starts or ends
+                // with a dangling arrow.
                 enter(
                   context,
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
-                    decoration: BoxDecoration(
-                      color: inkSoft,
-                      borderRadius: BorderRadius.circular(40),
-                      border: Border.all(
-                        color: i == stages.length - 1 ? accent : Colors.white24,
-                        width: i == stages.length - 1 ? 2.5 : 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        badge('${i + 1}', accent, size: 26),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            stages[i],
-                            style: body(16, weight: FontWeight.w600),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (i > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            color: accent,
+                            size: 22,
                           ),
                         ),
-                      ],
-                    ),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
+                          decoration: BoxDecoration(
+                            color: inkSoft,
+                            borderRadius: BorderRadius.circular(40),
+                            border: Border.all(
+                              color: i == stages.length - 1
+                                  ? accent
+                                  : Colors.white24,
+                              width: i == stages.length - 1 ? 2.5 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              badge('${i + 1}', accent, size: 26),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: FitText(
+                                  stages[i],
+                                  style: body(16, weight: FontWeight.w600),
+                                  maxLines: 2,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   i,
                 ),
-                if (i < stages.length - 1)
-                  Icon(Icons.arrow_forward_rounded, color: accent, size: 22),
-              ],
             ],
           ),
         ],
@@ -206,7 +225,7 @@ class LayersScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, Text(scene.str('title'), style: display(28)), 0),
+          enter(context, clip(scene.str('title'), display(28), 2), 0),
           const SizedBox(height: 14),
           for (var i = 0; i < layers.length; i++)
             Padding(
@@ -221,7 +240,7 @@ class LayersScene extends SceneBase {
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
-                      vertical: 12,
+                      vertical: 8,
                     ),
                     decoration: BoxDecoration(
                       color: accent.withValues(
@@ -233,23 +252,23 @@ class LayersScene extends SceneBase {
                         width: i == layers.length - 1 ? 2.5 : 1,
                       ),
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            layers[i],
-                            style: body(17, weight: FontWeight.w600),
-                          ),
-                        ),
                         if (i == 0 || i == layers.length - 1)
                           Text(
                             i == 0 ? 'TOP' : 'BASE',
                             style: body(
-                              11,
-                              color: Colors.white60,
+                              13,
+                              color: Colors.white70,
                               weight: FontWeight.w700,
-                            ),
+                            ).copyWith(letterSpacing: 1.0),
                           ),
+                        FitText(
+                          layers[i],
+                          style: body(17, weight: FontWeight.w600),
+                          maxLines: 2,
+                        ),
                       ],
                     ),
                   ),
@@ -278,92 +297,168 @@ class TreeScene extends SceneBase {
       align: Alignment.center,
       summary:
           '${scene.str('root')} splits into ${[for (final b in branches) '${field(b, 'label')} (${(b['leaves'] is List ? (b['leaves'] as List).join(', ') : '')})'].join('; ')}',
-      child: Column(
-        children: [
-          enter(
-            context,
-            panel(
-              accent: accent,
-              strong: true,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              Text(
-                scene.str('root'),
-                style: display(22),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            0,
-          ),
-          SizedBox(
-            height: 28,
-            width: double.infinity,
-            child: CustomPaint(painter: _TreeLines(accent, n)),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: LayoutBuilder(
+        builder: (context, c) {
+          List leavesOf(Map<String, dynamic> b) =>
+              b['leaves'] is List ? b['leaves'] as List : const [];
+          final colW = (c.maxWidth - n * 6) / n - 18;
+          final labels = [for (final b in branches) field(b, 'label')];
+          final leaves = [
+            for (final b in branches)
+              for (final l in leavesOf(b)) '$l',
+          ];
+          // Columns too narrow for the words: stack the branches one under the other instead.
+          final narrow =
+              fitFontSize(context, labels, display(15), colW, 12) == null ||
+              fitFontSize(context, leaves, body(13), colW, 12) == null;
+          if (narrow) return _stacked(context, branches, leavesOf);
+          return Column(
             children: [
-              for (var i = 0; i < branches.length; i++)
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: n > 2 ? 3 : 5),
-                    child: enter(
-                      context,
-                      Column(
-                        children: [
-                          panel(
-                            accent: accent,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 10,
-                            ),
-                            Text(
-                              field(branches[i], 'label'),
-                              style: display(15, height: 1.15),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          for (final leaf
-                              in (branches[i]['leaves'] is List
-                                  ? (branches[i]['leaves'] as List)
-                                  : const [])) ...[
-                            Container(
-                              width: 2,
-                              height: 8,
-                              color: Colors.white30,
-                            ),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: Colors.white24),
-                              ),
-                              child: Text(
-                                '$leaf',
-                                style: body(
-                                  13,
-                                  color: Colors.white70,
-                                  height: 1.2,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      i + 1,
-                    ),
+              enter(
+                context,
+                panel(
+                  accent: accent,
+                  strong: true,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
+                  FitText(
+                    scene.str('root'),
+                    style: display(22),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    minSize: 16,
                   ),
                 ),
+                0,
+              ),
+              SizedBox(
+                height: 28,
+                width: double.infinity,
+                child: CustomPaint(painter: _TreeLines(accent, n)),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < branches.length; i++)
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: n > 2 ? 3 : 5,
+                        ),
+                        child: enter(
+                          context,
+                          Column(
+                            children: [
+                              panel(
+                                accent: accent,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 10,
+                                ),
+                                FitText(
+                                  field(branches[i], 'label'),
+                                  style: display(15, height: 1.15),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                ),
+                              ),
+                              for (final leaf
+                                  in (branches[i]['leaves'] is List
+                                      ? (branches[i]['leaves'] as List)
+                                      : const [])) ...[
+                                Container(
+                                  width: 2,
+                                  height: 8,
+                                  color: Colors.white30,
+                                ),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: Colors.white24),
+                                  ),
+                                  child: FitText(
+                                    '$leaf',
+                                    style: body(
+                                      13,
+                                      color: Colors.white70,
+                                      height: 1.2,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          i + 1,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }
+
+  /// One branch under the other: the label, then its leaves as indented rows.
+  Widget _stacked(
+    BuildContext context,
+    List<Map<String, dynamic>> branches,
+    List Function(Map<String, dynamic>) leavesOf,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      enter(
+        context,
+        panel(
+          accent: accent,
+          strong: true,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          clip(scene.str('root'), display(22), 2, align: TextAlign.center),
+        ),
+        0,
+      ),
+      for (var i = 0; i < branches.length; i++)
+        enter(
+          context,
+          Padding(
+            padding: const EdgeInsets.only(top: 8, left: 14),
+            child: Container(
+              padding: const EdgeInsets.only(left: 10),
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: accent, width: 2.5)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  clip(field(branches[i], 'label'), display(16), 2),
+                  for (final leaf in leavesOf(branches[i]))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, left: 10),
+                      child: clip(
+                        '– $leaf',
+                        body(14, color: Colors.white70),
+                        2,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          i + 1,
+        ),
+    ],
+  );
 }
 
 class _TreeLines extends CustomPainter {
@@ -397,6 +492,60 @@ class _TreeLines extends CustomPainter {
 class CycleScene extends SceneBase {
   const CycleScene({super.key, required super.scene, required super.accent});
 
+  /// The list form of a cycle: numbered stages, and a last row that says it loops back to 1.
+  Widget _list(BuildContext context, List<String> stages) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (var i = 0; i < stages.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: enter(
+            context,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
+              decoration: BoxDecoration(
+                color: inkSoft,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: i == 0 ? accent : Colors.white30,
+                  width: i == 0 ? 2.5 : 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  badge('${i + 1}', accent, size: 26),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: clip(
+                      stages[i],
+                      body(16, weight: FontWeight.w600),
+                      2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            i + 1,
+          ),
+        ),
+      if (stages.isNotEmpty)
+        Row(
+          children: [
+            Icon(Icons.loop_rounded, color: accent, size: 24),
+            const SizedBox(width: 8),
+            Expanded(
+              child: clip(
+                'Then back to 1',
+                body(14, color: Colors.white70, weight: FontWeight.w700),
+                2,
+              ),
+            ),
+          ],
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final stages = strings(scene, 'stages');
@@ -409,14 +558,22 @@ class CycleScene extends SceneBase {
           '${scene.str('title')}: ${stages.join(', then ')}, and back to ${stages.isEmpty ? '' : stages.first}',
       child: Column(
         children: [
-          enter(context, Text(scene.str('title'), style: display(26)), 0),
+          enter(context, clip(scene.str('title'), display(26), 2), 0),
           const SizedBox(height: 8),
           LayoutBuilder(
             builder: (context, c) {
               final w = c.maxWidth;
               const h = 290.0;
               final n = math.max(1, stages.length);
-              final rx = w / 2 - 62;
+              // Long labels or a narrow box would make the nodes collide: a plain list instead.
+              final longest = stages.fold<int>(
+                0,
+                (m, e) => math.max(m, e.length),
+              );
+              if (n > 5 || w < 300 || longest > 8) {
+                return _list(context, stages);
+              }
+              final rx = w / 2 - 66;
               const ry = h / 2 - 28;
               final center = Offset(w / 2, h / 2);
               Offset at(int i) {
@@ -439,9 +596,9 @@ class CycleScene extends SceneBase {
                     ),
                     for (var i = 0; i < stages.length; i++)
                       Positioned(
-                        left: at(i).dx - 56,
+                        left: at(i).dx - 60,
                         top: at(i).dy - 24,
-                        width: 112,
+                        width: 120,
                         child: enter(
                           context,
                           Container(
@@ -460,15 +617,13 @@ class CycleScene extends SceneBase {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                badge('${i + 1}', accent, size: 22),
+                                badge('${i + 1}', accent, size: 24),
                                 const SizedBox(width: 6),
                                 Flexible(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      stages[i],
-                                      style: body(14, weight: FontWeight.w600),
-                                    ),
+                                  child: FitText(
+                                    stages[i],
+                                    style: body(14, weight: FontWeight.w600),
+                                    maxLines: 1,
                                   ),
                                 ),
                               ],
@@ -556,7 +711,7 @@ class TimelineScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, Text(scene.str('title'), style: display(28)), 0),
+          enter(context, clip(scene.str('title'), display(28), 2), 0),
           const SizedBox(height: 14),
           for (var i = 0; i < events.length; i++)
             IntrinsicHeight(
@@ -567,7 +722,7 @@ class TimelineScene extends SceneBase {
                   children: [
                     Column(
                       children: [
-                        badge('${i + 1}', accent, size: 28),
+                        badge('${i + 1}', accent, size: 30),
                         if (i < events.length - 1)
                           Expanded(
                             child: Container(
@@ -580,21 +735,24 @@ class TimelineScene extends SceneBase {
                     const SizedBox(width: 14),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.only(bottom: 10),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               field(events[i], 'when').toUpperCase(),
                               style: body(
-                                12,
+                                13,
                                 color: Colors.white70,
                                 weight: FontWeight.w700,
-                              ).copyWith(letterSpacing: 1.1),
+                              ).copyWith(letterSpacing: 1.0),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            Text(
+                            clip(
                               field(events[i], 'what'),
-                              style: display(19, height: 1.2),
+                              display(19, height: 1.2),
+                              2,
                             ),
                           ],
                         ),

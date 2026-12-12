@@ -14,7 +14,7 @@ Widget _tag(IconData icon, String text, Color accent, {bool strong = false}) =>
         Text(
           text.toUpperCase(),
           style: body(
-            12,
+            13,
             color: strong ? Colors.white : Colors.white70,
             weight: FontWeight.w700,
           ).copyWith(letterSpacing: 1.1),
@@ -46,13 +46,14 @@ class MythFactScene extends SceneBase {
                 children: [
                   _tag(Icons.close_rounded, 'Myth', accent),
                   const SizedBox(height: 8),
-                  Text(
+                  clip(
                     myth,
-                    style: body(19, color: Colors.white60).copyWith(
+                    body(19, color: Colors.white70).copyWith(
                       decoration: TextDecoration.lineThrough,
-                      decorationColor: Colors.white60,
+                      decorationColor: Colors.white70,
                       decorationThickness: 2,
                     ),
+                    4,
                   ),
                 ],
               ),
@@ -70,7 +71,7 @@ class MythFactScene extends SceneBase {
                 children: [
                   _tag(Icons.check_rounded, 'Fact', accent, strong: true),
                   const SizedBox(height: 8),
-                  Text(fact, style: display(22, height: 1.25)),
+                  clip(fact, display(22, height: 1.25), 5),
                 ],
               ),
             ),
@@ -100,7 +101,7 @@ class ProsConsScene extends SceneBase {
               Text(
                 name.toUpperCase(),
                 style: body(
-                  12,
+                  13,
                   color: Colors.white70,
                   weight: FontWeight.w700,
                 ).copyWith(letterSpacing: 1.1),
@@ -114,7 +115,7 @@ class ProsConsScene extends SceneBase {
                     children: [
                       badge(sign, accent, size: 26, filled: sign == '+'),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(t, style: body(17))),
+                      Expanded(child: clip(t, body(17), 3)),
                     ],
                   ),
                 ),
@@ -130,7 +131,7 @@ class ProsConsScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, Text(scene.str('title'), style: display(28)), 0),
+          enter(context, clip(scene.str('title'), display(28), 2), 0),
           const SizedBox(height: 12),
           enter(context, group('Pros', '+', pros, 0), 1),
           const SizedBox(height: 10),
@@ -170,7 +171,7 @@ class CauseEffectScene extends SceneBase {
                 children: [
                   _tag(Icons.flag_outlined, 'Cause', accent),
                   const SizedBox(height: 6),
-                  Text(cause, style: display(22, height: 1.2)),
+                  clip(cause, display(22, height: 1.2), 4),
                 ],
               ),
             ),
@@ -186,7 +187,7 @@ class CauseEffectScene extends SceneBase {
                   if (via.isNotEmpty) ...[
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(via, style: body(15, color: Colors.white70)),
+                      child: clip(via, body(16, color: Colors.white70), 2),
                     ),
                   ],
                 ],
@@ -204,7 +205,7 @@ class CauseEffectScene extends SceneBase {
                 children: [
                   _tag(Icons.bolt_rounded, 'Effect', accent, strong: true),
                   const SizedBox(height: 6),
-                  Text(effect, style: display(22, height: 1.2)),
+                  clip(effect, display(22, height: 1.2), 4),
                 ],
               ),
             ),
@@ -227,13 +228,14 @@ class Matrix2x2Scene extends SceneBase {
   @override
   Widget build(BuildContext context) {
     final hi = scene.str('highlight');
-    Widget cell(String key, int i) {
+    const keys = ['top_left', 'top_right', 'bottom_left', 'bottom_right'];
+    Widget cell(String key, int i, double size) {
       final on = hi == key;
       return Expanded(
         child: enter(
           context,
           Container(
-            height: 96,
+            constraints: const BoxConstraints(minHeight: 96),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: inkSoft,
@@ -247,11 +249,9 @@ class Matrix2x2Scene extends SceneBase {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (on) Icon(Icons.star_rounded, color: accent, size: 20),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(scene.str(key), style: body(15, height: 1.25)),
-                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: clip(scene.str(key), body(size, height: 1.25), 4),
                 ),
               ],
             ),
@@ -275,38 +275,61 @@ class Matrix2x2Scene extends SceneBase {
           'Up: ${scene.str('y_label')}. Right: ${scene.str('x_label')}. '
           'Top left, top right, bottom left, bottom right: $cells.'
           '${hi.isEmpty ? '' : ' Highlighted: ${scene.str(hi)}.'}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '↑ ${scene.str('y_label')}',
-            style: body(14, color: Colors.white70, weight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          Row(
+      child: LayoutBuilder(
+        builder: (context, c) {
+          // one font size for all four cells: the longest word must fit a cell
+          final size =
+              fitFontSize(
+                context,
+                [for (final k in keys) scene.str(k)],
+                body(15),
+                (c.maxWidth - 8) / 2 - 26,
+                13,
+              ) ??
+              13;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              cell('top_left', 0),
-              const SizedBox(width: 8),
-              cell('top_right', 1),
+              clip(
+                '↑ ${scene.str('y_label')}',
+                body(14, color: Colors.white70, weight: FontWeight.w700),
+                2,
+              ),
+              const SizedBox(height: 8),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    cell('top_left', 0, size),
+                    const SizedBox(width: 8),
+                    cell('top_right', 1, size),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    cell('bottom_left', 2, size),
+                    const SizedBox(width: 8),
+                    cell('bottom_right', 3, size),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: clip(
+                  '${scene.str('x_label')} →',
+                  body(14, color: Colors.white70, weight: FontWeight.w700),
+                  2,
+                  align: TextAlign.right,
+                ),
+              ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              cell('bottom_left', 2),
-              const SizedBox(width: 8),
-              cell('bottom_right', 3),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              '${scene.str('x_label')} →',
-              style: body(14, color: Colors.white70, weight: FontWeight.w700),
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -328,91 +351,65 @@ class VennScene extends SceneBase {
       summary:
           '$l only: ${scene.str('left_only')}. Both: ${scene.str('shared')}. '
           '$r only: ${scene.str('right_only')}',
-      align: Alignment.center,
       child: enter(
         context,
         LayoutBuilder(
           builder: (context, c) {
             final w = c.maxWidth;
-            final d = w * 0.7; // circle diameter
-            const h = 250.0;
-            final top = (h - d) / 2 + 10;
+            final d = w * 0.62; // circle diameter
+            final h = d + 8;
             final lens = d * 2 - w; // width of the overlap
-            return SizedBox(
-              width: w,
-              height: h + 40,
-              child: Stack(
+            // A numbered badge sits in each region; the legend below says what each number is.
+            Widget mark(String n, double cx) => Positioned(
+              left: cx - 15,
+              top: h / 2 - 15,
+              child: badge(n, accent, size: 30),
+            );
+            Widget legend(String n, String name, String text) => Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _VennPainter(accent, d, top + 30),
-                    ),
-                  ),
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    width: w / 2 - 4,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(l, style: display(17)),
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    width: w / 2 - 4,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(r, style: display(17)),
-                    ),
-                  ),
-                  Positioned(
-                    left: 0,
-                    top: top + 30 - top,
-                    width: d - lens,
-                    height: d,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 12),
-                      child: Center(
-                        child: Text(
-                          scene.str('left_only'),
-                          textAlign: TextAlign.center,
-                          style: body(14, height: 1.25),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: d - lens,
-                    top: 30,
-                    width: lens,
-                    height: d,
-                    child: Center(
-                      child: Text(
-                        scene.str('shared'),
-                        textAlign: TextAlign.center,
-                        style: display(14, height: 1.2),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: d,
-                    top: 30,
-                    width: d - lens,
-                    height: d,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: Center(
-                        child: Text(
-                          scene.str('right_only'),
-                          textAlign: TextAlign.center,
-                          style: body(14, height: 1.25),
-                        ),
-                      ),
-                    ),
+                  badge(n, accent, size: 26),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: clip('$name: $text', body(16, height: 1.25), 3),
                   ),
                 ],
               ),
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: clip(l, display(17), 2)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: clip(r, display(17), 2, align: TextAlign.right),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: w,
+                  height: h,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(painter: _VennPainter(accent, d, 4)),
+                      ),
+                      mark('1', (d - lens) / 2),
+                      mark('2', w / 2),
+                      mark('3', w - (d - lens) / 2),
+                    ],
+                  ),
+                ),
+                legend('1', '$l only', scene.str('left_only')),
+                legend('2', 'Both', scene.str('shared')),
+                legend('3', '$r only', scene.str('right_only')),
+              ],
             );
           },
         ),
@@ -486,7 +483,7 @@ class ChecklistScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, Text(scene.str('title'), style: display(28)), 0),
+          enter(context, clip(scene.str('title'), display(28), 2), 0),
           const SizedBox(height: 12),
           for (var i = 0; i < items.length; i++)
             Padding(
@@ -511,13 +508,14 @@ class ChecklistScene extends SceneBase {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(field(items[i], 'text'), style: body(17)),
+                        child: clip(field(items[i], 'text'), body(17), 3),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         done(items[i]) ? 'done' : 'to do',
                         style: body(
-                          12,
-                          color: Colors.white60,
+                          13,
+                          color: Colors.white70,
                           weight: FontWeight.w700,
                         ),
                       ),

@@ -25,11 +25,15 @@ class DefinitionScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, Text(term, style: display(40)), 0),
+          enter(
+            context,
+            FitText(term, style: display(40), maxLines: 2, minSize: 24),
+            0,
+          ),
           const SizedBox(height: 10),
           Container(width: 56, height: 4, color: accent),
           const SizedBox(height: 14),
-          enter(context, Text(def, style: body(20, height: 1.4)), 1),
+          enter(context, clip(def, body(20, height: 1.4), 6), 1),
           if (example.isNotEmpty) ...[
             const SizedBox(height: 18),
             enter(
@@ -42,9 +46,10 @@ class DefinitionScene extends SceneBase {
                     Icon(Icons.lightbulb_outline_rounded, color: accent),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: clip(
                         'For example: $example',
-                        style: body(16, color: Colors.white70),
+                        body(16, color: Colors.white70),
+                        4,
                       ),
                     ),
                   ],
@@ -76,11 +81,7 @@ class AnalogyScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(
-            context,
-            panel(accent: accent, Text(thing, style: display(26))),
-            0,
-          ),
+          enter(context, panel(accent: accent, clip(thing, display(26), 3)), 0),
           enter(
             context,
             Padding(
@@ -89,7 +90,7 @@ class AnalogyScene extends SceneBase {
                 children: [
                   Text('≈', style: display(36, color: accent)),
                   const SizedBox(width: 10),
-                  Text('is like', style: body(15, color: Colors.white60)),
+                  Text('is like', style: body(15, color: Colors.white70)),
                 ],
               ),
             ),
@@ -97,15 +98,11 @@ class AnalogyScene extends SceneBase {
           ),
           enter(
             context,
-            panel(
-              accent: accent,
-              strong: true,
-              Text(analogy, style: display(26)),
-            ),
+            panel(accent: accent, strong: true, clip(analogy, display(26), 3)),
             2,
           ),
           const SizedBox(height: 16),
-          enter(context, Text(why, style: body(17, color: Colors.white70)), 3),
+          enter(context, clip(why, body(17, color: Colors.white70), 4), 3),
         ],
       ),
     );
@@ -136,9 +133,7 @@ class Eli5Scene extends SceneBase {
                 0,
               ),
               const SizedBox(width: 14),
-              Expanded(
-                child: enter(context, Text(concept, style: display(32)), 1),
-              ),
+              Expanded(child: enter(context, clip(concept, display(32), 2), 1)),
             ],
           ),
           const SizedBox(height: 16),
@@ -148,7 +143,7 @@ class Eli5Scene extends SceneBase {
               accent: accent,
               strong: true,
               padding: const EdgeInsets.all(18),
-              Text('“$simple”', style: body(20, height: 1.4)),
+              clip('“$simple”', body(20, height: 1.4), 6),
             ),
             2,
           ),
@@ -183,12 +178,12 @@ class TldrScene extends SceneBase {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    badge('${i + 1}', accent),
+                    badge('${i + 1}', accent, size: 30),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.only(top: 3),
-                        child: Text(points[i], style: display(24, height: 1.2)),
+                        child: clip(points[i], display(24, height: 1.2), 3),
                       ),
                     ),
                   ],
@@ -225,7 +220,7 @@ class FaqScene extends SceneBase {
               children: [
                 badge('Q', accent, filled: false, size: 38),
                 const SizedBox(width: 14),
-                Expanded(child: Text(q, style: display(26, height: 1.2))),
+                Expanded(child: clip(q, display(26, height: 1.2), 3)),
               ],
             ),
             0,
@@ -238,7 +233,7 @@ class FaqScene extends SceneBase {
               children: [
                 badge('A', accent, size: 38),
                 const SizedBox(width: 14),
-                Expanded(child: Text(a, style: body(20, height: 1.4))),
+                Expanded(child: clip(a, body(20, height: 1.4), 5)),
               ],
             ),
             2,
@@ -266,30 +261,32 @@ class GlossaryScene extends SceneBase {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          enter(context, Text(scene.str('title'), style: display(30)), 0),
+          enter(context, clip(scene.str('title'), display(30), 2), 0),
           const SizedBox(height: 14),
           for (var i = 0; i < terms.length; i++)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 6),
               child: enter(
                 context,
                 panel(
                   accent: accent,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 12,
+                    vertical: 8,
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      clip(
                         field(terms[i], 'term'),
-                        style: display(20, color: Colors.white),
+                        display(20, color: Colors.white),
+                        2,
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      clip(
                         field(terms[i], 'meaning'),
-                        style: body(15, color: Colors.white70),
+                        body(15, color: Colors.white70),
+                        2,
                       ),
                     ],
                   ),
