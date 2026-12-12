@@ -12,7 +12,10 @@ import 'fallback.dart';
 /// Plays every catalog scene from its sample next to its fallback rendering.
 /// The data is app/assets/catalog/gallery.json, made by `python3 tool/sync_gallery.py`.
 class GalleryScreen extends StatefulWidget {
-  const GalleryScreen({super.key, this.assetPath = 'assets/catalog/gallery.json'});
+  const GalleryScreen({
+    super.key,
+    this.assetPath = 'assets/catalog/gallery.json',
+  });
   final String assetPath;
 
   @override
@@ -51,13 +54,17 @@ class _GalleryScreenState extends State<GalleryScreen> {
               future: _families,
               builder: (context, snap) {
                 if (snap.hasError) {
-                  return Center(child: Text('Could not load the catalog: ${snap.error}'));
+                  return Center(
+                    child: Text('Could not load the catalog: ${snap.error}'),
+                  );
                 }
-                if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+                if (!snap.hasData)
+                  return const Center(child: CircularProgressIndicator());
                 return ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    for (final f in snap.data!) ..._family(f as Map<String, dynamic>),
+                    for (final f in snap.data!)
+                      ..._family(f as Map<String, dynamic>),
                   ],
                 );
               },
@@ -113,7 +120,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
       Padding(
         padding: const EdgeInsets.only(top: 16, bottom: 8),
         child: Text(
-          '${family['family']} · ${scenes.length} scene${scenes.length == 1 ? '' : 's'}'.toUpperCase(),
+          '${family['family']} · ${scenes.length} scene${scenes.length == 1 ? '' : 's'}'
+              .toUpperCase(),
           style: Theme.of(context).textTheme.titleMedium,
         ),
       ),
@@ -122,7 +130,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   Widget _sceneRow(Map<String, dynamic> entry) {
-    final samples = (entry['samples'] as Map<String, dynamic>).cast<String, Map<String, dynamic>>();
+    final samples = (entry['samples'] as Map<String, dynamic>)
+        .cast<String, Map<String, dynamic>>();
     final fallback = entry['fallback'] as Map<String, dynamic>?;
     return Card(
       key: ValueKey('gallery-${entry['type']}'),
@@ -146,12 +155,19 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   spacing: 12,
                   runSpacing: 12,
                   children: [
-                    _phone(v.key == 'sample' ? 'Scene' : 'Scene (max length)', v.value),
+                    _phone(
+                      v.key == 'sample' ? 'Scene' : 'Scene (max length)',
+                      v.value,
+                    ),
                     _phone(
                       'Fallback',
                       fallback == null
                           ? null
-                          : renderFallback(fallback, v.value, maxLengths: level0Max),
+                          : renderFallback(
+                              fallback,
+                              v.value,
+                              maxLengths: level0Max,
+                            ),
                     ),
                   ],
                 ),
@@ -180,7 +196,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
             border: Border.all(color: Colors.white24),
           ),
           child: json == null
-              ? const Center(child: Text('No fallback (level 0:\nevery app version draws it)', textAlign: TextAlign.center))
+              ? const Center(
+                  child: Text(
+                    'No fallback (level 0:\nevery app version draws it)',
+                    textAlign: TextAlign.center,
+                  ),
+                )
               : MediaQuery(
                   data: MediaQuery.of(context).copyWith(
                     textScaler: TextScaler.linear(_textScale),
@@ -189,7 +210,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   // A new key restarts the scene's animations.
                   child: KeyedSubtree(
                     key: ValueKey('$label-$_replay-${json.hashCode}'),
-                    child: buildScene(Scene.fromJson(json), accentFor('violet')),
+                    child: buildScene(
+                      Scene.fromJson(json),
+                      accentFor('violet'),
+                    ),
                   ),
                 ),
         ),

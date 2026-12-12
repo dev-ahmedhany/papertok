@@ -31,8 +31,23 @@ class AuthorsScene extends SceneBase {
                 padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
                 child: animateIn(
                   context,
-                  Text(names[i], style: display(i == 0 ? 30 : 24, color: i == 0 ? Colors.white : Colors.white.withValues(alpha: 0.9))),
-                  [FadeEffect(duration: 400.ms), SlideEffect(begin: const Offset(-0.1, 0), end: Offset.zero, duration: 400.ms)],
+                  Text(
+                    names[i],
+                    style: display(
+                      i == 0 ? 30 : 24,
+                      color: i == 0
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.9),
+                    ),
+                  ),
+                  [
+                    FadeEffect(duration: 400.ms),
+                    SlideEffect(
+                      begin: const Offset(-0.1, 0),
+                      end: Offset.zero,
+                      duration: 400.ms,
+                    ),
+                  ],
                   delay: (200 * i).ms,
                 ),
               ),
@@ -78,7 +93,15 @@ class VenueScene extends SceneBase {
               children: [
                 Text('●', style: body(16, color: accent)),
                 const SizedBox(width: 8),
-                Expanded(child: Text(kind, style: body(16, color: Colors.white.withValues(alpha: 0.85)))),
+                Expanded(
+                  child: Text(
+                    kind,
+                    style: body(
+                      16,
+                      color: Colors.white.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ),
               ],
             ),
           ],
@@ -96,7 +119,13 @@ class CodeLinkScene extends SceneBase {
   Widget build(BuildContext context) {
     final url = scene.str('url');
     final label = scene.str('label');
-    return _LinkFrame(scene: scene, accent: accent, url: url, label: label, symbol: '</>');
+    return _LinkFrame(
+      scene: scene,
+      accent: accent,
+      url: url,
+      label: label,
+      symbol: '</>',
+    );
   }
 }
 
@@ -108,7 +137,14 @@ class ReadPdfScene extends SceneBase {
   Widget build(BuildContext context) {
     final url = scene.str('url');
     final label = scene.str('label');
-    return _LinkFrame(scene: scene, accent: accent, url: url, label: label, symbol: 'PDF', note: scene.str('note'));
+    return _LinkFrame(
+      scene: scene,
+      accent: accent,
+      url: url,
+      label: label,
+      symbol: 'PDF',
+      note: scene.str('note'),
+    );
   }
 }
 
@@ -142,14 +178,25 @@ class _LinkFrame extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
-          onTap: url.isEmpty ? null : () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+          onTap: url.isEmpty
+              ? null
+              : () => launchUrl(
+                  Uri.parse(url),
+                  mode: LaunchMode.externalApplication,
+                ),
           child: MetaCard(
             accent: accent,
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(color: accent.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   child: Text(symbol, style: display(18, color: accent)),
                 ),
                 const SizedBox(width: 14),
@@ -161,10 +208,22 @@ class _LinkFrame extends StatelessWidget {
                       Text(label, style: display(22)),
                       if (note.isNotEmpty) ...[
                         const SizedBox(height: 6),
-                        Text(note, style: body(15, color: Colors.white.withValues(alpha: 0.8))),
+                        Text(
+                          note,
+                          style: body(
+                            15,
+                            color: Colors.white.withValues(alpha: 0.8),
+                          ),
+                        ),
                       ],
                       const SizedBox(height: 6),
-                      Text('Opens in your browser', style: body(13, color: Colors.white.withValues(alpha: 0.6))),
+                      Text(
+                        'Opens in your browser',
+                        style: body(
+                          13,
+                          color: Colors.white.withValues(alpha: 0.6),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -207,7 +266,10 @@ class DatasetScene extends SceneBase {
               Text(size, style: display(22, color: accent)),
             ],
             const SizedBox(height: 10),
-            Text(access, style: body(16, color: Colors.white.withValues(alpha: 0.85))),
+            Text(
+              access,
+              style: body(16, color: Colors.white.withValues(alpha: 0.85)),
+            ),
           ],
         ),
       ),

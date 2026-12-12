@@ -27,10 +27,25 @@ class _NumberedList extends StatelessWidget {
               children: [
                 Text('${i + 1}.', style: display(19, color: accent)),
                 const SizedBox(width: 10),
-                Expanded(child: Text(items[i], style: body(18, color: Colors.white.withValues(alpha: 0.92)))),
+                Expanded(
+                  child: Text(
+                    items[i],
+                    style: body(
+                      18,
+                      color: Colors.white.withValues(alpha: 0.92),
+                    ),
+                  ),
+                ),
               ],
             ),
-            [FadeEffect(duration: 400.ms), SlideEffect(begin: const Offset(0, 0.15), end: Offset.zero, duration: 400.ms)],
+            [
+              FadeEffect(duration: 400.ms),
+              SlideEffect(
+                begin: const Offset(0, 0.15),
+                end: Offset.zero,
+                duration: 400.ms,
+              ),
+            ],
             delay: (200 * i).ms,
           ),
         ),
@@ -40,7 +55,11 @@ class _NumberedList extends StatelessWidget {
 
 /// Open questions the paper leaves unanswered.
 class OpenQuestionsScene extends SceneBase {
-  const OpenQuestionsScene({super.key, required super.scene, required super.accent});
+  const OpenQuestionsScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -49,14 +68,21 @@ class OpenQuestionsScene extends SceneBase {
       scene: scene,
       accent: accent,
       summary: questions.join('. '),
-      child: MetaCard(accent: accent, child: _NumberedList(items: questions, accent: accent)),
+      child: MetaCard(
+        accent: accent,
+        child: _NumberedList(items: questions, accent: accent),
+      ),
     );
   }
 }
 
 /// What the authors plan to do next.
 class FutureWorkScene extends SceneBase {
-  const FutureWorkScene({super.key, required super.scene, required super.accent});
+  const FutureWorkScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +103,10 @@ class FutureWorkScene extends SceneBase {
             for (var i = 0; i < items.length; i++)
               Padding(
                 padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-                child: Text('→  ${items[i]}', style: body(17, color: Colors.white.withValues(alpha: 0.92))),
+                child: Text(
+                  '→  ${items[i]}',
+                  style: body(17, color: Colors.white.withValues(alpha: 0.92)),
+                ),
               ),
           ],
         ),
@@ -88,7 +117,11 @@ class FutureWorkScene extends SceneBase {
 
 /// The method as two to four short steps, in order.
 class MethodRecipeScene extends SceneBase {
-  const MethodRecipeScene({super.key, required super.scene, required super.accent});
+  const MethodRecipeScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +148,11 @@ class MethodRecipeScene extends SceneBase {
 
 /// Can you rerun the work? The status is written out in words, not only shown in a colour.
 class ReproducibilityScene extends SceneBase {
-  const ReproducibilityScene({super.key, required super.scene, required super.accent});
+  const ReproducibilityScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
 
   static const _words = {
     'code_released': 'Code released',
@@ -143,12 +180,24 @@ class ReproducibilityScene extends SceneBase {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Can you rerun it?', style: body(15, color: Colors.white.withValues(alpha: 0.7))),
+            Text(
+              'Can you rerun it?',
+              style: body(15, color: Colors.white.withValues(alpha: 0.7)),
+            ),
             const SizedBox(height: 6),
-            Text('${metaRoleMark(status == 'code_released' ? 'positive' : status == 'not_released' ? 'negative' : 'neutral')}  $word',
-                style: display(26, color: color)),
+            Text(
+              '${metaRoleMark(status == 'code_released'
+                  ? 'positive'
+                  : status == 'not_released'
+                  ? 'negative'
+                  : 'neutral')}  $word',
+              style: display(26, color: color),
+            ),
             const SizedBox(height: 10),
-            Text(detail, style: body(16, color: Colors.white.withValues(alpha: 0.88))),
+            Text(
+              detail,
+              style: body(16, color: Colors.white.withValues(alpha: 0.88)),
+            ),
           ],
         ),
       ),
@@ -158,7 +207,11 @@ class ReproducibilityScene extends SceneBase {
 
 /// A privacy, safety or fairness point.
 class EthicsNoteScene extends SceneBase {
-  const EthicsNoteScene({super.key, required super.scene, required super.accent});
+  const EthicsNoteScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +227,12 @@ class EthicsNoteScene extends SceneBase {
           children: [
             Icon(Icons.health_and_safety, color: accent, size: 30),
             const SizedBox(width: 14),
-            Expanded(child: Text(note, style: body(18, color: Colors.white.withValues(alpha: 0.92)))),
+            Expanded(
+              child: Text(
+                note,
+                style: body(18, color: Colors.white.withValues(alpha: 0.92)),
+              ),
+            ),
           ],
         ),
       ),
@@ -184,7 +242,11 @@ class EthicsNoteScene extends SceneBase {
 
 /// Where the work sits in its field: a field name and one sentence of context.
 class FieldContextScene extends SceneBase {
-  const FieldContextScene({super.key, required super.scene, required super.accent});
+  const FieldContextScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -200,7 +262,10 @@ class FieldContextScene extends SceneBase {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(field.toUpperCase(), style: body(13, color: accent, weight: FontWeight.w800)),
+            Text(
+              field.toUpperCase(),
+              style: body(13, color: accent, weight: FontWeight.w800),
+            ),
             const SizedBox(height: 8),
             Text(context_, style: display(22)),
           ],
@@ -213,7 +278,11 @@ class FieldContextScene extends SceneBase {
 /// Points to another reel. Opening another reel from a scene is not wired in the app yet, so the
 /// card shows the id and why, and says so, rather than a button that does nothing.
 class RelatedReelScene extends SceneBase {
-  const RelatedReelScene({super.key, required super.scene, required super.accent});
+  const RelatedReelScene({
+    super.key,
+    required super.scene,
+    required super.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -232,9 +301,15 @@ class RelatedReelScene extends SceneBase {
           children: [
             Text(title, style: display(24, color: accent)),
             const SizedBox(height: 8),
-            Text(why, style: body(16, color: Colors.white.withValues(alpha: 0.9))),
+            Text(
+              why,
+              style: body(16, color: Colors.white.withValues(alpha: 0.9)),
+            ),
             const SizedBox(height: 10),
-            Text('Paper $id', style: body(13, color: Colors.white.withValues(alpha: 0.6))),
+            Text(
+              'Paper $id',
+              style: body(13, color: Colors.white.withValues(alpha: 0.6)),
+            ),
           ],
         ),
       ),
