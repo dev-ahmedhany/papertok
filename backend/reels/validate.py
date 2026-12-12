@@ -67,32 +67,48 @@ def _check_text(errs, where, value, max_len):
         errs.append(f"{where}: must not say 'this paper'")
 
 
+URL_RE = re.compile(r"^https://[^\s/$.?#][^\s]*$")
+ROLES = ("accent", "positive", "negative", "neutral", "muted")   # colour ROLES, never raw colours
+
+
 def check_value(errs, where, spec, value):
-    """One value against its catalog field spec ({"kind": ..., ...})."""
+    """One value against its catalog field spec ({"kind": ..., ...}). Kinds: see catalog/FIELD-KINDS.md."""
     kind = spec.get("kind")
     if kind == "text":
         _check_text(errs, where, value, spec.get("max"))
-    elif kind == "number":
+    elif kind in ("number", "int"):
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-            errs.append(f"{where}: must be a number")
-    elif kind == "int":
-        if isinstance(value, bool) or not isinstance(value, int):
+            errs.append(f"{where}: must be a number" if kind == "number" else f"{where}: must be an int")
+        elif kind == "int" and not isinstance(value, int):
             errs.append(f"{where}: must be an int")
+        else:
+            if spec.get("min") is not None and value < spec["min"]:
+                errs.append(f"{where}: {value} is below the minimum {spec['min']}")
+            if spec.get("max") is not None and value > spec["max"]:
+                errs.append(f"{where}: {value} is above the maximum {spec['max']}")
     elif kind == "bool":
         if not isinstance(value, bool):
             errs.append(f"{where}: must be true or false")
     elif kind == "enum":
         if value not in spec.get("values", []):
             errs.append(f"{where}: {value!r} not in {spec.get('values')}")
+    elif kind == "role":
+        if value not in ROLES:
+            errs.append(f"{where}: {value!r} is not a colour role ({'|'.join(ROLES)})")
     elif kind == "icon":
         if value not in ICONS:
             errs.append(f"{where}: {value!r} not in the allowed icon list")
     elif kind == "emoji":
         if not _is_one_emoji(value):
             errs.append(f"{where}: {value!r} must be exactly one emoji")
+    elif kind == "url":
+        if not isinstance(value, str) or len(value) > spec.get("max", 300) or not URL_RE.match(value):
+            errs.append(f"{where}: must be an https URL (max {spec.get('max', 300)} chars)")
     elif kind == "paper_id":
-        if not isinstance(value, str) or not ID_RE.match(value):
-            errs.append(f"{where}: {value!r} is not an arXiv id like 2612.12474")
+        if not isinstance(value, str) or not (ID_RE.match(value) or OTHER_ID_RE.match(value)):
+            errs.append(f"{where}: {value!r} is not a paper id like 2612.12474")
+    elif kind == "object":
+        check_fields(errs, where, spec.get("fields", {}), value)
     elif kind == "list":
         lo, hi, item = spec.get("min", 0), spec.get("max"), spec.get("item", {})
         if not isinstance(value, list) or len(value) < lo or (hi is not None and len(value) > hi):
@@ -102,10 +118,44 @@ def check_value(errs, where, spec, value):
         for j, it in enumerate(value):
             if "kind" in item:
                 check_value(errs, f"{where}[{j}]", item, it)
-            else:
+            else:                       # shorthand: item = a map of fields
                 check_fields(errs, f"{where}[{j}]", item, it)
     else:
         errs.append(f"{where}: catalog has unknown field kind {kind!r}")
+
+
+def _num_str(v) -> str:
+    return str(int(v)) if float(v).is_integer() else repr(abs(float(v)))
+
+
+def check_numbers(errs, where, spec, value, pool):
+    """Every number a scene shows must be in the abstract. `pool` = set of floats from the abstract.
+    number/int fields are checked unless the spec says "free": true (axis scales and other decoration);
+    text fields only when the spec says "numeric": true (the text must then contain a number)."""
+    kind = spec.get("kind")
+    if kind in ("number", "int") and not spec.get("free"):
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and abs(float(value)) not in pool:
+            errs.append(f"{where}: number {_num_str(value)} is not in the abstract")
+    elif kind == "text" and spec.get("numeric") and isinstance(value, str):
+        nums = numbers_in(value)
+        if not nums:
+            errs.append(f"{where}: has no number")
+        errs += [f"{where}: number {n} is not in the abstract" for n in nums if float(n) not in pool]
+    elif kind == "object" and isinstance(value, dict):
+        check_number_fields(errs, where, spec.get("fields", {}), value, pool)
+    elif kind == "list" and isinstance(value, list):
+        item = spec.get("item", {})
+        for j, it in enumerate(value):
+            if "kind" in item:
+                check_numbers(errs, f"{where}[{j}]", item, it, pool)
+            elif isinstance(it, dict):
+                check_number_fields(errs, f"{where}[{j}]", item, it, pool)
+
+
+def check_number_fields(errs, where, fields, obj, pool):
+    for k, spec in fields.items():
+        if k in obj:
+            check_numbers(errs, f"{where}.{k}", spec, obj[k], pool)
 
 
 def check_fields(errs, where, fields, obj, extra=()):
@@ -142,6 +192,36 @@ def validate_scene(s, i, cat=None):
     return errs
 
 
+def check_spec(errs, where, spec):
+    """A field spec in a catalog file must itself be well formed (recursively for lists and objects)."""
+    kind = spec.get("kind") if isinstance(spec, dict) else None
+    if kind not in catalog.KINDS:
+        errs.append(f"{where}: unknown kind {kind!r}")
+    elif kind == "text" and not isinstance(spec.get("max"), int):
+        errs.append(f"{where}: text needs max")
+    elif kind == "enum" and not spec.get("values"):
+        errs.append(f"{where}: enum needs values")
+    elif kind in ("number", "int") and any(k in spec and not isinstance(spec[k], (int, float)) for k in ("min", "max")):
+        errs.append(f"{where}: min/max must be numbers")
+    elif kind == "object":
+        if not isinstance(spec.get("fields"), dict) or not spec["fields"]:
+            errs.append(f"{where}: object needs fields")
+        else:
+            for k, sub in spec["fields"].items():
+                check_spec(errs, f"{where}.{k}", sub)
+    elif kind == "list":
+        item = spec.get("item")
+        if not isinstance(item, dict):
+            errs.append(f"{where}: list needs item")
+        elif "kind" in item:
+            check_spec(errs, f"{where}[]", item)
+        else:
+            for k, sub in item.items():
+                check_spec(errs, f"{where}[].{k}", sub)
+        if isinstance(spec.get("min", 0), int) and isinstance(spec.get("max"), int) and spec.get("min", 0) > spec["max"]:
+            errs.append(f"{where}: min is above max")
+
+
 def check_catalog(cat=None, samples_dir=None):
     """Self-test of the catalog files (run by the tests): definitions, captions, samples and fallback templates."""
     cat = catalog.get_catalog() if cat is None else cat
@@ -157,14 +237,7 @@ def check_catalog(cat=None, samples_dir=None):
             if not _is_str(d.get(key)):
                 errs.append(f"{w}: {key} is required")
         for k, spec in d["fields"].items():
-            if spec.get("kind") not in catalog.KINDS:
-                errs.append(f"{w}.{k}: unknown kind {spec.get('kind')!r}")
-            elif spec["kind"] == "text" and not isinstance(spec.get("max"), int):
-                errs.append(f"{w}.{k}: text needs max")
-            elif spec["kind"] == "list" and not isinstance(spec.get("item"), dict):
-                errs.append(f"{w}.{k}: list needs item")
-            elif spec["kind"] == "enum" and not spec.get("values"):
-                errs.append(f"{w}.{k}: enum needs values")
+            check_spec(errs, f"{w}.{k}", spec)
         if d["level"] >= 2:
             cap = d["fields"].get("caption", {})
             if cap.get("kind") != "text" or cap.get("optional") or not (isinstance(cap.get("max"), int) and cap["max"] <= 120):
@@ -200,7 +273,8 @@ def numbers_in(text):
 def validate_reel(reel, abstract=None):
     """Return a list of error strings (empty = valid).
 
-    If `abstract` is given, also check each stat's number literally appears in it.
+    If `abstract` is given, also check that every number a scene shows (number/int fields, and text fields marked
+    "numeric") literally appears in it.
     """
     errs = []
     if not isinstance(reel, dict):
@@ -273,15 +347,11 @@ def validate_reel(reel, abstract=None):
         errs.append(f"scenes: total {total} ms not in 22000..38000")
 
     if abstract is not None:
-        pool = set(numbers_in(abstract))
-        for i, s in enumerate(scenes):
-            if isinstance(s, dict) and s.get("type") == "stat" and isinstance(s.get("value"), str):
-                nums = numbers_in(s["value"])
-                if not nums:
-                    errs.append(f"scenes[{i}].value: has no number")
-                for n in nums:
-                    if n not in pool:
-                        errs.append(f"scenes[{i}].value: number {n} is not in the abstract")
+        pool = {float(n) for n in numbers_in(abstract)}
+        cat = catalog.get_catalog()
+        for i, sc in enumerate(scenes):
+            if isinstance(sc, dict) and sc.get("type") in cat and not validate_scene(sc, i, cat):
+                check_number_fields(errs, f"scenes[{i}]", cat[sc["type"]]["fields"], sc, pool)
     return errs
 
 
