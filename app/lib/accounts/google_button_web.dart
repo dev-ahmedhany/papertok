@@ -1,10 +1,20 @@
 import 'dart:async';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:flutter/widgets.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:google_sign_in_web/web_only.dart' as web;
 
 Future<void>? _init;
+
+/// index.html holds Google's script back; this lets it load (only once the sign-in sheet shows
+/// the Google button and a web client id is configured).
+void _releaseGoogleScript() {
+  if (globalContext.has('paperreelsLoadGsi')) {
+    globalContext.callMethod('paperreelsLoadGsi'.toJS);
+  }
+}
 
 /// Google's own "Sign in with Google" button for browsers. The id token arrives on
 /// `authenticationEvents`, not from a call, so the button reports it through [onIdToken].
@@ -24,9 +34,12 @@ class _GoogleWebButton extends StatefulWidget {
 
 class _GoogleWebButtonState extends State<_GoogleWebButton> {
   StreamSubscription<GoogleSignInAuthenticationEvent>? _sub;
-  late final Future<void> _ready = _init ??= GoogleSignIn.instance.initialize(
-    clientId: widget.clientId,
-  );
+  late final Future<void> _ready = _init ??= _start();
+
+  Future<void> _start() {
+    _releaseGoogleScript();
+    return GoogleSignIn.instance.initialize(clientId: widget.clientId);
+  }
 
   @override
   void initState() {
