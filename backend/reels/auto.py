@@ -137,6 +137,10 @@ ACCURACY (most important; the reels are shown to real people)
 - If the abstract is cut off or thin, use only the visible text and write fewer, shorter scenes.
 - Dangerous topics (attacks, weapons, jailbreaks): findings and defences only, never how-to detail.
 - A "quote" scene must copy one sentence of the abstract word for word. Numbers in chart scenes must appear in the abstract.
+- HEALTH and MEDICAL papers (medRxiv preprints, clinical or oral-health studies, anything about patients):
+  it is a preprint, not peer reviewed, so write "the study found" or "a preprint reports". Never give treatment or
+  clinical advice and never tell the reader what to do. State the design and the sample size when the abstract gives
+  them, and at least one limitation the abstract mentions (in a point or the why scene). Numbers only from the abstract.
 - Plain text only: no LaTeX, no markdown, no emoji except the single "emoji" field, never "this paper".
 
 STRUCTURE
@@ -186,8 +190,10 @@ def system_prompt(catalog):
 
 
 def user_turn(p):
+    src = p.get("source")
+    src_line = f"Source: {src} preprint\n" if src and src != "arxiv" else ""
     return (f"Paper {p['id']}\nTitle: {' '.join(p['title'].split())}\nTrack: {p['track']}\n"
-            f"Category: {p['category']}\nAbstract: {' '.join(p['abstract'].split())}")
+            f"Category: {p['category']}\n{src_line}Abstract: {' '.join(p['abstract'].split())}")
 
 
 def build_params(paper, catalog, schema):
@@ -291,18 +297,38 @@ def archive_of(category):
     return (category or "other").split(".")[0]
 
 
+def load_interests():
+    """Enabled interests from catalog/interests/*.json: [{slug, min_reels}] (see ~/coord/wave5-interest-links.md)."""
+    out = []
+    for path in sorted(glob.glob(os.path.join(REPO, "catalog", "interests", "*.json"))):
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        if not d.get("disabled"):
+            out.append({"slug": d["slug"], "min_reels": int(d.get("min_reels", 0))})
+    return out
+
+
+def _columns(con, table):
+    return {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+
+
 def candidates(data, st, reels_dir):
-    """Papers without a reel and not already handled, with a hotness score."""
+    """Papers without a reel and not already handled, with a hotness score and their interest slugs."""
     db = os.path.join(data, "papertok.db")
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
+        src = "p.source" if "source" in _columns(con, "papers") else "'arxiv'"
         rows = con.execute(
             "SELECT p.id, p.title, p.authors, p.abstract, p.primary_category AS category, p.track, p.published, "
-            "COALESCE(p.hf_upvotes,0) AS up, "
+            f"{src} AS source, COALESCE(p.hf_upvotes,0) AS up, "
             "(SELECT MIN(rank) FROM feed_entries f WHERE f.paper_id=p.id AND f.feed='hot') AS hot, "
             "(SELECT MIN(rank) FROM feed_entries f WHERE f.paper_id=p.id AND f.feed='new') AS new_ "
             "FROM papers p").fetchall()
+        tags = {}
+        if _columns(con, "paper_interests"):
+            for r in con.execute("SELECT paper_id, slug FROM paper_interests"):
+                tags.setdefault(r["paper_id"], set()).add(r["slug"])
     finally:
         con.close()
     known = {r["paper_id"]: r for r in st.execute("SELECT paper_id,status,attempts FROM papers")}
@@ -317,17 +343,56 @@ def candidates(data, st, reels_dir):
         # hotness: HF upvotes + alphaXiv hot rank (100 for #1 ... 0) + a little for the "new" feed
         score = r["up"] + (max(0, 100 - r["hot"]) if r["hot"] is not None else 0) \
             + (max(0, 50 - r["new_"]) / 5 if r["new_"] is not None else 0)
-        out.append({**dict(r), "score": score, "archive": archive_of(r["category"])})
+        out.append({**dict(r), "score": score, "archive": archive_of(r["category"]),
+                    "interests": tags.get(r["id"], set())})
     return out
 
 
-def pick(cands, n):
-    """Per-archive quota: round robin over archives (hottest archive first), hottest paper of each first."""
+def interest_deficits(data, st, reels_dir, interests):
+    """{slug: reels still missing to reach min_reels}. A paper with a reel or a batch in flight counts as covered."""
+    if not interests:
+        return {}
+    con = sqlite3.connect(f"file:{os.path.join(data, 'papertok.db')}?mode=ro", uri=True)
+    try:
+        if "paper_interests" not in {r[0] for r in con.execute("SELECT name FROM sqlite_master")}:
+            return {}
+        tagged = {}
+        for pid, slug in con.execute("SELECT paper_id, slug FROM paper_interests"):
+            tagged.setdefault(slug, set()).add(pid)
+    finally:
+        con.close()
+    inflight = {r["paper_id"] for r in st.execute("SELECT paper_id FROM papers WHERE status='submitted'")}
+    out = {}
+    for i in interests:
+        mine = tagged.get(i["slug"], set())
+        have = sum(1 for pid in mine if pid in inflight or os.path.exists(os.path.join(reels_dir, pid + ".json")))
+        if have < i["min_reels"]:
+            out[i["slug"]] = i["min_reels"] - have
+    return out
+
+
+def pick(cands, n, deficits=None):
+    """Interest papers first (until every enabled interest has min_reels reels), then the normal queue:
+    per-archive quota, round robin over archives (hottest archive first), hottest paper of each first."""
+    chosen, left = [], list(sorted(cands, key=lambda c: (-c["score"], c["id"])))
+    deficits = dict(deficits or {})
+    while deficits and len(chosen) < n:
+        progressed = False
+        for slug in sorted(deficits):
+            hit = next((c for c in left if slug in c.get("interests", ())), None)
+            if hit and len(chosen) < n:
+                chosen.append(hit)
+                left.remove(hit)
+                deficits[slug] -= 1
+                progressed = True
+            if deficits[slug] <= 0 or hit is None:
+                deficits.pop(slug)
+        if not progressed:
+            break
     by = {}
-    for c in sorted(cands, key=lambda c: (-c["score"], c["id"])):
+    for c in left:
         by.setdefault(c["archive"], []).append(c)
     order = sorted(by, key=lambda a: (-by[a][0]["score"], a))
-    chosen = []
     while len(chosen) < n and any(by.values()):
         for a in order:
             if by[a] and len(chosen) < n:
@@ -538,7 +603,8 @@ def submit(client, st, data, catalog, limit=None):
         print(f"daily cap reached ({cap}), not submitting")
         return []
     n = min(limit or env("REELS_BATCH_SIZE", 50), room)
-    chosen = pick(candidates(data, st, reels_dir), n)
+    interests = load_interests()
+    chosen = pick(candidates(data, st, reels_dir), n, interest_deficits(data, st, reels_dir, interests))
     if not chosen:
         print("no papers without a reel")
         return []
@@ -563,6 +629,7 @@ def submit(client, st, data, catalog, limit=None):
     arch = {}
     for p in chosen:
         arch[p["archive"]] = arch.get(p["archive"], 0) + 1
+    print(f"  {sum(1 for p in chosen if p['interests'])} of them are interest papers")
     print(f"submitted batch {batch.id}: {len(chosen)} papers, archives {dict(sorted(arch.items()))}")
     return chosen
 
@@ -581,7 +648,8 @@ def dry_run(data, limit, paper_id=None):
     if paper_id:
         cands = [c for c in cands if c["id"] == paper_id] or \
                 [dict(paper_row(data, paper_id), score=0, archive=archive_of(paper_row(data, paper_id)["category"]))]
-    chosen = pick(cands, limit or env("REELS_BATCH_SIZE", 50))
+    chosen = pick(cands, limit or env("REELS_BATCH_SIZE", 50),
+                  interest_deficits(data, st, os.path.join(data, "reels"), load_interests()))
     if not chosen:
         print("dry run: no papers without a reel")
         return 0

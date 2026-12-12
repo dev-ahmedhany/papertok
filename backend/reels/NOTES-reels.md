@@ -233,3 +233,14 @@ Written after the accuracy sweep, with the same rules: every number comes from t
   shared `backend/requirements.txt`: add it there before installing the timer. Key: `ANTHROPIC_API_KEY` in
   `~/.papertok-reels.env`. The real API has not been called; the tests use a fake client.
 - Gold examples for the prompt: `backend/reels/gold/*.json` (3 reviewed reels with their abstracts).
+
+### Interest links (see ~/coord/wave5-interest-links.md, section 3)
+- `auto.py` picks interest papers first: for every enabled `catalog/interests/*.json` it counts the tagged papers
+  (`paper_interests`) that already have a reel or a batch in flight, and submits the missing ones (hottest first)
+  until `min_reels` is reached; the normal per-archive queue fills the rest of the batch. No `paper_interests`
+  table yet = no priority, nothing breaks.
+- Prompt rule for health papers (preprint wording, no clinical advice, design + sample size + a limitation, numbers
+  only from the abstract). Non-arXiv papers add a `Source: <source> preprint` line to the user turn.
+- Voice: the hourly voice job (`~/voice-gen/gen.py`, af_heart) voices every reel in the live reels folder that has no
+  audio, so new reels are voiced at the next :50. I made it speak `quote` scenes and, for any newer catalog type, the
+  scene's `caption`; before that those scenes were silent.
