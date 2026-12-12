@@ -10,5 +10,10 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<!-- Universal Links for interest links -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:paperreels.zadcode.com</string>
+	</array>
 </dict>
 </plist>

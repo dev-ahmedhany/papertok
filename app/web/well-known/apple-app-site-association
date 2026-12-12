@@ -1,0 +1,185 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "486D2GX846.com.zadcode.paperreels"
+        ],
+        "components": [
+          {
+            "/": "/gallery",
+            "exclude": true
+          },
+          {
+            "/": "/gallery/*",
+            "exclude": true
+          },
+          {
+            "/": "/privacy",
+            "exclude": true
+          },
+          {
+            "/": "/privacy/*",
+            "exclude": true
+          },
+          {
+            "/": "/terms",
+            "exclude": true
+          },
+          {
+            "/": "/terms/*",
+            "exclude": true
+          },
+          {
+            "/": "/support",
+            "exclude": true
+          },
+          {
+            "/": "/support/*",
+            "exclude": true
+          },
+          {
+            "/": "/delete-account",
+            "exclude": true
+          },
+          {
+            "/": "/delete-account/*",
+            "exclude": true
+          },
+          {
+            "/": "/v1",
+            "exclude": true
+          },
+          {
+            "/": "/v1/*",
+            "exclude": true
+          },
+          {
+            "/": "/og",
+            "exclude": true
+          },
+          {
+            "/": "/og/*",
+            "exclude": true
+          },
+          {
+            "/": "/well-known",
+            "exclude": true
+          },
+          {
+            "/": "/well-known/*",
+            "exclude": true
+          },
+          {
+            "/": "/assets",
+            "exclude": true
+          },
+          {
+            "/": "/assets/*",
+            "exclude": true
+          },
+          {
+            "/": "/icons",
+            "exclude": true
+          },
+          {
+            "/": "/icons/*",
+            "exclude": true
+          },
+          {
+            "/": "/canvaskit",
+            "exclude": true
+          },
+          {
+            "/": "/canvaskit/*",
+            "exclude": true
+          },
+          {
+            "/": "/favicon",
+            "exclude": true
+          },
+          {
+            "/": "/favicon/*",
+            "exclude": true
+          },
+          {
+            "/": "/manifest",
+            "exclude": true
+          },
+          {
+            "/": "/manifest/*",
+            "exclude": true
+          },
+          {
+            "/": "/index",
+            "exclude": true
+          },
+          {
+            "/": "/index/*",
+            "exclude": true
+          },
+          {
+            "/": "/app",
+            "exclude": true
+          },
+          {
+            "/": "/app/*",
+            "exclude": true
+          },
+          {
+            "/": "/api",
+            "exclude": true
+          },
+          {
+            "/": "/api/*",
+            "exclude": true
+          },
+          {
+            "/": "/login",
+            "exclude": true
+          },
+          {
+            "/": "/login/*",
+            "exclude": true
+          },
+          {
+            "/": "/signin",
+            "exclude": true
+          },
+          {
+            "/": "/signin/*",
+            "exclude": true
+          },
+          {
+            "/": "/me",
+            "exclude": true
+          },
+          {
+            "/": "/me/*",
+            "exclude": true
+          },
+          {
+            "/": "/admin",
+            "exclude": true
+          },
+          {
+            "/": "/admin/*",
+            "exclude": true
+          },
+          {
+            "/": "/.well-known/*",
+            "exclude": true
+          },
+          {
+            "/": "/*.*",
+            "exclude": true,
+            "comment": "files (main.dart.js, favicon.png...): interest slugs never contain a dot"
+          },
+          {
+            "/": "/*"
+          }
+        ]
+      }
+    ]
+  }
+}
