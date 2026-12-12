@@ -1,4 +1,182 @@
 {
   "family": "canvas",
-  "scenes": []
+  "scenes": [
+    {
+      "type": "canvas",
+      "level": 2,
+      "summary": "A free-form scene drawn from up to 24 primitives (text, counter, bar, line, arrow, shape, icon, emoji) on a 9x16 grid, each with up to 8 keyframes",
+      "use_when": "no other scene type fits the picture you want: a custom diagram, a before/after, a labelled sketch. Prefer a dedicated type when one exists",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 28
+        },
+        "items": {
+          "kind": "list",
+          "min": 1,
+          "max": 24,
+          "item": {
+            "prim": {
+              "kind": "enum",
+              "values": [
+                "text",
+                "counter",
+                "bar",
+                "line",
+                "arrow",
+                "shape",
+                "icon",
+                "emoji"
+              ]
+            },
+            "x": {
+              "kind": "int",
+              "min": 0,
+              "max": 8,
+              "free": true
+            },
+            "y": {
+              "kind": "int",
+              "min": 0,
+              "max": 15,
+              "free": true
+            },
+            "w": {
+              "kind": "int",
+              "min": 1,
+              "max": 9,
+              "free": true,
+              "optional": true
+            },
+            "h": {
+              "kind": "int",
+              "min": 1,
+              "max": 16,
+              "free": true,
+              "optional": true
+            },
+            "x2": {
+              "kind": "int",
+              "min": 0,
+              "max": 9,
+              "free": true,
+              "optional": true
+            },
+            "y2": {
+              "kind": "int",
+              "min": 0,
+              "max": 16,
+              "free": true,
+              "optional": true
+            },
+            "text": {
+              "kind": "text",
+              "max": 40,
+              "optional": true
+            },
+            "value": {
+              "kind": "number",
+              "optional": true
+            },
+            "from": {
+              "kind": "number",
+              "min": -1000000,
+              "max": 1000000,
+              "optional": true,
+              "free": true
+            },
+            "of": {
+              "kind": "number",
+              "min": -1000000,
+              "max": 1000000,
+              "optional": true,
+              "free": true
+            },
+            "unit": {
+              "kind": "text",
+              "max": 8,
+              "optional": true
+            },
+            "icon": {
+              "kind": "icon",
+              "optional": true
+            },
+            "emoji": {
+              "kind": "emoji",
+              "optional": true
+            },
+            "shape": {
+              "kind": "enum",
+              "values": [
+                "circle",
+                "rect",
+                "rounded",
+                "triangle",
+                "diamond"
+              ],
+              "optional": true
+            },
+            "role": {
+              "kind": "role",
+              "optional": true
+            },
+            "keys": {
+              "kind": "list",
+              "min": 1,
+              "max": 8,
+              "optional": true,
+              "item": {
+                "at": {
+                  "kind": "number",
+                  "min": 0,
+                  "max": 1,
+                  "free": true
+                },
+                "opacity": {
+                  "kind": "number",
+                  "min": 0,
+                  "max": 1,
+                  "optional": true,
+                  "free": true
+                },
+                "scale": {
+                  "kind": "number",
+                  "min": 0.1,
+                  "max": 3,
+                  "optional": true,
+                  "free": true
+                },
+                "dx": {
+                  "kind": "number",
+                  "min": -9,
+                  "max": 9,
+                  "optional": true,
+                  "free": true
+                },
+                "dy": {
+                  "kind": "number",
+                  "min": -16,
+                  "max": 16,
+                  "optional": true,
+                  "free": true
+                }
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{title}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    }
+  ]
 }
