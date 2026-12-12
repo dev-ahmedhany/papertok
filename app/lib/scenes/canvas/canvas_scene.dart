@@ -133,13 +133,40 @@ class _CanvasBodyState extends State<_CanvasBody>
   Widget _grid(Size size, double t) {
     final cw = size.width / gridCols, ch = size.height / gridRows;
     final eased = Curves.easeOutCubic.transform(t.clamp(0.0, 1.0));
+    final hidden = _collidingText(cw, ch);
     return Stack(
       clipBehavior: Clip.hardEdge,
       children: [
         for (var i = 0; i < _prims.length; i++)
-          _placed(_prims[i], i, cw, ch, t, eased),
+          if (!hidden.contains(i)) _placed(_prims[i], i, cw, ch, t, eased),
       ],
     );
+  }
+
+  static bool _hasText(Prim p) =>
+      p.kind != 'line' &&
+      p.kind != 'arrow' &&
+      p.kind != 'icon' &&
+      p.kind != 'emoji' &&
+      (p.text.isNotEmpty || p.kind == 'counter' || p.kind == 'bar');
+
+  /// Text must never be drawn over other text: a text-bearing primitive whose box overlaps an earlier
+  /// one is left out (its words are still in the Semantics label).
+  Set<int> _collidingText(double cw, double ch) {
+    final kept = <Rect>[];
+    final hidden = <int>{};
+    for (var i = 0; i < _prims.length; i++) {
+      final p = _prims[i];
+      if (!_hasText(p)) continue;
+      final r = Rect.fromLTWH(p.x * cw, p.y * ch, p.w * cw, p.h * ch);
+      final inner = r.deflate(2);
+      if (kept.any((k) => k.overlaps(inner))) {
+        hidden.add(i);
+      } else {
+        kept.add(r);
+      }
+    }
+    return hidden;
   }
 
   Widget _placed(Prim p, int i, double cw, double ch, double t, double eased) {
@@ -271,6 +298,11 @@ class _CanvasBodyState extends State<_CanvasBody>
       case 'bar':
         final full = (p.of == null || p.of == 0) ? p.value! : p.of!;
         final ratio = full == 0 ? 0.0 : (p.value! / full).clamp(0.0, 1.0);
+        // the bar takes what the label row leaves, so nothing is cut at the top
+        final barH = math.max(
+          6.0,
+          math.min(ch * 0.5, s.height - base * 1.4 * _textScale - 4),
+        );
         return _box(
           s,
           Column(
@@ -301,7 +333,7 @@ class _CanvasBodyState extends State<_CanvasBody>
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: SizedBox(
-                  height: math.max(8, ch * 0.5),
+                  height: barH,
                   child: CustomPaint(
                     painter: _BarPainter(
                       ratio: ratio * progress,
@@ -314,7 +346,7 @@ class _CanvasBodyState extends State<_CanvasBody>
               ),
             ],
           ),
-          align: Alignment.centerLeft,
+          align: Alignment.topLeft,
         );
       case 'shape':
         return CustomPaint(

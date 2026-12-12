@@ -377,6 +377,9 @@ class OptionTile extends StatelessWidget {
       _ => (Colors.white24, null, ''),
     };
     final dim = state == TileState.dim;
+    // SceneBody may have scaled the scene down: grow text and row so they stay ~12px and >=44px.
+    final k = StoryScale.of(context);
+    final textPx = math.min(18 * 1.6, math.max(18.0, 12.5 / k));
     return Semantics(
       button: onTap != null,
       label: '$letter. $text${word.isEmpty ? '' : ', $word'}',
@@ -388,7 +391,7 @@ class OptionTile extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           margin: const EdgeInsets.only(bottom: 10),
-          constraints: const BoxConstraints(minHeight: 54),
+          constraints: BoxConstraints(minHeight: math.max(54, 46 / k)),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: edge.withValues(
@@ -427,7 +430,7 @@ class OptionTile extends StatelessWidget {
                     text,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: body(18, weight: FontWeight.w600),
+                    style: body(textPx, weight: FontWeight.w600),
                   ),
                 ),
                 if (mark != null) ...[
