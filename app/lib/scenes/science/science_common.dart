@@ -95,6 +95,32 @@ void drawMark(Canvas canvas, Offset c, double r, String role, Paint paint) {
   }
 }
 
+/// 1234567 -> "1,234,567" (integer part of numbers with 5+ digits; shorter ones are left alone).
+String groupDigits(String n) {
+  final m = RegExp(r'^(-?)(\d{5,})(\..*)?$').firstMatch(n);
+  if (m == null) return n;
+  final d = m.group(2)!;
+  final out = StringBuffer();
+  for (var i = 0; i < d.length; i++) {
+    if (i > 0 && (d.length - i) % 3 == 0) out.write(',');
+    out.write(d[i]);
+  }
+  return '${m.group(1)}$out${m.group(3) ?? ''}';
+}
+
+/// Width of a single line of [text] as [paintText] would draw it.
+double textWidth(
+  String text,
+  double size, {
+  FontWeight weight = FontWeight.w600,
+}) => (TextPainter(
+  text: TextSpan(
+    text: text,
+    style: body(size, weight: weight),
+  ),
+  textDirection: TextDirection.ltr,
+)..layout()).width;
+
 // ---- drawing helpers ---------------------------------------------------------------------------
 
 /// Paints [text] centred on [at] (or anchored by [align]). Returns the painted size.
@@ -109,6 +135,10 @@ Size paintText(
   FontWeight weight = FontWeight.w600,
   int maxLines = 2,
   bool mono = false,
+  Rect? within, // keep the whole text inside this rectangle (shifts it, never cuts it)
+  Offset? away, // unit direction: [at] is a marker centre and the text sits outside [gap] px of it
+  double gap = 0,
+  bool chip = false, // dark rounded plate behind the text so lines/shapes never strike through it
 }) {
   final tp = TextPainter(
     text: TextSpan(
@@ -124,12 +154,32 @@ Size paintText(
     maxLines: maxLines,
     ellipsis: '…',
   )..layout(maxWidth: maxWidth);
+  if (away != null) {
+    at =
+        at +
+        away * gap +
+        Offset(away.dx * tp.width / 2, away.dy * tp.height / 2);
+  }
   final dx = switch (align) {
     TextAlign.left || TextAlign.start => at.dx,
     TextAlign.right || TextAlign.end => at.dx - tp.width,
     _ => at.dx - tp.width / 2,
   };
-  tp.paint(canvas, Offset(dx, at.dy - tp.height / 2));
+  var x = dx, y = at.dy - tp.height / 2;
+  if (within != null) {
+    x = x.clamp(within.left, math.max(within.left, within.right - tp.width));
+    y = y.clamp(within.top, math.max(within.top, within.bottom - tp.height));
+  }
+  if (chip) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(x - 3, y - 1, tp.width + 6, tp.height + 2),
+        const Radius.circular(4),
+      ),
+      Paint()..color = const Color(0xFF0A0A0F).withValues(alpha: 0.82),
+    );
+  }
+  tp.paint(canvas, Offset(x, y));
   return tp.size;
 }
 
@@ -294,18 +344,53 @@ class _ScienceCanvasState extends State<ScienceCanvas>
     summary: widget.summary,
     child: AspectRatio(
       aspectRatio: widget.aspect,
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_intro, _loop]),
-        builder: (_, _) => CustomPaint(
-          painter: widget.painter(
-            Curves.easeOutCubic.transform(_intro.value),
-            _loop.value,
-          ),
-          size: Size.infinite,
-        ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // At big text scales SceneBody widens the layout and scales everything down, which would
+          // shrink the painted text with it. Paint in the (smaller) on-screen size and scale up
+          // again, so the picture looks the same at every text scale.
+          final screenW = MediaQuery.sizeOf(context).width;
+          final avail = screenW - (screenW < 330 ? 28 : 56);
+          final k = box.maxWidth > avail && avail > 0
+              ? (avail / box.maxWidth).clamp(0.3, 1.0)
+              : 1.0;
+          return AnimatedBuilder(
+            animation: Listenable.merge([_intro, _loop]),
+            builder: (_, _) => CustomPaint(
+              painter: _ScaledPainter(
+                widget.painter(
+                  Curves.easeOutCubic.transform(_intro.value),
+                  _loop.value,
+                ),
+                k,
+              ),
+              size: Size.infinite,
+            ),
+          );
+        },
       ),
     ),
   );
+}
+
+/// Runs [inner] in a canvas [k] times smaller than the real one, scaled back up when drawing.
+class _ScaledPainter extends CustomPainter {
+  _ScaledPainter(this.inner, this.k);
+  final CustomPainter inner;
+  final double k;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (k >= 1) return inner.paint(canvas, size);
+    canvas.save();
+    canvas.scale(1 / k);
+    inner.paint(canvas, size * k);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScaledPainter old) =>
+      old.k != k || inner.shouldRepaint(old.inner);
 }
 
 /// Base painter: repaints when the animation values or the accent change.

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../scene_common.dart';
@@ -9,12 +11,12 @@ class MapPinsScene extends SceneBase {
   const MapPinsScene({super.key, required super.scene, required super.accent});
 
   static const regions = {
-    'north_america': ('North America', Rect.fromLTWH(0.03, 0.12, 0.26, 0.34)),
-    'south_america': ('South America', Rect.fromLTWH(0.15, 0.52, 0.14, 0.38)),
-    'europe': ('Europe', Rect.fromLTWH(0.38, 0.1, 0.14, 0.24)),
-    'africa': ('Africa', Rect.fromLTWH(0.38, 0.4, 0.18, 0.4)),
-    'asia': ('Asia', Rect.fromLTWH(0.56, 0.1, 0.3, 0.38)),
-    'oceania': ('Oceania', Rect.fromLTWH(0.7, 0.6, 0.2, 0.24)),
+    'north_america': ('North America', Rect.fromLTWH(0.03, 0.08, 0.28, 0.42)),
+    'south_america': ('South America', Rect.fromLTWH(0.09, 0.54, 0.22, 0.42)),
+    'europe': ('Europe', Rect.fromLTWH(0.37, 0.04, 0.17, 0.36)),
+    'africa': ('Africa', Rect.fromLTWH(0.38, 0.44, 0.18, 0.42)),
+    'asia': ('Asia', Rect.fromLTWH(0.56, 0.08, 0.3, 0.4)),
+    'oceania': ('Oceania', Rect.fromLTWH(0.66, 0.58, 0.24, 0.3)),
     'world': ('Worldwide', Rect.fromLTWH(0.03, 0.05, 0.9, 0.85)),
   };
 
@@ -24,7 +26,7 @@ class MapPinsScene extends SceneBase {
     return ScienceCanvas(
       scene: scene,
       accent: accent,
-      aspect: 0.95,
+      aspect: 0.9,
       summary:
           '${pins.length} places: ${pins.map((p) => '${p['place']} (${regions[p['region']]?.$1 ?? p['region']})').join(', ')}',
       painter: (t, loop) => _MapPainter(t, loop, accent, pins),
@@ -38,7 +40,7 @@ class _MapPainter extends SciencePainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final map = Rect.fromLTWH(8, 4, size.width - 16, size.height * 0.46);
+    final map = Rect.fromLTWH(8, 4, size.width - 16, size.height * 0.5);
     final hit = {for (final p in pins) '${p['region']}'};
     final world = hit.contains('world');
     for (final e in MapPinsScene.regions.entries) {
@@ -60,8 +62,8 @@ class _MapPainter extends SciencePainter {
         rr,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = on ? 3 : 1.5
-          ..color = on ? accent : Colors.white.withValues(alpha: 0.3),
+          ..strokeWidth = on ? 3 : 2
+          ..color = on ? accent : Colors.white.withValues(alpha: 0.55),
       );
       if (on) {
         canvas.save();
@@ -77,13 +79,23 @@ class _MapPainter extends SciencePainter {
         }
         canvas.restore();
       }
+      // names are 12px; a word never breaks, so the label may be a little wider than its region
+      final longest = e.value.$1
+          .split(' ')
+          .map((word) => textWidth(word, 12))
+          .reduce(math.max);
       paintText(
         canvas,
         e.value.$1,
-        rect.center + Offset(0, rect.height * 0.34),
-        size: 10,
-        maxWidth: rect.width,
-        color: Colors.white.withValues(alpha: on ? 0.9 : 0.4),
+        Offset(
+          rect.center.dx,
+          rect.bottom - 3,
+        ), // sits on the bottom edge, under the pin
+        away: const Offset(0, -1),
+        size: 12,
+        maxWidth: math.max(rect.width - 2, longest + 2),
+        within: map,
+        color: Colors.white.withValues(alpha: on ? 0.95 : 0.75),
         maxLines: 2,
       );
     }
@@ -98,7 +110,7 @@ class _MapPainter extends SciencePainter {
       final k = used[key] = (used[key] ?? 0) + 1;
       final at = Offset(
         map.left + (r.left + r.width * (0.3 + 0.2 * (k - 1))) * map.width,
-        map.top + (r.top + r.height * 0.35) * map.height,
+        map.top + (r.top + r.height * 0.26) * map.height,
       );
       final p = part(t, 0.1 * i, 0.5 + 0.1 * i);
       canvas.drawCircle(at, 11 * p, Paint()..color = Colors.white);
@@ -113,8 +125,8 @@ class _MapPainter extends SciencePainter {
       );
     }
     final n = pins.length;
-    final top = size.height * 0.56,
-        row = (size.height * 0.44 - 4) / (n == 0 ? 1 : n);
+    final top = size.height * 0.58,
+        row = (size.height * 0.42 - 4) / (n == 0 ? 1 : n);
     for (var i = 0; i < n; i++) {
       final y = top + row * (i + 0.5);
       final p = part(t, 0.3 + 0.08 * i, 0.7 + 0.08 * i);

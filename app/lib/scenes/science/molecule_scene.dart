@@ -53,16 +53,27 @@ class _MolPainter extends SciencePainter {
     final c = area.center;
     final pts = <Offset>[];
     final bonds = <List<int>>[];
+    final half = math.min(area.width, area.height) / 2;
+    // atom size: as large as fits (max 30) without touching the neighbours or the edge of the area
+    double fit(int around, double spacingK) {
+      final r0 = half - 34;
+      final spacing = 2 * r0 * math.sin(math.pi / math.max(around, 3));
+      return (spacing * spacingK).clamp(13.0, 30.0);
+    }
+
+    var disc = 30.0;
     switch (layout) {
       case 'ring':
-        final r = math.min(area.width, area.height) * 0.36;
+        disc = fit(n, 0.42);
+        final r = half - disc - 5;
         for (var i = 0; i < n; i++) {
           final a = -math.pi / 2 + 2 * math.pi * i / n;
           pts.add(c + Offset(math.cos(a), math.sin(a)) * r);
           bonds.add([i, (i + 1) % n]);
         }
       case 'star':
-        final r = math.min(area.width, area.height) * 0.38;
+        disc = fit(n - 1, 0.42);
+        final r = half - disc * 1.15 - 5;
         pts.add(c);
         for (var i = 1; i < n; i++) {
           final a = -math.pi / 2 + 2 * math.pi * (i - 1) / (n - 1);
@@ -70,11 +81,12 @@ class _MolPainter extends SciencePainter {
           bonds.add([0, i]);
         }
       default: // chain: a gentle zig-zag
-        final step = area.width * 0.9 / math.max(n - 1, 1);
+        disc = math.min(area.width / (n * 1.3), 30.0);
+        final step = (area.width - 2 * disc - 8) / math.max(n - 1, 1);
         for (var i = 0; i < n; i++) {
           pts.add(
             Offset(
-              area.left + area.width * 0.05 + step * i,
+              area.left + disc + 4 + step * i,
               c.dy + (i.isEven ? -1 : 1) * area.height * 0.12,
             ),
           );
@@ -93,7 +105,6 @@ class _MolPainter extends SciencePainter {
         line,
       );
     }
-    final disc = math.min(area.width / (layout == 'chain' ? n * 1.3 : 6), 30.0);
     for (var i = 0; i < n; i++) {
       final p = part(t, 0.04 * i, 0.4 + 0.04 * i);
       final wobble = Offset(
@@ -120,10 +131,10 @@ class _MolPainter extends SciencePainter {
         canvas,
         atoms[i],
         at,
-        size: disc * 0.85,
+        size: math.max(12, disc * 0.85),
         weight: FontWeight.w700,
         maxLines: 1,
-        maxWidth: disc * 2,
+        maxWidth: math.max(disc * 2, 30),
         color: Colors.white.withValues(alpha: p),
       );
     }

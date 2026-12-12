@@ -35,11 +35,20 @@ class _NetPainter extends SciencePainter {
 
   static const maxDots = 6;
 
+  /// Largest size (14 down to 12) at which [text] fits [width]; numbers are never cut.
+  static double _fit(String text, double width) {
+    var s = 14.0;
+    while (s > 12 && textWidth(text, s, weight: FontWeight.w700) > width) {
+      s -= 1;
+    }
+    return s;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final n = layers.length;
     if (n == 0) return;
-    final top = size.height * 0.16, bottom = size.height * 0.74;
+    final top = size.height * 0.14, bottom = size.height * 0.62;
     double x(int i) => size.width * (0.1 + 0.8 * (n == 1 ? 0.5 : i / (n - 1)));
     int dots(int i) {
       final s = numOf(layers[i]['size']);
@@ -95,25 +104,29 @@ class _NetPainter extends SciencePainter {
         paintText(
           canvas,
           '⋮',
-          Offset(x(i), bottom + 12),
+          Offset(x(i), bottom + 21),
           size: 18,
           color: Colors.white.withValues(alpha: 0.7),
         );
       }
+      // many layers: names alternate between two rows so each one gets two columns of room
+      final stagger = n > 4;
+      final colW = size.width * 0.8 / math.max(n - 1, 1);
       paintText(
         canvas,
         '${layers[i]['name']}',
-        Offset(x(i), size.height * 0.84),
-        size: n > 4 ? 11.5 : 13,
-        maxWidth: size.width / math.max(n, 2) * 1.0,
+        Offset(x(i), bottom + 46 + (stagger && i.isOdd ? 16 : 0)),
+        size: 12,
+        maxWidth: stagger ? colW * 2 - 4 : size.width / math.max(n, 2),
+        maxLines: 1,
         color: Colors.white.withValues(alpha: p),
       );
       if (layers[i]['size'] != null) {
         paintText(
           canvas,
           fmtNum(layers[i]['size']),
-          Offset(x(i), size.height * 0.94),
-          size: 14,
+          Offset(x(i), bottom + (stagger ? 80 : 68)),
+          size: _fit(fmtNum(layers[i]['size']), colW - 2),
           color: accent.withValues(alpha: p),
           weight: FontWeight.w700,
         );

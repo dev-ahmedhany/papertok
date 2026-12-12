@@ -44,14 +44,24 @@ class _OrbitPainter extends SciencePainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
-    final maxR = size.shortestSide * 0.3;
+    final maxR = size.shortestSide * 0.27;
     canvas.drawCircle(c, 26 * t, Paint()..color = accent);
+    // the centre's name sits under the orbits (they would run through it), joined by a thin line
+    final nameAt = Offset(c.dx, math.min(c.dy + maxR + 30, size.height - 12));
+    canvas.drawLine(
+      c + const Offset(0, 26),
+      nameAt - const Offset(0, 10),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.4 * t)
+        ..strokeWidth = 1.5,
+    );
     paintText(
       canvas,
       center,
-      c + Offset(0, 44),
+      nameAt,
       size: 14,
-      maxWidth: size.width * 0.4,
+      maxWidth: size.width * 0.6,
+      chip: true,
       color: Colors.white.withValues(alpha: t),
     );
     final n = labels.length;
@@ -83,14 +93,32 @@ class _OrbitPainter extends SciencePainter {
         role,
         Paint()..color = accent,
       );
-      // the label sits on the outside of its ring, away from the centre
+      // the label sits outside the marker, away from the centre, and never leaves the canvas
       final out = Offset(math.cos(angle), math.sin(angle));
+      final limit = size.width * 0.45;
+      final need = labels[i]
+          .split(' ')
+          .map((w) => textWidth(w, 13) + 4)
+          .reduce(math.max);
+      final room = out.dx < -0.3
+          ? at.dx - 18
+          : out.dx > 0.3
+          ? size.width - at.dx - 18
+          : limit;
+      // no room beside the marker: put the label above / below it
+      final sideways = out.dx.abs() <= 0.3 || room >= need;
       paintText(
         canvas,
         labels[i],
-        at + out * 30,
+        at,
+        away: sideways ? out : Offset(0, out.dy < 0 ? -1 : 1),
+        gap: 16,
         size: 13,
-        maxWidth: size.width * 0.3,
+        maxLines: 4,
+        maxWidth: sideways && out.dx.abs() > 0.3
+            ? math.min(room, limit)
+            : limit,
+        within: Offset.zero & size,
         color: Colors.white.withValues(alpha: part(t, 0.5, 0.9)),
       );
     }

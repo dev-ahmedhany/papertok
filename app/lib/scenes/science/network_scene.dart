@@ -36,7 +36,7 @@ class _NetworkPainter extends SciencePainter {
     final n = nodes.length;
     if (n == 0) return;
     final c = size.center(Offset.zero);
-    final r = size.shortestSide * 0.34;
+    final r = size.shortestSide * 0.3;
     Offset pos(int i) => n == 1
         ? c
         : c +
@@ -77,12 +77,31 @@ class _NetworkPainter extends SciencePainter {
       );
       drawMark(canvas, at, 13 * p, role, Paint()..color = color);
       final out = n == 1 ? const Offset(0, 1) : (at - c) / (at - c).distance;
+      // the label sits outside the marker, on the free side, and never leaves the canvas; when
+      // there is no room beside the marker it goes above / below it instead
+      final text = '${nodes[i]['label']}';
+      final limit = size.width * 0.4;
+      final need = text
+          .split(' ')
+          .map((w) => textWidth(w, 14) + 4)
+          .reduce(math.max);
+      final room = out.dx < -0.3
+          ? at.dx - 30
+          : out.dx > 0.3
+          ? size.width - at.dx - 30
+          : limit;
+      final sideways = out.dx.abs() > 0.3 && room >= need;
       paintText(
         canvas,
-        '${nodes[i]['label']}',
-        at + out * 36,
+        text,
+        at,
+        away: sideways || out.dx.abs() <= 0.3
+            ? out
+            : Offset(0, out.dy < 0 ? -1 : 1),
+        gap: 28,
         size: 14,
-        maxWidth: size.width * 0.3,
+        maxWidth: sideways ? math.max(need, math.min(room, limit)) : limit,
+        within: Offset.zero & size,
         color: Colors.white.withValues(alpha: p),
       );
     }

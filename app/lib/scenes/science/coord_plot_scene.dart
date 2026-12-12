@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../scene_common.dart';
@@ -139,6 +141,60 @@ class _PlotPainter extends SciencePainter {
           ..strokeWidth = 3,
       );
     }
+    // Labels: try above, below, right, left of each marker; a label that would land on another
+    // label, a marker or an axis number is skipped (first and last are always written; every point
+    // is still in the Semantics text).
+    final taken = <Rect>[
+      for (var i = 0; i < n; i++) Rect.fromCircle(center: at(i), radius: 11),
+      Rect.fromLTWH(
+        plot.left - 4,
+        plot.bottom + 4,
+        plot.width + 8,
+        20,
+      ), // x numbers
+      Rect.fromLTWH(
+        0,
+        plot.top - 4,
+        plot.left - 2,
+        plot.height + 8,
+      ), // y numbers
+    ];
+    final labelAt = <int, Rect>{};
+    final order = [0, n - 1, for (var i = 1; i < n - 1; i++) i];
+    for (final i in order.toSet()) {
+      final text = pts[i]['label'] == null
+          ? '(${fmtNum(xs[i])}, ${fmtNum(ys[i])})'
+          : '${pts[i]['label']}';
+      final w = math.min(textWidth(text, 12) + 8, plot.width * 0.5);
+      const h = 18.0;
+      final c = at(i);
+      final candidates = [
+        Rect.fromLTWH(c.dx - w / 2, c.dy - 14 - h, w, h),
+        Rect.fromLTWH(c.dx - w / 2, c.dy + 14, w, h),
+        Rect.fromLTWH(c.dx + 14, c.dy - h / 2, w, h),
+        Rect.fromLTWH(c.dx - 14 - w, c.dy - h / 2, w, h),
+      ];
+      final inside = Rect.fromLTWH(0, 0, size.width, size.height);
+      Rect? pick;
+      for (final r in candidates) {
+        // shift sideways into the canvas first, then test for collisions
+        final dx = r.left < inside.left + 2
+            ? inside.left + 2 - r.left
+            : r.right > inside.right - 2
+            ? inside.right - 2 - r.right
+            : 0.0;
+        final q = r.shift(Offset(dx, 0));
+        if (!taken.any((o) => o.overlaps(q))) {
+          pick = q;
+          break;
+        }
+      }
+      if (pick == null && (i == 0 || i == n - 1)) pick = candidates.first;
+      if (pick != null) {
+        labelAt[i] = pick;
+        taken.add(pick);
+      }
+    }
     for (var i = 0; i < n; i++) {
       final p = part(t, i / n * 0.7, i / n * 0.7 + 0.3);
       final c = at(i);
@@ -151,16 +207,18 @@ class _PlotPainter extends SciencePainter {
           ..strokeWidth = 2
           ..color = Colors.white,
       );
-      final text = pts[i]['label'] == null
-          ? '(${fmtNum(xs[i])}, ${fmtNum(ys[i])})'
-          : '${pts[i]['label']}';
-      final above = i != 0;
+      final r = labelAt[i];
+      if (r == null) continue;
       paintText(
         canvas,
-        text,
-        c + Offset(0, above ? -22 : 24),
+        pts[i]['label'] == null
+            ? '(${fmtNum(xs[i])}, ${fmtNum(ys[i])})'
+            : '${pts[i]['label']}',
+        r.center,
         size: 12,
-        maxWidth: plot.width * 0.45,
+        maxWidth: r.width,
+        maxLines: 1,
+        chip: true,
         color: Colors.white.withValues(alpha: p),
       );
     }

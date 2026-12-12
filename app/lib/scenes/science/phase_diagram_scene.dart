@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../scene_common.dart';
@@ -107,15 +109,51 @@ class _PhasePainter extends SciencePainter {
             ..strokeWidth = 2,
         );
       }
-      paintText(
-        canvas,
-        regions[i],
-        Offset(box.left + w * (i + 0.5), box.top + 24),
-        size: 15,
-        weight: FontWeight.w700,
-        maxWidth: w - 8,
-        color: Colors.white.withValues(alpha: part(t, 0.4, 0.8)),
-      );
+      // header: shrink (down to 12) until the longest word fits; if it still does not, write it
+      // upright along the region instead of breaking the word
+      final longest = regions[i]
+          .split(' ')
+          .map((word) => textWidth(word, 12, weight: FontWeight.w700))
+          .reduce(math.max);
+      final alpha = part(t, 0.4, 0.8);
+      if (longest <= w - 8) {
+        var fs = 15.0;
+        while (fs > 12 &&
+            regions[i]
+                    .split(' ')
+                    .map((word) => textWidth(word, fs, weight: FontWeight.w700))
+                    .reduce(math.max) >
+                w - 8) {
+          fs -= 1;
+        }
+        paintText(
+          canvas,
+          regions[i],
+          Offset(box.left + w * (i + 0.5), box.top + 24),
+          size: fs,
+          weight: FontWeight.w700,
+          maxWidth: w - 8,
+          chip: true,
+          color: Colors.white.withValues(alpha: alpha),
+        );
+      } else {
+        canvas.save();
+        canvas.translate(box.left + w * (i + 0.5), box.top + 8);
+        canvas.rotate(math.pi / 2);
+        paintText(
+          canvas,
+          regions[i],
+          const Offset(0, 0),
+          size: 14,
+          weight: FontWeight.w700,
+          maxLines: 1,
+          align: TextAlign.left,
+          maxWidth: box.height * 0.5,
+          chip: true,
+          color: Colors.white.withValues(alpha: alpha),
+        );
+        canvas.restore();
+      }
     }
     final axis = Paint()
       ..color = Colors.white
@@ -150,10 +188,15 @@ class _PhasePainter extends SciencePainter {
       paintText(
         canvas,
         marker,
-        at + const Offset(0, 28),
+        at,
+        away: const Offset(0, 1),
+        gap: 16,
         size: 14,
         weight: FontWeight.w700,
-        maxWidth: w,
+        maxLines: 3,
+        maxWidth: math.min(box.width * 0.7, math.max(w, 110)),
+        within: box.deflate(4),
+        chip: true,
         color: Colors.white,
       );
     }

@@ -66,6 +66,8 @@ class _DnaPainter extends SciencePainter {
         ..strokeWidth = 1.5
         ..color = Colors.white.withValues(alpha: alpha),
     );
+    // letters only when they can be read; otherwise the shape (and the legend) carry the base
+    if (r * 1.05 < 11) return;
     paintText(
       canvas,
       b,
@@ -81,7 +83,7 @@ class _DnaPainter extends SciencePainter {
   void paint(Canvas canvas, Size size) {
     final n = seq.length;
     if (n == 0) return;
-    final left = 22.0, right = size.width - 22;
+    final left = 28.0, right = size.width - 28;
     final step = (right - left) / math.max(n - 1, 1);
     final r = math.min(step * 0.42, 13.0);
     final mid = size.height * 0.42, amp = size.height * 0.2;

@@ -109,6 +109,7 @@ class _WavePainter extends SciencePainter {
         align: TextAlign.left,
         maxWidth: 120,
         weight: FontWeight.w700,
+        chip: true,
       );
     }
     if (freq != null && t >= 0.9) {
