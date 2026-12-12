@@ -5,11 +5,11 @@
 
 put() validates against the abstract, writes atomically into reels-wave7-staged/ and checks sv=0 / sv=2 on a
 sandbox copy of the API (store-branch code). `publish` then moves staged reels into the live folder once
-~/papertok/catalog knows their scene types: backup, atomic replace, delete audio/<id>/ (re-voice), check the
+~/papertok/catalog knows their scene types: backup, atomic replace, leave audio/<id>/ alone (the voice job re-voices by text hash), check the
 LIVE API at sv=0 / sv=2 (restore on failure), log the id in ~/coord/wave7/agent6.done.
 Run with backend/.venv/bin/python (FastAPI needed).
 """
-import json, os, shutil, sqlite3, sys, urllib.request
+import json, subprocess, os, shutil, sqlite3, sys, urllib.request
 from pathlib import Path
 
 DATA = Path(os.environ.get("REELS_DATA", Path.home() / "papertok/backend/data"))
@@ -139,8 +139,9 @@ def live_knows(reel):
 
 def publish():
     """Move every staged reel into the live data folder, once the live catalog knows its scene types.
-    Backup first (only if none yet), atomic replace, delete audio/<id>/ so the hourly voice job re-voices it,
+    Backup first (only if none yet), atomic replace, NEVER touch audio/<id>/ (the voice job re-voices changed scenes by text hash),
     check the LIVE API at sv=0 and sv=2, then log the id in agent6.done. A failing check restores the backup."""
+    published = []
     for f in sorted(STAGED.glob("*.json")):
         pid = f.stem
         reel = json.loads(f.read_text())
@@ -165,12 +166,16 @@ def publish():
             else:
                 live.unlink()
             continue
-        shutil.rmtree(DATA / "audio" / pid, ignore_errors=True)
         DONE.parent.mkdir(exist_ok=True)
         with open(DONE, "a") as d:
             d.write(pid + "\n")
         f.unlink()
         print(f"published {pid}")
+        published.append(pid)
+    if published:
+        # one voice run for the whole batch; the timer would also catch it within 10 minutes
+        subprocess.run(["systemctl", "--user", "start", "--no-block", "papertok-voice.service"], check=False)
+        print(f"started papertok-voice.service for {len(published)} reels")
 
 
 # scene constructors, the new ones (core ones: compose.H P S C St W O)
