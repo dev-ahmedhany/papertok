@@ -33,7 +33,7 @@ class BenchmarkTableScene extends SceneBase {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(metric, style: display(20, color: accent)),
+            MetaText(metric, style: display(20, color: metaTextAccent(accent))),
             const SizedBox(height: 12),
             for (var i = 0; i < rows.length; i++)
               Padding(
@@ -90,10 +90,13 @@ class _BenchmarkRow extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(best ? '●' : '○', style: body(16, color: accent)),
+            Text(
+              best ? '●' : '○',
+              style: body(16, color: metaTextAccent(accent)),
+            ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
+              child: MetaText(
                 name,
                 style: body(
                   16,
@@ -102,11 +105,14 @@ class _BenchmarkRow extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(width: 10),
             Text(
               text,
               style: display(
                 18,
-                color: best ? accent : Colors.white.withValues(alpha: 0.85),
+                color: best
+                    ? metaTextAccent(accent)
+                    : Colors.white.withValues(alpha: 0.85),
               ),
             ),
           ],
@@ -156,13 +162,16 @@ class ResultHighlightScene extends SceneBase {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(value, style: display(64, color: accent)),
+              child: Text(
+                value,
+                style: display(metaSz(context, 64) - 6, color: accent),
+              ),
             ),
             const SizedBox(height: 8),
-            Text(label, style: display(22)),
+            MetaText(label, style: display(22)),
             if (context_.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text(
+              MetaText(
                 context_,
                 style: body(16, color: Colors.white.withValues(alpha: 0.9)),
               ),
@@ -207,7 +216,7 @@ class ComputeCostScene extends SceneBase {
                     child: Text(value, style: display(40)),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  MetaText(
                     label,
                     style: body(
                       16,
@@ -254,14 +263,20 @@ class LimitationScene extends SceneBase {
                 Text(metaRoleMark(role), style: body(20, color: color)),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(headline, style: display(26, color: color)),
+                  child: MetaText(
+                    headline,
+                    style: display(metaSz(context, 26), color: color),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            Text(
+            MetaText(
               detail,
-              style: body(17, color: Colors.white.withValues(alpha: 0.9)),
+              style: body(
+                metaSz(context, 17),
+                color: Colors.white.withValues(alpha: 0.9),
+              ),
             ),
           ],
         ),

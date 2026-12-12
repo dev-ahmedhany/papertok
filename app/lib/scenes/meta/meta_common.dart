@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../theme/theme.dart';
+import '../fit_text.dart';
 import '../scene_common.dart';
 
 /// Shared pieces of the meta family: colour roles that never rely on hue alone, a frame
@@ -75,14 +76,15 @@ class MetaFrame extends StatelessWidget {
               child: child,
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           animateIn(
             context,
-            Text(
+            MetaText(
               caption,
+              maxLines: 6,
               textAlign: TextAlign.center,
               style: body(
-                19,
+                metaSz(context, 19),
                 color: Colors.white.withValues(alpha: 0.88),
                 weight: FontWeight.w500,
               ),
@@ -110,7 +112,7 @@ class MetaFrame extends StatelessWidget {
 
 /// A lighter tint of the accent for small text on the dark background (>= 4.5:1).
 Color metaTextAccent(Color accent) =>
-    Color.lerp(accent, Colors.white, 0.35) ?? accent;
+    Color.lerp(accent, Colors.white, 0.5) ?? accent;
 
 /// A rounded card with an accent border (the look every meta scene shares).
 class MetaCard extends StatelessWidget {
@@ -128,7 +130,7 @@ class MetaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+    padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 330 ? 16 : 20),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.06),
       borderRadius: BorderRadius.circular(22),
@@ -140,3 +142,27 @@ class MetaCard extends StatelessWidget {
     child: child,
   );
 }
+
+/// Every meta label and heading: never breaks a word, shrinks to 12 px, wraps, then ellipsizes.
+class MetaText extends StatelessWidget {
+  const MetaText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.maxLines = 8,
+    this.textAlign,
+  });
+  final String text;
+  final TextStyle style;
+  final int maxLines;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) =>
+      FitText(text, style: style, maxLines: maxLines, textAlign: textAlign);
+}
+
+/// On a narrow phone the scene must fit its box without being scaled down below 12 px,
+/// so the big type steps down by 2 px (never below 15).
+double metaSz(BuildContext context, double size) =>
+    MediaQuery.sizeOf(context).width < 330 ? size - 2 : size;

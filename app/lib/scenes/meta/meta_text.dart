@@ -23,17 +23,22 @@ class _NumberedList extends StatelessWidget {
           child: animateIn(
             context,
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               children: [
                 SizedBox(
                   width: 34,
                   child: Text(
                     '${i + 1}.',
-                    style: display(19, color: metaTextAccent(accent)),
+                    style: body(
+                      19,
+                      color: metaTextAccent(accent),
+                      weight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 Expanded(
-                  child: Text(
+                  child: MetaText(
                     items[i],
                     style: body(
                       19,
@@ -103,18 +108,31 @@ class FutureWorkScene extends SceneBase {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(headline, style: display(24, color: accent)),
+            MetaText(
+              headline,
+              style: display(
+                metaSz(context, 24),
+                color: metaTextAccent(accent),
+              ),
+            ),
             const SizedBox(height: 14),
             for (var i = 0; i < items.length; i++)
               Padding(
                 padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text('→', style: body(19, color: metaTextAccent(accent))),
+                    Text(
+                      '→',
+                      style: body(
+                        metaSz(context, 19),
+                        color: metaTextAccent(accent),
+                      ),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: MetaText(
                         items[i],
                         style: body(
                           19,
@@ -153,7 +171,7 @@ class MethodRecipeScene extends SceneBase {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(scene.str('title'), style: display(24)),
+            MetaText(scene.str('title'), style: display(metaSz(context, 24))),
             const SizedBox(height: 14),
             _NumberedList(items: steps, accent: accent),
           ],
@@ -197,23 +215,26 @@ class ReproducibilityScene extends SceneBase {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            MetaText(
               'Can you rerun it?',
               style: body(16, color: Colors.white.withValues(alpha: 0.8)),
             ),
             const SizedBox(height: 6),
-            Text(
+            MetaText(
               '${metaRoleMark(status == 'code_released'
                   ? 'positive'
                   : status == 'not_released'
                   ? 'negative'
                   : 'neutral')}  $word',
-              style: display(26, color: color),
+              style: display(metaSz(context, 26), color: color),
             ),
             const SizedBox(height: 10),
-            Text(
+            MetaText(
               detail,
-              style: body(18, color: Colors.white.withValues(alpha: 0.9)),
+              style: body(
+                metaSz(context, 18),
+                color: Colors.white.withValues(alpha: 0.9),
+              ),
             ),
           ],
         ),
@@ -248,9 +269,12 @@ class EthicsNoteScene extends SceneBase {
             ),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
+              child: MetaText(
                 note,
-                style: body(19, color: Colors.white.withValues(alpha: 0.92)),
+                style: body(
+                  metaSz(context, 19),
+                  color: Colors.white.withValues(alpha: 0.92),
+                ),
               ),
             ),
           ],
@@ -282,7 +306,7 @@ class FieldContextScene extends SceneBase {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            MetaText(
               field.toUpperCase(),
               style: body(
                 15,
@@ -291,7 +315,7 @@ class FieldContextScene extends SceneBase {
               ),
             ),
             const SizedBox(height: 8),
-            Text(context_, style: display(22)),
+            MetaText(context_, style: display(22)),
           ],
         ),
       ),
@@ -323,14 +347,17 @@ class RelatedReelScene extends SceneBase {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: display(24, color: accent)),
+            MetaText(title, style: display(metaSz(context, 24), color: accent)),
             const SizedBox(height: 8),
-            Text(
+            MetaText(
               why,
-              style: body(18, color: Colors.white.withValues(alpha: 0.9)),
+              style: body(
+                metaSz(context, 18),
+                color: Colors.white.withValues(alpha: 0.9),
+              ),
             ),
             const SizedBox(height: 10),
-            Text(
+            MetaText(
               'Paper $id',
               style: body(15, color: Colors.white.withValues(alpha: 0.78)),
             ),
