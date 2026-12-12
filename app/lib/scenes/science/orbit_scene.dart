@@ -16,8 +16,14 @@ class OrbitScene extends SceneBase {
   Widget build(BuildContext context) {
     final orbiters = objs(scene, 'orbiters');
     final unit = scene.str('unit');
+    String period(Map<String, dynamic> o) => o['period'] == null
+        ? ''
+        : '${fmtNum(o['period'])}${unit.isEmpty ? '' : ' $unit'}';
     String label(Map<String, dynamic> o) =>
-        '${o['name']}${o['period'] == null ? '' : ' · ${fmtNum(o['period'])}${unit.isEmpty ? '' : ' $unit'}'}';
+        '${o['name']}${o['period'] == null ? '' : ' · ${period(o)}'}';
+    // on the canvas the period goes on a second line: shorter labels collide less
+    String shown(Map<String, dynamic> o) =>
+        o['period'] == null ? '${o['name']}' : '${o['name']}\n${period(o)}';
     return ScienceCanvas(
       scene: scene,
       accent: accent,
@@ -30,7 +36,7 @@ class OrbitScene extends SceneBase {
         loop,
         accent,
         scene.str('center'),
-        [for (final o in orbiters) label(o)],
+        [for (final o in orbiters) shown(o)],
       ),
     );
   }
@@ -113,7 +119,7 @@ class _OrbitPainter extends SciencePainter {
       // the label sits outside the marker, away from the centre; paintText moves it off every
       // marker, the centre's name and the labels already placed
       final out = Offset(math.cos(angle), math.sin(angle));
-      final limit = size.width * 0.45;
+      final limit = size.width * 0.34;
       paintText(
         canvas,
         labels[i],
@@ -121,7 +127,7 @@ class _OrbitPainter extends SciencePainter {
         away: out,
         gap: 16,
         size: 13,
-        maxLines: 4,
+        maxLines: 3,
         maxWidth: limit,
         within: Offset.zero & size,
         avoid: taken,

@@ -5,6 +5,14 @@ import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
+/// The app fonts have no nabla (it drew as a "?" box): show it as the word "grad", which maths
+/// readers know. Screen readers still get the original text (see the summary below).
+/// Space Grotesk / Inter lack some Greek and maths letters (η λ Σ drew as "?" boxes): fall back to
+/// fonts that have them.
+const _mathFallback = ['Roboto', 'NotoSansMath', 'NotoSans'];
+
+String _safe(String s) => s.replaceAll(RegExp('∇ ?'), 'grad ');
+
 /// 1-3 lines of Unicode maths, big, with a small legend of what each symbol means.
 class EquationScene extends SceneBase {
   const EquationScene({super.key, required super.scene, required super.accent});
@@ -42,11 +50,11 @@ class EquationScene extends SceneBase {
                     child: animateIn(
                       context,
                       _EquationLine(
-                        lines[i],
+                        _safe(lines[i]),
                         display(
                           i == 0 ? 40 : 32,
                           color: i == 0 ? Colors.white : accent,
-                        ),
+                        ).copyWith(fontFamilyFallback: _mathFallback),
                       ),
                       [
                         FadeEffect(duration: 450.ms),
@@ -86,8 +94,11 @@ class EquationScene extends SceneBase {
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: '${terms[i]['symbol']}',
-                              style: display(20, color: accent),
+                              text: _safe('${terms[i]['symbol']}'),
+                              style: display(
+                                20,
+                                color: accent,
+                              ).copyWith(fontFamilyFallback: _mathFallback),
                             ),
                             TextSpan(
                               text: '  ${terms[i]['meaning']}',
