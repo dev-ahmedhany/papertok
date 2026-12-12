@@ -25,13 +25,18 @@ class _NumberedList extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${i + 1}.', style: display(19, color: accent)),
-                const SizedBox(width: 10),
+                SizedBox(
+                  width: 34,
+                  child: Text(
+                    '${i + 1}.',
+                    style: display(19, color: metaTextAccent(accent)),
+                  ),
+                ),
                 Expanded(
                   child: Text(
                     items[i],
                     style: body(
-                      18,
+                      19,
                       color: Colors.white.withValues(alpha: 0.92),
                     ),
                   ),
@@ -103,9 +108,21 @@ class FutureWorkScene extends SceneBase {
             for (var i = 0; i < items.length; i++)
               Padding(
                 padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-                child: Text(
-                  '→  ${items[i]}',
-                  style: body(17, color: Colors.white.withValues(alpha: 0.92)),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('→', style: body(19, color: metaTextAccent(accent))),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        items[i],
+                        style: body(
+                          19,
+                          color: Colors.white.withValues(alpha: 0.92),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
           ],
@@ -182,7 +199,7 @@ class ReproducibilityScene extends SceneBase {
           children: [
             Text(
               'Can you rerun it?',
-              style: body(15, color: Colors.white.withValues(alpha: 0.7)),
+              style: body(16, color: Colors.white.withValues(alpha: 0.8)),
             ),
             const SizedBox(height: 6),
             Text(
@@ -196,7 +213,7 @@ class ReproducibilityScene extends SceneBase {
             const SizedBox(height: 10),
             Text(
               detail,
-              style: body(16, color: Colors.white.withValues(alpha: 0.88)),
+              style: body(18, color: Colors.white.withValues(alpha: 0.9)),
             ),
           ],
         ),
@@ -225,12 +242,15 @@ class EthicsNoteScene extends SceneBase {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.health_and_safety, color: accent, size: 30),
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(Icons.health_and_safety, color: accent, size: 28),
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 note,
-                style: body(18, color: Colors.white.withValues(alpha: 0.92)),
+                style: body(19, color: Colors.white.withValues(alpha: 0.92)),
               ),
             ),
           ],
@@ -264,7 +284,11 @@ class FieldContextScene extends SceneBase {
           children: [
             Text(
               field.toUpperCase(),
-              style: body(13, color: accent, weight: FontWeight.w800),
+              style: body(
+                15,
+                color: metaTextAccent(accent),
+                weight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 8),
             Text(context_, style: display(22)),
@@ -303,12 +327,12 @@ class RelatedReelScene extends SceneBase {
             const SizedBox(height: 8),
             Text(
               why,
-              style: body(16, color: Colors.white.withValues(alpha: 0.9)),
+              style: body(18, color: Colors.white.withValues(alpha: 0.9)),
             ),
             const SizedBox(height: 10),
             Text(
               'Paper $id',
-              style: body(13, color: Colors.white.withValues(alpha: 0.6)),
+              style: body(15, color: Colors.white.withValues(alpha: 0.78)),
             ),
           ],
         ),

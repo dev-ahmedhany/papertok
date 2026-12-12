@@ -53,7 +53,7 @@ class AuthorsScene extends SceneBase {
               ),
             if (team.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text(team, style: body(16, color: accent)),
+              Text(team, style: body(17, color: metaTextAccent(accent))),
             ],
           ],
         ),
@@ -90,6 +90,7 @@ class VenueScene extends SceneBase {
             Text(name, style: display(26)),
             const SizedBox(height: 10),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('●', style: body(16, color: accent)),
                 const SizedBox(width: 8),
@@ -97,7 +98,7 @@ class VenueScene extends SceneBase {
                   child: Text(
                     kind,
                     style: body(
-                      16,
+                      17,
                       color: Colors.white.withValues(alpha: 0.85),
                     ),
                   ),
@@ -187,6 +188,7 @@ class _LinkFrame extends StatelessWidget {
           child: MetaCard(
             accent: accent,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -197,22 +199,25 @@ class _LinkFrame extends StatelessWidget {
                     color: accent.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(symbol, style: display(18, color: accent)),
+                  child: Text(
+                    symbol,
+                    style: display(18, color: metaTextAccent(accent)),
+                  ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(label, style: display(22)),
+                      Text(label, style: display(20)),
                       if (note.isNotEmpty) ...[
                         const SizedBox(height: 6),
                         Text(
                           note,
                           style: body(
-                            15,
-                            color: Colors.white.withValues(alpha: 0.8),
+                            16,
+                            color: Colors.white.withValues(alpha: 0.9),
                           ),
                         ),
                       ],
@@ -220,8 +225,8 @@ class _LinkFrame extends StatelessWidget {
                       Text(
                         'Opens in your browser',
                         style: body(
-                          13,
-                          color: Colors.white.withValues(alpha: 0.6),
+                          15,
+                          color: Colors.white.withValues(alpha: 0.78),
                         ),
                       ),
                     ],

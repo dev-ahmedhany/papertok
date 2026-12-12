@@ -108,6 +108,10 @@ class MetaFrame extends StatelessWidget {
   }
 }
 
+/// A lighter tint of the accent for small text on the dark background (>= 4.5:1).
+Color metaTextAccent(Color accent) =>
+    Color.lerp(accent, Colors.white, 0.35) ?? accent;
+
 /// A rounded card with an accent border (the look every meta scene shares).
 class MetaCard extends StatelessWidget {
   const MetaCard({
