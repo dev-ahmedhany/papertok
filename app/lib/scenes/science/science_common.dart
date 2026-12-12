@@ -137,42 +137,105 @@ Size paintText(
   TextAlign align = TextAlign.center,
   FontWeight weight = FontWeight.w600,
   int maxLines = 2,
+  double minSize = 12, // text never gets smaller than this
   bool mono = false,
   Rect? within, // keep the whole text inside this rectangle (shifts it, never cuts it)
   Offset? away, // unit direction: [at] is a marker centre and the text sits outside [gap] px of it
   double gap = 0,
+  List<Rect>? avoid, // rectangles already taken (markers, other labels); the label moves off them
   bool chip = false, // dark rounded plate behind the text so lines/shapes never strike through it
 }) {
+  // The scene text rule (same order as FitText): glue units, shrink to the 12 px floor until the
+  // longest word fits, wrap at word boundaries, then ellipsize. A word is never split.
+  final shown = glueUnits(text);
+  final words = shown.split(RegExp(r'[ \t\n]+'));
+  var longest = '';
+  for (final w in words) {
+    if (w.length > longest.length) longest = w;
+  }
+  TextStyle styleAt(double s) =>
+      body(s, color: color, weight: weight).copyWith(height: 1.15);
+  var fs = math.max(size, minSize);
+  while (fs > minSize &&
+      (TextPainter(
+            text: TextSpan(text: longest, style: styleAt(fs)),
+            textDirection: TextDirection.ltr,
+          )..layout()).width >
+          maxWidth) {
+    fs = math.max(minSize, fs - 0.5);
+  }
+  final wordFits =
+      (TextPainter(
+        text: TextSpan(text: longest, style: styleAt(fs)),
+        textDirection: TextDirection.ltr,
+      )..layout()).width <=
+      maxWidth;
   final tp = TextPainter(
-    text: TextSpan(
-      text: text,
-      style:
-          (mono
-                  ? body(size, color: color, weight: weight)
-                  : body(size, color: color, weight: weight))
-              .copyWith(height: 1.15),
-    ),
+    text: TextSpan(text: shown, style: styleAt(fs)),
     textAlign: align,
     textDirection: TextDirection.ltr,
-    maxLines: maxLines,
+    maxLines: wordFits ? maxLines : 1,
     ellipsis: '…',
   )..layout(maxWidth: maxWidth);
-  if (away != null) {
-    at =
-        at +
-        away * gap +
-        Offset(away.dx * tp.width / 2, away.dy * tp.height / 2);
+  // Top-left corner of the text when it sits on [dir] side of the marker [at].
+  Offset place(Offset base, Offset? dir, [double extra = 0]) {
+    var p = base;
+    if (dir != null) {
+      p =
+          base +
+          dir * (gap + extra) +
+          Offset(dir.dx * tp.width / 2, dir.dy * tp.height / 2);
+    }
+    final dx = switch (align) {
+      TextAlign.left || TextAlign.start => p.dx,
+      TextAlign.right || TextAlign.end => p.dx - tp.width,
+      _ => p.dx - tp.width / 2,
+    };
+    var x = dx, y = p.dy - tp.height / 2;
+    if (within != null) {
+      x = x.clamp(within.left, math.max(within.left, within.right - tp.width));
+      y = y.clamp(within.top, math.max(within.top, within.bottom - tp.height));
+    }
+    return Offset(x, y);
   }
-  final dx = switch (align) {
-    TextAlign.left || TextAlign.start => at.dx,
-    TextAlign.right || TextAlign.end => at.dx - tp.width,
-    _ => at.dx - tp.width / 2,
-  };
-  var x = dx, y = at.dy - tp.height / 2;
-  if (within != null) {
-    x = x.clamp(within.left, math.max(within.left, within.right - tp.width));
-    y = y.clamp(within.top, math.max(within.top, within.bottom - tp.height));
+
+  Rect boxAt(Offset o) =>
+      Rect.fromLTWH(o.dx - 3, o.dy - 1, tp.width + 6, tp.height + 2);
+  var corner = place(at, away);
+  if (avoid != null && away != null) {
+    // collision avoidance: try the other sides of the marker, keep the first free one
+    final tries = <Offset>[
+      away,
+      Offset(-away.dx, -away.dy),
+      Offset(0, away.dy <= 0 ? -1 : 1),
+      Offset(0, away.dy <= 0 ? 1 : -1),
+      const Offset(1, 0),
+      const Offset(-1, 0),
+      Offset(-away.dy, away.dx),
+      Offset(away.dy, -away.dx),
+      const Offset(0.7071, 0.7071),
+      const Offset(-0.7071, 0.7071),
+      const Offset(0.7071, -0.7071),
+      const Offset(-0.7071, -0.7071),
+    ];
+    var best = corner;
+    var bestHits = 1 << 30;
+    for (final extra in [0.0, 12.0, 26.0]) {
+      for (final d in tries) {
+        final o = place(at, d, extra);
+        final hits = avoid.where((r) => r.overlaps(boxAt(o))).length;
+        if (hits < bestHits) {
+          best = o;
+          bestHits = hits;
+        }
+        if (hits == 0) break;
+      }
+      if (bestHits == 0) break;
+    }
+    corner = best;
   }
+  final x = corner.dx, y = corner.dy;
+  avoid?.add(boxAt(corner));
   if (chip) {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -251,11 +314,12 @@ class ScienceFrame extends StatelessWidget {
                     const SizedBox(height: 18),
                     animateIn(
                       context,
-                      Text(
-                        glueUnits(caption),
+                      FitText(
+                        caption.replaceAll(RegExp(r' (?=[Ωµ°])'), '\u00A0'),
+                        maxLines: 6,
                         textAlign: TextAlign.center,
                         style: body(
-                          19,
+                          17,
                           color: Colors.white.withValues(alpha: 0.88),
                           weight: FontWeight.w500,
                         ),

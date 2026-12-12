@@ -17,7 +17,7 @@ class NetworkScene extends SceneBase {
     return ScienceCanvas(
       scene: scene,
       accent: accent,
-      aspect: 1.0,
+      aspect: 0.95,
       loop: true,
       summary:
           '${nodes.length} nodes: ${labels.join(', ')}. ${edges.length} links: ${edges.map((e) => '${e['from']} to ${e['to']}').join('; ')}',
@@ -65,6 +65,9 @@ class _NetworkPainter extends SciencePainter {
       }
       k++;
     }
+    final taken = [
+      for (var i = 0; i < n; i++) Rect.fromCircle(center: pos(i), radius: 22),
+    ];
     for (var i = 0; i < n; i++) {
       final role = '${nodes[i]['role'] ?? 'accent'}';
       final p = part(t, 0.05 + 0.05 * i, 0.4 + 0.05 * i);
@@ -102,6 +105,7 @@ class _NetworkPainter extends SciencePainter {
         size: 14,
         maxWidth: sideways ? math.max(need, math.min(room, limit)) : limit,
         within: Offset.zero & size,
+        avoid: taken,
         color: Colors.white.withValues(alpha: p),
       );
     }

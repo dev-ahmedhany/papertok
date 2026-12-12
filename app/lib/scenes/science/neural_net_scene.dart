@@ -115,7 +115,7 @@ class _NetPainter extends SciencePainter {
       paintText(
         canvas,
         '${layers[i]['name']}',
-        Offset(x(i), bottom + 46 + (stagger && i.isOdd ? 16 : 0)),
+        Offset(x(i), bottom + 46 + (stagger && i.isOdd ? 32 : 0)),
         size: 12,
         maxWidth: stagger ? colW * 2 - 4 : size.width / math.max(n, 2),
         maxLines: 1,
@@ -125,7 +125,7 @@ class _NetPainter extends SciencePainter {
         paintText(
           canvas,
           fmtNum(layers[i]['size']),
-          Offset(x(i), bottom + (stagger ? 80 : 68)),
+          Offset(x(i), bottom + (stagger ? (i.isOdd ? 94 : 62) : 68)),
           size: _fit(fmtNum(layers[i]['size']), colW - 2),
           color: accent.withValues(alpha: p),
           weight: FontWeight.w700,

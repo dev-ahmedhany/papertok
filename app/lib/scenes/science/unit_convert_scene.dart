@@ -38,9 +38,11 @@ class UnitConvertScene extends SceneBase {
         children: [
           animateIn(
             context,
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(from, style: display(54, color: Colors.white)),
+            FitText(
+              from,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              style: display(54, color: Colors.white),
             ),
             [
               FadeEffect(duration: 450.ms),
@@ -58,13 +60,11 @@ class UnitConvertScene extends SceneBase {
           const SizedBox(height: 6),
           animateIn(
             context,
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                to,
-                textAlign: TextAlign.center,
-                style: display(40, color: accent),
-              ),
+            FitText(
+              to,
+              maxLines: 4,
+              textAlign: TextAlign.center,
+              style: display(40, color: accent),
             ),
             [
               FadeEffect(duration: 450.ms),
@@ -80,8 +80,9 @@ class UnitConvertScene extends SceneBase {
             const SizedBox(height: 14),
             animateIn(
               context,
-              Text(
-                note,
+              FitText(
+                scene.str('note'),
+                maxLines: 4,
                 textAlign: TextAlign.center,
                 style: body(16, color: Colors.white.withValues(alpha: 0.75)),
               ),

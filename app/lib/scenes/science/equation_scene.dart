@@ -24,7 +24,7 @@ class EquationScene extends SceneBase {
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(22),
@@ -38,18 +38,14 @@ class EquationScene extends SceneBase {
               children: [
                 for (var i = 0; i < lines.length; i++)
                   Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : 14),
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
                     child: animateIn(
                       context,
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          lines[i],
-                          textAlign: TextAlign.center,
-                          style: display(
-                            i == 0 ? 40 : 32,
-                            color: i == 0 ? Colors.white : accent,
-                          ),
+                      _EquationLine(
+                        lines[i],
+                        display(
+                          i == 0 ? 40 : 32,
+                          color: i == 0 ? Colors.white : accent,
                         ),
                       ),
                       [
@@ -70,8 +66,8 @@ class EquationScene extends SceneBase {
           if (terms.isNotEmpty) ...[
             const SizedBox(height: 18),
             Wrap(
-              spacing: 10,
-              runSpacing: 10,
+              spacing: 8,
+              runSpacing: 6,
               alignment: WrapAlignment.center,
               children: [
                 for (var i = 0; i < terms.length; i++)
@@ -79,8 +75,8 @@ class EquationScene extends SceneBase {
                     context,
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                        horizontal: 10,
+                        vertical: 4,
                       ),
                       decoration: BoxDecoration(
                         color: accent.withValues(alpha: 0.16),
@@ -96,7 +92,7 @@ class EquationScene extends SceneBase {
                             TextSpan(
                               text: '  ${terms[i]['meaning']}',
                               style: body(
-                                15,
+                                13,
                                 color: Colors.white.withValues(alpha: 0.9),
                               ),
                             ),
@@ -114,4 +110,43 @@ class EquationScene extends SceneBase {
       ),
     );
   }
+}
+
+/// One line of maths: kept on ONE line when it fits at 20 px or more (an equation is easier to read
+/// unbroken); otherwise it follows the shared text rule (FitText: no split words, wrap, ellipsis).
+class _EquationLine extends StatelessWidget {
+  const _EquationLine(this.text, this.style);
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final scaler = MediaQuery.textScalerOf(context);
+      for (var size = style.fontSize!; size >= 20; size -= 1) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: text,
+            style: style.copyWith(fontSize: size),
+          ),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+        )..layout();
+        if (tp.width <= c.maxWidth) {
+          return Text(
+            text,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+            style: style.copyWith(fontSize: size),
+          );
+        }
+      }
+      return FitText(
+        text,
+        maxLines: 3,
+        textAlign: TextAlign.center,
+        style: style,
+      );
+    },
+  );
 }

@@ -21,7 +21,7 @@ class OrbitScene extends SceneBase {
     return ScienceCanvas(
       scene: scene,
       accent: accent,
-      aspect: 1.0,
+      aspect: 0.92,
       loop: true,
       summary:
           '${scene.str('center')} with ${orbiters.length} orbiting: ${orbiters.map(label).join(', ')}',
@@ -47,7 +47,7 @@ class _OrbitPainter extends SciencePainter {
     final maxR = size.shortestSide * 0.27;
     canvas.drawCircle(c, 26 * t, Paint()..color = accent);
     // the centre's name sits under the orbits (they would run through it), joined by a thin line
-    final nameAt = Offset(c.dx, math.min(c.dy + maxR + 30, size.height - 12));
+    final nameAt = Offset(c.dx, math.min(c.dy + maxR + 50, size.height - 14));
     canvas.drawLine(
       c + const Offset(0, 26),
       nameAt - const Offset(0, 10),
@@ -70,6 +70,18 @@ class _OrbitPainter extends SciencePainter {
       color: Colors.white.withValues(alpha: t),
     );
     final n = labels.length;
+    // rectangles labels must stay off: the centre's name and every marker
+    final taken = <Rect>[nameRect];
+    for (var i = 0; i < n; i++) {
+      final r = maxR * (0.4 + 0.6 * (i + 1) / n) * part(t, 0.0, 0.5);
+      final a = -math.pi / 2 + 2 * math.pi * (loop * (n - i) + i * 0.27);
+      taken.add(
+        Rect.fromCircle(
+          center: c + Offset(math.cos(a), math.sin(a)) * r,
+          radius: 13,
+        ),
+      );
+    }
     for (var i = 0; i < n; i++) {
       final r = maxR * (0.4 + 0.6 * (i + 1) / n) * part(t, 0.0, 0.5);
       canvas.drawCircle(
@@ -98,46 +110,21 @@ class _OrbitPainter extends SciencePainter {
         role,
         Paint()..color = accent,
       );
-      // the label sits outside the marker, away from the centre, and never leaves the canvas
+      // the label sits outside the marker, away from the centre; paintText moves it off every
+      // marker, the centre's name and the labels already placed
       final out = Offset(math.cos(angle), math.sin(angle));
       final limit = size.width * 0.45;
-      final need = labels[i]
-          .split(' ')
-          .map((w) => textWidth(w, 13) + 4)
-          .reduce(math.max);
-      final room = out.dx < -0.3
-          ? at.dx - 18
-          : out.dx > 0.3
-          ? size.width - at.dx - 18
-          : limit;
-      // no room beside the marker: put the label above / below it
-      final sideways = out.dx.abs() <= 0.3 || room >= need;
-      var dir = sideways ? out : Offset(0, out.dy < 0 ? -1 : 1);
-      final w = math.min(
-        sideways && out.dx.abs() > 0.3 ? math.min(room, limit) : limit,
-        textWidth(labels[i], 13),
-      );
-      Rect guess(Offset d) => Rect.fromCenter(
-        center: at + d * 16 + Offset(d.dx * w / 2, d.dy * 9),
-        width: w,
-        height: 18,
-      );
-      // never print over the centre's name: put the label on the other side of its marker
-      if (guess(dir).overlaps(nameRect)) {
-        dir = Offset(-dir.dx, -dir.dy);
-      }
       paintText(
         canvas,
         labels[i],
         at,
-        away: dir,
+        away: out,
         gap: 16,
         size: 13,
         maxLines: 4,
-        maxWidth: sideways && out.dx.abs() > 0.3
-            ? math.min(room, limit)
-            : limit,
+        maxWidth: limit,
         within: Offset.zero & size,
+        avoid: taken,
         color: Colors.white.withValues(alpha: part(t, 0.5, 0.9)),
       );
     }

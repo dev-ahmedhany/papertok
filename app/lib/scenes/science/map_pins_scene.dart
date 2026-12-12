@@ -95,6 +95,7 @@ class _MapPainter extends SciencePainter {
         size: 12,
         maxWidth: math.max(rect.width - 2, longest + 2),
         within: map,
+        chip: true,
         color: Colors.white.withValues(alpha: on ? 0.95 : 0.75),
         maxLines: 2,
       );
