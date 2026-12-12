@@ -32,6 +32,8 @@ TOP_FIELDS = {
 API_FIELDS = {"feed_rank", "upvotes"}
 
 ID_RE = re.compile(r"^\d{4}\.\d{4,5}$")
+# papers from other sources (interest links): medrxiv-<doi suffix>, openalex-W<number>
+OTHER_ID_RE = re.compile(r"^(?:medrxiv|openalex)-[A-Za-z0-9][A-Za-z0-9._]{2,60}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MARKUP_RE = re.compile(r"\\\(|\\\[|\$\$|\\[a-zA-Z]+\{|\*\*|`|^#+\s|\]\(")
 
@@ -89,7 +91,7 @@ def check_value(errs, where, spec, value):
         if not _is_one_emoji(value):
             errs.append(f"{where}: {value!r} must be exactly one emoji")
     elif kind == "paper_id":
-        if not isinstance(value, str) or not ID_RE.match(value):
+        if not isinstance(value, str) or not (ID_RE.match(value) or OTHER_ID_RE.match(value)):
             errs.append(f"{where}: {value!r} is not an arXiv id like 2612.12474")
     elif kind == "list":
         lo, hi, item = spec.get("min", 0), spec.get("max"), spec.get("item", {})
@@ -211,8 +213,8 @@ def validate_reel(reel, abstract=None):
     if reel.get("schema") != 1 or isinstance(reel.get("schema"), bool):
         errs.append("schema: must be 1")
     pid = reel.get("paper_id")
-    if not isinstance(pid, str) or not ID_RE.match(pid):
-        errs.append(f"paper_id: {pid!r} is not an arXiv id like 2612.12474")
+    if not isinstance(pid, str) or not (ID_RE.match(pid) or OTHER_ID_RE.match(pid)):
+        errs.append(f"paper_id: {pid!r} is not an arXiv id like 2612.12474 (or medrxiv-..., openalex-W...)")
     if reel.get("lang") != "en":
         errs.append("lang: must be 'en'")
     _check_text(errs, "title", reel.get("title"), None)
@@ -237,7 +239,15 @@ def validate_reel(reel, abstract=None):
         errs.append("more_authors: must be 0 when there are fewer than 3 authors")
 
     links = reel.get("links")
-    if isinstance(pid, str):
+    if isinstance(pid, str) and not ID_RE.match(pid):
+        # not an arXiv paper: the only link is the paper's own page (apps fall back to paper_url)
+        url = links.get("paper") if isinstance(links, dict) else None
+        if not (isinstance(links, dict) and set(links) == {"paper"} and isinstance(url, str)
+                and url.startswith("https://") and " " not in url):
+            errs.append('links: a non-arXiv paper needs exactly {"paper": "https://..."}')
+        elif pid.startswith("medrxiv-") and not url.startswith("https://www.medrxiv.org/"):
+            errs.append('links: a medRxiv paper must link to https://www.medrxiv.org/...')
+    elif isinstance(pid, str):
         want = {
             "arxiv": f"https://arxiv.org/abs/{pid}",
             "pdf": f"https://arxiv.org/pdf/{pid}",
