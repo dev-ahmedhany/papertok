@@ -107,6 +107,17 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
       }
       expect(f.feedCalls.last.queryParameters['archive'], 'math');
+      // an archive opens across ALL reels (the "new" feed), never Hot/Trending (often empty)
+      expect(f.feedCalls.last.path, endsWith('/feed/new'));
+      // the header shows the archive as the active feed
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('feed-tabs')),
+          matching: find.text('Mathematics'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('No reels here yet.'), findsNothing);
       expect(
         find.byIcon(Icons.check_rounded),
         findsWidgets,
@@ -121,9 +132,42 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
       }
       expect(f.feedCalls.last.queryParameters.containsKey('archive'), isFalse);
+      expect(
+        f.feedCalls.last.path,
+        endsWith('/feed/hot'),
+      ); // back where we were
       await close(tester);
     },
   );
+
+  testWidgets('choosing a feed tab clears the archive', (tester) async {
+    final f = Fake(_list);
+    await open(tester, f);
+    await tester.tap(find.text('Computer Science'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(f.feedCalls.last.queryParameters['archive'], 'cs');
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('feed-tabs')),
+        matching: find.text('Trending'),
+      ),
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(f.feedCalls.last.path, endsWith('/feed/trending'));
+    expect(f.feedCalls.last.queryParameters.containsKey('archive'), isFalse);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('feed-tabs')),
+        matching: find.text('Computer Science'),
+      ),
+      findsNothing,
+    );
+    await close(tester);
+  });
 
   testWidgets('no archives (error or empty): the picker is hidden', (
     tester,

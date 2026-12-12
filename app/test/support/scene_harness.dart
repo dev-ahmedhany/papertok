@@ -7,7 +7,7 @@ import 'package:papertok/api/models.dart';
 import 'package:papertok/scenes/scene_view.dart';
 
 /// Pumps any scene type the way the player shows it and checks the rules every scene must follow:
-/// 360x640 phone, text scale 1.0 and 2.0, with and without reduced motion, no overflow,
+/// 360x640 phone (plus 280x560 at text scale 2.0), text scale 1.0 and 2.0, with and without reduced motion, no overflow,
 /// and a Semantics label. The scene families reuse this in their own tests:
 ///
 ///     SceneHarness.run('bar_chart');   // inside main()
@@ -53,6 +53,17 @@ class SceneHarness {
           );
         }
       }
+      // Smallest supported screen: Android largest display size + largest font.
+      testWidgets(
+        '$type ($variant): 280x560, text x2.0',
+        (tester) => check(
+          tester,
+          sample,
+          textScale: 2.0,
+          reduceMotion: false,
+          size: const Size(280, 560),
+        ),
+      );
     }
   }
 
@@ -61,8 +72,9 @@ class SceneHarness {
     Map<String, dynamic> sample, {
     required double textScale,
     required bool reduceMotion,
+    Size size = const Size(360, 640),
   }) async {
-    tester.view.physicalSize = const Size(360, 640);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final scene = Scene.fromJson(sample);

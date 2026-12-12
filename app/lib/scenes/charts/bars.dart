@@ -137,7 +137,7 @@ class StackedBarScene extends SceneBase {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Text(series[i], style: labelStyle(13)),
+                      Flexible(child: Text(series[i], style: labelStyle(13))),
                     ],
                   ),
               ],
