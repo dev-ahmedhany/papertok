@@ -41,8 +41,11 @@ void main() {
     tts = FakeTts();
     Voice.instance.engine = tts;
     Voice.instance.enabled.value = true;
+    Voice.instance.allowBrowserTts =
+        true; // the workshop build; store builds keep it off
   });
   tearDown(() async {
+    Voice.instance.allowBrowserTts = kBrowserTtsDefault;
     Voice.instance.enabled.value = false;
     await Voice.instance.stop();
   });

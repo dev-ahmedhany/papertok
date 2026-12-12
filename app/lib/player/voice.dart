@@ -98,6 +98,11 @@ class FlutterTtsEngine implements TtsEngine {
   Future<void> stop() => _tts.stop();
 }
 
+/// Store builds never use the browser/system voice: it sounds bad, so a scene without a working
+/// clip plays silently (text on screen, advance on its normal reading time). The workshop build
+/// can switch it on with --dart-define=BROWSER_TTS=true.
+const bool kBrowserTtsDefault = bool.fromEnvironment('BROWSER_TTS');
+
 /// Optional voice-over: reads each scene aloud when switched on.
 ///
 /// [speak] resolves to true only when the speech finished by itself. Every await is
@@ -107,6 +112,9 @@ class Voice {
   static final Voice instance = Voice._();
 
   final ValueNotifier<bool> enabled = ValueNotifier(false);
+
+  /// May the system voice read a scene that has no (working) clip? Off in store builds.
+  bool allowBrowserTts = kBrowserTtsDefault;
   TtsEngine? _engine;
   TtsEngine get engine => _engine ??= FlutterTtsEngine();
   set engine(TtsEngine e) {
@@ -149,7 +157,7 @@ class Voice {
   /// false = cancelled (mute, pause, newer scene) or failed.
   ///
   /// With [audioUrl] the pre-generated clip is played; if it errors, [text] is spoken
-  /// by the browser voice instead.
+  /// by the browser voice instead, but only when [allowBrowserTts] is on (never in store builds).
   Future<bool> speak(
     String text, {
     Object? owner,
@@ -170,9 +178,9 @@ class Voice {
         if (gen != _gen || !enabled.value) return false; // muted / newer scene
         if (r == AudioResult.ended) return true;
         if (r == AudioResult.stopped) return false;
-        // failed: fall through to the browser voice
+        // failed (404, offline...): the browser voice only if allowed, else stay silent
       }
-      if (text.isEmpty) return false;
+      if (text.isEmpty || !allowBrowserTts) return false;
       await _prepare();
       if (gen != _gen || !enabled.value) return false;
       await engine.stop();
