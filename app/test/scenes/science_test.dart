@@ -20,6 +20,12 @@ const spoken = <String, List<String>>{
   'molecule': ['C2H4O', '4 atoms in a chain'],
   'dna': ['Start of the gene', 'A T G G C G T A C C'],
   'cell': ['animal with 2 parts', 'Nucleus, holds the DNA'],
+  'geometry': ['circle', 'radius = 5 cm'],
+  'phase_diagram': ['Pressure against Temperature', 'Our sample is in Liquid'],
+  'circuit': ['Series circuit of 3 parts', 'battery Battery 9 V'],
+  'map_pins': ['2 places', 'Norway (Europe)'],
+  'magnitude': ['On a log scale', 'Old method 120 s'],
+  'unit_convert': ['10 nm equals a virus is about 100'],
   'coord_plot': ['Response (%) against Dose (mg)', '(10, 20)'],
 };
 

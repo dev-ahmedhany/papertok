@@ -10,6 +10,12 @@ import '../science/neural_net_scene.dart';
 import '../science/orbit_scene.dart';
 import '../science/vector_field_scene.dart';
 import '../science/wave_scene.dart';
+import '../science/geometry_scene.dart';
+import '../science/phase_diagram_scene.dart';
+import '../science/circuit_scene.dart';
+import '../science/map_pins_scene.dart';
+import '../science/magnitude_scene.dart';
+import '../science/unit_convert_scene.dart';
 import 'core.dart';
 
 /// The science family: equations, networks, physics and biology pictures drawn with CustomPainter.
@@ -26,4 +32,10 @@ final Map<String, SceneBuilder> scienceScenes = {
   'molecule': (s, a) => MoleculeScene(scene: s, accent: a),
   'orbit': (s, a) => OrbitScene(scene: s, accent: a),
   'vector_field': (s, a) => VectorFieldScene(scene: s, accent: a),
+  'geometry': (s, a) => GeometryScene(scene: s, accent: a),
+  'phase_diagram': (s, a) => PhaseDiagramScene(scene: s, accent: a),
+  'circuit': (s, a) => CircuitScene(scene: s, accent: a),
+  'map_pins': (s, a) => MapPinsScene(scene: s, accent: a),
+  'magnitude': (s, a) => MagnitudeScene(scene: s, accent: a),
+  'unit_convert': (s, a) => UnitConvertScene(scene: s, accent: a),
 };

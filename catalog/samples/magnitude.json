@@ -1,0 +1,17 @@
+{
+  "type": "magnitude",
+  "ms": 5000,
+  "items": [
+    {
+      "label": "Old method",
+      "value": 120,
+      "unit": "s"
+    },
+    {
+      "label": "New method",
+      "value": 0.4,
+      "unit": "s"
+    }
+  ],
+  "caption": "The old method took 120 seconds; the new one takes 0.4 seconds."
+}

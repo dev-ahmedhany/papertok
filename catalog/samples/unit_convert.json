@@ -1,0 +1,8 @@
+{
+  "type": "unit_convert",
+  "ms": 5000,
+  "from_value": 10,
+  "from_unit": "nm",
+  "to_text": "a virus is about 100",
+  "caption": "A transistor gate of 10 nm is far smaller than a virus of about 100 nm."
+}

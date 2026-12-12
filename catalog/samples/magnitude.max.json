@@ -1,0 +1,32 @@
+{
+  "type": "magnitude",
+  "ms": 5000,
+  "items": [
+    {
+      "label": "Gate",
+      "value": 0.001,
+      "unit": "ms"
+    },
+    {
+      "label": "Read-out",
+      "value": 1,
+      "unit": "ms"
+    },
+    {
+      "label": "Cycle",
+      "value": 100,
+      "unit": "ms"
+    },
+    {
+      "label": "Full run",
+      "value": 10000,
+      "unit": "ms"
+    },
+    {
+      "label": "Training",
+      "value": 1000000,
+      "unit": "ms"
+    }
+  ],
+  "caption": "Five timescales from 0.001 ms to a million ms, a spread of nine orders of magnitude on one ruler."
+}

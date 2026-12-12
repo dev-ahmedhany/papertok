@@ -1,0 +1,14 @@
+{
+  "type": "phase_diagram",
+  "ms": 5000,
+  "x_label": "Temperature",
+  "y_label": "Pressure",
+  "regions": [
+    "Solid",
+    "Liquid",
+    "Gas"
+  ],
+  "marker_label": "Our sample",
+  "marker_region": "Liquid",
+  "caption": "The sample sits in the liquid region of the temperature and pressure map."
+}

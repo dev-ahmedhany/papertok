@@ -552,6 +552,292 @@
       },
       "voice": "{caption}",
       "disabled": false
+    },
+    {
+      "type": "geometry",
+      "level": 2,
+      "summary": "A plain shape (triangle, rectangle, circle, pentagon, hexagon, cube) with its measures written beside it",
+      "use_when": "the paper gives the size of a shape: sides, radius, area, volume",
+      "fields": {
+        "shape": {
+          "kind": "enum",
+          "values": [
+            "triangle",
+            "rectangle",
+            "circle",
+            "pentagon",
+            "hexagon",
+            "cube"
+          ]
+        },
+        "measures": {
+          "kind": "list",
+          "min": 1,
+          "max": 3,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max": 10
+              },
+              "value": {
+                "kind": "number"
+              },
+              "unit": {
+                "kind": "text",
+                "max": 6,
+                "optional": true
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "functions",
+        "title": "A {shape}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "phase_diagram",
+      "level": 2,
+      "summary": "Axes split into 2-4 labelled regions with a marker for the case studied",
+      "use_when": "the paper maps conditions to regimes: phases of matter, stable and unstable zones, safe and unsafe settings",
+      "fields": {
+        "x_label": {
+          "kind": "text",
+          "max": 24
+        },
+        "y_label": {
+          "kind": "text",
+          "max": 24
+        },
+        "regions": {
+          "kind": "list",
+          "min": 2,
+          "max": 4,
+          "item": {
+            "kind": "text",
+            "max": 14
+          }
+        },
+        "marker_label": {
+          "kind": "text",
+          "max": 16,
+          "optional": true
+        },
+        "marker_region": {
+          "kind": "text",
+          "max": 14,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "insights",
+        "title": "{y_label} vs {x_label}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "circuit",
+      "level": 2,
+      "summary": "2-5 parts in a series loop, each with a drawn symbol and a written label and value",
+      "use_when": "the paper describes a simple circuit or signal chain of named components",
+      "fields": {
+        "parts": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "kind": {
+                "kind": "enum",
+                "values": [
+                  "resistor",
+                  "capacitor",
+                  "inductor",
+                  "battery",
+                  "led",
+                  "switch",
+                  "ground",
+                  "opamp"
+                ]
+              },
+              "label": {
+                "kind": "text",
+                "max": 10
+              },
+              "value": {
+                "kind": "number",
+                "optional": true
+              },
+              "unit": {
+                "kind": "text",
+                "max": 6,
+                "optional": true
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "steps",
+        "title": "The circuit",
+        "items": [
+          "{parts.0.label}",
+          "{parts.1.label}"
+        ]
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "map_pins",
+      "level": 2,
+      "summary": "A schematic world of seven regions; mentioned regions are marked and each place is listed with its region",
+      "use_when": "the paper is about where something happened: places, sites or countries",
+      "fields": {
+        "pins": {
+          "kind": "list",
+          "min": 1,
+          "max": 5,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "place": {
+                "kind": "text",
+                "max": 20
+              },
+              "region": {
+                "kind": "enum",
+                "values": [
+                  "world",
+                  "north_america",
+                  "south_america",
+                  "europe",
+                  "africa",
+                  "asia",
+                  "oceania"
+                ]
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "steps",
+        "title": "Where",
+        "items": [
+          "{pins.0.place}",
+          "{pins.1.place|}"
+        ]
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "magnitude",
+      "level": 2,
+      "summary": "2-5 values that differ by orders of magnitude on a labelled log ruler",
+      "use_when": "the abstract compares quantities of very different size: nanoseconds to seconds, a few to millions",
+      "fields": {
+        "items": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "label": {
+                "kind": "text",
+                "max": 16
+              },
+              "value": {
+                "kind": "number",
+                "min": 1e-09
+              },
+              "unit": {
+                "kind": "text",
+                "max": 6,
+                "optional": true
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "compare",
+        "before_label": "{items.0.label}",
+        "before": "{items.0.value} {items.0.unit|}",
+        "after_label": "{items.1.label}",
+        "after": "{items.1.value} {items.1.unit|}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "unit_convert",
+      "level": 2,
+      "summary": "A value from the paper, an equals sign and what it means in everyday units",
+      "use_when": "a figure in a scientific unit is easier to feel when put next to a familiar one",
+      "fields": {
+        "from_value": {
+          "kind": "number"
+        },
+        "from_unit": {
+          "kind": "text",
+          "max": 8
+        },
+        "to_text": {
+          "kind": "text",
+          "max": 24,
+          "numeric": true
+        },
+        "note": {
+          "kind": "text",
+          "max": 40,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "stat",
+        "value": "{from_value}{from_unit}",
+        "label": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
     }
   ]
 }

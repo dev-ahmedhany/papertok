@@ -1,0 +1,35 @@
+{
+  "type": "circuit",
+  "ms": 5000,
+  "parts": [
+    {
+      "kind": "battery",
+      "label": "Supply",
+      "value": 5,
+      "unit": "V"
+    },
+    {
+      "kind": "switch",
+      "label": "Switch"
+    },
+    {
+      "kind": "resistor",
+      "label": "Load",
+      "value": 100,
+      "unit": "Ω"
+    },
+    {
+      "kind": "capacitor",
+      "label": "Capacitor",
+      "value": 10,
+      "unit": "µF"
+    },
+    {
+      "kind": "inductor",
+      "label": "Coil",
+      "value": 2,
+      "unit": "mH"
+    }
+  ],
+  "caption": "A supply, a switch, a load, a capacitor and a coil in series: the test circuit the authors built."
+}

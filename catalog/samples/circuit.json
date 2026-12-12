@@ -1,0 +1,23 @@
+{
+  "type": "circuit",
+  "ms": 5000,
+  "parts": [
+    {
+      "kind": "battery",
+      "label": "Battery",
+      "value": 9,
+      "unit": "V"
+    },
+    {
+      "kind": "resistor",
+      "label": "Resistor",
+      "value": 330,
+      "unit": "Ω"
+    },
+    {
+      "kind": "led",
+      "label": "LED"
+    }
+  ],
+  "caption": "A 9 V battery drives a light-emitting diode through a 330 Ω resistor."
+}

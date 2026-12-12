@@ -1,0 +1,15 @@
+{
+  "type": "map_pins",
+  "ms": 5000,
+  "pins": [
+    {
+      "place": "Norway",
+      "region": "europe"
+    },
+    {
+      "place": "Brazil",
+      "region": "south_america"
+    }
+  ],
+  "caption": "The study covers two countries: Norway in Europe and Brazil in South America."
+}

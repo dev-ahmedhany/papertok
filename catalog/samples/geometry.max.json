@@ -1,0 +1,23 @@
+{
+  "type": "geometry",
+  "ms": 5000,
+  "shape": "cube",
+  "measures": [
+    {
+      "name": "side",
+      "value": 12.5,
+      "unit": "mm"
+    },
+    {
+      "name": "area",
+      "value": 937.5,
+      "unit": "mm²"
+    },
+    {
+      "name": "volume",
+      "value": 1953.1,
+      "unit": "mm³"
+    }
+  ],
+  "caption": "A cube with a 12.5 mm side, which gives the surface area and the volume written below it."
+}
