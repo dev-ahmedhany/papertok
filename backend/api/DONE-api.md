@@ -101,3 +101,11 @@ If real use is heavier than ~3000 requests/min from the venue IP, raise it: add 
   so a re-voiced clip never collides with a year-long cached copy. The hash code mirrors `~/voice-gen/gen.py` (`backend/api/voice.py`).
 - `/v1/feed/*`, `/v1/interest/*/feed` and the interest `reels`/`ready` count serve only reels whose every spoken scene has
   a clip. `/v1/reel/{id}` still serves any stored reel (gaps simply have no audio). With no `audio/index.json` at all nothing is held back.
+
+## Archives
+`GET /v1/archives` -> `[{"id":"cs","title":"Computer Science","reels":532}, ...]` (ids from `backend/ingest/config.py` ARXIV_TRACKS; `reels` = papers with `papers.arxiv_track` = id that have a valid, fully voiced reel; cached 30 s). `GET /v1/feed/{feed}?archive=<id>` filters any feed (unknown id -> 404, combines with `track`).
+
+## Hardening (wave 8)
+- `/v1/healthz` -> `{ok, papers, reels, voiced_reels, unvoiced_reels, last_ingest, chaos}` (reel counts cached 30 s; `voiced_reels` = reels feeds serve).
+- Feeds build only the page they return; "is this reel fully voiced" is cached per reel and recomputed when the reel, `audio/index.json`, the clip folder or `hashes.json` changes. `/v1/feed/new` went from ~630 ms to ~80 ms CPU.
+- `backend/api/tests/test_fuzz.py`: every endpoint x every query param x ~30 hostile values, odd path parts, methods, headers, and broken db/reel/index files: never a 5xx.

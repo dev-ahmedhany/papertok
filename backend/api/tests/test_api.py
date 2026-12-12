@@ -67,7 +67,9 @@ def test_static_routes(client):
 
 
 def test_healthz(client):
-    assert client.get("/v1/healthz").json() == {"ok": True, "papers": 4, "reels": 2, "chaos": False}
+    h = client.get("/v1/healthz").json()
+    assert h == {"ok": True, "papers": 4, "reels": 2, "voiced_reels": 2, "unvoiced_reels": 0,
+                 "last_ingest": "now", "chaos": False}   # no audio index yet: nothing counts as unvoiced
 
 
 def test_feed_only_valid_reels_in_rank_order(client):
@@ -309,3 +311,73 @@ def test_audio_404_and_no_escape(client, data_dir):
                  "/v1/audio/..%2Fx/0.mp3"):
         r = client.get(path)
         assert r.status_code == 404 and r.json() == {"error": "not_found"}, path
+
+
+# ---- archives (cs, math, physics ... from papers.arxiv_track) ----
+def add_archives(data_dir):
+    con = sqlite3.connect(data_dir / "papertok.db")
+    con.execute("ALTER TABLE papers ADD COLUMN arxiv_track TEXT")
+    con.execute("UPDATE papers SET arxiv_track='cs' WHERE id='1111.00001'")
+    con.execute("UPDATE papers SET arxiv_track='math' WHERE id IN ('1111.00002','1111.00003')")
+    con.commit()
+    con.close()
+
+
+def test_archives_list_all_with_reel_counts(data_dir):
+    add_archives(data_dir)
+    c = TestClient(create_app(data_dir))
+    r = c.get("/v1/archives")
+    assert r.status_code == 200 and r.headers["cache-control"] == "public, max-age=60"
+    by = {a["id"]: a for a in r.json()}
+    assert list(by) == ["cs", "math", "physics", "q-bio", "q-fin", "stat", "eess", "econ"]
+    assert by["cs"] == {"id": "cs", "title": "Computer Science", "reels": 1}
+    assert by["math"]["reels"] == 1            # 1111.00003 has no reel file
+    assert by["physics"]["reels"] == 0
+
+
+def test_archive_counts_follow_the_fully_voiced_rule(data_dir):
+    add_archives(data_dir)
+    make_audio(data_dir)                       # only 1111.00001 voiced
+    c = TestClient(create_app(data_dir))
+    by = {a["id"]: a["reels"] for a in c.get("/v1/archives").json()}
+    assert by["cs"] == 1 and by["math"] == 0   # math's reel has no clips now that an audio index exists
+
+
+def test_feed_filters_by_archive(data_dir):
+    add_archives(data_dir)
+    c = TestClient(create_app(data_dir))
+    ids = lambda q: [i["paper_id"] for i in c.get("/v1/feed/hot" + q).json()["items"]]
+    assert ids("?archive=cs") == ["1111.00001"]
+    assert ids("?archive=math") == ["1111.00002"]
+    assert ids("?archive=physics") == []
+    assert ids("?archive=math&track=ai") == []          # combines with track
+    assert c.get("/v1/feed/hot?archive=nope").status_code == 404
+    assert len(ids("")) == 2                             # no archive: unchanged
+
+
+def test_archives_with_an_old_db_without_the_column(client):
+    assert all(a["reels"] == 0 for a in client.get("/v1/archives").json())
+    assert client.get("/v1/feed/hot?archive=cs").json() == {"items": [], "next_cursor": None}
+
+
+def test_healthz_counts_voiced_and_unvoiced_reels(data_dir):
+    make_audio(data_dir)                         # 1111.00001 fully voiced, 1111.00002 not
+    h = TestClient(create_app(data_dir)).get("/v1/healthz").json()
+    assert (h["reels"], h["voiced_reels"], h["unvoiced_reels"]) == (2, 1, 1)
+
+
+def test_stats_are_cached_and_refreshed_in_the_background(data_dir, monkeypatch):
+    import time
+    monkeypatch.setenv("PAPERTOK_API_CACHE", "1")
+    c = TestClient(create_app(data_dir))
+    assert c.get("/v1/healthz").json()["reels"] == 2
+    (data_dir / "reels" / "1111.00002.json").unlink()
+    assert c.get("/v1/healthz").json()["reels"] == 2          # still the cached answer, no walk over every reel
+    stamp, value, busy = c.app.state.store._swr["reel_stats"]
+    c.app.state.store._swr["reel_stats"] = (stamp - 100, value, busy)   # make it old
+    assert c.get("/v1/healthz").json()["reels"] == 2          # stale answer returned at once ...
+    for _ in range(50):                                        # ... while one background thread recomputes
+        time.sleep(0.05)
+        if c.get("/v1/healthz").json()["reels"] == 1:
+            break
+    assert c.get("/v1/healthz").json()["reels"] == 1

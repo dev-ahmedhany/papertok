@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:papertok/api/models.dart';
 
 void main() {
+  sourceLabelTests();
   final json = jsonDecode(
     File('../fixtures/sample-feed.json').readAsStringSync(),
   ) as Map<String, dynamic>;
@@ -47,4 +48,49 @@ void main() {
     expect(r.accent, 'violet');
     expect(r.arxivUrl, 'https://arxiv.org/abs/1');
   });
+}
+
+/// Button/badge text for where a paper comes from.
+void sourceLabelTests() {
+  Reel reel(Map<String, Object?> extra) => Reel.fromJson({
+    'paper_id': 'p',
+    'title': 't',
+    'authors': <String>[],
+    'track': 'science',
+    'category': 'x',
+    'published': '2026-01-01',
+    'accent': 'teal',
+    'emoji': '🦷',
+    'scenes': <Object>[],
+    'arxiv_url': 'a',
+    'pdf_url': 'b',
+    'alphaxiv_url': 'c',
+    ...extra,
+  });
+
+  test(
+    'source labels: arXiv, medRxiv, journal name or "Paper" - never "OpenAlex"',
+    () {
+      expect(reel({}).sourceLabel, 'arXiv');
+      expect(reel({'source': 'arxiv'}).sourceLabel, 'arXiv');
+      expect(reel({'source': 'medrxiv'}).sourceLabel, 'medRxiv');
+      expect(reel({'source': 'openalex'}).sourceLabel, 'Paper');
+      expect(
+        reel({'source': 'openalex', 'venue': 'J Dent Res'}).sourceLabel,
+        'J Dent Res',
+      );
+      expect(
+        reel({'source': 'openalex', 'journal': 'BMC Oral Health'}).sourceLabel,
+        'BMC Oral Health',
+      );
+      expect(
+        reel({
+          'source': 'openalex',
+          'venue': 'International Journal of Oral Science',
+        }).sourceLabel,
+        'Paper', // too long for a button
+      );
+      expect(reel({'source': 'openalex', 'venue': '  '}).sourceLabel, 'Paper');
+    },
+  );
 }

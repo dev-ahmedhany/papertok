@@ -64,6 +64,7 @@ class Reel {
     this.source = '',
     this.paperUrl = '',
     this.notice = '',
+    this.venue = '',
   });
 
   final String paperId, title, track, category, published, accent, emoji;
@@ -77,6 +78,9 @@ class Reel {
   /// (e.g. "Preprint, not peer reviewed. Not medical advice."). All optional.
   final String source, paperUrl, notice;
 
+  /// Journal name when the API knows it (optional).
+  final String venue;
+
   /// The "read the paper" link: the paper's own page when the API gives one.
   String get paperLink => paperUrl.isNotEmpty ? paperUrl : arxivUrl;
 
@@ -86,8 +90,9 @@ class Reel {
     '' || 'arxiv' => 'arXiv',
     'medrxiv' => 'medRxiv',
     'biorxiv' => 'bioRxiv',
-    'openalex' => 'OpenAlex',
-    _ => 'Paper',
+    // Journal articles: the journal name when it is short enough for a button, else "Paper"
+    // ("OpenAlex" means nothing to a reader).
+    _ => venue.isNotEmpty && venue.length <= 16 ? venue : 'Paper',
   };
 
   int get totalMs => scenes.fold(0, (a, s) => a + s.ms);
@@ -128,6 +133,7 @@ class Reel {
       source: _s(j['source']),
       paperUrl: _s(j['paper_url']),
       notice: _s(j['notice']),
+      venue: _s(j['venue'] ?? j['journal']).trim(),
     );
   }
 }
@@ -151,6 +157,13 @@ class FeedPage {
 class FeedInfo {
   const FeedInfo(this.id, this.title, this.subtitle);
   final String id, title, subtitle;
+}
+
+/// One arXiv archive for the "All topics" picker (`/v1/archives`).
+class ArchiveInfo {
+  const ArchiveInfo(this.id, this.title, this.reels);
+  final String id, title;
+  final int reels;
 }
 
 class TrackInfo {
