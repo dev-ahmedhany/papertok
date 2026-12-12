@@ -150,6 +150,38 @@ export const cases = [
       assert(await L.hasText(p, /^Like$|Unlike/), 'the banner must not block the feed');
       await L.shot(p, `${name}-${profile}`);
   } },
+  { name: 'splash-shows-before-first-frame-and-is-gone-after', run: async ({ browser, profile, name }) => {
+      const p = await L.openPage(browser, profile);
+      // hold the app bundle back for 2 s so the page is observable before the first Flutter frame
+      await p.route(/\/main\.dart\.js$/, async (r) => { await new Promise((ok) => setTimeout(ok, 2000)); r.continue(); });
+      await p.goto(L.BASE + '/', { waitUntil: 'domcontentloaded' });
+      const early = await p.evaluate(() => {
+        const s = document.getElementById('splash');
+        if (!s) return null;
+        const r = s.getBoundingClientRect();
+        return { text: s.textContent.trim(), covers: r.width >= window.innerWidth - 1 && r.height >= window.innerHeight - 1,
+          bg: getComputedStyle(s).backgroundColor, pane: document.querySelectorAll('flt-glass-pane').length };
+      });
+      assert(early, 'no #splash in the page before the first frame');
+      assert(/Loading/.test(early.text), 'splash text is "' + early.text + '"');
+      assert(early.covers, 'splash does not cover the viewport');
+      assert(early.pane === 0, 'Flutter had already drawn when the splash was checked');
+      await L.shot(p, `${name}-splash-${profile}`);
+      await L.enableSemantics(p); await feedReady(p);
+      await p.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 })
+        .catch(() => { throw new Error('splash still in the page after the first reel is visible'); });
+      assert(await p.locator('flt-glass-pane').count() === 1, 'the app is not on screen');
+      await L.shot(p, `${name}-app-${profile}`); await noRuntimeErrors(p);
+  } },
+  { name: 'no-google-sign-in-script-at-startup', run: async ({ browser, profile, name }) => {
+      const p = await L.openPage(browser, profile);
+      await L.go(p, '/'); await L.waitText(p, /^Hot/, { timeout: 30000 }); await p.waitForTimeout(5000);
+      const gsi = p.log.requests.filter((u) => /accounts\.google\.com\/gsi/.test(u));
+      assert(gsi.length === 0, 'Google sign-in script requested at startup: ' + gsi[0]);
+      const scripts = await p.evaluate(() => [...document.scripts].map((s) => s.src).filter((u) => /accounts\.google\.com/.test(u)));
+      assert(scripts.length === 0, 'a Google script tag is in the document: ' + scripts[0]);
+      await L.shot(p, `${name}-${profile}`);
+  } },
   { name: 'old-client-sv0-plays-ten-reels', profiles: ['phone'], run: async ({ browser, profile, name }) => {
       assert(fs.existsSync(path.join(OLD_WEB, 'index.html')), `old build missing at ${OLD_WEB}; run: npm run build-old`);
       const { serveDir } = await import('../showcase/screenshots/lib/serve.mjs');
