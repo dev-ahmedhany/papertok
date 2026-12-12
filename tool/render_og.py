@@ -2,7 +2,7 @@
 """Render the link-preview images (Open Graph, 1200x630) for the interest links.
 
   python3 tool/render_og.py            # every catalog/interests/*.json  ->  app/web/og/<slug>.png + default.png
-  python3 tool/render_og.py dentist    # only some slugs (default.png is always refreshed)
+  python3 tool/render_og.py dentistry   # only some slugs (default.png is always refreshed)
 
 One HTML template, rendered with headless Chrome (no extra Python packages). Text is big on purpose:
 WhatsApp shows the image as a small thumbnail. Set CHROME=/path/to/chrome to override the browser.
