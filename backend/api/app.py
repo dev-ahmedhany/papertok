@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sqlite3
+import threading
 import time
 from collections import defaultdict, deque
 from pathlib import Path
@@ -90,9 +91,9 @@ class Store:
         self.reels_dir = data_dir / "reels"
         self.chaos_path = data_dir / "chaos.json"
         self.audio_dir = data_dir / "audio"
-        self._archive_counts = None
-        self._reel_stats = None
         self._playable = {}
+        self._swr = {}
+        self.cache_on = os.environ.get("PAPERTOK_API_CACHE", "1") != "0"  # tests turn the short caches off
         self._audio_index = (None, {})  # (mtime_ns, {paper_id: {"<i>": ms}})
         self.validate = _load_validator()
         self._cache = {}  # path -> (mtime_ns, reel or None)
@@ -189,6 +190,29 @@ class Store:
         """Give each original scene its audio path + duration (before chaos inserts anything)."""
         return self.voiced(reel)[0]
 
+    def swr(self, key, ttl: float, compute):
+        """Cache `compute()` for `ttl` seconds. When it is older, the stale value is returned at once and ONE
+        background thread recomputes it, so no visitor waits for a walk over every reel. First call computes inline."""
+        if not self.cache_on:
+            return compute()
+        now = time.monotonic()
+        hit = self._swr.get(key)
+        if hit is None:
+            value = compute()
+            self._swr[key] = (now, value, False)
+            return value
+        stamp, value, busy = hit
+        if now - stamp > ttl and not busy:
+            self._swr[key] = (stamp, value, True)
+
+            def refresh():
+                try:
+                    self._swr[key] = (time.monotonic(), compute(), False)
+                except Exception:
+                    self._swr[key] = (stamp, value, False)
+            threading.Thread(target=refresh, daemon=True).start()
+        return value
+
     def _mtime(self, path) -> int:
         try:
             return path.stat().st_mtime_ns
@@ -241,11 +265,11 @@ class Store:
         return dict(rows[0]) if rows else {}
 
     def reel_stats(self) -> dict:
-        """{reels, voiced, unvoiced}: valid stored reels, how many of them feeds would serve (fully voiced),
-        and the rest. Cached for 30 s: it looks at every reel."""
-        now = time.monotonic()
-        if self._reel_stats and now - self._reel_stats[0] < 30:
-            return self._reel_stats[1]
+        """{reels, voiced_reels, unvoiced_reels}: valid stored reels, how many of them feeds would serve (fully
+        voiced), and the rest. It looks at every reel, so it is cached (see swr)."""
+        return self.swr("reel_stats", 30, self._reel_stats_now)
+
+    def _reel_stats_now(self) -> dict:
         reels = voiced = 0
         if self.reels_dir.is_dir():
             for path in self.reels_dir.glob("*.json"):
@@ -253,21 +277,18 @@ class Store:
                 if reel is not None:
                     reels += 1
                     voiced += self.playable(reel)
-        stats = {"reels": reels, "voiced_reels": voiced, "unvoiced_reels": reels - voiced}
-        self._reel_stats = (now, stats)
-        return stats
+        return {"reels": reels, "voiced_reels": voiced, "unvoiced_reels": reels - voiced}
 
     def archive_counts(self) -> dict:
-        """{archive id: papers with a servable (valid, fully voiced) reel}. Cached for 30 s: it walks every reel."""
-        now = time.monotonic()
-        if self._archive_counts and now - self._archive_counts[0] < 30:
-            return self._archive_counts[1]
+        """{archive id: papers with a servable (valid, fully voiced) reel}. Walks every reel, so it is cached."""
+        return self.swr("archive_counts", 30, self._archive_counts_now)
+
+    def _archive_counts_now(self) -> dict:
         counts: dict = {}
         if self.has_columns("arxiv_track"):
             for row in self.query("SELECT id, arxiv_track FROM papers WHERE arxiv_track IS NOT NULL AND arxiv_track != ''"):
                 if self.servable(row["id"]) is not None:
                     counts[row["arxiv_track"]] = counts.get(row["arxiv_track"], 0) + 1
-        self._archive_counts = (now, counts)
         return counts
 
     def servable(self, paper_id: str):
@@ -281,6 +302,9 @@ class Store:
                           "JOIN papers p ON p.id = pi.paper_id WHERE pi.slug = ? ORDER BY p.published DESC, p.id DESC", (slug,))
 
     def interest_info(self, d: dict) -> dict:
+        return self.swr(("interest", d["slug"]), 30, lambda: self._interest_info_now(d))
+
+    def _interest_info_now(self, d: dict) -> dict:
         reels = sum(1 for r in self.interest_rows(d["slug"]) if self.servable(r["paper_id"]))
         return {"slug": d["slug"], "aliases": d.get("aliases", []), "title": d["title"], "audience": d["audience"],
                 "headline": d["headline"], "description": d["description"], "reels": reels,
@@ -352,6 +376,7 @@ def parse_sv(value) -> int:
 def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_limit: int = GLOBAL_LIMIT) -> FastAPI:
     app = FastAPI(title="PaperTok API", docs_url=None, redoc_url=None, openapi_url=None)
     store = Store(Path(data_dir))
+    app.state.store = store
     limiter = RateLimiter(Path(data_dir) / "ratelimit.db", limit=rate_limit, global_limit=global_limit)
 
     @app.on_event("startup")
@@ -360,6 +385,8 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         if store.reels_dir.is_dir():
             for path in store.reels_dir.glob("*.json"):
                 store.reel(path.stem)
+        store.reel_stats()
+        store.archive_counts()
 
     @app.middleware("http")
     async def common(request: Request, call_next):
@@ -441,11 +468,10 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
                 return {"items": [], "next_cursor": None}
             sql += " AND p.arxiv_track = ?"
             args.append(archive)
-        rows = []
-        for row in store.query(sql + " ORDER BY f.rank", args):
-            reel = store.servable(row["paper_id"])
-            if reel is not None:
-                rows.append((row, reel))
+        def servable_rows():
+            return [(row, reel) for row in store.query(sql + " ORDER BY f.rank", args)
+                    if (reel := store.servable(row["paper_id"])) is not None]
+        rows = store.swr(("feed", feed, track, archive), 10, servable_rows)
         items = []
         for row, reel in rows[cursor:cursor + limit]:       # only the page is built (adds audio, downgrades)
             item = {**store.serve(reel, row["abstract"], sv, *source_of(row)), "feed_rank": row["rank"]}

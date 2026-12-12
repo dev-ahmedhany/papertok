@@ -364,3 +364,20 @@ def test_healthz_counts_voiced_and_unvoiced_reels(data_dir):
     make_audio(data_dir)                         # 1111.00001 fully voiced, 1111.00002 not
     h = TestClient(create_app(data_dir)).get("/v1/healthz").json()
     assert (h["reels"], h["voiced_reels"], h["unvoiced_reels"]) == (2, 1, 1)
+
+
+def test_stats_are_cached_and_refreshed_in_the_background(data_dir, monkeypatch):
+    import time
+    monkeypatch.setenv("PAPERTOK_API_CACHE", "1")
+    c = TestClient(create_app(data_dir))
+    assert c.get("/v1/healthz").json()["reels"] == 2
+    (data_dir / "reels" / "1111.00002.json").unlink()
+    assert c.get("/v1/healthz").json()["reels"] == 2          # still the cached answer, no walk over every reel
+    stamp, value, busy = c.app.state.store._swr["reel_stats"]
+    c.app.state.store._swr["reel_stats"] = (stamp - 100, value, busy)   # make it old
+    assert c.get("/v1/healthz").json()["reels"] == 2          # stale answer returned at once ...
+    for _ in range(50):                                        # ... while one background thread recomputes
+        time.sleep(0.05)
+        if c.get("/v1/healthz").json()["reels"] == 1:
+            break
+    assert c.get("/v1/healthz").json()["reels"] == 1
