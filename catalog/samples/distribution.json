@@ -1,0 +1,10 @@
+{
+  "type": "distribution",
+  "ms": 5000,
+  "shape": "normal",
+  "x_label": "Resting heart rate",
+  "mean": 72,
+  "spread": 8,
+  "unit": "bpm",
+  "caption": "Resting heart rates cluster around 72 beats a minute with a spread of 8."
+}

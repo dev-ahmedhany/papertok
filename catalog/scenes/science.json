@@ -1,4 +1,298 @@
 {
   "family": "science",
-  "scenes": []
+  "scenes": [
+    {
+      "type": "equation",
+      "level": 2,
+      "summary": "A key equation in Unicode (no LaTeX), with a legend of its symbols",
+      "use_when": "the paper's central result is a formula that can be written in plain text",
+      "fields": {
+        "lines": {
+          "kind": "list",
+          "min": 1,
+          "max": 3,
+          "item": {
+            "kind": "text",
+            "max": 42
+          }
+        },
+        "terms": {
+          "kind": "list",
+          "min": 1,
+          "max": 4,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "symbol": {
+                "kind": "text",
+                "max": 6
+              },
+              "meaning": {
+                "kind": "text",
+                "max": 30
+              }
+            }
+          },
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "functions",
+        "title": "{lines.0}",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "network",
+      "level": 2,
+      "summary": "Nodes joined by links, each node labelled and shaped by its role",
+      "use_when": "the paper is about a graph: interactions, citations, dependencies or communication",
+      "fields": {
+        "nodes": {
+          "kind": "list",
+          "min": 2,
+          "max": 8,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "label": {
+                "kind": "text",
+                "max": 12
+              },
+              "role": {
+                "kind": "role",
+                "optional": true
+              }
+            }
+          }
+        },
+        "edges": {
+          "kind": "list",
+          "min": 1,
+          "max": 12,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "from": {
+                "kind": "text",
+                "max": 12
+              },
+              "to": {
+                "kind": "text",
+                "max": 12
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "hub",
+        "title": "A network",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "neural_net",
+      "level": 2,
+      "summary": "Layers of neurons with a signal running through them; layer names and sizes are written out",
+      "use_when": "the paper describes a network architecture with a few named layers",
+      "fields": {
+        "layers": {
+          "kind": "list",
+          "min": 2,
+          "max": 6,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max": 10
+              },
+              "size": {
+                "kind": "int",
+                "min": 1,
+                "optional": true
+              }
+            }
+          }
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "psychology",
+        "title": "Network layers",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "matrix",
+      "level": 2,
+      "summary": "A small grid of numbers in brackets, cell size shown by a bar and the number always written",
+      "use_when": "the abstract gives a confusion matrix, a correlation table or a transition table of up to 5 by 5 numbers",
+      "fields": {
+        "rows": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "object",
+            "fields": {
+              "cells": {
+                "kind": "list",
+                "min": 2,
+                "max": 5,
+                "item": {
+                  "kind": "number"
+                }
+              }
+            }
+          }
+        },
+        "row_labels": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "text",
+            "max": 10
+          },
+          "optional": true
+        },
+        "col_labels": {
+          "kind": "list",
+          "min": 2,
+          "max": 5,
+          "item": {
+            "kind": "text",
+            "max": 10
+          },
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "functions",
+        "title": "A matrix of results",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "distribution",
+      "level": 2,
+      "summary": "A curve of a named shape with the mean and the spread marked and written",
+      "use_when": "the abstract describes how values are spread: a mean, a skew, two groups or heavy tails",
+      "fields": {
+        "shape": {
+          "kind": "enum",
+          "values": [
+            "normal",
+            "skewed_right",
+            "skewed_left",
+            "bimodal",
+            "uniform",
+            "heavy_tail"
+          ]
+        },
+        "x_label": {
+          "kind": "text",
+          "max": 28
+        },
+        "mean": {
+          "kind": "number",
+          "optional": true
+        },
+        "spread": {
+          "kind": "number",
+          "optional": true
+        },
+        "unit": {
+          "kind": "text",
+          "max": 8,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "auto_graph",
+        "title": "A distribution",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    },
+    {
+      "type": "wave",
+      "level": 2,
+      "summary": "A moving wave on axes, with the frequency and amplitude written out",
+      "use_when": "the paper is about a signal, an oscillation or a periodic effect",
+      "fields": {
+        "shape": {
+          "kind": "enum",
+          "values": [
+            "sine",
+            "square",
+            "sawtooth",
+            "pulse",
+            "decay",
+            "chirp"
+          ]
+        },
+        "frequency": {
+          "kind": "number",
+          "optional": true
+        },
+        "amplitude": {
+          "kind": "number",
+          "optional": true
+        },
+        "unit": {
+          "kind": "text",
+          "max": 8,
+          "optional": true
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "auto_graph",
+        "title": "A wave",
+        "text": "{caption}"
+      },
+      "voice": "{caption}",
+      "disabled": false
+    }
+  ]
 }

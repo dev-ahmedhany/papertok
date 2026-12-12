@@ -1,0 +1,9 @@
+{
+  "type": "wave",
+  "ms": 5000,
+  "shape": "decay",
+  "frequency": 1234.5,
+  "amplitude": 678.9,
+  "unit": "kHz",
+  "caption": "A ringing signal whose swings shrink steadily, as the authors saw after the pulse hit the sample"
+}

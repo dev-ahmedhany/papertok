@@ -1,0 +1,37 @@
+{
+  "type": "network",
+  "ms": 5000,
+  "nodes": [
+    {
+      "label": "Gene A",
+      "role": "accent"
+    },
+    {
+      "label": "Gene B",
+      "role": "positive"
+    },
+    {
+      "label": "Gene C",
+      "role": "negative"
+    },
+    {
+      "label": "Drug",
+      "role": "neutral"
+    }
+  ],
+  "edges": [
+    {
+      "from": "Drug",
+      "to": "Gene A"
+    },
+    {
+      "from": "Gene A",
+      "to": "Gene B"
+    },
+    {
+      "from": "Gene A",
+      "to": "Gene C"
+    }
+  ],
+  "caption": "The drug acts on gene A, which switches gene B on and gene C off."
+}

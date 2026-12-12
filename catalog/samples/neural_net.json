@@ -1,0 +1,19 @@
+{
+  "type": "neural_net",
+  "ms": 5000,
+  "layers": [
+    {
+      "name": "Input",
+      "size": 784
+    },
+    {
+      "name": "Hidden",
+      "size": 128
+    },
+    {
+      "name": "Output",
+      "size": 10
+    }
+  ],
+  "caption": "A small network turns 784 pixels into one of 10 digits."
+}

@@ -1,0 +1,23 @@
+{
+  "type": "equation",
+  "ms": 5000,
+  "lines": [
+    "E = mc²",
+    "ΔE = Δm · c²"
+  ],
+  "terms": [
+    {
+      "symbol": "E",
+      "meaning": "energy"
+    },
+    {
+      "symbol": "m",
+      "meaning": "mass"
+    },
+    {
+      "symbol": "c",
+      "meaning": "speed of light"
+    }
+  ],
+  "caption": "Energy and mass are two faces of the same quantity."
+}
