@@ -120,3 +120,18 @@ def test_links_and_authors():
     assert has(validate_reel(r), "authors")
     r = good(); r["more_authors"] = "7"
     assert has(validate_reel(r), "more_authors")
+
+
+def test_non_arxiv_reel_links_to_its_own_page():
+    import json
+    r = json.loads(open("backend/reels/gold/2612.17320.json").read())["reel"]
+    reel = {"schema": 1, "paper_id": "openalex-W7135200035", "lang": "en", "title": "T", "authors": ["A"],
+            "more_authors": 0, "track": "science", "category": "openalex:Dentistry/X", "published": "2026-10-11",
+            "accent": r["accent"], "emoji": r["emoji"], "scenes": r["scenes"],
+            "links": {"paper": "https://doi.org/10.1038/s41746-026-03385-9"}}
+    assert validate_reel(reel) == []
+    reel["links"] = {"arxiv": "https://arxiv.org/abs/openalex-W7135200035"}
+    assert any("links" in e for e in validate_reel(reel))
+    reel["links"] = {"paper": "https://doi.org/x"}
+    reel["paper_id"] = "dentistry/2026"
+    assert any("paper_id" in e for e in validate_reel(reel))

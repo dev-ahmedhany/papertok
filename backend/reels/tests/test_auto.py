@@ -270,9 +270,9 @@ def test_gold_examples_pass_the_validator():
 
 def test_interest_papers_come_first_until_min_reels():
     c = lambda i, a, s, tags=(): {"id": i, "archive": a, "score": s, "interests": set(tags)}
-    cands = [c("1", "cs", 100), c("2", "cs", 90), c("3", "q-bio", 1, {"dentist"}), c("4", "q-bio", 0, {"dentist"}),
-             c("5", "math", 50, {"dentist"})]
-    got = [x["id"] for x in auto.pick(cands, 4, {"dentist": 2})]
+    cands = [c("1", "cs", 100), c("2", "cs", 90), c("3", "q-bio", 1, {"dentistry"}), c("4", "q-bio", 0, {"dentistry"}),
+             c("5", "math", 50, {"dentistry"})]
+    got = [x["id"] for x in auto.pick(cands, 4, {"dentistry": 2})]
     assert got[:2] == ["5", "3"]                 # the hottest dental papers, before the hotter non-dental ones
     assert got[2:] == ["1", "4"]                 # then the normal per-archive queue
 
@@ -281,17 +281,17 @@ def test_interest_deficit_counts_reels_and_batches_in_flight(data, monkeypatch):
     make_data(data, [("2612.00001", "cs.AI", 5, 0), ("2612.00002", "cs.AI", 4, 1), ("2612.00003", "cs.AI", 3, 2)])
     con = sqlite3.connect(data / "papertok.db")
     con.execute("CREATE TABLE paper_interests (paper_id TEXT, slug TEXT, PRIMARY KEY(paper_id, slug))")
-    con.executemany("INSERT INTO paper_interests VALUES(?, 'dentist')", [("2612.00001",), ("2612.00002",), ("2612.00003",)])
+    con.executemany("INSERT INTO paper_interests VALUES(?, 'dentistry')", [("2612.00001",), ("2612.00002",), ("2612.00003",)])
     con.commit()
     con.close()
     (data / "reels").mkdir()
     (data / "reels" / "2612.00001.json").write_text("{}")
     st = auto.open_state(str(data))
     auto.set_paper(st, "2612.00002", "submitted", batch_id="b")
-    assert auto.interest_deficits(str(data), st, str(data / "reels"), [{"slug": "dentist", "min_reels": 3}]) == {"dentist": 1}
-    assert auto.interest_deficits(str(data), st, str(data / "reels"), [{"slug": "dentist", "min_reels": 2}]) == {}
+    assert auto.interest_deficits(str(data), st, str(data / "reels"), [{"slug": "dentistry", "min_reels": 3}]) == {"dentistry": 1}
+    assert auto.interest_deficits(str(data), st, str(data / "reels"), [{"slug": "dentistry", "min_reels": 2}]) == {}
     cands = auto.candidates(str(data), st, str(data / "reels"))
-    assert [c["id"] for c in cands] == ["2612.00003"] and cands[0]["interests"] == {"dentist"}
+    assert [c["id"] for c in cands] == ["2612.00003"] and cands[0]["interests"] == {"dentistry"}
 
 
 def test_health_rule_is_in_the_prompt_and_source_is_in_the_user_turn():

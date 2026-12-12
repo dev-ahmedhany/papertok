@@ -318,10 +318,12 @@ def candidates(data, st, reels_dir):
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
-        src = "p.source" if "source" in _columns(con, "papers") else "'arxiv'"
+        pcols = _columns(con, "papers")
+        src = "p.source" if "source" in pcols else "'arxiv'"
+        url = "p.paper_url" if "paper_url" in pcols else "NULL"
         rows = con.execute(
             "SELECT p.id, p.title, p.authors, p.abstract, p.primary_category AS category, p.track, p.published, "
-            f"{src} AS source, COALESCE(p.hf_upvotes,0) AS up, "
+            f"{src} AS source, {url} AS paper_url, COALESCE(p.hf_upvotes,0) AS up, "
             "(SELECT MIN(rank) FROM feed_entries f WHERE f.paper_id=p.id AND f.feed='hot') AS hot, "
             "(SELECT MIN(rank) FROM feed_entries f WHERE f.paper_id=p.id AND f.feed='new') AS new_ "
             "FROM papers p").fetchall()
@@ -416,12 +418,16 @@ def plain_title(t):
 def build_reel(paper, llm):
     names = [a.strip() for a in json.loads(paper["authors"]) if re.search(r"\w", a)]
     pid = paper["id"]
+    if V.ID_RE.match(pid):
+        links = {"arxiv": f"https://arxiv.org/abs/{pid}", "pdf": f"https://arxiv.org/pdf/{pid}",
+                 "alphaxiv": f"https://www.alphaxiv.org/abs/{pid}"}
+    else:  # medrxiv / openalex: the paper's own page
+        links = {"paper": paper.get("paper_url") or ""}
     return {"schema": 1, "paper_id": pid, "lang": "en", "title": plain_title(paper["title"]),
             "authors": names[:3], "more_authors": max(0, len(names) - 3), "track": paper["track"],
             "category": paper["category"], "published": paper["published"][:10],
             "accent": llm.get("accent"), "emoji": llm.get("emoji"), "scenes": llm.get("scenes"),
-            "links": {"arxiv": f"https://arxiv.org/abs/{pid}", "pdf": f"https://arxiv.org/pdf/{pid}",
-                      "alphaxiv": f"https://www.alphaxiv.org/abs/{pid}"}}
+            "links": links}
 
 
 def _numbers(value, spec):
@@ -497,8 +503,10 @@ def paper_row(data, pid):
     con = sqlite3.connect(f"file:{os.path.join(data, 'papertok.db')}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
-        r = con.execute("SELECT id,title,authors,abstract,primary_category AS category,track,published "
-                        "FROM papers WHERE id=?", (pid,)).fetchone()
+        cols = _columns(con, "papers")
+        extra = "".join(f", {c}" for c in ("source", "paper_url") if c in cols)
+        r = con.execute("SELECT id,title,authors,abstract,primary_category AS category,track,published" + extra +
+                        " FROM papers WHERE id=?", (pid,)).fetchone()
     finally:
         con.close()
     return dict(r) if r else None
