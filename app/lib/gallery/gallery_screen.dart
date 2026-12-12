@@ -58,8 +58,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
                     child: Text('Could not load the catalog: ${snap.error}'),
                   );
                 }
-                if (!snap.hasData)
+                if (!snap.hasData) {
                   return const Center(child: CircularProgressIndicator());
+                }
                 return ListView(
                   padding: const EdgeInsets.all(16),
                   children: [

@@ -28,8 +28,9 @@ DATA_DIR = Path(os.environ.get("PAPERTOK_DATA", Path(__file__).resolve().parents
 RATE_LIMIT = int(os.environ.get("PAPERTOK_RATE_LIMIT", "3000"))         # per IP per window
 GLOBAL_LIMIT = int(os.environ.get("PAPERTOK_GLOBAL_LIMIT", "30000"))    # all IPs together (safety cap)
 RATE_WINDOW = 60.0        # seconds
-NOTICES = {"medrxiv": "Preprint, not peer reviewed. Not medical advice.",   # shown on the reel and the outro
-           "openalex": "Not medical advice."}                               # peer-reviewed journal articles
+NOTICES = {"arxiv": "Preprint, not peer reviewed.",                         # shown on the reel and the outro
+           "medrxiv": "Preprint, not peer reviewed. Not medical advice."}
+HEALTH_NOTICE = "Not medical advice."   # OpenAlex (peer-reviewed) papers tagged with a health interest; other OpenAlex: none
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]*$")
 
 FEEDS = [
@@ -240,16 +241,34 @@ class Store:
     def serve(self, reel: dict, abstract: str, sv: int = 0, source: str = None, paper_url: str = None) -> dict:
         """What clients get: the stored reel + audio, plus the chaos scene when the switch is on, then every
         scene the client (scene level `sv`) cannot show is swapped for its fallback. Every reel also says where
-        the paper comes from (`source`, `paper_url`); medRxiv reels carry a `notice` as well."""
+        the paper comes from (`source`, `paper_url`) and a `notice` by source: arXiv and medRxiv are preprints, OpenAlex
+        papers in a health interest say "Not medical advice."."""
         reel = self.add_audio(reel)
         if chaos.is_on(self.chaos_path):
             reel = chaos.add_quote_scene(reel, abstract)
         source = source or "arxiv"
         extra = {"source": source,
                  "paper_url": paper_url or (f"https://arxiv.org/abs/{reel['paper_id']}" if source == "arxiv" else None)}
-        if source in NOTICES:
-            extra["notice"] = NOTICES[source]
+        notice = NOTICES.get(source)
+        if source == "openalex" and reel.get("paper_id") in self.health_papers():
+            notice = HEALTH_NOTICE
+        if notice:
+            extra["notice"] = notice
         return {**reel, **extra, "scenes": catalog.downgrade_scenes(reel["scenes"], sv)}
+
+    def health_papers(self) -> set:
+        """Ids of papers tagged with an interest marked `"health": true` in its catalog file (cached)."""
+        return self.swr("health_papers", 30, self._health_papers_now)
+
+    def _health_papers_now(self) -> set:
+        slugs = [d["slug"] for d in interest_catalog.enabled() if d.get("health")]
+        if not slugs:
+            return set()
+        try:
+            marks = ",".join("?" * len(slugs))
+            return {r["paper_id"] for r in self.query(f"SELECT DISTINCT paper_id FROM paper_interests WHERE slug IN ({marks})", slugs)}
+        except sqlite3.Error:      # db not migrated yet: no interest tags
+            return set()
 
     def has_columns(self, *names) -> bool:
         """True when `papers` already has these columns (the db is migrated by the ingest agent, not by us)."""

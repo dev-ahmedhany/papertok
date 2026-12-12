@@ -186,8 +186,8 @@ export const cases = [
         .map((e) => { const r = e.getBoundingClientRect(); return { t: (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40), l: r.left, r: r.right, top: r.top, bot: r.bottom, w: r.width, h: r.height }; }));
       const W = Math.round(v.width / 2);
       // the topic chips scroll sideways on purpose: skip the row that holds "All"
-      const chipTop = (boxes.find((b) => /^All\b/.test(b.t)) || {}).top;
-      const inChips = (b) => chipTop !== undefined && Math.abs(b.top - chipTop) < 8;
+      const chipTops = boxes.filter((b) => /^All( topics)?\b/.test(b.t)).map((b) => b.top);
+      const inChips = (b) => chipTops.some((t) => Math.abs(b.top - t) < 8);
       const clipped = boxes.filter((b) => b.w > 0 && !inChips(b) && (b.l < -1 || b.r > W + 1));
       // the reel's action buttons must never sit on top of each other
       const acts = boxes.filter((b) => /^(Like|Unlike|Save|Unsave|Share|Read on arXiv|Discuss on alphaXiv)$/.test(b.t));

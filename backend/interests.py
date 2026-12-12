@@ -76,6 +76,8 @@ def check_definition(d, name="interest") -> list:
     mr = d.get("min_reels", 10)
     if isinstance(mr, bool) or not isinstance(mr, int) or mr < 0:
         errs.append(f"{name}.min_reels: must be an int >= 0")
+    if not isinstance(d.get("health", False), bool):
+        errs.append(f"{name}.health: must be true or false")
     if not isinstance(d.get("disabled", False), bool):
         errs.append(f"{name}.disabled: must be true or false")
     return errs

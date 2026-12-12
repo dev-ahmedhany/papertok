@@ -437,8 +437,9 @@ class _NextStepState extends State<NextStepScene> {
     final label = s.str('label').isEmpty ? _labels[kind]! : s.str('label');
     void open() {
       final uri = Uri.tryParse(url);
-      if (uri != null && uri.scheme == 'https')
+      if (uri != null && uri.scheme == 'https') {
         launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
     }
 
     return StoryFrame(
