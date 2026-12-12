@@ -443,8 +443,9 @@ class _ScatterPainter extends CustomPainter {
         ),
     ];
     // Greedy placement over 8 spots around the dot (right, left, above, below, then the diagonals): the
-    // first spot inside the plot that touches no dot and no earlier label wins; when none is free the
-    // one with the fewest clashes does. Labels are placed longest first, so the hardest fit first.
+    // first spot (pulled back inside the plot) that touches no dot and no earlier label wins. A label
+    // that has no free spot is dropped, never printed over a dot or another label (it stays in the
+    // screen-reader summary). Labels are placed longest first, so the hardest fit first.
     final taken = <Rect>[
       for (final c in centers) Rect.fromCircle(center: c, radius: 11),
     ];
@@ -461,12 +462,19 @@ class _ScatterPainter extends CustomPainter {
           ).length.compareTo(field(points[a], 'label').length),
         );
     final inside = plot.deflate(3);
+    Rect pullInside(Rect r) => r.shift(
+      Offset(
+        math.max(0.0, inside.left - r.left) +
+            math.min(0.0, inside.right - r.right),
+        math.max(0.0, inside.top - r.top) +
+            math.min(0.0, inside.bottom - r.bottom),
+      ),
+    );
     for (final i in order) {
       final c = centers[i];
-      FitLabel? lab;
-      Rect? pick;
-      var best = 1 << 30;
-      // full width first; a label that has no free spot is narrowed (ellipsized), never left on a dot
+      final own = Rect.fromCircle(center: c, radius: 9);
+      // full width first; narrower (ellipsized) versions when the full one has no free spot
+      search:
       for (final f in const [1.0, 0.6, 0.35]) {
         final l = FitLabel(
           field(points[i], 'label'),
@@ -487,40 +495,20 @@ class _ScatterPainter extends CustomPainter {
           Rect.fromLTWH(c.dx + d * 0.6, c.dy + d * 0.6, w, h),
           Rect.fromLTWH(c.dx - d * 0.6 - w, c.dy + d * 0.6, w, h),
         ];
-        for (final o in options) {
-          // how far the spot sticks out of the plot (never over the axes or their names), and what it hits
-          final out =
-              (o.left < inside.left ||
-                  o.right > inside.right ||
-                  o.top < inside.top ||
-                  o.bottom > inside.bottom)
-              ? 1
-              : 0;
-          final hits = taken.indexed
-              .where((e) => e.$1 != i && e.$2.inflate(1).overlaps(o))
-              .length;
-          final score = hits * 4 + out * 3;
-          if (score < best) {
-            best = score;
-            pick = o;
-            lab = l;
+        for (final o in options.map(pullInside)) {
+          final clear =
+              !o.inflate(1).overlaps(own) &&
+              !taken.indexed.any(
+                (e) => e.$1 != i && e.$2.inflate(1).overlaps(o),
+              );
+          if (clear) {
+            labelRects[i] = o;
+            labelPaints[i] = l;
+            taken.add(o);
+            break search;
           }
-          if (score == 0) break;
         }
-        if (best == 0) break;
       }
-      // pulled back inside the plot when it stuck out
-      pick = pick!.shift(
-        Offset(
-          math.max(0.0, inside.left - pick.left) +
-              math.min(0.0, inside.right - pick.right),
-          math.max(0.0, inside.top - pick.top) +
-              math.min(0.0, inside.bottom - pick.bottom),
-        ),
-      );
-      labelRects[i] = pick;
-      labelPaints[i] = lab!;
-      taken.add(pick);
     }
     for (var i = 0; i < points.length; i++) {
       final k = stagger(t, i, points.length);
@@ -540,7 +528,7 @@ class _ScatterPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5,
       );
-      if (labelled && k >= 1) {
+      if (labelRects.containsKey(i) && k >= 1) {
         labelPaints[i]!.paint(canvas, labelRects[i]!.topLeft);
       }
     }
