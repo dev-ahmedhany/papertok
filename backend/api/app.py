@@ -18,6 +18,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from backend import interests as interest_catalog
 from backend.reels import catalog
 
+from backend.ingest.config import ARXIV_TRACKS
+
 from . import appconfig, chaos, voice
 
 DATA_DIR = Path(os.environ.get("PAPERTOK_DATA", Path(__file__).resolve().parents[1] / "data"))
@@ -34,6 +36,7 @@ FEEDS = [
     {"id": "trending", "title": "Trending today", "subtitle": "Hugging Face upvotes"},
     {"id": "new", "title": "New", "subtitle": "Submitted this week"},
 ]
+ARCHIVES = [{"id": i, "title": t} for i, t, _ in ARXIV_TRACKS]  # arXiv archives; papers.arxiv_track holds the id
 TRACKS = [
     {"id": "ai", "title": "AI"},
     {"id": "security", "title": "Security"},
@@ -87,6 +90,7 @@ class Store:
         self.reels_dir = data_dir / "reels"
         self.chaos_path = data_dir / "chaos.json"
         self.audio_dir = data_dir / "audio"
+        self._archive_counts = None
         self._audio_index = (None, {})  # (mtime_ns, {paper_id: {"<i>": ms}})
         self.validate = _load_validator()
         self._cache = {}  # path -> (mtime_ns, reel or None)
@@ -217,6 +221,19 @@ class Store:
     def paper_info(self, paper_id: str) -> dict:
         rows = self.query(f"SELECT p.abstract AS abstract{self.source_cols()} FROM papers p WHERE p.id = ?", (paper_id,))
         return dict(rows[0]) if rows else {}
+
+    def archive_counts(self) -> dict:
+        """{archive id: papers with a servable (valid, fully voiced) reel}. Cached for 30 s: it walks every reel."""
+        now = time.monotonic()
+        if self._archive_counts and now - self._archive_counts[0] < 30:
+            return self._archive_counts[1]
+        counts: dict = {}
+        if self.has_columns("arxiv_track"):
+            for row in self.query("SELECT id, arxiv_track FROM papers WHERE arxiv_track IS NOT NULL AND arxiv_track != ''"):
+                if self.servable(row["id"]) is not None:
+                    counts[row["arxiv_track"]] = counts.get(row["arxiv_track"], 0) + 1
+        self._archive_counts = (now, counts)
+        return counts
 
     def servable(self, paper_id: str):
         """The reel for feeds: stored, valid and fully voiced; else None."""
@@ -360,14 +377,22 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
     def feeds():
         return FEEDS
 
+    @app.get("/v1/archives")
+    def archives():
+        """The arXiv archives (cs, math, physics, ...) with how many papers have a reel the feeds would serve."""
+        counts = store.archive_counts()
+        return [{**a, "reels": counts.get(a["id"], 0)} for a in ARCHIVES]
+
     @app.get("/v1/tracks")
     def tracks():
         return TRACKS
 
     @app.get("/v1/feed/{feed}")
-    def feed(feed: str, track: str = None, cursor: int = 0, limit: int = 10, sv: str = None):
+    def feed(feed: str, track: str = None, archive: str = None, cursor: int = 0, limit: int = 10, sv: str = None):
         sv = parse_sv(sv)
         if feed not in {f["id"] for f in FEEDS}:
+            return not_found()
+        if archive is not None and archive not in {a["id"] for a in ARCHIVES}:
             return not_found()
         limit = max(1, min(limit, 20))
         cursor = max(0, cursor)
@@ -377,6 +402,11 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         if track:
             sql += " AND p.track = ?"
             args.append(track)
+        if archive:
+            if not store.has_columns("arxiv_track"):
+                return {"items": [], "next_cursor": None}
+            sql += " AND p.arxiv_track = ?"
+            args.append(archive)
         items = []
         for row in store.query(sql + " ORDER BY f.rank", args):
             reel = store.servable(row["paper_id"])
