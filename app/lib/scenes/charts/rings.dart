@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/theme.dart';
+import '../fit_text.dart';
 import '../scene_common.dart';
 import 'charts_common.dart';
 
@@ -59,11 +60,10 @@ class DonutScene extends SceneBase {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: FitText(
                         field(parts[i], 'label'),
                         style: labelStyle(16, 1),
                         maxLines: parts.length > 4 ? 1 : 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -218,7 +218,23 @@ class _GaugePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = math.min(size.width / 2 - 14, size.height - 100);
+    // rows under the arc, top to bottom: the end labels, then the value (up to two lines): the dial
+    // takes what is left, so the rows never overlap each other or the caption
+    final endStyle = labelStyle(14, 0.9);
+    final endH = lineHeight(endStyle, scaler);
+    final value = FitLabel(
+      valueText,
+      display(34),
+      size.width - 28,
+      scaler,
+      maxLines: 2,
+      align: TextAlign.center,
+    );
+    final below = 16 + endH + 6 + value.size.height + 4;
+    final r = math.max(
+      40.0,
+      math.min(size.width / 2 - 14, size.height - 14 - below),
+    );
     final c = Offset(size.width / 2, r + 14);
     final rect = Rect.fromCircle(center: c, radius: r);
     final track = Paint()
@@ -261,19 +277,9 @@ class _GaugePainter extends CustomPainter {
     canvas.drawCircle(c, 8, Paint()..color = Colors.white);
     // the end labels sit on their own row under the arc; the value goes below that row, so the
     // three never share a baseline
-    final endStyle = labelStyle(14, 0.9);
-    final endH = lineHeight(endStyle, scaler);
-    drawText(
+    value.paint(
       canvas,
-      valueText,
-      c + Offset(0, 16 + endH + 6),
-      display(34),
-      anchor: Alignment.topCenter,
-      maxWidth: 2 * r + 22,
-      fit: true,
-      maxLines: 2,
-      align: TextAlign.center,
-      scaler: scaler,
+      Offset(c.dx - value.size.width / 2, c.dy + 16 + endH + 6),
     );
     // the end labels sit under the ends of the arc (not on the round caps), inside the chart
     drawText(
@@ -342,12 +348,7 @@ class PercentRingScene extends SceneBase {
             ),
             if (showLabel) ...[
               const SizedBox(height: 12),
-              Text(
-                label,
-                style: labelStyle(18, 1),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
+              FitText(label, style: labelStyle(18, 1), maxLines: 3),
             ],
           ],
         ),
@@ -437,28 +438,26 @@ class WaffleScene extends SceneBase {
               ),
             ),
             const SizedBox(height: 10),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: FitText(
                     fmt(scene.data['filled']),
                     style: display(44, color: readable(accent)),
+                    maxLines: 1,
+                    glue: false,
                   ),
-                  Text(' / 100', style: labelStyle(18, 0.85)),
-                ],
-              ),
+                ),
+                const SizedBox(width: 6),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(' / 100', style: labelStyle(18, 0.9)),
+                ),
+              ],
             ),
             if (label.isNotEmpty)
-              Text(
-                label,
-                style: labelStyle(17, 1),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
+              FitText(label, style: labelStyle(17, 1), maxLines: 3),
           ],
         ),
       ),
@@ -536,20 +535,16 @@ class BigCounterScene extends SceneBase {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(shown, style: display(84, color: readable(accent))),
+              FitText(
+                shown,
+                style: display(84, color: readable(accent)),
+                maxLines: 1,
+                glue: false,
               ),
               if (unit.isNotEmpty)
-                Text(unit, style: display(26, weight: FontWeight.w600)),
+                FitText(unit, style: display(26, weight: FontWeight.w600)),
               const SizedBox(height: 10),
-              Text(
-                label,
-                style: labelStyle(21, 1),
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-              ),
+              FitText(label, style: labelStyle(21, 1), maxLines: 4),
             ],
           );
         },
@@ -595,22 +590,14 @@ class DeltaScene extends SceneBase {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              '$sign${fmt(change)}${unit == '%' ? '%' : ''}',
-                              style: display(48),
-                              maxLines: 1,
-                            ),
+                          FitText(
+                            '$sign${fmt(change)}${unit == '%' ? '%' : ''}',
+                            style: display(48),
+                            maxLines: 1,
+                            glue: false,
                           ),
                           if (unit.isNotEmpty && unit != '%')
-                            Text(
-                              unit,
-                              style: display(28),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            FitText(unit, style: display(28), maxLines: 3),
                         ],
                       ),
                     ),
@@ -621,24 +608,20 @@ class DeltaScene extends SceneBase {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 10,
                 children: [
-                  Text(
+                  FitText(
                     valueText(from, unit),
+                    maxLines: 2,
                     style: labelStyle(
                       24,
                       0.9,
                     ).copyWith(decoration: TextDecoration.lineThrough),
                   ),
-                  Text('→', style: display(24, color: accent)),
-                  Text(valueText(to, unit), style: display(30)),
+                  Text('→', style: display(24, color: readable(accent))),
+                  FitText(valueText(to, unit), style: display(30), maxLines: 2),
                 ],
               ),
               const SizedBox(height: 8),
-              Text(
-                label,
-                style: labelStyle(19, 1),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
+              FitText(label, style: labelStyle(19, 1), maxLines: 3),
             ],
           ),
         ),

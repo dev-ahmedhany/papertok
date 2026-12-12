@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
 import '../../theme/theme.dart';
+import '../fit_text.dart';
 import '../scene_common.dart';
 
 // ---- tolerant readers: a missing or odd field gives a default, never an exception -------------
@@ -217,21 +218,19 @@ class ChartFrame extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (head.isNotEmpty) ...[
-                          Text(
+                          FitText(
                             head,
                             style: display(26),
                             maxLines: dense ? 1 : 2,
-                            overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 14),
                         ],
                         child,
                         if (caption.isNotEmpty) ...[
                           const SizedBox(height: 14),
-                          Text(
+                          FitText(
                             caption,
                             maxLines: dense ? 2 : 3,
-                            overflow: TextOverflow.ellipsis,
                             style: body(
                               16,
                               color: Colors.white.withValues(alpha: 0.8),
@@ -253,7 +252,64 @@ class ChartFrame extends StatelessWidget {
 
 // ---- painting helpers -------------------------------------------------------------------------
 
-/// Draws [text] so that its [anchor] point sits at [at] (Alignment.center = centred on the point).
+/// Text prepared for a canvas by the one text rule (same order as [FitText]):
+///  1. a word is never broken in the middle;
+///  2. the font shrinks (never below [minPx] on screen) until the longest word fits [maxWidth]
+///     (a one-line text shrinks until the whole line fits);
+///  3. then it wraps at word boundaries, up to [maxLines];
+///  4. what still does not fit is cut with "…".
+/// Units are glued ("9 min", "km/s") so they stay together.
+class FitLabel {
+  FitLabel(
+    String text,
+    TextStyle style,
+    double maxWidth,
+    TextScaler scaler, {
+    TextAlign align = TextAlign.left,
+    int maxLines = 1,
+    double minPx = 12,
+  }) {
+    final shown = glueUnits(text);
+    TextPainter make(double width, int lines) => TextPainter(
+      text: TextSpan(text: shown, style: style),
+      textDirection: TextDirection.ltr,
+      textAlign: align,
+      textScaler: scaler,
+      maxLines: lines,
+      ellipsis: '…',
+      textWidthBasis: TextWidthBasis.longestLine,
+    )..layout(maxWidth: width);
+    double widthOf(String s) => textWidth(s, style, scaler);
+    final longest = shown
+        .split(RegExp(r'[ \t\n]+'))
+        .fold<double>(0, (m, w) => math.max(m, widthOf(w)));
+    final px = scaler.scale(style.fontSize ?? 14);
+    final minK = px <= 0 ? 1.0 : math.min(1.0, minPx / px);
+    final need = maxLines == 1 ? widthOf(shown) : longest;
+    k = maxWidth > 0 && need > maxWidth ? math.max(maxWidth / need, minK) : 1.0;
+    // a word that still does not fit is cut with "…" on one line, never split
+    final lines = longest * k > maxWidth + 0.5 ? 1 : maxLines;
+    tp = make(maxWidth > 0 ? maxWidth / k : 1e6, lines);
+  }
+
+  late final TextPainter tp;
+
+  /// Scale applied when the font had to shrink (1.0 = as styled).
+  late final double k;
+
+  Size get size => Size(tp.width * k, tp.height * k);
+
+  void paint(Canvas canvas, Offset topLeft) {
+    canvas.save();
+    canvas.translate(topLeft.dx, topLeft.dy);
+    if (k != 1) canvas.scale(k);
+    tp.paint(canvas, Offset.zero);
+    canvas.restore();
+  }
+}
+
+/// Draws [text] so that its [anchor] point sits at [at] (Alignment.center = centred on the point),
+/// by the rule of [FitLabel]. [fit] is kept for old callers: the rule always applies.
 Size drawText(
   Canvas canvas,
   String text,
@@ -263,57 +319,28 @@ Size drawText(
   double maxWidth = 160,
   TextAlign align = TextAlign.left,
   TextScaler scaler = TextScaler.noScaling,
-  bool fit = false,
+  bool fit = true,
   int maxLines = 1,
   double minPx = 12,
 }) {
-  if (fit) {
-    // one line, shrunk until it fits maxWidth, but never below [minPx] on screen: below that it wraps
-    // (up to [maxLines]) and finally ellipsises, instead of becoming unreadable
-    final probe = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    if (probe.width > maxWidth && maxWidth > 0) {
-      final px = scaler.scale(style.fontSize ?? 14);
-      final k = math.max(maxWidth / probe.width, math.min(1.0, minPx / px));
-      final tp = TextPainter(
-        text: TextSpan(text: text, style: style),
-        textDirection: TextDirection.ltr,
-        textAlign: align,
-        textScaler: scaler,
-        maxLines: maxLines,
-        ellipsis: '…',
-      )..layout(maxWidth: maxWidth / k);
-      canvas.save();
-      canvas.translate(at.dx, at.dy);
-      canvas.scale(k);
-      tp.paint(
-        canvas,
-        Offset(-(anchor.x + 1) / 2 * tp.width, -(anchor.y + 1) / 2 * tp.height),
-      );
-      canvas.restore();
-      return Size(tp.width * k, tp.height * k);
-    }
-  }
-  final tp = TextPainter(
-    text: TextSpan(text: text, style: style),
-    textDirection: TextDirection.ltr,
-    textAlign: align,
-    textScaler: scaler,
+  final l = FitLabel(
+    text,
+    style,
+    maxWidth,
+    scaler,
+    align: align,
     maxLines: maxLines,
-    ellipsis: '…',
-  )..layout(maxWidth: maxWidth);
-  tp.paint(
+    minPx: minPx,
+  );
+  final s = l.size;
+  l.paint(
     canvas,
     Offset(
-      at.dx - (anchor.x + 1) / 2 * tp.width,
-      at.dy - (anchor.y + 1) / 2 * tp.height,
+      at.dx - (anchor.x + 1) / 2 * s.width,
+      at.dy - (anchor.y + 1) / 2 * s.height,
     ),
   );
-  return tp.size;
+  return s;
 }
 
 /// Diagonal lines inside [clip]: the "pattern" that tells two shapes apart without colour.
@@ -507,14 +534,26 @@ void paintTexture(
   }
 }
 
-/// A value kept on one line (never wrapped or cut), at most [maxWidth] wide: only a value wider than
-/// that is scaled down.
+/// A value kept on one line, right-aligned, at most [maxWidth] wide: a wider value shrinks to the 12 px
+/// floor, then is cut with "…" (never wrapped, never split).
 Widget valueCell(String text, TextStyle style, double maxWidth) =>
     ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerRight,
-        child: Text(text, style: style, softWrap: false),
+      child: FitText(
+        text,
+        style: style,
+        maxLines: 1,
+        textAlign: TextAlign.right,
       ),
     );
+
+/// [style] at the largest size (not below 12) at which the longest word of [texts] fits [width]; for
+/// places where [FitText] cannot go (inside an IntrinsicHeight).
+TextStyle fitStyle(
+  BuildContext context,
+  List<String> texts,
+  TextStyle style,
+  double width,
+) => style.copyWith(
+  fontSize: fitFontSize(context, texts, style, width, 12) ?? 12,
+);

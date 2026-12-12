@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/theme.dart';
+import '../fit_text.dart';
 import '../scene_common.dart';
 import 'charts_common.dart';
 
@@ -38,7 +39,7 @@ class BarScene extends SceneBase {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: FitText(
                         '${bars[i]['highlight'] == true ? '★ ' : ''}${field(bars[i], 'label')}',
                         style:
                             labelStyle(
@@ -50,7 +51,6 @@ class BarScene extends SceneBase {
                                   : FontWeight.w500,
                             ),
                         maxLines: bars.length > 4 ? 1 : 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -145,11 +145,10 @@ class StackedBarScene extends SceneBase {
                           ),
                           const SizedBox(width: 6),
                           Flexible(
-                            child: Text(
+                            child: FitText(
                               series[i],
                               style: labelStyle(13),
                               maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -161,11 +160,10 @@ class StackedBarScene extends SceneBase {
             const SizedBox(height: 10),
             for (var r = 0; r < rows.length; r++) ...[
               if (r > 0) const SizedBox(height: 8),
-              Text(
+              FitText(
                 field(rows[r], 'label'),
                 style: labelStyle(15, 1),
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 5),
               SizedBox(
@@ -308,7 +306,11 @@ class HistogramScene extends SceneBase {
             ),
             if (unit.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text('Counts in $unit', style: labelStyle(12, 0.75)),
+              FitText(
+                'Counts in $unit',
+                style: labelStyle(12, 0.8),
+                maxLines: 2,
+              ),
             ],
           ],
         ),
@@ -343,15 +345,36 @@ class _HistogramPainter extends CustomPainter {
     final peak = counts.indexOf(top);
     // labels that do not fit under/over their bar are thinned out, never run together
     // up to five bins keep every label (shrunk to the 12px floor, then ellipsized)
-    final fewBins = bins.length <= 5;
-    final catStep = fewBins
-        ? 1
-        : thinStep(
-            bins
-                .map((b) => textWidth(field(b, 'label'), catStyle, scaler))
-                .reduce(math.max),
-            slot,
-          );
+    final n = bins.length;
+    final widest = bins
+        .map((b) => textWidth(field(b, 'label'), catStyle, scaler))
+        .reduce(math.max);
+    // first, last and middle label always; the others only where they keep clear of their neighbours
+    // (up to five bins keep every label, shrunk to the 12px floor, then ellipsized)
+    final shownLabels = <int>[];
+    final order = [
+      0,
+      if (n > 1) n - 1,
+      if (n > 2) n ~/ 2,
+      for (var i = 1; i < n - 1; i++)
+        if (i != n ~/ 2) i,
+    ];
+    for (final i in order) {
+      final clear =
+          bins.length <= 5 ||
+          shownLabels.every((j) => (i - j).abs() * slot >= widest + 6);
+      final mustShow = i == 0 || i == n - 1 || i == n ~/ 2;
+      if (clear || mustShow) shownLabels.add(i);
+    }
+    shownLabels.sort();
+    double gapOf(int i) {
+      var g = n.toDouble();
+      for (final j in shownLabels) {
+        if (j != i) g = math.min(g, (i - j).abs().toDouble());
+      }
+      return g;
+    }
+
     final numsFit =
         bins
             .map((b) => textWidth(fmt(b['count']), numStyle, scaler))
@@ -393,10 +416,12 @@ class _HistogramPainter extends CustomPainter {
       if (numsFit || i == peak) {
         // keep the number inside the chart: the last bin's number is pulled in from the edge
         final nw = textWidth(fmt(bins[i]['count']), numStyle, scaler);
-        final nx = rect.center.dx.clamp(
-          math.min(nw / 2 + 2, size.width / 2),
-          math.max(size.width - nw / 2 - 2, size.width / 2),
-        ).toDouble();
+        final nx = rect.center.dx
+            .clamp(
+              math.min(nw / 2 + 2, size.width / 2),
+              math.max(size.width - nw / 2 - 2, size.width / 2),
+            )
+            .toDouble();
         drawText(
           canvas,
           fmt(bins[i]['count']),
@@ -407,7 +432,7 @@ class _HistogramPainter extends CustomPainter {
           scaler: scaler,
         );
       }
-      if (showLabel(i, bins.length, catStep)) {
+      if (shownLabels.contains(i)) {
         drawText(
           canvas,
           field(bins[i], 'label'),
@@ -415,11 +440,10 @@ class _HistogramPainter extends CustomPainter {
           catStyle,
           anchor: Alignment.topCenter,
           maxWidth: math.min(
-            slot * catStep - 4,
+            slot * gapOf(i) - 8,
             2 * math.min(rect.center.dx, size.width - rect.center.dx),
           ),
           scaler: scaler,
-          fit: fewBins,
         );
       }
     }
@@ -469,11 +493,10 @@ class ErrorBarsScene extends SceneBase {
           children: [
             for (var n = 0; n < items.length; n++) ...[
               if (n > 0) const SizedBox(height: 16),
-              Text(
+              FitText(
                 field(items[n], 'label'),
                 style: labelStyle(16, 1),
                 maxLines: items.length > 3 ? 1 : 2,
-                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
               SizedBox(
@@ -492,7 +515,7 @@ class ErrorBarsScene extends SceneBase {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(range(items[n]), style: valueStyle(15)),
+              FitText(range(items[n]), style: valueStyle(15), maxLines: 2),
             ],
           ],
         ),
@@ -605,11 +628,10 @@ class RankingScene extends SceneBase {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
+                          FitText(
                             field(items[i], 'label'),
                             style: labelStyle(17, 1),
                             maxLines: items.length > 4 ? 1 : 2,
-                            overflow: TextOverflow.ellipsis,
                           ),
                           if (items[i]['value'] is num && top > 0) ...[
                             const SizedBox(height: 5),
@@ -797,7 +819,11 @@ class _PartsText extends StatelessWidget {
           textScaler: MediaQuery.textScalerOf(context),
           maxLines: 2,
         )..layout(maxWidth: box.maxWidth);
-        return Text(tp.didExceedMaxLines ? compact : full, style: style);
+        return FitText(
+          tp.didExceedMaxLines ? compact : full,
+          style: style,
+          maxLines: 2,
+        );
       },
     );
   }

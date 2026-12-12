@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/theme.dart';
+import '../fit_text.dart';
 import '../scene_common.dart';
 import 'charts_common.dart';
 
@@ -53,14 +54,13 @@ class LineScene extends SceneBase {
             ),
             if (xLabel.isNotEmpty || unit.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text(
+              FitText(
                 [
                   if (xLabel.isNotEmpty) 'Across: $xLabel',
                   if (unit.isNotEmpty) 'Values in $unit',
                 ].join(' · '),
-                style: labelStyle(12, 0.75),
+                style: labelStyle(12, 0.8),
                 maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ],
@@ -221,13 +221,10 @@ class SparklineScene extends SceneBase {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      valueText(scene.data['last'], unit),
-                      style: display(64, color: readable(accent)),
-                    ),
+                  child: FitText(
+                    valueText(scene.data['last'], unit),
+                    style: display(64, color: readable(accent)),
+                    maxLines: 2,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -246,10 +243,19 @@ class SparklineScene extends SceneBase {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('start ${fmt(first)}', style: labelStyle(13, 0.85)),
-                Text(
-                  'now ${fmt(pts.isEmpty ? last : pts.last)}',
-                  style: labelStyle(13, 0.85),
+                Flexible(
+                  child: FitText(
+                    'start ${fmt(first)}',
+                    style: labelStyle(13, 0.9),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: FitText(
+                    'now ${fmt(pts.isEmpty ? last : pts.last)}',
+                    style: labelStyle(13, 0.9),
+                    textAlign: TextAlign.right,
+                  ),
                 ),
               ],
             ),
@@ -354,9 +360,9 @@ class ScatterScene extends SceneBase {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: FitText(
                       'Hollow dot: a point without a name',
-                      style: labelStyle(12, 0.85),
+                      style: labelStyle(12, 0.9),
                     ),
                   ),
                 ],
@@ -436,53 +442,84 @@ class _ScatterPainter extends CustomPainter {
           plot.bottom - 14 - (plot.height - 28) * (ys[i] - y0) / sy,
         ),
     ];
-    // a label goes right, left, above or below its dot: the first spot that stays inside the plot and
-    // touches no dot and no earlier label
+    // Greedy placement over 8 spots around the dot (right, left, above, below, then the diagonals): the
+    // first spot inside the plot that touches no dot and no earlier label wins; when none is free the
+    // one with the fewest clashes does. Labels are placed longest first, so the hardest fit first.
     final taken = <Rect>[
       for (final c in centers) Rect.fromCircle(center: c, radius: 11),
     ];
     final labelRects = <int, Rect>{};
-    final labelPaints = <int, TextPainter>{};
-    for (var i = 0; i < points.length; i++) {
-      if (points[i]['label'] == null) continue;
-      final tp = TextPainter(
-        text: TextSpan(text: field(points[i], 'label'), style: nameStyle),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-        maxLines: 1,
-        ellipsis: '…',
-      )..layout(maxWidth: math.min(110, plot.width * 0.4));
-      final c = centers[i];
-      final w = tp.width, h = tp.height;
-      final options = [
-        Rect.fromLTWH(c.dx + 13, c.dy - h / 2, w, h),
-        Rect.fromLTWH(c.dx - 13 - w, c.dy - h / 2, w, h),
-        Rect.fromLTWH(c.dx - w / 2, c.dy - 13 - h, w, h),
-        Rect.fromLTWH(c.dx - w / 2, c.dy + 13, w, h),
-      ];
-      // inside the plot (never over the axes or their names); fewest clashes wins when none is free
-      final minX = plot.left + 3, maxX = size.width - 3;
-      Rect? pick;
-      var bestClash = 1 << 30;
-      for (final o in options) {
-        final r = o.shift(
-          Offset(
-            math.max(0, minX - o.left) + math.min(0, maxX - o.right),
-            math.max(0, 2 - o.top) + math.min(0, plot.bottom - 3 - o.bottom),
-          ),
+    final labelPaints = <int, FitLabel>{};
+    final order =
+        [
+          for (var i = 0; i < points.length; i++)
+            if (points[i]['label'] != null) i,
+        ]..sort(
+          (a, b) => field(
+            points[b],
+            'label',
+          ).length.compareTo(field(points[a], 'label').length),
         );
-        final clashes = taken.indexed
-            .where((e) => e.$1 != i && e.$2.inflate(1).overlaps(r))
-            .length;
-        if (clashes < bestClash) {
-          bestClash = clashes;
-          pick = r;
+    final inside = plot.deflate(3);
+    for (final i in order) {
+      final c = centers[i];
+      FitLabel? lab;
+      Rect? pick;
+      var best = 1 << 30;
+      // full width first; a label that has no free spot is narrowed (ellipsized), never left on a dot
+      for (final f in const [1.0, 0.6, 0.35]) {
+        final l = FitLabel(
+          field(points[i], 'label'),
+          nameStyle,
+          math.min(110, plot.width * 0.4) * f,
+          scaler,
+          maxLines: f == 1.0 ? 2 : 1,
+        );
+        final w = l.size.width, h = l.size.height;
+        const d = 13.0;
+        final options = [
+          Rect.fromLTWH(c.dx + d, c.dy - h / 2, w, h),
+          Rect.fromLTWH(c.dx - d - w, c.dy - h / 2, w, h),
+          Rect.fromLTWH(c.dx - w / 2, c.dy - d - h, w, h),
+          Rect.fromLTWH(c.dx - w / 2, c.dy + d, w, h),
+          Rect.fromLTWH(c.dx + d * 0.6, c.dy - d * 0.6 - h, w, h),
+          Rect.fromLTWH(c.dx - d * 0.6 - w, c.dy - d * 0.6 - h, w, h),
+          Rect.fromLTWH(c.dx + d * 0.6, c.dy + d * 0.6, w, h),
+          Rect.fromLTWH(c.dx - d * 0.6 - w, c.dy + d * 0.6, w, h),
+        ];
+        for (final o in options) {
+          // how far the spot sticks out of the plot (never over the axes or their names), and what it hits
+          final out =
+              (o.left < inside.left ||
+                  o.right > inside.right ||
+                  o.top < inside.top ||
+                  o.bottom > inside.bottom)
+              ? 1
+              : 0;
+          final hits = taken.indexed
+              .where((e) => e.$1 != i && e.$2.inflate(1).overlaps(o))
+              .length;
+          final score = hits * 4 + out * 3;
+          if (score < best) {
+            best = score;
+            pick = o;
+            lab = l;
+          }
+          if (score == 0) break;
         }
-        if (clashes == 0 && r == o) break;
+        if (best == 0) break;
       }
-      pick ??= options.first;
+      // pulled back inside the plot when it stuck out
+      pick = pick!.shift(
+        Offset(
+          math.max(0.0, inside.left - pick.left) +
+              math.min(0.0, inside.right - pick.right),
+          math.max(0.0, inside.top - pick.top) +
+              math.min(0.0, inside.bottom - pick.bottom),
+        ),
+      );
       labelRects[i] = pick;
-      labelPaints[i] = tp;
+      labelPaints[i] = lab!;
       taken.add(pick);
     }
     for (var i = 0; i < points.length; i++) {
@@ -527,6 +564,7 @@ class TimelineChartScene extends SceneBase {
     return ChartFrame(
       scene: scene,
       accent: accent,
+      dense: events.length > 4,
       summary: events
           .map(
             (e) =>
@@ -534,65 +572,91 @@ class TimelineChartScene extends SceneBase {
           )
           .join('; '),
       child: ChartAnim(
-        builder: (context, t) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < events.length; i++)
-              Opacity(
-                opacity: stagger(t, i, events.length),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        width: 30,
-                        child: CustomPaint(
-                          painter: _RailPainter(
-                            first: i == 0,
-                            last: i == events.length - 1,
-                            accent: accent,
-                            filled: i == events.length - 1,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                field(events[i], 'when').toUpperCase(),
-                                style: body(
-                                  12,
-                                  color: readable(accent),
-                                  weight: FontWeight.w800,
-                                ).copyWith(letterSpacing: 1.1),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+        // IntrinsicHeight cannot hold a FitText (LayoutBuilder): the sizes are fitted here, from the
+        // width the text column will get (rail 30 + gap 10)
+        builder: (context, t) => LayoutBuilder(
+          builder: (context, box) {
+            final w = box.maxWidth - 40;
+            final whenStyle = body(
+              12,
+              color: readable(accent),
+              weight: FontWeight.w800,
+            ).copyWith(letterSpacing: 1.1);
+            final labelS = fitStyle(
+              context,
+              [for (final e in events) glueUnits(field(e, 'label'))],
+              labelStyle(17, 1),
+              w,
+            );
+            final valueS = fitStyle(
+              context,
+              [for (final e in events) fmt(e['value'])],
+              display(24),
+              w,
+            );
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < events.length; i++)
+                  Opacity(
+                    opacity: stagger(t, i, events.length),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            width: 30,
+                            child: CustomPaint(
+                              painter: _RailPainter(
+                                first: i == 0,
+                                last: i == events.length - 1,
+                                accent: accent,
+                                filled: i == events.length - 1,
                               ),
-                              Text(
-                                field(events[i], 'label'),
-                                style: labelStyle(17, 1),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              if (events[i]['value'] != null)
-                                Text(
-                                  fmt(events[i]['value']),
-                                  style: display(24),
-                                ),
-                            ],
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                bottom: events.length > 4 ? 10 : 16,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    glueUnits(
+                                      field(events[i], 'when').toUpperCase(),
+                                    ),
+                                    style: whenStyle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    glueUnits(field(events[i], 'label')),
+                                    style: labelS,
+                                    maxLines: events.length > 4 ? 2 : 3,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  if (events[i]['value'] != null)
+                                    Text(
+                                      fmt(events[i]['value']),
+                                      style: valueS,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
