@@ -8,6 +8,7 @@
   python tool/factcheck.py log    AGENT ID STATUS [N]   log a line by hand (e.g. "ok 0")
   python tool/factcheck.py todo   AGENT           ids of the share with no log line yet
   python tool/factcheck.py status                 how many ids are logged, by status
+  python tool/factcheck.py changed                logged ids whose reel file changed since they were logged (re-check them)
 
 Patching is by CONTENT, never by index: a finding names the exact old text; the reel is read fresh from disk, the
 string is looked up in every scene field (also inside lists and objects), and it must be found exactly once.
@@ -57,9 +58,15 @@ def logged(a=None):
     return out
 
 
+def reel_sha(i):
+    try: return hashlib.sha1(open(os.path.join(REELS, i + ".json"), "rb").read()).hexdigest()[:10]
+    except OSError: return "-"
+
+
 def log(a, i, status, n=0):
+    """Line format: id status findings sha(reel file as it is NOW). `changed` finds reels edited after their check."""
     os.makedirs(LOGS, exist_ok=True)
-    with open(log_path(a), "a") as f: f.write(f"{i} {status} {n}\n")
+    with open(log_path(a), "a") as f: f.write(f"{i} {status} {n} {reel_sha(i)}\n")
 
 
 def abstract(i):
@@ -130,6 +137,14 @@ if __name__ == "__main__":
             if i not in logged(): log(int(a[1]), i, "ok", 0)
         print(json.dumps(r, ensure_ascii=False, indent=1))
     elif a[0] == "log": log(int(a[1]), a[2], a[3], int(a[4]) if len(a) > 4 else 0)
+    elif a[0] == "changed":
+        last = {}
+        for f in sorted(os.listdir(LOGS)) if os.path.isdir(LOGS) else []:
+            if f.endswith(".log"):
+                for ln in open(os.path.join(LOGS, f)):
+                    p = ln.split()
+                    if len(p) >= 4: last[p[0]] = p[3]
+        print("\n".join(i for i, h in last.items() if h != reel_sha(i)))
     elif a[0] == "status":
         from collections import Counter
         l = logged(); ids = all_ids()

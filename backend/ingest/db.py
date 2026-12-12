@@ -5,6 +5,7 @@ import sqlite3
 from pathlib import Path
 
 from .config import DB_PATH, arxiv_track_of
+from backend.ingest.clean_text import clean  # LaTeX -> plain text (wave 8)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS papers (
@@ -107,7 +108,7 @@ def upsert_papers(conn, records: list[dict], upvotes: dict[str, int | None], fet
     def work():
         for r in records:
             conn.execute(UPSERT_PAPER, (
-                r["id"], r["title"], json.dumps(r["authors"]), r["abstract"],
+                r["id"], clean(r["title"]), json.dumps(r["authors"]), clean(r["abstract"]),
                 r["primary_category"], json.dumps(r["categories"]), r["track"],
                 arxiv_track_for(r), r["published"], upvotes.get(r["id"]), fetched_at,
                 r.get("source", "arxiv"), r.get("paper_url"), r.get("license"),
