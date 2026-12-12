@@ -421,7 +421,8 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
             resp.headers["Retry-After"] = "60"
         else:
             resp = await call_next(request)
-        resp.headers["Access-Control-Allow-Origin"] = "*"
+        resp.headers["Access-Control-Allow-Origin"] = "*"      # public read-only data and no cookies: * is safe
+        resp.headers["X-Content-Type-Options"] = "nosniff"
         path = request.url.path
         if resp.status_code == 200 and (path.startswith(("/v1/reel/", "/v1/feed/"))
                                         or (path.startswith("/v1/interest/") and path.endswith("/feed"))):
