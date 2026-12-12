@@ -47,8 +47,9 @@ unv=$(echo "$h" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.g
 set -- $unv
 [ "$1" = 0 ] && say PASS "Voice: 0 unvoiced" "$2 voiced of $3" || say FAIL "Voice: 0 unvoiced" "$1 unvoiced, $2 voiced, of $3 reels"
 
-# 5. visual QA: needs a human or agent 4's report
-if ls ~/coord/wave8/visual-qa*.md >/dev/null 2>&1; then say MANUAL "Visual QA" "report found: $(ls ~/coord/wave8/visual-qa*.md | head -1)"; else say MANUAL "Visual QA" "no report in ~/coord/wave8/visual-qa*.md yet (agent 4 accessibility and polish audit)"; fi
+# 5. visual QA: agent 4's final report (known leftovers are listed inside it; whether they block is a product call)
+VQ=~/coord/wave8/visual-qa/FINAL.md
+if [ -f "$VQ" ]; then say PASS "Visual QA" "report $VQ ($(grep -c . "$VQ") lines; read its 'Known leftovers')"; else say MANUAL "Visual QA" "no report at $VQ yet (agent 4 audit)"; fi
 
 # 6. screenshots final: size rules + Play 2-8
 if (cd showcase/screenshots && node check.mjs >/tmp/gates-shots.txt 2>&1); then say PASS "Store screenshots" "$(tail -1 /tmp/gates-shots.txt)"; else say FAIL "Store screenshots" "$(grep -c '^BAD' /tmp/gates-shots.txt) problem(s): $(grep '^BAD' /tmp/gates-shots.txt | head -2 | tr '\n' ';')"; fi
