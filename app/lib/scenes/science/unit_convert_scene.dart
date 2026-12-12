@@ -13,6 +13,10 @@ class UnitConvertScene extends SceneBase {
     required super.accent,
   });
 
+  /// Spoken text has no joiners.
+  static String plain(String s) =>
+      s.replaceAll('\u2060', '').replaceAll('\u00A0', ' ');
+
   @override
   Widget build(BuildContext context) {
     final from = glueUnits(
@@ -28,7 +32,7 @@ class UnitConvertScene extends SceneBase {
     return ScienceFrame(
       scene: scene,
       accent: accent,
-      summary: '$from equals $to${note.isEmpty ? '' : '. $note'}',
+      summary: plain('$from equals $to${note.isEmpty ? '' : '. $note'}'),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
