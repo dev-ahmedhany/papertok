@@ -6,7 +6,7 @@
 API=${API:-https://paperreels.zadcode.com/v1}
 REPO=${REPO:-dev-ahmedhany/papertok}
 fail=0
-say() { printf '%-5s %-26s %s\n' "$1" "$2" "$3"; [ "$1" = FAIL ] && fail=1; }
+say() { printf '%-5s %-26s %s\n' "$1" "$2" "$3"; if [ "$1" = FAIL ]; then fail=1; fi; return 0; }
 
 # 1. CI green on main
 read -r ci_status ci_sha < <(curl -s "https://api.github.com/repos/$REPO/actions/runs?branch=main&per_page=1" |
