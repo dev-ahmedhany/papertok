@@ -192,3 +192,15 @@ def test_recommend_ip_comes_from_x_client_ip_only_with_the_edge_secret(env, pape
     # without the secret the header is ignored: all share the peer ip, so spoofing a fresh ip does not help
     assert env.client.post("/v1/recommend", json={}, headers=hdr("3.3.3.3", "wrong")).status_code == 200
     assert env.client.post("/v1/recommend", json={}, headers=hdr("4.4.4.4", "wrong")).status_code == 429
+
+
+def test_rate_counter_rows_never_outlive_a_day(tmp_path):
+    """Privacy: a stale `ip:` / `rec:` row of a bucket that is never hit again must still be purged."""
+    from backend.accounts.db import Db
+    db = Db(tmp_path / "accounts.db")
+    assert db.hit("ip:203.0.113.9", 5, 3600, now=1000.0)
+    assert db.hit("rec:abc", 5, 60, now=1000.0)
+    assert db.hit("other", 5, 60, now=1000.0 + 90000)  # a different bucket, a day and a bit later
+    import sqlite3
+    rows = sqlite3.connect(tmp_path / "accounts.db").execute("SELECT k FROM hits").fetchall()
+    assert rows == [("other",)]

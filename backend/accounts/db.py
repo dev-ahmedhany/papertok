@@ -88,6 +88,7 @@ class Db:
         con = self._tx()
         try:
             con.execute("DELETE FROM hits WHERE k=? AND ts<=?", (bucket, now - window))
+            con.execute("DELETE FROM hits WHERE ts<=?", (now - 86400,))  # nothing (hashed IPs included) outlives a day
             (n,) = con.execute("SELECT COUNT(*) FROM hits WHERE k=?", (bucket,)).fetchone()
             ok = n < limit
             if ok:

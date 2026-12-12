@@ -20,10 +20,11 @@ PaperReels turns research papers into short animated reels. This policy explains
 | Saved and liked papers | Keep your list across devices; power the "For you" recommendations | When you use Save / Like while signed in |
 | Push token | Send the daily top-paper notification | Only if you allow notifications |
 | Crash reports and diagnostics (via Sentry): app version, device model, OS version, error details | Find and fix bugs | Automatically, for release builds |
+| IP address (technical): your connection's IP address, with the request and time | Keep the service secure and stop abuse (rate limits), and fix errors | Automatically, on every request to our servers |
 
 We do **not** collect your location, contacts, photos, microphone recordings, advertising ID, or browsing history. "Natural voice" reads reels aloud with text-to-speech; it does not record you.
 
-If you only browse without an account, saved papers stay on your device and we do not receive your email or name.
+If you only browse without an account, saved papers stay on your device and we do not receive your email or name. The "For you" feed without an account sends the papers you liked and saw to our server only to compute your recommendations; they are used in memory and are not stored or logged.
 
 ## How we use it
 
@@ -48,7 +49,7 @@ Paper titles, authors and abstracts come from arXiv; rankings come from alphaXiv
 
 ## Retention
 
-We keep account data while your account exists. Crash reports are kept by Sentry for a limited period. When you delete your account we delete your email, name, saved and liked papers and push token from our systems; backups are purged on a rolling schedule.
+We keep account data while your account exists. Rate-limit counters (IP address and time) are deleted within a minute for browsing and within a day for sign-in code requests. Server logs, which contain IP addresses, are rotated automatically and kept for a limited period. Crash reports are kept by Sentry for a limited period. When you delete your account we delete your email, name, saved and liked papers and push token from our systems; backups are purged on a rolling schedule.
 
 ## <a name="delete-your-data"></a>Delete your data
 
