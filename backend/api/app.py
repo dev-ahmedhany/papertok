@@ -544,8 +544,11 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         if not ID_RE.match(paper_id) or not re.fullmatch(r"(0|[1-9]\d{0,2})\.mp3", name):
             return not_found()
         root = store.audio_dir.resolve()
-        path = (root / paper_id / name).resolve()
-        if not path.is_relative_to(root) or not path.is_file():
+        try:
+            path = (root / paper_id / name).resolve()
+            if not path.is_relative_to(root) or not path.is_file():
+                return not_found()
+        except OSError:  # e.g. a 300-character id: "file name too long" is a 404, never a 500
             return not_found()
         return FileResponse(path, media_type="audio/mpeg")
 
