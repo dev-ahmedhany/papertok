@@ -80,7 +80,10 @@ class AccountsApi {
     String? token,
     Map<String, String>? query,
   }) async {
-    final uri = Uri.parse('$base$path').replace(queryParameters: query);
+    // Every GET carries sv=<scene level>: it is part of the URL, so a browser can never replay an
+    // old cached answer from before the URL changed (an old cache once hid a ready interest).
+    final q = method == 'GET' ? {...?query, 'sv': '$kSceneLevel'} : query;
+    final uri = Uri.parse('$base$path').replace(queryParameters: q);
     final headers = {
       'content-type': 'application/json',
       'authorization': ?(token == null ? null : 'Bearer $token'),

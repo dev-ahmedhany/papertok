@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../api/client.dart';
+import '../scenes/scene_level.dart';
 
 /// `GET /v1/app-config`: tells old builds to update. Missing fields mean "no requirement".
 class AppConfig {
@@ -39,8 +40,13 @@ Future<AppConfig?> fetchAppConfig({
 }) async {
   final c = client ?? http.Client();
   try {
-    final uri = Uri.parse('$base/app-config')
-        .replace(queryParameters: {'platform': platform, 'build': '$build'});
+    final uri = Uri.parse('$base/app-config').replace(
+      queryParameters: {
+        'platform': platform,
+        'build': '$build',
+        'sv': '$kSceneLevel',
+      },
+    );
     final res = await c.get(uri).timeout(const Duration(seconds: 4));
     if (res.statusCode != 200) return null;
     final d = jsonDecode(utf8.decode(res.bodyBytes));

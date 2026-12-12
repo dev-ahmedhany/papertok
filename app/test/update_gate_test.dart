@@ -55,6 +55,7 @@ void main() {
     expect(cfg.requests.single.queryParameters, {
       'platform': 'android',
       'build': '7',
+      'sv': '2',
     });
   });
 

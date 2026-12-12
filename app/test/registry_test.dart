@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:papertok/accounts/accounts_api.dart';
 import 'package:papertok/api/client.dart';
+import 'package:papertok/update/app_config.dart';
 import 'package:papertok/api/models.dart';
 import 'package:papertok/scenes/scene_level.dart';
 import 'package:papertok/scenes/scene_view.dart';
@@ -42,7 +44,10 @@ void main() {
         'outro',
       ]),
     );
-    expect(sceneRegistry.keys.toSet(), containsAll(coreScenes.keys)); // other families add more
+    expect(
+      sceneRegistry.keys.toSet(),
+      containsAll(coreScenes.keys),
+    ); // other families add more
     expect(knownSceneTypes, sceneRegistry.keys.toSet());
   });
 
@@ -104,4 +109,38 @@ void main() {
     }
     expect(uris[1].path, '/v1/reel/2401.1');
   });
+
+  test(
+    'EVERY GET carries sv (so no old cached copy of a URL can be replayed)',
+    () async {
+      final uris = <Uri>[];
+      final client = MockClient((req) async {
+        uris.add(req.url);
+        return http.Response(
+          '{"items":[],"next_cursor":null,"providers":{"email":true}}',
+          200,
+        );
+      });
+      final api = PaperApi(client: client, base: 'http://t/v1');
+      await api.feed('hot');
+      await api.reel('2401.1');
+      await api.tracks();
+      await api.interest('dentistry');
+      await api.interestFeed('dentistry');
+      await fetchAppConfig(
+        platform: 'web',
+        build: 1,
+        client: client,
+        base: 'http://t/v1',
+      );
+      final acc = AccountsApi(client: client, base: 'http://t/v1');
+      await acc.providers();
+      await acc.getLikes('tok');
+      await acc.forYou('tok');
+      expect(uris, hasLength(9));
+      for (final u in uris) {
+        expect(u.queryParameters['sv'], '$kSceneLevel', reason: '$u');
+      }
+    },
+  );
 }

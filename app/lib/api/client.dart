@@ -84,7 +84,10 @@ class PaperApi {
   Future<Interest?> interest(String slug) async {
     try {
       final res = await _client
-          .get(Uri.parse('$base/interest/${Uri.encodeComponent(slug)}'))
+          .get(
+            Uri.parse('$base/interest/${Uri.encodeComponent(slug)}')
+                .replace(queryParameters: {'sv': '$kSceneLevel'}),
+          )
           .timeout(const Duration(seconds: 6));
       if (res.statusCode != 200) return null;
       return Interest.fromJson(jsonDecode(utf8.decode(res.bodyBytes)));
@@ -122,7 +125,10 @@ class PaperApi {
   Future<List<TrackInfo>> tracks() async {
     try {
       final res = await _client
-          .get(Uri.parse('$base/tracks'))
+          .get(
+            Uri.parse('$base/tracks')
+                .replace(queryParameters: {'sv': '$kSceneLevel'}),
+          )
           .timeout(const Duration(seconds: 5));
       if (res.statusCode != 200) return defaultTracks;
       final list = jsonDecode(utf8.decode(res.bodyBytes));
