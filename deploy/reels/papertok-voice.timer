@@ -1,0 +1,9 @@
+[Unit]
+Description=PaperTok voice clips for new or changed reels, every 10 minutes (after ingest at :03 and the reel writer)
+
+[Timer]
+OnCalendar=*:0/10
+Persistent=true
+
+[Install]
+WantedBy=timers.target

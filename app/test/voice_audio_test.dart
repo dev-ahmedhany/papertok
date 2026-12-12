@@ -51,8 +51,11 @@ void main() {
     Voice.instance.engine = tts;
     Voice.instance.audio = audio;
     Voice.instance.enabled.value = true;
+    Voice.instance.allowBrowserTts =
+        true; // the workshop build; store builds keep it off
   });
   tearDown(() async {
+    Voice.instance.allowBrowserTts = kBrowserTtsDefault;
     Voice.instance.enabled.value = false;
     await Voice.instance.stop();
   });
@@ -103,6 +106,44 @@ void main() {
     expect(tts.spoken, ['Hello']);
     tts.complete!();
     expect(await r, isTrue);
+  });
+
+  group('store build: never the browser voice', () {
+    setUp(() => Voice.instance.allowBrowserTts = false);
+
+    test('the default of a build without BROWSER_TTS is off', () {
+      expect(kBrowserTtsDefault, isFalse);
+    });
+
+    test(
+      'a scene without a clip is silent (no TTS) and does not wait',
+      () async {
+        final ok = await Voice.instance.speak('Hello there');
+        expect(ok, isFalse);
+        expect(tts.spoken, isEmpty);
+        expect(audio.played, isEmpty);
+      },
+    );
+
+    test(
+      'a clip that fails (404) stays silent instead of falling back',
+      () async {
+        final f = Voice.instance.speak('Hello', audioUrl: 'http://x/a.mp3');
+        await Future<void>.delayed(Duration.zero);
+        audio.fail();
+        expect(await f, isFalse);
+        expect(tts.spoken, isEmpty);
+      },
+    );
+
+    test('a clip that exists still plays', () async {
+      final f = Voice.instance.speak('Hello', audioUrl: 'http://x/a.mp3');
+      await Future<void>.delayed(Duration.zero);
+      audio.end();
+      expect(await f, isTrue);
+      expect(audio.played, ['http://x/a.mp3']);
+      expect(tts.spoken, isEmpty);
+    });
   });
 
   test('mute while the audio is starting means silence', () async {

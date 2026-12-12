@@ -1,0 +1,11 @@
+[Unit]
+Description=PaperTok voice: make Kokoro clips for reels that have none (skips existing; index written atomically)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/voice-gen
+Environment=GEN_REELS=%h/papertok/backend/data/reels
+Environment=GEN_OUT=%h/papertok/backend/data/audio
+Environment=GEN_MODELS=%h/zadcode-tts/models
+Nice=15
+ExecStart=/usr/bin/flock -n %h/voice-gen/.lock %h/zadcode-tts/.venv/bin/python -u %h/voice-gen/gen.py all af_heart 3

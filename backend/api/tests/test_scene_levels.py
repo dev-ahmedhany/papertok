@@ -113,9 +113,9 @@ def test_audio_fields_stay_on_the_scene_index(levels):
     (levels.data_dir / "audio" / "index.json").write_text(json.dumps({"1111.00001": {"0": 3100, "2": 3300, "3": 2900}}))
     sc = scenes_of(levels, 0)
     assert sc[2]["type"] == "point"                                     # downgraded ...
-    assert sc[2]["audio"] == "audio/1111.00001/2.mp3" and sc[2]["audio_ms"] == 3300   # ... but keeps its audio
+    assert sc[2]["audio"].startswith("audio/1111.00001/2.mp3?v=") and sc[2]["audio_ms"] == 3300   # ... but keeps its audio
     assert sc[3]["type"] == "why" and sc[3]["audio_ms"] == 2900
-    assert sc[0]["audio"] == "audio/1111.00001/0.mp3"
+    assert sc[0]["audio"].startswith("audio/1111.00001/0.mp3?v=")
 
 
 def test_quote_becomes_a_point_for_old_clients_and_stays_for_level_one(levels):

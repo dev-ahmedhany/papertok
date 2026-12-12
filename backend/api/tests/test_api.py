@@ -168,63 +168,131 @@ def test_pick_sentence_does_not_split_on_abbreviations():
 
 
 # ---- audio (Kokoro MP3s per scene) ----
-def make_audio(data_dir, index=True):
-    d = data_dir / "audio" / "1111.00001"
-    d.mkdir(parents=True)
-    (d / "0.mp3").write_bytes(b"ID3fake-mp3")
-    (d / "5.mp3").write_bytes(b"ID3fake-mp3-why")
-    if index:
-        (data_dir / "audio" / "index.json").write_text(
-            json.dumps({"1111.00001": {"0": 3100, "5": 4200}}))
+from backend.api import voice  # noqa: E402
+
+ALL = [0, 1, 2, 3, 4, 5, 6]  # every scene of the fixture reel is spoken
 
 
-def test_no_index_means_no_audio_fields(client):
-    scenes = client.get("/v1/reel/1111.00001").json()["scenes"]
+def make_audio(data_dir, which=ALL, hashes=False, pid="1111.00001"):
+    """Clip files + index entries for the given scenes of `pid` (all of them = a fully voiced reel)."""
+    d = data_dir / "audio" / pid
+    d.mkdir(parents=True, exist_ok=True)
+    reel = json.loads((data_dir / "reels" / f"{pid}.json").read_text())
+    for i in which:
+        (d / f"{i}.mp3").write_bytes(b"ID3fake-mp3-%d" % i)
+    idx = data_dir / "audio" / "index.json"
+    index = json.loads(idx.read_text()) if idx.exists() else {}
+    index[pid] = {str(i): 3100 + i for i in which}
+    idx.write_text(json.dumps(index))
+    if hashes:
+        (d / "hashes.json").write_text(json.dumps(
+            {str(i): voice.text_hash(voice.speakable(reel["scenes"][i])) for i in which}))
+
+
+def reel_json(client, pid="1111.00001", q=""):
+    return client.get(f"/v1/reel/{pid}{q}").json()
+
+
+def test_no_index_means_no_audio_fields_and_nothing_is_held_back(client):
+    scenes = reel_json(client)["scenes"]
     assert all("audio" not in s and "audio_ms" not in s for s in scenes)
+    assert [i["paper_id"] for i in client.get("/v1/feed/hot").json()["items"]] == ["1111.00001", "1111.00002"]
 
 
 def test_audio_fields_on_reel_and_feed(client, data_dir):
     make_audio(data_dir)
-    for reel in (client.get("/v1/reel/1111.00001").json(),
-                 client.get("/v1/feed/hot").json()["items"][0]):
+    make_audio(data_dir, pid="1111.00002")
+    for reel in (reel_json(client), client.get("/v1/feed/hot").json()["items"][0]):
         by_i = dict(enumerate(reel["scenes"]))
-        assert by_i[0]["audio"] == "audio/1111.00001/0.mp3" and by_i[0]["audio_ms"] == 3100
-        assert by_i[5]["audio_ms"] == 4200 and by_i[5]["type"] == "why"
-        assert "audio" not in by_i[1]
-    other = client.get("/v1/reel/1111.00002").json()  # not in the index
-    assert all("audio" not in s for s in other["scenes"])
+        want = voice.text_hash(voice.speakable(by_i[0]))
+        assert by_i[0]["audio"] == f"audio/1111.00001/0.mp3?v={want}" and by_i[0]["audio_ms"] == 3100
+        assert by_i[5]["audio_ms"] == 3105 and by_i[5]["type"] == "why"
+        assert all("audio" in s for s in reel["scenes"])
+
+
+def test_audio_url_changes_with_the_text(client, data_dir):
+    make_audio(data_dir)
+    v1 = reel_json(client)["scenes"][1]["audio"].split("?v=")[1]
+    path = data_dir / "reels" / "1111.00001.json"
+    reel = json.loads(path.read_text())
+    reel["scenes"][1]["text"] = reel["scenes"][1]["text"] + " More words."
+    path.write_text(json.dumps(reel))
+    # the clip file is still the old one (not re-voiced yet): with no hashes it is trusted and gets the new v
+    v2 = reel_json(client)["scenes"][1]["audio"].split("?v=")[1]
+    assert v1 != v2 and len(v1) == len(v2) == 12
+
+
+def test_only_clips_whose_file_exists_get_audio(client, data_dir):
+    make_audio(data_dir)
+    (data_dir / "audio" / "1111.00001" / "3.mp3").unlink()  # index still lists scene 3: a ghost entry
+    by_i = dict(enumerate(reel_json(client)["scenes"]))
+    assert "audio" not in by_i[3] and "audio_ms" not in by_i[3]
+    assert all("audio" in by_i[i] for i in (0, 1, 2, 4, 5, 6))
+
+
+def test_stale_clip_is_not_advertised(client, data_dir):
+    make_audio(data_dir, hashes=True)
+    path = data_dir / "reels" / "1111.00001.json"
+    reel = json.loads(path.read_text())
+    reel["scenes"][0]["text"] = "A completely different hook."
+    path.write_text(json.dumps(reel))
+    by_i = dict(enumerate(reel_json(client)["scenes"]))
+    assert "audio" not in by_i[0]  # the clip says the old words
+    assert "audio" in by_i[1]
+    assert client.get("/v1/feed/hot").json()["items"] == []  # not fully voiced: held back
+
+
+def test_feeds_hold_back_reels_that_are_not_fully_voiced(client, data_dir):
+    make_audio(data_dir)                       # 1111.00001 complete
+    make_audio(data_dir, which=[0, 1], pid="1111.00002")  # 1111.00002 only partly voiced
+    ids = lambda r: [i["paper_id"] for i in r.json()["items"]]
+    assert ids(client.get("/v1/feed/hot")) == ["1111.00001"]
+    assert ids(client.get("/v1/feed/trending")) == ["1111.00001"]
+    assert ids(client.get("/v1/feed/hot?track=security")) == []
+    # a single reel by id is still served (a deep link), its gaps simply have no audio
+    assert client.get("/v1/reel/1111.00002").status_code == 200
+    # a reel the voice job has not touched at all (no entry) is held back too, once an index exists
+    (data_dir / "audio" / "index.json").write_text(json.dumps({"1111.00001": {str(i): 1 for i in ALL}}))
+    assert ids(client.get("/v1/feed/hot")) == ["1111.00001"]
 
 
 def test_audio_indices_survive_chaos(client, data_dir):
     make_audio(data_dir)
     chaos.set_chaos(True, data_dir / "chaos.json")
-    scenes = client.get("/v1/reel/1111.00001?sv=1").json()["scenes"]
+    scenes = reel_json(client, q="?sv=1")["scenes"]
     t = [s["type"] for s in scenes]
     q = t.index("quote")
     assert t[q + 1] == "why" and "audio" not in scenes[q]
-    assert scenes[q + 1]["audio"] == "audio/1111.00001/5.mp3"  # still the stored index 5, not 6
-    assert scenes[0]["audio"] == "audio/1111.00001/0.mp3"
+    assert scenes[q + 1]["audio"].startswith("audio/1111.00001/5.mp3?v=")  # still the stored index 5, not 6
+    assert scenes[0]["audio"].startswith("audio/1111.00001/0.mp3?v=")
 
 
 def test_index_reloads_on_change_and_survives_garbage(client, data_dir):
     make_audio(data_dir)
-    assert client.get("/v1/reel/1111.00001").json()["scenes"][0]["audio_ms"] == 3100
+    assert reel_json(client)["scenes"][0]["audio_ms"] == 3100
     idx = data_dir / "audio" / "index.json"
     idx.write_text(json.dumps({"1111.00001": {"0": 999}}))
     import os
     os.utime(idx, ns=(1, 2_000_000_000_000))  # force a new mtime
-    assert client.get("/v1/reel/1111.00001").json()["scenes"][0]["audio_ms"] == 999
+    assert reel_json(client)["scenes"][0]["audio_ms"] == 999
     idx.write_text("{not json")
     os.utime(idx, ns=(1, 3_000_000_000_000))
-    assert "audio" not in client.get("/v1/reel/1111.00001").json()["scenes"][0]
+    assert "audio" not in reel_json(client)["scenes"][0]
     idx.unlink()
     assert client.get("/v1/reel/1111.00001").status_code == 200
+
+
+def test_audio_url_with_version_still_serves_the_file(client, data_dir):
+    make_audio(data_dir)
+    url = reel_json(client)["scenes"][0]["audio"]
+    r = client.get("/v1/" + url)
+    assert r.status_code == 200 and r.content == b"ID3fake-mp3-0"
 
 
 def test_audio_route(client, data_dir):
     make_audio(data_dir)
     r = client.get("/v1/audio/1111.00001/0.mp3")
-    assert r.status_code == 200 and r.content == b"ID3fake-mp3"
+    assert r.status_code == 200 and r.content == b"ID3fake-mp3-0"
     assert r.headers["content-type"] == "audio/mpeg"
     assert r.headers["cache-control"] == "public, max-age=31536000, immutable"
     assert r.headers["access-control-allow-origin"] == "*"
