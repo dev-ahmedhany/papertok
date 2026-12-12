@@ -178,7 +178,25 @@ void main() {
     expect(find.text('Update PaperReels'), findsOneWidget); // now blocked
   });
 
+  testWidgets('store_live from the config is published (default false)', (
+    tester,
+  ) async {
+    storeLive.value = false;
+    await open(tester, FakeConfig(() async => json({'min_build': 1})));
+    expect(storeLive.value, isFalse);
+    SharedPreferences.setMockInitialValues({}); // forget the last check
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, FakeConfig(() async => json({'store_live': true})));
+    expect(storeLive.value, isTrue);
+    storeLive.value = false;
+  });
+
   group('AppConfig', () {
+    test('store_live is false unless the server says true', () {
+      expect(AppConfig.fromJson({}).storeLive, isFalse);
+      expect(AppConfig.fromJson({'store_live': 'yes'}).storeLive, isFalse);
+      expect(AppConfig.fromJson({'store_live': true}).storeLive, isTrue);
+    });
     test('missing fields mean no requirement', () {
       final c = AppConfig.fromJson({});
       expect(c.mustUpdate(1), isFalse);

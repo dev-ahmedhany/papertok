@@ -27,7 +27,11 @@ class ReelPlayer extends StatefulWidget {
     required this.saved,
     this.controller,
     this.auth,
+    this.badgeLabel,
   });
+
+  /// Replaces the track badge (e.g. "Dentistry" inside an interest feed).
+  final String? badgeLabel;
   final AuthState? auth; // null = no account features (heart hidden)
   final ReelController? controller;
   final Reel reel;
@@ -390,15 +394,25 @@ class _ReelPlayerState extends State<ReelPlayer>
               child: Text(reel.emoji, style: const TextStyle(fontSize: 24)),
             ),
             const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                _trackTitle(reel.track),
-                style: body(13, color: accent, weight: FontWeight.w700),
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  widget.badgeLabel ??
+                      (reel.isArxiv
+                          ? _trackTitle(reel.track)
+                          : reel.sourceLabel),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: body(13, color: accent, weight: FontWeight.w700),
+                ),
               ),
             ),
             const SizedBox(width: 8),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
@@ -39,6 +40,7 @@ class FeedScreen extends StatefulWidget {
     this.platform,
     this.openLegal,
     this.openStoreUrl,
+    this.storeLive,
   });
   final PaperApi? api;
   final AuthState? auth;
@@ -53,6 +55,8 @@ class FeedScreen extends StatefulWidget {
   final TargetPlatform? platform;
   final void Function(Uri uri)? openLegal;
   final Future<void> Function(String url)? openStoreUrl;
+  final ValueListenable<bool>?
+  storeLive; // tests: pretend the stores are (not) live
 
   @override
   State<FeedScreen> createState() => _FeedScreenState();
@@ -319,9 +323,11 @@ class _FeedScreenState extends State<FeedScreen> {
                 platform: widget.platform,
                 web: widget.web,
                 open: widget.openStoreUrl,
+                storeLive: widget.storeLive,
               ),
               _tabs(),
-              _chips(),
+              // Track chips do not filter an interest feed, so they are hidden there.
+              if (!_feed.startsWith(_interestPrefix)) _chips(),
               if (_api.offline)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
@@ -625,6 +631,12 @@ class _FeedScreenState extends State<FeedScreen> {
               saved: _saved,
               auth: _auth,
               controller: _ctl,
+              badgeLabel: _feed.startsWith(_interestPrefix)
+                  ? _interests.items
+                        .where((i) => _feed == '$_interestPrefix${i.slug}')
+                        .map((i) => i.title)
+                        .firstOrNull
+                  : null,
             ),
           ),
         ),

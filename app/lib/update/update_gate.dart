@@ -86,6 +86,7 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
       client: widget.client,
     );
     if (cfg == null || !mounted) return;
+    storeLive.value = cfg.storeLive;
     if (cfg.mustUpdate(build)) {
       setState(() => _blocking = cfg);
       return;

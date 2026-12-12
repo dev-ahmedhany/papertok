@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../api/client.dart';
@@ -12,9 +13,13 @@ class AppConfig {
     this.latestBuild = 0,
     this.message = '',
     this.storeUrl = '',
+    this.storeLive = false,
   });
   final int minBuild, latestBuild;
   final String message, storeUrl;
+
+  /// true once the App Store / Play listings are public (until then "Get the app" stays hidden).
+  final bool storeLive;
 
   factory AppConfig.fromJson(Map<String, dynamic> j) {
     int n(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -23,12 +28,17 @@ class AppConfig {
       latestBuild: n(j['latest_build']),
       message: '${j['message'] ?? ''}',
       storeUrl: '${j['store_url'] ?? j['url'] ?? ''}',
+      storeLive: j['store_live'] == true,
     );
   }
 
   bool mustUpdate(int build) => minBuild > 0 && build < minBuild;
   bool canUpdate(int build) => latestBuild > 0 && build < latestBuild;
 }
+
+/// Whether the store listings are live. The update gate sets it after every config fetch;
+/// false (the default) also covers "no answer": the Get-the-app bar then stays hidden.
+final ValueNotifier<bool> storeLive = ValueNotifier(false);
 
 /// Fetches the config; ANY problem (offline, 4 s timeout, bad JSON, HTTP error) gives null,
 /// and the app then simply opens as usual.
