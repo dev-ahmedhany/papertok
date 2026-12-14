@@ -81,7 +81,7 @@ If real use is heavier than ~3000 requests/min from the venue IP, raise it: add 
   replaced by their rendered fallback (unknown / no fallback: dropped; `audio`, `audio_ms` stay). Header `X-Scene-Level: min(sv, catalog max)`.
   The chaos quote is level 1, so old clients see it as a "From the abstract" point; the app sends `sv=1` to see the quote.
 - `GET /v1/app-config?platform=android|ios|web&build=N` -> `{min_build, latest_build, url, message:{title, body}}` from `backend/data/app-config.json`.
-  `python -m backend.api.appconfig show|set --platform P --min-build N --latest-build M [--title T --body B]` (refuses min > latest, atomic write).
+  `python -m backend.api.appconfig show|set --platform P --min-build N --latest-build M [--store-live yes|no] [--message TEXT --lang L] [--clear-message --lang L]` (refuses min > latest, atomic write). The app gets `message` as plain text in its own language, or "" (its localized default).
 - `python tool/gen_catalog.py` regenerates `app/lib/scenes/catalog.g.dart`; `tool/tests/test_gen_catalog.py` fails when it is stale.
 
 ## Interest links (wave 5)

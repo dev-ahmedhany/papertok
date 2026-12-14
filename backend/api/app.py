@@ -666,11 +666,12 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         return {"items": items, "next_cursor": cursor + limit if more else None}
 
     @app.get("/v1/app-config")
-    def app_config(platform: str = None, build: int = 0):
-        """Force-update info for the app: it compares its own build number with min_build / latest_build."""
+    def app_config(platform: str = None, build: int = 0, lang: str = None):
+        """Force-update info for the app: it compares its own build number with min_build / latest_build.
+        `message` is the operator's note in the app's language, or "" (the app then shows its own default)."""
         if platform not in appconfig.PLATFORMS:
             return JSONResponse({"error": "bad_request"}, status_code=400)
-        return appconfig.effective(Path(data_dir) / "app-config.json", platform)
+        return appconfig.for_app(Path(data_dir) / "app-config.json", platform, i18n.parse_lang(lang))
 
     @app.get("/v1/audio/{lang}/{paper_id}/{name}")
     def audio_lang(lang: str, paper_id: str, name: str):

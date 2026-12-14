@@ -26,7 +26,8 @@ class AppConfig {
     return AppConfig(
       minBuild: n(j['min_build']),
       latestBuild: n(j['latest_build']),
-      message: '${j['message'] ?? ''}',
+      // plain text only: anything else (an object from an older server) means no note
+      message: j['message'] is String ? j['message'] as String : '',
       storeUrl: '${j['store_url'] ?? j['url'] ?? ''}',
       storeLive: j['store_live'] == true,
     );
