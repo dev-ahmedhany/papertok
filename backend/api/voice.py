@@ -11,7 +11,21 @@ import re
 VOICE = os.environ.get("PAPERTOK_VOICE", "af_heart")
 
 
-def speakable(s: dict) -> str:
+# Words the voice adds around scene text, per language (English stays byte-identical to before, so every
+# existing English clip keeps its hash).
+BEFORE_AFTER = {
+    "en": ("Before", "After"), "es": ("Antes", "Después"), "fr": ("Avant", "Après"), "pt": ("Antes", "Depois"),
+    "it": ("Prima", "Dopo"), "de": ("Vorher", "Nachher"), "hi": ("पहले", "बाद में"), "ja": ("以前", "以後"),
+    "zh": ("之前", "之后"), "ar": ("قبل", "بعد"),
+}
+TIMES = {"en": "times", "es": "veces", "fr": "fois", "pt": "vezes", "it": "volte", "de": "mal", "hi": "गुना",
+         "ja": "倍", "zh": "倍", "ar": "مرات"}
+ABOUT = {"en": "about ", "es": "unos ", "fr": "environ ", "pt": "cerca de ", "it": "circa ", "de": "etwa ",
+         "hi": "लगभग ", "ja": "約", "zh": "约", "ar": "حوالي "}
+ARROW = {"en": " to "}       # other languages: a comma (a pause) instead of a word that may not fit the sentence
+
+
+def speakable(s: dict, lang: str = "en") -> str:
     t = s.get("type")
 
     def g(k):
@@ -25,7 +39,8 @@ def speakable(s: dict) -> str:
     elif t == "steps":
         parts = [g("title"), *[str(x).strip() for x in (s.get("items") or [])]]
     elif t == "compare":
-        parts = ["Before", g("before"), "After", g("after")]
+        before, after = BEFORE_AFTER.get(lang, BEFORE_AFTER["en"])
+        parts = [before, g("before"), after, g("after")]
     elif t in ("hook", "why", "outro", "quote"):
         parts = [g("text")]
     else:
@@ -33,12 +48,20 @@ def speakable(s: dict) -> str:
     return ". ".join(p for p in parts if p)
 
 
-def for_tts(text: str) -> str:
-    text = re.sub(r"(\d)\s*[x×]\b", r"\1 times", text)
-    text = text.replace("→", " to ").replace("~", "about ").replace("≈", "about ")
+def for_tts(text: str, lang: str = "en") -> str:
+    times, about = TIMES.get(lang, TIMES["en"]), ABOUT.get(lang, ABOUT["en"])
+    sep = "" if lang in ("ja", "zh") else " "
+    text = re.sub(r"(\d)\s*[x×]\b", lambda m: f"{m.group(1)}{sep}{times}", text) if lang == "en" else \
+        re.sub(r"(\d)\s*[x×](?![A-Za-z])", lambda m: f"{m.group(1)}{sep}{times}", text)
+    text = text.replace("→", ARROW["en"]) if lang == "en" else re.sub(r"\s*→\s*", ", ", text)
+    text = text.replace("~", about).replace("≈", about)
     text = re.sub(r"\.\.+", ".", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
-def text_hash(text: str, voice: str = VOICE) -> str:
-    return hashlib.sha1((voice + "|" + for_tts(text)).encode()).hexdigest()[:12]
+def text_hash(text: str, voice: str = VOICE, lang: str = "en") -> str:
+    """The clip's identity: voice + spoken text. English keeps its old formula (no language in it), so the
+    existing English clips stay valid; other languages add theirs."""
+    spoken = for_tts(text, lang)
+    key = f"{voice}|{spoken}" if lang == "en" else f"{voice}|{lang}|{spoken}"
+    return hashlib.sha1(key.encode()).hexdigest()[:12]

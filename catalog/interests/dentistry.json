@@ -42,5 +42,61 @@
     ],
     "arxiv_query": "abs:dental OR abs:dentistry OR abs:orthodontic OR abs:periodontal OR abs:intraoral OR ti:teeth OR ti:tooth"
   },
-  "min_reels": 10
+  "min_reels": 10,
+  "i18n": {
+    "es": {
+      "title": "Odontología",
+      "audience": "dentistas",
+      "headline": "Nueva investigación dental en reels de 30 segundos",
+      "description": "Investigación reciente sobre salud bucal, periodoncia, ortodoncia e IA dental, en reels de 30 segundos. Gratis."
+    },
+    "fr": {
+      "title": "Dentisterie",
+      "audience": "dentistes",
+      "headline": "La recherche dentaire en reels de 30 secondes",
+      "description": "Les dernières recherches en santé bucco-dentaire, parodontologie, orthodontie et IA dentaire, en reels de 30 secondes. Gratuit."
+    },
+    "pt": {
+      "title": "Odontologia",
+      "audience": "dentistas",
+      "headline": "Pesquisa odontológica em reels de 30 segundos",
+      "description": "Pesquisas recentes sobre saúde bucal, periodontia, ortodontia e IA odontológica, em reels de 30 segundos. Grátis."
+    },
+    "it": {
+      "title": "Odontoiatria",
+      "audience": "dentisti",
+      "headline": "Ricerca odontoiatrica in reel da 30 secondi",
+      "description": "Le ultime ricerche su salute orale, parodontologia, ortodonzia e IA in odontoiatria, in reel da 30 secondi. Gratis."
+    },
+    "de": {
+      "title": "Zahnmedizin",
+      "audience": "Zahnärzte",
+      "headline": "Zahnmedizinische Forschung in 30-Sekunden-Reels",
+      "description": "Neue Forschung zu Mundgesundheit, Parodontologie, Kieferorthopädie und KI in der Zahnmedizin, in 30-Sekunden-Reels. Kostenlos."
+    },
+    "hi": {
+      "title": "दंत चिकित्सा",
+      "audience": "दंत चिकित्सकों",
+      "headline": "नया दंत शोध, 30 सेकंड की रील्स में",
+      "description": "मुख स्वास्थ्य, पेरियोडोंटिक्स, ऑर्थोडोंटिक्स और दंत AI पर नया शोध, 30 सेकंड की रील्स में। मुफ़्त।"
+    },
+    "ja": {
+      "title": "歯科",
+      "audience": "歯科医師",
+      "headline": "最新の歯科研究を30秒のリールで",
+      "description": "口腔の健康、歯周病学、矯正歯科、歯科AIの最新研究を30秒のリールで。無料。"
+    },
+    "zh": {
+      "title": "口腔医学",
+      "audience": "牙医",
+      "headline": "30秒短视频，速览最新口腔研究",
+      "description": "口腔健康、牙周病学、正畸学和口腔AI的最新研究，30秒短视频呈现。免费。"
+    },
+    "ar": {
+      "title": "طب الأسنان",
+      "audience": "أطباء الأسنان",
+      "headline": "أحدث أبحاث طب الأسنان في مقاطع مدتها 30 ثانية",
+      "description": "أحدث الأبحاث في صحة الفم وأمراض اللثة وتقويم الأسنان والذكاء الاصطناعي في طب الأسنان، في مقاطع مدتها 30 ثانية. مجاناً."
+    }
+  }
 }

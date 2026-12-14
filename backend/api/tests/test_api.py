@@ -68,8 +68,10 @@ def test_static_routes(client):
 
 def test_healthz(client):
     h = client.get("/v1/healthz").json()
+    langs = h.pop("languages")
     assert h == {"ok": True, "papers": 4, "reels": 2, "voiced_reels": 2, "unvoiced_reels": 0,
                  "last_ingest": "now", "chaos": False}   # no audio index yet: nothing counts as unvoiced
+    assert langs["en"] == {"reels": 2, "voiced": 2} and langs["ar"] == {"reels": 0, "voiced": 0} and len(langs) == 10
 
 
 def test_feed_only_valid_reels_in_rank_order(client):

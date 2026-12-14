@@ -24,6 +24,8 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import db as dbm
+from backend import i18n
+
 from . import foryou
 from backend import interests as interest_catalog
 from .apple_revoke import AppleAuth
@@ -183,9 +185,10 @@ class HttpReelSource:
         self.base = api_base.rstrip("/")
         self.http = httpx.Client(timeout=10, headers={"User-Agent": "PaperReels-accounts/0.1"})
 
-    def get(self, paper_id: str, sv: int = 0):
+    def get(self, paper_id: str, sv: int = 0, lang: str = "en"):
+        params = {k: v for k, v in (("sv", sv), ("lang", lang)) if v and v != "en"}
         try:
-            r = self.http.get(f"{self.base}/reel/{paper_id}", params={"sv": sv} if sv else None)
+            r = self.http.get(f"{self.base}/reel/{paper_id}", params=params or None)
             return r.json() if r.status_code == 200 else None
         except (httpx.HTTPError, ValueError):
             return None
@@ -512,7 +515,8 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         norm = np.linalg.norm(total)
         return total / norm if norm > 1e-9 else None
 
-    def recommend(likes: list, skip: set, topics: list, limit: int, cursor: int, sv: int = 0, slugs: list = ()) -> dict:
+    def recommend(likes: list, skip: set, topics: list, limit: int, cursor: int, sv: int = 0, slugs: list = (),
+                  lang: str = "en") -> dict:
         """The mix behind both For you endpoints. likes: [(paper_id, liked_at_epoch)]. sv: the client's scene level
         (medRxiv papers only for sv >= 2). slugs: the user's interests."""
         now = clock()
@@ -545,7 +549,7 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
         # Fetch the reels; a paper whose reel is not servable is skipped and the page is topped up.
         items, pos = [], cursor
         while pos < len(ranked) and len(items) < limit:
-            reel = reel_source.get(ranked[pos], sv)
+            reel = reel_source.get(ranked[pos], sv, lang) if lang != "en" else reel_source.get(ranked[pos], sv)
             pos += 1
             if reel:
                 items.append(reel)
@@ -585,7 +589,7 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
             return err(400, "bad_request")
         return recommend(db.get_likes(account["id"]), set(db.get_saved(account["id"])),
                          db.get_topics(account["id"]), limit, cursor, parse_sv(request.query_params.get("sv")),
-                         db.get_interests(account["id"]))
+                         db.get_interests(account["id"]), i18n.parse_lang(request.query_params.get("lang")))
 
     @app.post("/v1/recommend")
     async def recommend_anonymous(request: Request):
@@ -608,7 +612,7 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
             return err(429, "rate_limited", retry_after=60)
         now = clock()
         return recommend([(p, now) for p in liked], set(seen), topics, max(1, min(limit, MAX_RECOMMEND)), max(0, cursor),
-                         max(0, sv), list(dict.fromkeys(slugs)))
+                         max(0, sv), list(dict.fromkeys(slugs)), i18n.parse_lang(body.get("lang")))
 
     # ---- push devices -----------------------------------------------------------------------------
     @app.post("/v1/me/devices")

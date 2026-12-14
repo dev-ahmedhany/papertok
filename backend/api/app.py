@@ -17,6 +17,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from backend import i18n
 from backend import interests as interest_catalog
 from backend.reels import catalog
 
@@ -29,9 +30,7 @@ DATA_DIR = Path(os.environ.get("PAPERTOK_DATA", Path(__file__).resolve().parents
 RATE_LIMIT = int(os.environ.get("PAPERTOK_RATE_LIMIT", "3000"))         # per IP per window
 GLOBAL_LIMIT = int(os.environ.get("PAPERTOK_GLOBAL_LIMIT", "30000"))    # all IPs together (safety cap)
 RATE_WINDOW = 60.0        # seconds
-NOTICES = {"arxiv": "Preprint, not peer reviewed.",                         # shown on the reel and the outro
-           "medrxiv": "Preprint, not peer reviewed. Not medical advice."}
-HEALTH_NOTICE = "Not medical advice."   # OpenAlex (peer-reviewed) papers tagged with a health interest; other OpenAlex: none
+# The notice under a reel (preprint / not medical advice) comes from backend/i18n.py: fixed, reviewed wording per language.
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]*$")
 MAX_ID = 64     # longest paper id we accept in a URL; longer ones are 404 before any file is touched
 
@@ -101,7 +100,8 @@ class Store:
         self._playable = {}
         self._swr = {}
         self.cache_on = os.environ.get("PAPERTOK_API_CACHE", "1") != "0"  # tests turn the short caches off
-        self._audio_index = (None, {})  # (mtime_ns, {paper_id: {"<i>": ms}})
+        self._audio_index = {}  # lang -> (mtime_ns, {paper_id: {"<i>": ms}})
+        self._voice_name = {}   # lang -> (mtime_ns, voice name)
         self.validate = _load_validator()
         self._cache = {}  # path -> (mtime_ns, reel or None)
 
@@ -122,11 +122,36 @@ class Store:
         finally:
             con.close()
 
-    def reel(self, paper_id: str):
-        """The stored reel if the file exists and is valid, else None."""
-        if not valid_id(paper_id):
+    def reel_path(self, paper_id: str, lang: str = i18n.SOURCE) -> Path:
+        """English: reels/<id>.json; a translation: reels/<lang>/<id>.json."""
+        return self.reels_dir / f"{paper_id}.json" if lang == i18n.SOURCE else self.reels_dir / lang / f"{paper_id}.json"
+
+    def audio_root(self, lang: str = i18n.SOURCE) -> Path:
+        """English: audio/<id>/...; a translation: audio/<lang>/<id>/..."""
+        return self.audio_dir if lang == i18n.SOURCE else self.audio_dir / lang
+
+    def voice_name(self, lang: str) -> str:
+        """The voice the job used for this language: audio/<lang>/voice.txt (English: PAPERTOK_VOICE)."""
+        if lang == i18n.SOURCE:
+            return voice.VOICE
+        path = self.audio_root(lang) / "voice.txt"
+        mtime = self._mtime(path)
+        hit = self._voice_name.get(lang)
+        if hit and hit[0] == mtime:
+            return hit[1]
+        try:
+            name = path.read_text().strip()
+        except OSError:
+            name = ""
+        self._voice_name[lang] = (mtime, name)
+        return name
+
+    def reel(self, paper_id: str, lang: str = i18n.SOURCE):
+        """The stored reel (in `lang`) if the file exists and is valid, else None. A translation must say its
+        own language and keep its English source's scene types in the same order."""
+        if not valid_id(paper_id) or lang not in i18n.LANGUAGES:
             return None
-        path = self.reels_dir / f"{paper_id}.json"
+        path = self.reel_path(paper_id, lang)
         try:
             mtime = path.stat().st_mtime_ns
         except OSError:
@@ -136,58 +161,68 @@ class Store:
             return hit[1]
         try:
             reel = json.loads(path.read_text())
-            if not isinstance(reel, dict) or self.validate(reel):
+            if not isinstance(reel, dict) or reel.get("lang") != lang or self.validate(reel):
                 reel = None
+            elif lang != i18n.SOURCE:
+                src = self.reel(paper_id)
+                if src is None or [x.get("type") for x in src["scenes"]] != [x.get("type") for x in reel["scenes"]]:
+                    reel = None     # no source, or the translation drifted from it: never serve it
         except (OSError, ValueError):
             reel = None
         self._cache[path] = (mtime, reel)
         return reel
 
-    def audio_index(self) -> dict:
-        """audio/index.json, re-read whenever its mtime changes. Missing/broken -> {}."""
-        path = self.audio_dir / "index.json"
+    def audio_index(self, lang: str = i18n.SOURCE) -> dict:
+        """audio[/<lang>]/index.json, re-read whenever its mtime changes. Missing/broken -> {}."""
+        path = self.audio_root(lang) / "index.json"
         try:
             mtime = path.stat().st_mtime_ns
         except OSError:
-            self._audio_index = (None, {})
+            self._audio_index[lang] = (None, {})
             return {}
-        if self._audio_index[0] != mtime:
+        hit = self._audio_index.get(lang)
+        if not hit or hit[0] != mtime:
             try:
                 data = json.loads(path.read_text())
                 if not isinstance(data, dict):
                     data = {}
             except (OSError, ValueError):
                 data = {}
-            self._audio_index = (mtime, data)
-        return self._audio_index[1]
+            hit = self._audio_index[lang] = (mtime, data)
+        return hit[1]
 
-    def clip_hashes(self, paper_id: str) -> dict:
-        """audio/<id>/hashes.json: {"<scene i>": hash of the text that clip was made from}. Missing -> {}."""
+    def clip_hashes(self, paper_id: str, lang: str = i18n.SOURCE) -> dict:
+        """audio[/<lang>]/<id>/hashes.json: {"<scene i>": hash of the text that clip was made from}. Missing -> {}."""
         try:
-            data = json.loads((self.audio_dir / paper_id / "hashes.json").read_text())
+            data = json.loads((self.audio_root(lang) / paper_id / "hashes.json").read_text())
             return data if isinstance(data, dict) else {}
         except (OSError, ValueError):
             return {}
 
-    def voiced(self, reel: dict) -> tuple:
+    def voiced(self, reel: dict, lang: str = None) -> tuple:
         """(reel with audio fields, complete). A scene gets `audio` only when its clip FILE exists, the index
         lists it, and the clip was made from the scene's current text (a re-written scene has no clip until it
         is re-voiced). The URL ends in ?v=<hash of the text>, so a re-voiced clip never collides with a copy
         that a browser or the edge cached for a year. `complete` = every scene that is spoken has a clip."""
+        lang = lang or reel.get("lang") or i18n.SOURCE
         pid = reel.get("paper_id")
-        entry = self.audio_index().get(pid)
+        root = self.audio_root(lang)
+        entry = self.audio_index(lang).get(pid)
         entry = entry if isinstance(entry, dict) else {}
-        hashes = self.clip_hashes(pid) if entry else {}
+        hashes = self.clip_hashes(pid, lang) if entry else {}
+        vname = self.voice_name(lang)
+        prefix = "audio" if lang == i18n.SOURCE else f"audio/{lang}"
         scenes, complete = [], True
         for i, scene in enumerate(reel["scenes"]):
-            text = voice.speakable(scene)
+            text = voice.speakable(scene, lang)
             ms = entry.get(str(i))
-            if text and isinstance(ms, int) and not isinstance(ms, bool) \
-                    and (self.audio_dir / pid / f"{i}.mp3").is_file():
-                now = voice.text_hash(text)
-                made_from = hashes.get(str(i), now)  # a clip from before hashes existed is trusted
+            if text and vname and isinstance(ms, int) and not isinstance(ms, bool) \
+                    and (root / pid / f"{i}.mp3").is_file():
+                now = voice.text_hash(text, vname, lang)
+                # an English clip from before hashes existed is trusted; a translation's clip must carry its hash
+                made_from = hashes.get(str(i), now if lang == i18n.SOURCE else None)
                 if made_from == now:
-                    scene = {**scene, "audio": f"audio/{pid}/{i}.mp3?v={now}", "audio_ms": ms}
+                    scene = {**scene, "audio": f"{prefix}/{pid}/{i}.mp3?v={now}", "audio_ms": ms}
                 else:
                     complete = False
             elif text:
@@ -233,20 +268,26 @@ class Store:
         a robot voice. With no audio/index.json at all (no voice job yet, e.g. a dev checkout) nothing is
         held back. The answer is cached per reel and recomputed when the reel, the index, the clip folder
         (a clip added or removed) or hashes.json changes, so a feed does not stat every clip on every request."""
-        index = self.audio_dir / "index.json"
+        lang = reel.get("lang") or i18n.SOURCE
+        root = self.audio_root(lang)
+        index = root / "index.json"
         if not index.is_file():
-            return True
+            # English with no voice job yet (a dev checkout): nothing is held back. A language with no voice at
+            # all is not playable: its feeds use English until its clips exist.
+            return lang == i18n.SOURCE
         pid = reel.get("paper_id")
-        sig = (self._mtime(self.reels_dir / f"{pid}.json"), self._mtime(index), self._mtime(self.audio_dir / str(pid)),
-               self._mtime(self.audio_dir / str(pid) / "hashes.json"))
-        hit = self._playable.get(pid)
+        sig = (self._mtime(self.reel_path(pid, lang)), self._mtime(index), self._mtime(root / str(pid)),
+               self._mtime(root / str(pid) / "hashes.json"), self._mtime(root / "voice.txt"))
+        key = (lang, pid)
+        hit = self._playable.get(key)
         if hit and hit[0] == sig:
             return hit[1]
-        ok = self.voiced(reel)[1]
-        self._playable[pid] = (sig, ok)
+        ok = self.voiced(reel, lang)[1]
+        self._playable[key] = (sig, ok)
         return ok
 
-    def serve(self, reel: dict, abstract: str, sv: int = 0, source: str = None, paper_url: str = None) -> dict:
+    def serve(self, reel: dict, abstract: str, sv: int = 0, source: str = None, paper_url: str = None,
+              lang: str = i18n.SOURCE) -> dict:
         """What clients get: the stored reel + audio, plus the chaos scene when the switch is on, then every
         scene the client (scene level `sv`) cannot show is swapped for its fallback. Every reel also says where
         the paper comes from (`source`, `paper_url`) and a `notice` by source: arXiv and medRxiv are preprints, OpenAlex
@@ -259,9 +300,8 @@ class Store:
         source = source or "arxiv"
         extra = {"source": source,
                  "paper_url": paper_url or (f"https://arxiv.org/abs/{reel['paper_id']}" if source == "arxiv" else None)}
-        notice = NOTICES.get(source)
-        if source == "openalex" and reel.get("paper_id") in self.health_papers():
-            notice = HEALTH_NOTICE
+        # the notice is app chrome: it follows the reader's language even when the reel falls back to English
+        notice = i18n.notice(source, reel.get("paper_id") in self.health_papers(), lang)
         if notice:
             extra["notice"] = notice
         return {**reel, **extra, "scenes": catalog.downgrade_scenes(reel["scenes"], sv)}
@@ -320,18 +360,63 @@ class Store:
                     counts[row["arxiv_track"]] = counts.get(row["arxiv_track"], 0) + 1
         return counts
 
-    def servable(self, paper_id: str):
-        """The reel for feeds: stored, valid and fully voiced; else None."""
-        reel = self.reel(paper_id)
+    def servable(self, paper_id: str, lang: str = i18n.SOURCE):
+        """The reel for feeds: stored, valid and fully voiced (in `lang`); else None."""
+        reel = self.reel(paper_id, lang)
         return reel if reel is not None and self.playable(reel) else None
+
+    def localized(self, paper_id: str, lang: str):
+        """The servable reel in the reader's language, else the English one (its `lang` says "en"), else None."""
+        if lang != i18n.SOURCE:
+            reel = self.servable(paper_id, lang)
+            if reel is not None:
+                return reel
+        return self.servable(paper_id)
+
+    def in_language_first(self, rows: list, lang: str) -> list:
+        """[(row, reel)] for feeds: the reels translated into `lang` first (in feed order), then the English rest.
+        `rows` are already the servable English pairs."""
+        if lang == i18n.SOURCE:
+            return rows
+        mine, rest = [], []
+        for row, reel in rows:
+            tr = self.servable(row["paper_id"], lang)
+            (mine if tr is not None else rest).append((row, tr if tr is not None else reel))
+        return mine + rest
+
+    def language_stats(self) -> list:
+        """[{code, name, rtl, reels, voiced}] for every language (walks the translation folders, so cached)."""
+        return self.swr("language_stats", 30, self._language_stats_now)
+
+    def _language_stats_now(self) -> list:
+        out = []
+        for code, (name, rtl) in i18n.LANGUAGES.items():
+            if code == i18n.SOURCE:
+                st = self.reel_stats()
+                reels, voiced = st["reels"], st["voiced_reels"]
+            else:
+                reels = voiced = 0
+                folder = self.reels_dir / code
+                if folder.is_dir():
+                    for path in folder.glob("*.json"):
+                        r = self.reel(path.stem, code)
+                        if r is not None:
+                            reels += 1
+                            voiced += self.playable(r)
+            out.append({"code": code, "name": name, "rtl": rtl, "reels": reels, "voiced": voiced})
+        return out
 
     def interest_rows(self, slug: str) -> list:
         """Papers tagged with this interest, newest first (the reel may still be missing: check store.reel)."""
         return self.query(f"SELECT p.id AS paper_id, p.abstract AS abstract{self.source_cols()} FROM paper_interests pi "
                           "JOIN papers p ON p.id = pi.paper_id WHERE pi.slug = ? ORDER BY p.published DESC, p.id DESC", (slug,))
 
-    def interest_info(self, d: dict) -> dict:
-        return self.swr(("interest", d["slug"]), 30, lambda: self._interest_info_now(d))
+    def interest_info(self, d: dict, lang: str = i18n.SOURCE) -> dict:
+        info = self.swr(("interest", d["slug"]), 30, lambda: self._interest_info_now(d))
+        if lang == i18n.SOURCE:
+            return info
+        tr = (d.get("i18n") or {}).get(lang) or {}
+        return {**info, **{k: tr[k] for k in ("title", "audience", "headline", "description") if tr.get(k)}, "lang": lang}
 
     def _interest_info_now(self, d: dict) -> dict:
         reels = sum(1 for r in self.interest_rows(d["slug"]) if self.servable(r["paper_id"]))
@@ -475,7 +560,13 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         stats = store.reel_stats()
         last = store.query("SELECT MAX(fetched_at) AS t FROM papers")
         return {"ok": True, "papers": papers[0]["n"] if papers else 0, **stats,
-                "last_ingest": last[0]["t"] if last else None, "chaos": chaos.is_on(store.chaos_path)}
+                "last_ingest": last[0]["t"] if last else None, "chaos": chaos.is_on(store.chaos_path),
+                "languages": {x["code"]: {"reels": x["reels"], "voiced": x["voiced"]} for x in store.language_stats()}}
+
+    @app.get("/v1/languages")
+    def languages():
+        """The ten languages: native name, right-to-left, and how many reels are translated / fully voiced."""
+        return store.language_stats()
 
     @app.get("/v1/feeds")
     def feeds():
@@ -492,8 +583,9 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         return TRACKS
 
     @app.get("/v1/feed/{feed}")
-    def feed(feed: str, track: str = None, archive: str = None, cursor: int = 0, limit: int = 10, sv: str = None):
-        sv = parse_sv(sv)
+    def feed(feed: str, track: str = None, archive: str = None, cursor: int = 0, limit: int = 10, sv: str = None,
+             lang: str = None):
+        sv, lang = parse_sv(sv), i18n.parse_lang(lang)
         if feed not in {f["id"] for f in FEEDS}:
             return not_found()
         if archive is not None and archive not in {a["id"] for a in ARCHIVES}:
@@ -515,13 +607,15 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
             return [(row, reel) for row in store.query(sql + " ORDER BY f.rank", args)
                     if (reel := store.servable(row["paper_id"])) is not None]
         rows = store.swr(("feed", feed, track, archive), 10, servable_rows)
+        if lang != i18n.SOURCE:     # this language's reels first, then English (never an empty feed)
+            rows = store.swr(("feed", feed, track, archive, lang), 10, lambda: store.in_language_first(rows, lang))
         items, updates = [], 0
         for row, reel in rows[cursor:cursor + limit]:       # only the page is built (adds audio, downgrades)
             if catalog.needs_update(reel, sv):              # at most one "update required" reel per page
                 updates += 1
                 if updates > 1:
                     continue
-            item = {**store.serve(reel, row["abstract"], sv, *source_of(row)), "feed_rank": row["rank"]}
+            item = {**store.serve(reel, row["abstract"], sv, *source_of(row), lang=lang), "feed_rank": row["rank"]}
             if feed == "trending":
                 item["upvotes"] = row["hf_upvotes"]
             items.append(item)
@@ -529,39 +623,44 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         return {"items": items, "next_cursor": cursor + limit if more else None}
 
     @app.get("/v1/reel/{paper_id}")
-    def reel(paper_id: str, sv: str = None):
+    def reel(paper_id: str, sv: str = None, lang: str = None):
         if not valid_id(paper_id):
             return not_found()
+        lang = i18n.parse_lang(lang)
         found = store.reel(paper_id)
         if found is None:
             return not_found()
+        if lang != i18n.SOURCE:                         # the translation when it is complete (voiced), else English
+            found = store.servable(paper_id, lang) or found
         info = store.paper_info(paper_id)
-        return store.serve(found, info.get("abstract", ""), parse_sv(sv), *source_of(info))
+        return store.serve(found, info.get("abstract", ""), parse_sv(sv), *source_of(info), lang=lang)
 
     @app.get("/v1/interests")
-    def interests_list():
-        return [store.interest_info(d) for d in interest_catalog.enabled()]
+    def interests_list(lang: str = None):
+        lang = i18n.parse_lang(lang)
+        return [store.interest_info(d, lang) for d in interest_catalog.enabled()]
 
     @app.get("/v1/interest/{slug}")
-    def interest(slug: str):
+    def interest(slug: str, lang: str = None):
         d = interest_catalog.definition(slug)
-        return store.interest_info(d) if d else not_found()
+        return store.interest_info(d, i18n.parse_lang(lang)) if d else not_found()
 
     @app.get("/v1/interest/{slug}/feed")
-    def interest_feed(slug: str, cursor: int = 0, limit: int = 10, sv: str = None):
+    def interest_feed(slug: str, cursor: int = 0, limit: int = 10, sv: str = None, lang: str = None):
         d = interest_catalog.definition(slug)
         if not d:
             return not_found()
-        sv, limit, cursor = parse_sv(sv), max(1, min(limit, 20)), max(0, cursor)
+        sv, limit, cursor, lang = parse_sv(sv), max(1, min(limit, 20)), max(0, cursor), i18n.parse_lang(lang)
         rows = [(row, reel) for row in store.interest_rows(d["slug"])
                 if (reel := store.servable(row["paper_id"])) is not None]
+        rows = store.in_language_first(rows, lang)
         items, updates = [], 0
         for row, reel in rows[cursor:cursor + limit]:
             if catalog.needs_update(reel, sv):              # at most one "update required" reel per page
                 updates += 1
                 if updates > 1:
                     continue
-            items.append(store.serve(reel, row["abstract"], sv, *source_of(row)))
+            items.append(store.serve(reel, row["abstract"], sv, *source_of(row), lang=lang))
         more = cursor + limit < len(rows)
         return {"items": items, "next_cursor": cursor + limit if more else None}
 
@@ -572,13 +671,22 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
             return JSONResponse({"error": "bad_request"}, status_code=400)
         return appconfig.effective(Path(data_dir) / "app-config.json", platform)
 
+    @app.get("/v1/audio/{lang}/{paper_id}/{name}")
+    def audio_lang(lang: str, paper_id: str, name: str):
+        if lang not in i18n.TRANSLATED:
+            return not_found()
+        return audio_file(store.audio_root(lang), paper_id, name)
+
     @app.get("/v1/audio/{paper_id}/{name}")
     def audio(paper_id: str, name: str):
+        return audio_file(store.audio_dir, paper_id, name)
+
+    def audio_file(base: Path, paper_id: str, name: str):
         # name must be exactly "<scene index>.mp3": no slashes, dots or leading zeros
         if not valid_id(paper_id) or not re.fullmatch(r"(0|[1-9]\d{0,2})\.mp3", name):
             return not_found()
         try:
-            root = store.audio_dir.resolve()
+            root = base.resolve()
             path = (root / paper_id / name).resolve()
             if not path.is_relative_to(root) or not path.is_file():
                 return not_found()

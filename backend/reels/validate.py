@@ -1,10 +1,17 @@
 """Validate a reel JSON against SPEC section 4 (schema 1). Standard library only."""
+import contextvars
 import json
 import math
 import re
 from pathlib import Path
 
+from backend import i18n
+
 from . import catalog
+
+# The language of the reel being validated: text limits scale per language (backend/i18n.py LENGTH_FACTOR).
+# A ContextVar, not a global, because the API validates reels from several threads at once.
+_LANG = contextvars.ContextVar("reel_lang", default=i18n.SOURCE)
 
 TRACKS = {"ai", "security", "cloud", "apps", "robotics", "science"}
 ACCENTS = {"violet", "teal", "amber", "rose", "sky", "lime"}
@@ -61,11 +68,13 @@ def _check_text(errs, where, value, max_len):
     if not _is_str(value):
         errs.append(f"{where}: must be a non-empty string")
         return
+    lang = _LANG.get()
+    max_len = i18n.max_len(max_len, lang)
     if max_len is not None and len(value) > max_len:
         errs.append(f"{where}: {len(value)} chars, max {max_len}")
     if MARKUP_RE.search(value):
         errs.append(f"{where}: contains LaTeX/markdown")
-    if "this paper" in value.lower():
+    if lang == i18n.SOURCE and "this paper" in value.lower():
         errs.append(f"{where}: must not say 'this paper'")
 
 
@@ -301,11 +310,21 @@ def validate_reel(reel, abstract=None):
     """Return a list of error strings (empty = valid).
 
     If `abstract` is given, also check that every number a scene shows (number/int fields, and text fields marked
-    "numeric") literally appears in it.
+    "numeric") literally appears in it. A translated reel (`lang` other than "en") gets its language's text
+    limits; its numbers keep the English format, so the same abstract check applies.
     """
-    errs = []
     if not isinstance(reel, dict):
         return ["reel: must be a JSON object"]
+    lang = reel.get("lang")
+    token = _LANG.set(lang if lang in i18n.LANGUAGES else i18n.SOURCE)
+    try:
+        return _validate_reel(reel, abstract)
+    finally:
+        _LANG.reset(token)
+
+
+def _validate_reel(reel, abstract=None):
+    errs = []
     for k in sorted(set(reel) - TOP_FIELDS - API_FIELDS - OPTIONAL_TOP):
         errs.append(f"unexpected top-level field {k!r}")
     for k in sorted(TOP_FIELDS - set(reel)):
@@ -319,8 +338,8 @@ def validate_reel(reel, abstract=None):
     pid = reel.get("paper_id")
     if not isinstance(pid, str) or not (ID_RE.match(pid) or OTHER_ID_RE.match(pid)):
         errs.append(f"paper_id: {pid!r} is not an arXiv id like 2612.12474 (or medrxiv-..., openalex-W...)")
-    if reel.get("lang") != "en":
-        errs.append("lang: must be 'en'")
+    if reel.get("lang") not in i18n.LANGUAGES:
+        errs.append(f"lang: must be one of {list(i18n.LANGUAGES)}")
     _check_text(errs, "title", reel.get("title"), None)
     if reel.get("track") not in TRACKS:
         errs.append(f"track: {reel.get('track')!r} not in {sorted(TRACKS)}")
