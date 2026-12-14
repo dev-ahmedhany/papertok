@@ -80,6 +80,22 @@ def check_definition(d, name="interest") -> list:
         errs.append(f"{name}.health: must be true or false")
     if not isinstance(d.get("disabled", False), bool):
         errs.append(f"{name}.disabled: must be true or false")
+    tr = d.get("i18n", {})
+    if not isinstance(tr, dict):
+        errs.append(f"{name}.i18n: must be an object of language -> texts")
+    else:
+        from backend import i18n
+        for code, texts in tr.items():
+            if code not in i18n.TRANSLATED or not isinstance(texts, dict):
+                errs.append(f"{name}.i18n.{code}: unknown language or not an object")
+                continue
+            for k, v in texts.items():
+                if k not in ("title", "audience", "headline", "description") or not isinstance(v, str) or not v.strip():
+                    errs.append(f"{name}.i18n.{code}.{k}: only non-empty title/audience/headline/description")
+            if isinstance(texts.get("headline"), str) and len(texts["headline"]) > i18n.max_len(MAX_HEADLINE, code):
+                errs.append(f"{name}.i18n.{code}.headline: too long")
+            if isinstance(texts.get("description"), str) and len(texts["description"]) > i18n.max_len(MAX_DESCRIPTION, code):
+                errs.append(f"{name}.i18n.{code}.description: too long")
     return errs
 
 
