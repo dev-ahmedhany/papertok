@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 if ROOT not in sys.path:            # run as a script (the systemd unit): make `backend` importable
     sys.path.insert(0, ROOT)
 
-from backend.api.voice import for_tts, speakable, text_hash  # noqa: E402
+from backend.api.voice import for_tts, older_hashes, speakable, text_hash  # noqa: E402
 
 REELS = os.environ.get("GEN_REELS", os.path.join(ROOT, "backend", "data", "reels"))
 OUT = os.environ.get("GEN_OUT", os.path.join(ROOT, "backend", "data", "audio"))
@@ -244,6 +244,8 @@ def plan(reel, index, hashes, voice, files=None, lang=EN):
     files = set of scene keys whose mp3 really exists on disk (None = trust the index). An index entry without its
     file is NOT trusted: the clip is made again (a deleted audio/<id>/ must never leave a ghost entry).
     A clip made before hashes existed has none: it is trusted once and gets the hash of the current text.
+    A clip made from the same text with an older reading (voice.older_hashes, e.g. before numbers were said as
+    words) is re-made but NOT stale: it keeps playing until its new clip replaces it.
     """
     jobs, stale, new = [], [], {}
     scenes = reel["scenes"]
@@ -257,6 +259,8 @@ def plan(reel, index, hashes, voice, files=None, lang=EN):
         have = k in index and (files is None or k in files)
         if have and hashes.get(k, h) == h:
             new[k] = h                      # up to date (or legacy: trusted)
+        elif have and hashes.get(k) in older_hashes(tx, voice, lang):
+            jobs.append((i, tx)); new[k] = h        # same text, older reading: re-made in place
         else:
             if k in index: stale.append(k)  # text changed, or the file is gone
             jobs.append((i, tx)); new[k] = h
@@ -303,6 +307,7 @@ class Language:
         if not isinstance(self.index, dict):
             self.index = {}
         self.hashes = {}            # pid -> (hashes.json path, new hashes)
+        self.pending = {}           # pid -> {scene: old hash} of clips that play until they are re-made
         self.touched = set()        # pids with a new clip since the last checkpoint
 
     def collect(self, ids=None):
@@ -314,7 +319,12 @@ class Language:
             hpath = os.path.join(d, "hashes.json")
             files = {f[:-4] for f in os.listdir(d) if f.endswith(".mp3")} if os.path.isdir(d) else set()
             have = self.index.get(pid) if isinstance(self.index.get(pid), dict) else {}
-            j, stale, new_h = plan(r, have, load_json(hpath, {}), self.voice, files, self.lang)
+            stored = load_json(hpath, {})
+            j, stale, new_h = plan(r, have, stored, self.voice, files, self.lang)
+            keep = {str(i): stored[str(i)] for i, _ in j if str(i) in have and str(i) not in stale
+                    and str(i) in stored}     # an older reading: its clip and old hash stay until re-made
+            if keep:
+                self.pending[pid] = keep
             for k in stale:                                   # drop clips whose text changed or that no longer apply
                 self.index.get(pid, {}).pop(k, None)
                 try: os.remove(os.path.join(d, f"{k}.mp3"))
@@ -328,6 +338,7 @@ class Language:
 
     def done(self, pid, i, ms):
         self.index.setdefault(pid, {})[str(i)] = ms
+        self.pending.get(pid, {}).pop(str(i), None)
         self.touched.add(pid)
 
     def flush(self, final=False):
@@ -338,7 +349,9 @@ class Language:
         for pid in (list(self.hashes) if final else sorted(self.touched)):
             hpath, new_h = self.hashes[pid]
             if os.path.isdir(os.path.dirname(hpath)) and (self.index.get(pid) or new_h):
-                save_if_changed({k: v for k, v in new_h.items() if k in self.index.get(pid, {})}, hpath)
+                keep = self.pending.get(pid, {})       # not re-made yet: still the hash of the clip on disk
+                save_if_changed({k: keep.get(k, v) for k, v in new_h.items() if k in self.index.get(pid, {})},
+                                hpath)
         self.touched.clear()
 
 
