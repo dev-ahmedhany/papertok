@@ -57,6 +57,7 @@ void main() {
       'platform': 'android',
       'build': '7',
       'sv': '$kSceneLevel',
+      'lang': 'en',
     });
   });
 

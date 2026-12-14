@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:papertok/api/models.dart';
+import 'package:papertok/l10n/app_localizations_en.dart';
 import 'package:papertok/scenes/charts/charts_common.dart';
 import 'package:papertok/scenes/families/charts.dart';
 import 'package:papertok/scenes/scene_view.dart';
@@ -12,7 +13,7 @@ import '../support/scene_harness.dart';
 void main() {
   for (final type in chartsScenes.keys) {
     group(type, () {
-      SceneHarness.run(type);
+      SceneHarness.run(type, locales: sceneTestLocales);
 
       testWidgets('is registered and reads its caption and numbers', (
         tester,
@@ -61,6 +62,32 @@ void main() {
       });
     });
   }
+
+  // numbers stay as written in every language: a signed one keeps its sign on its left even inside
+  // right-to-left text (an invisible left-to-right isolate around it)
+  test('signed numbers are isolated, plain ones are untouched', () {
+    expect(fmt(1234.5), '1,234.5');
+    expect(fmt(-3), '\u2066-3\u2069');
+    expect(fmtRaw(-3), '-3');
+    expect(valueText(-5, '%'), '\u2066-5%\u2069');
+    expect(valueText(98.5, '%'), '98.5%');
+    expect(keepLtr('+5'), '\u2066+5\u2069');
+    expect(keepLtr('12 days'), '12 days');
+    expect(abbr(-2500000), '\u2066-2.5M\u2069');
+  });
+
+  test('a painted label takes the direction of its own words', () {
+    expect(textDirectionOf('Accuracy'), TextDirection.ltr);
+    expect(textDirectionOf('الدقة'), TextDirection.rtl);
+    expect(textDirectionOf('-3.2'), TextDirection.ltr);
+  });
+
+  test('direction words come from the strings', () {
+    final l = AppLocalizationsEn();
+    expect(directionWord(l, 'up'), 'up');
+    expect(directionWord(l, 'down'), 'down');
+    expect(directionWord(l, 'flat'), 'unchanged');
+  });
 
   // the one text rule on a canvas: never split a word, shrink to the 12 px floor, then ellipsize
   test('FitLabel never breaks a word and never goes below 12 px', () {

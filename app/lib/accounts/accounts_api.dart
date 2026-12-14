@@ -67,11 +67,14 @@ class AccountsException implements Exception {
 /// Client for the accounts service (`/v1/auth/*` and `/v1/me/*`). Every call that needs a
 /// session sends `Authorization: Bearer <token>`.
 class AccountsApi {
-  AccountsApi({http.Client? client, this.base = accountsBase})
+  AccountsApi({http.Client? client, this.base = accountsBase, this.lang = 'en'})
     : _client = client ?? http.Client();
 
   final http.Client _client;
   final String base;
+
+  /// The UI language, sent as `lang=` with every call (For you answers in it).
+  String lang;
 
   Future<Map<String, dynamic>> _call(
     String method,
@@ -82,7 +85,12 @@ class AccountsApi {
   }) async {
     // Every GET carries sv=<scene level>: it is part of the URL, so a browser can never replay an
     // old cached answer from before the URL changed (an old cache once hid a ready interest).
-    final q = method == 'GET' ? {...?query, 'sv': '$kSceneLevel'} : query;
+    // Every call carries the UI language.
+    final q = {
+      ...?query,
+      if (method == 'GET') 'sv': '$kSceneLevel',
+      'lang': lang,
+    };
     final uri = Uri.parse('$base$path').replace(queryParameters: q);
     final headers = {
       'content-type': 'application/json',
@@ -123,6 +131,7 @@ class AccountsApi {
       Providers.fromJson(await _call('GET', '/auth/providers'));
 
   /// "For you" without an account: the server ranks from the likes and seen ids kept on the device.
+  /// The server reads the likes as `liked` (`likes` was never read: the likes did not count).
   Future<FeedPage> recommend(
     List<String> likes,
     List<String> seen, {
@@ -133,11 +142,12 @@ class AccountsApi {
       'POST',
       '/recommend',
       body: {
-        'likes': likes,
+        'liked': likes,
         'seen': seen,
         'cursor': cursor,
         'limit': limit,
         'sv': kSceneLevel,
+        'lang': lang,
       },
     ),
   );
@@ -245,7 +255,7 @@ class AccountsApi {
       'GET',
       '/me/for-you',
       token: token,
-      query: {'cursor': '$cursor', 'limit': '$limit', 'sv': '$kSceneLevel'},
+      query: {'cursor': '$cursor', 'limit': '$limit'},
     ),
   );
 

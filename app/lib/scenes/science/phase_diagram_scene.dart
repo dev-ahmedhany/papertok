@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -23,7 +24,7 @@ class PhaseDiagramScene extends SceneBase {
       accent: accent,
       aspect: 1.15,
       summary:
-          '${scene.str('y_label')} against ${scene.str('x_label')}, regions ${regions.join(', ')}${marker.isEmpty ? '' : '. $marker is in $mr'}',
+          '${context.l10n.sciPhaseSummary(scene.str('y_label'), scene.str('x_label'), regions.join(', '))}${marker.isEmpty ? '' : '. ${context.l10n.sciPhaseMarker(marker, mr)}'}',
       painter: (t, loop) => _PhasePainter(
         t,
         loop,

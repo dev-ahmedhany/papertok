@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../fit_text.dart';
 import '../scene_common.dart';
@@ -307,7 +308,7 @@ class HistogramScene extends SceneBase {
             if (unit.isNotEmpty) ...[
               const SizedBox(height: 10),
               FitText(
-                'Counts in $unit',
+                context.l10n.chartCountsIn(unit),
                 style: labelStyle(12, 0.8),
                 maxLines: 2,
               ),
@@ -477,10 +478,20 @@ class ErrorBarsScene extends SceneBase {
     final highs = [for (final i in items) dbl(i['high'])];
     final lo = lows.isEmpty ? 0.0 : math.min(0.0, lows.reduce(math.min));
     final hi = highs.isEmpty ? 1.0 : highs.reduce(math.max);
+    final l = context.l10n;
     // "12% (8 to 16%)"; a longer unit is said once at the end: "1,000 (900 to 1,100) percent pts"
     String range(Map<String, dynamic> i) => unit.isEmpty || unit == '%'
-        ? '${valueText(i['value'], unit)} (${fmt(i['low'])} to ${valueText(i['high'], unit)})'
-        : '${fmt(i['value'])} (${fmt(i['low'])} to ${fmt(i['high'])}) $unit';
+        ? l.chartRange(
+            valueText(i['value'], unit),
+            fmt(i['low']),
+            valueText(i['high'], unit),
+          )
+        : l.chartRangeUnit(
+            fmt(i['value']),
+            fmt(i['low']),
+            fmt(i['high']),
+            unit,
+          );
     return ChartFrame(
       dense: items.length > 3,
       scene: scene,
@@ -676,9 +687,7 @@ class BeforeAfterScene extends SceneBase {
     final unit = scene.str('unit');
     final scaler = MediaQuery.textScalerOf(context);
     final arrow = arrowFor(before, after);
-    final word = after > before
-        ? 'up'
-        : (after < before ? 'down' : 'unchanged');
+    final word = directionWord(context.l10n, arrow);
     return ChartFrame(
       scene: scene,
       accent: accent,
@@ -815,7 +824,7 @@ class _PartsText extends StatelessWidget {
       builder: (context, box) {
         final tp = TextPainter(
           text: TextSpan(text: full, style: style),
-          textDirection: TextDirection.ltr,
+          textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
           maxLines: 2,
         )..layout(maxWidth: box.maxWidth);

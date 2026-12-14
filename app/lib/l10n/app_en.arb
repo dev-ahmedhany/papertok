@@ -1,0 +1,2417 @@
+{
+  "@@locale": "en",
+  "feedHot": "Hot",
+  "@feedHot": {
+    "description": "Feed tab: papers most discussed on alphaXiv. One short word."
+  },
+  "feedHotSubtitle": "Hot on alphaXiv",
+  "@feedHotSubtitle": {
+    "description": "Tooltip/screen-reader detail of the Hot tab. alphaXiv is a site name."
+  },
+  "feedTrending": "Trending",
+  "@feedTrending": {
+    "description": "Feed tab: papers trending on Hugging Face today. One short word."
+  },
+  "feedTrendingSubtitle": "Hugging Face upvotes",
+  "@feedTrendingSubtitle": {
+    "description": "Detail of the Trending tab. Hugging Face is a site name."
+  },
+  "feedNew": "New",
+  "@feedNew": {
+    "description": "Feed tab: newest papers. One short word."
+  },
+  "feedNewSubtitle": "Submitted this week",
+  "@feedNewSubtitle": {
+    "description": "Detail of the New tab."
+  },
+  "feedForYou": "For you",
+  "@feedForYou": {
+    "description": "Feed tab: papers picked from the reader's likes. Short."
+  },
+  "feedForYouSubtitle": "Picked from your likes",
+  "@feedForYouSubtitle": {
+    "description": "Detail of the For you tab."
+  },
+  "feedArchiveSubtitle": "All {archive} reels, newest first",
+  "@feedArchiveSubtitle": {
+    "description": "Detail of a tab that shows one arXiv archive (e.g. Statistics).",
+    "placeholders": {
+      "archive": {
+        "type": "String",
+        "example": "Statistics"
+      }
+    }
+  },
+  "feedTabLabel": "{title}, {subtitle}",
+  "@feedTabLabel": {
+    "description": "Screen-reader label of a feed tab: its name, then its detail.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Hot"
+      },
+      "subtitle": {
+        "type": "String",
+        "example": "Hot on alphaXiv"
+      }
+    }
+  },
+  "feedTabTooltip": "{title}: {subtitle}",
+  "@feedTabTooltip": {
+    "description": "Hover tooltip of a feed tab.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Hot"
+      },
+      "subtitle": {
+        "type": "String",
+        "example": "Hot on alphaXiv"
+      }
+    }
+  },
+  "trackAll": "All",
+  "@trackAll": {
+    "description": "First topic chip: no topic filter (all topics)."
+  },
+  "trackAi": "AI",
+  "@trackAi": {
+    "description": "Topic chip: artificial intelligence. Keep it as short as possible."
+  },
+  "trackSecurity": "Security",
+  "@trackSecurity": {
+    "description": "Topic chip: computer security."
+  },
+  "trackCloud": "Cloud",
+  "@trackCloud": {
+    "description": "Topic chip: cloud computing."
+  },
+  "trackApps": "Apps & Software",
+  "@trackApps": {
+    "description": "Topic chip: apps and software engineering."
+  },
+  "trackRobotics": "Robotics",
+  "@trackRobotics": {
+    "description": "Topic chip: robotics."
+  },
+  "trackScience": "Science",
+  "@trackScience": {
+    "description": "Topic chip: all other sciences."
+  },
+  "archiveAll": "All topics",
+  "@archiveAll": {
+    "description": "First chip of the arXiv archive picker: every archive."
+  },
+  "archiveCs": "Computer Science",
+  "@archiveCs": {
+    "description": "arXiv archive name."
+  },
+  "archiveMath": "Mathematics",
+  "@archiveMath": {
+    "description": "arXiv archive name."
+  },
+  "archivePhysics": "Physics",
+  "@archivePhysics": {
+    "description": "arXiv archive name."
+  },
+  "archiveQBio": "Quantitative Biology",
+  "@archiveQBio": {
+    "description": "arXiv archive name."
+  },
+  "archiveQFin": "Quantitative Finance",
+  "@archiveQFin": {
+    "description": "arXiv archive name."
+  },
+  "archiveStat": "Statistics",
+  "@archiveStat": {
+    "description": "arXiv archive name."
+  },
+  "archiveEess": "Electrical Engineering and Systems Science",
+  "@archiveEess": {
+    "description": "arXiv archive name (eess)."
+  },
+  "archiveEcon": "Economics",
+  "@archiveEcon": {
+    "description": "arXiv archive name."
+  },
+  "youSignIn": "You (sign in)",
+  "@youSignIn": {
+    "description": "Label of the account button when signed out."
+  },
+  "youSignedInAs": "You, signed in as {name}",
+  "@youSignedInAs": {
+    "description": "Label of the account button when signed in.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sara"
+      }
+    }
+  },
+  "savedReels": "Saved reels",
+  "@savedReels": {
+    "description": "Label of the button that opens the saved (bookmarked) reels."
+  },
+  "offlineDemo": "Offline demo — showing sample reels",
+  "@offlineDemo": {
+    "description": "Line under the tabs when the server cannot be reached and bundled samples are shown."
+  },
+  "loadingReels": "Loading reels",
+  "@loadingReels": {
+    "description": "Screen-reader label of the loading spinner."
+  },
+  "loadFailed": "Couldn't load reels. Check your connection.",
+  "@loadFailed": {
+    "description": "The feed could not be loaded."
+  },
+  "noReels": "No reels here yet.",
+  "@noReels": {
+    "description": "The feed is empty."
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Button: try loading again."
+  },
+  "retryLoadingReels": "Retry loading reels",
+  "@retryLoadingReels": {
+    "description": "Screen-reader label and tooltip of the Retry button."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Dialog button."
+  },
+  "remove": "Remove",
+  "@remove": {
+    "description": "Dialog button: remove an interest from my feeds."
+  },
+  "removeInterestTitle": "Remove {title}?",
+  "@removeInterestTitle": {
+    "description": "Dialog title after a long press on an interest tab.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Dentistry"
+      }
+    }
+  },
+  "removeInterestBody": "You can pick it again from its link.",
+  "@removeInterestBody": {
+    "description": "Dialog text: the interest can be added again by opening its link."
+  },
+  "removeInterestTooltip": "Remove {title}",
+  "@removeInterestTooltip": {
+    "description": "Tooltip of the Remove button.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Dentistry"
+      }
+    }
+  },
+  "pushPromptTitle": "Get the daily top paper?",
+  "@pushPromptTitle": {
+    "description": "Dialog title before the system asks for notification permission."
+  },
+  "pushPromptBody": "PaperReels can send one notification a day with the top paper. Your phone will ask for permission next. You can turn it off any time in system settings.",
+  "@pushPromptBody": {
+    "description": "Dialog text before the system notification permission prompt. Keep PaperReels as is."
+  },
+  "notNow": "Not now",
+  "@notNow": {
+    "description": "Dialog button: decline for now."
+  },
+  "pushTurnOn": "Turn on",
+  "@pushTurnOn": {
+    "description": "Dialog button: turn on the daily notification."
+  },
+  "pushTurnOnTooltip": "Turn on daily notification",
+  "@pushTurnOnTooltip": {
+    "description": "Tooltip of the Turn on button."
+  },
+  "backToFeed": "Back to feed",
+  "@backToFeed": {
+    "description": "Back button label on a reel opened from a notification."
+  },
+  "savedTitle": "Saved",
+  "@savedTitle": {
+    "description": "Title of the saved reels screen."
+  },
+  "savedEmpty": "Nothing saved yet.\nTap the bookmark on a reel to keep it here.",
+  "@savedEmpty": {
+    "description": "Saved screen when empty. Keep the line break."
+  },
+  "openReel": "Open reel: {title}",
+  "@openReel": {
+    "description": "Screen-reader label of a saved reel in the list.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Small models that reason"
+      }
+    }
+  },
+  "backToSaved": "Back to saved reels",
+  "@backToSaved": {
+    "description": "Back button label on a reel opened from the saved list."
+  },
+  "linkCopied": "Link copied",
+  "@linkCopied": {
+    "description": "Short message after Share copied the paper link."
+  },
+  "reelSemantics": "Paper: {title}. {authors}",
+  "@reelSemantics": {
+    "description": "Screen-reader label of a whole reel: paper title, then authors.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Small models that reason"
+      },
+      "authors": {
+        "type": "String",
+        "example": "A. Lee, B. Chen"
+      }
+    }
+  },
+  "authorsMore": "{count, plural, other{{authors} +{count} more}}",
+  "@authorsMore": {
+    "description": "Author line when the paper has more authors than shown. Always write {count} as the number.",
+    "placeholders": {
+      "authors": {
+        "type": "String",
+        "example": "A. Lee, B. Chen"
+      },
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "nextScene": "Next scene",
+  "@nextScene": {
+    "description": "Screen-reader action: go to the next part of the reel."
+  },
+  "previousScene": "Previous scene",
+  "@previousScene": {
+    "description": "Screen-reader action: go to the previous part of the reel."
+  },
+  "play": "Play",
+  "@play": {
+    "description": "Button/action: resume the reel."
+  },
+  "pause": "Pause",
+  "@pause": {
+    "description": "Button/action: pause the reel."
+  },
+  "paused": "Paused",
+  "@paused": {
+    "description": "Small label shown while the reel is paused."
+  },
+  "sceneOf": "Scene {current} of {total}",
+  "@sceneOf": {
+    "description": "Screen-reader position inside the reel.",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "hotRank": "Hot on alphaXiv #{rank}",
+  "@hotRank": {
+    "description": "Badge: the paper's rank on alphaXiv. alphaXiv is a site name.",
+    "placeholders": {
+      "rank": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "upvotes": "{count, plural, =1{{count} upvote} other{{count} upvotes}}",
+  "@upvotes": {
+    "description": "Screen-reader label of the ▲ count (Hugging Face upvotes). Always write {count} as the number.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "voiceOn": "Voice on",
+  "@voiceOn": {
+    "description": "Voice-over button when the voice is on."
+  },
+  "voiceOff": "Voice off",
+  "@voiceOff": {
+    "description": "Voice-over button when the voice is off."
+  },
+  "noticeLabel": "Notice: {notice}",
+  "@noticeLabel": {
+    "description": "Screen-reader label of the small notice under a reel.",
+    "placeholders": {
+      "notice": {
+        "type": "String",
+        "example": "Preprint, not peer reviewed."
+      }
+    }
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Button: bookmark this reel."
+  },
+  "unsave": "Unsave",
+  "@unsave": {
+    "description": "Button: remove the bookmark."
+  },
+  "share": "Share",
+  "@share": {
+    "description": "Button: copy the paper link to share it."
+  },
+  "like": "Like",
+  "@like": {
+    "description": "Button: like this paper."
+  },
+  "unlike": "Unlike",
+  "@unlike": {
+    "description": "Button: remove the like."
+  },
+  "readOn": "Read on {source}",
+  "@readOn": {
+    "description": "Button label: open the paper on its site (arXiv, medRxiv, a journal).",
+    "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "arXiv"
+      }
+    }
+  },
+  "sourcePaper": "Paper",
+  "@sourcePaper": {
+    "description": "Short button text when the paper's source has no short name: opens the paper."
+  },
+  "discussOnAlphaxiv": "Discuss on alphaXiv",
+  "@discussOnAlphaxiv": {
+    "description": "Button label: open the paper's discussion on alphaXiv (a site name)."
+  },
+  "endOfReel": "End of reel. Swipe up for the next paper",
+  "@endOfReel": {
+    "description": "Screen-reader announcement at the end of a reel."
+  },
+  "swipeUp": "Swipe up for the next paper",
+  "@swipeUp": {
+    "description": "Prompt at the end of a reel."
+  },
+  "reelInEnglish": "Shown in English",
+  "@reelInEnglish": {
+    "description": "Screen-reader label of the small EN badge: this reel is not yet translated and is shown in English."
+  },
+  "signInTitle": "Sign in to PaperReels",
+  "@signInTitle": {
+    "description": "Title of the account sheet when signed out. Keep PaperReels as is."
+  },
+  "signInIntro": "Optional. Everything works without an account. Signing in adds synced saved papers, likes that shape “For you”, and a daily top-paper notification.",
+  "@signInIntro": {
+    "description": "Account sheet text. “For you” is the name of the feed tab (use the same translation as feedForYou)."
+  },
+  "checkingSignIn": "Checking sign-in options",
+  "@checkingSignIn": {
+    "description": "Screen-reader label of a spinner."
+  },
+  "signInNotReady": "Sign-in is being set up. Your likes and saved papers stay on this device for now.",
+  "@signInNotReady": {
+    "description": "Shown when no sign-in method is available yet."
+  },
+  "continueWithApple": "Continue with Apple",
+  "@continueWithApple": {
+    "description": "Sign-in button."
+  },
+  "continueWithGoogle": "Continue with Google",
+  "@continueWithGoogle": {
+    "description": "Sign-in button."
+  },
+  "continueWithEmail": "Continue with email",
+  "@continueWithEmail": {
+    "description": "Sign-in button."
+  },
+  "emailAddress": "Email address",
+  "@emailAddress": {
+    "description": "Text field label."
+  },
+  "sendCode": "Send me a code",
+  "@sendCode": {
+    "description": "Button: email me a sign-in code."
+  },
+  "enterValidEmail": "Enter a valid email address.",
+  "@enterValidEmail": {
+    "description": "Error under the email field."
+  },
+  "codeSent": "We sent a 6-digit code to {email}.",
+  "@codeSent": {
+    "description": "Text above the code field.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "sara@example.com"
+      }
+    }
+  },
+  "codeLabel": "6-digit code",
+  "@codeLabel": {
+    "description": "Text field label for the emailed code."
+  },
+  "verifyAndSignIn": "Verify and sign in",
+  "@verifyAndSignIn": {
+    "description": "Button: check the code and sign in."
+  },
+  "enterCode": "Enter the 6-digit code.",
+  "@enterCode": {
+    "description": "Error: the code is missing or too short."
+  },
+  "otherSignInOptions": "Other sign-in options",
+  "@otherSignInOptions": {
+    "description": "Tooltip of the back button in the email sign-in steps."
+  },
+  "otherOptions": "Other options",
+  "@otherOptions": {
+    "description": "Back button in the email sign-in steps."
+  },
+  "errorLine": "Error: {message}",
+  "@errorLine": {
+    "description": "An error line in the account sheet.",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Too many tries. Ask for a new code."
+      }
+    }
+  },
+  "errorBadCode": "That code is not right. Check it and try again.",
+  "@errorBadCode": {
+    "description": "Sign-in error."
+  },
+  "errorTooManyTries": "Too many tries. Ask for a new code.",
+  "@errorTooManyTries": {
+    "description": "Sign-in error."
+  },
+  "errorNetwork": "No connection. Check your internet and try again.",
+  "@errorNetwork": {
+    "description": "Error: no internet."
+  },
+  "errorMailNotConfigured": "Email sign-in is not available right now.",
+  "@errorMailNotConfigured": {
+    "description": "Sign-in error."
+  },
+  "errorGeneric": "Something went wrong. Please try again.",
+  "@errorGeneric": {
+    "description": "Any other error."
+  },
+  "youTitle": "You",
+  "@youTitle": {
+    "description": "Title of the account sheet when signed in (the reader's own page)."
+  },
+  "signedInAs": "Signed in as {name}",
+  "@signedInAs": {
+    "description": "Screen-reader label of the account name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sara"
+      }
+    }
+  },
+  "signOut": "Sign out",
+  "@signOut": {
+    "description": "Button."
+  },
+  "deleteAccount": "Delete account",
+  "@deleteAccount": {
+    "description": "Button."
+  },
+  "deleteAccountTitle": "Delete your account?",
+  "@deleteAccountTitle": {
+    "description": "First confirmation dialog title."
+  },
+  "deleteAccountBody": "This removes your account, synced saved papers, likes and notification settings from our servers.",
+  "@deleteAccountBody": {
+    "description": "First confirmation dialog text."
+  },
+  "continueLabel": "Continue",
+  "@continueLabel": {
+    "description": "Dialog button: go on to the next step."
+  },
+  "deleteForeverTitle": "This cannot be undone",
+  "@deleteForeverTitle": {
+    "description": "Second confirmation dialog title."
+  },
+  "deleteForeverBody": "Your account and its data will be deleted permanently. Delete it now?",
+  "@deleteForeverBody": {
+    "description": "Second confirmation dialog text."
+  },
+  "deleteForever": "Delete forever",
+  "@deleteForever": {
+    "description": "Dialog button: delete the account for good."
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Row in the account sheet and title of the language picker."
+  },
+  "languageRowLabel": "Language: {name}",
+  "@languageRowLabel": {
+    "description": "Screen-reader label of the Language row; name is the current language in its own script.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "English"
+      }
+    }
+  },
+  "welcomePickedForYou": "Picked for you",
+  "@welcomePickedForYou": {
+    "description": "Title of the one-time card after an interest link (e.g. dentistry) was opened."
+  },
+  "welcomePickedFor": "Picked for {audience}",
+  "@welcomePickedFor": {
+    "description": "Same title with the audience (sent by the server, already translated).",
+    "placeholders": {
+      "audience": {
+        "type": "String",
+        "example": "dentists"
+      }
+    }
+  },
+  "welcomeDefaultHeadline": "New research in 30-second reels.",
+  "@welcomeDefaultHeadline": {
+    "description": "Card text when the interest has no headline. Reels are about 30 seconds long."
+  },
+  "welcomeChangeAnytime": "Change anytime.",
+  "@welcomeChangeAnytime": {
+    "description": "Card text after the headline: the reader can remove the interest later."
+  },
+  "welcomeRemoveTooltip": "Remove {title} from my feeds",
+  "@welcomeRemoveTooltip": {
+    "description": "Tooltip of the Remove button.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Dentistry"
+      }
+    }
+  },
+  "welcomeKeepTooltip": "Keep {title}",
+  "@welcomeKeepTooltip": {
+    "description": "Tooltip of the Got it button.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Dentistry"
+      }
+    }
+  },
+  "gotIt": "Got it",
+  "@gotIt": {
+    "description": "Button: close the card and keep the interest."
+  },
+  "getAppText": "PaperReels is better in the app",
+  "@getAppText": {
+    "description": "Bar on the mobile website. Keep PaperReels as is."
+  },
+  "getApp": "Get the app",
+  "@getApp": {
+    "description": "Button: open the app store page."
+  },
+  "dismiss": "Dismiss",
+  "@dismiss": {
+    "description": "Close button of a bar."
+  },
+  "updateTitle": "Update PaperReels",
+  "@updateTitle": {
+    "description": "Title of the blocking update page. Keep PaperReels as is."
+  },
+  "updateDefaultMessage": "A newer version of PaperReels is available.",
+  "@updateDefaultMessage": {
+    "description": "Update text when the server sends none."
+  },
+  "updateBanner": "Update available. {message}",
+  "@updateBanner": {
+    "description": "Update banner text.",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "A newer version of PaperReels is available."
+      }
+    }
+  },
+  "dismissUpdate": "Dismiss update notice",
+  "@dismissUpdate": {
+    "description": "Tooltip of the banner's close button."
+  },
+  "updateReload": "Reload",
+  "@updateReload": {
+    "description": "Update button on the website: reload the page."
+  },
+  "updateOpenStore": "Open the store",
+  "@updateOpenStore": {
+    "description": "Update button in the app: open the App Store / Play Store page."
+  },
+  "coreLabelled": "{label}: {text}",
+  "@coreLabelled": {
+    "description": "Screen-reader frame: a label, then its text (e.g. a card's title and content). Keep both placeholders.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Before"
+      },
+      "text": {
+        "type": "String",
+        "example": "Hours of manual work"
+      }
+    }
+  },
+  "coreTitleThenText": "{title}. {text}",
+  "@coreTitleThenText": {
+    "description": "Screen-reader frame: a scene's title, then its text, as two sentences.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Smaller models"
+      },
+      "text": {
+        "type": "String",
+        "example": "They reason as well as big ones."
+      }
+    }
+  },
+  "coreListSeparator": ", ",
+  "@coreListSeparator": {
+    "description": "Separator between list items read by a screen reader, with its spacing (', ' in English; '、' in Japanese/Chinese, '، ' in Arabic)."
+  },
+  "coreQuoted": "“{text}”",
+  "@coreQuoted": {
+    "description": "Quotation marks around a claim shown big on screen. Use your language's quotation marks (« », „ “, 「 」...).",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "Bigger is always better"
+      }
+    }
+  },
+  "coreOpenQuote": "“",
+  "@coreOpenQuote": {
+    "description": "ONE opening quotation mark, drawn very large as decoration above a sentence (“ in English, « in French, „ in German, 「 in Japanese...). Only the mark, nothing else."
+  },
+  "coreWhyKicker": "Why it matters",
+  "@coreWhyKicker": {
+    "description": "Small label above the scene that says why the paper matters; drawn in CAPITALS (write normal case). Max ~24 characters."
+  },
+  "coreWhySummary": "Why it matters: {text}",
+  "@coreWhySummary": {
+    "description": "Screen-reader label of the 'why it matters' scene.",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "Cheaper models could run on a phone."
+      }
+    }
+  },
+  "coreQuoteSummary": "Quote: {text}",
+  "@coreQuoteSummary": {
+    "description": "Screen-reader label of a scene that quotes a sentence from the paper.",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "Small models can reason."
+      }
+    }
+  },
+  "coreQuoteSummaryBy": "Quote: {text} — by {by}",
+  "@coreQuoteSummaryBy": {
+    "description": "Screen-reader label of a quote with its author.",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "Small models can reason."
+      },
+      "by": {
+        "type": "String",
+        "example": "Ada Author"
+      }
+    }
+  },
+  "coreBefore": "Before",
+  "@coreBefore": {
+    "description": "Label of the first card in a before/after comparison (used when the reel has no label of its own). Drawn in CAPITALS. Short."
+  },
+  "coreAfter": "After",
+  "@coreAfter": {
+    "description": "Label of the second card in a before/after comparison (used when the reel has no label of its own). Drawn in CAPITALS. Short."
+  },
+  "coreCompareSummary": "{beforeLabel}: {before}. {afterLabel}: {after}",
+  "@coreCompareSummary": {
+    "description": "Screen-reader label of a before/after comparison: each label with its text.",
+    "placeholders": {
+      "beforeLabel": {
+        "type": "String",
+        "example": "Before"
+      },
+      "before": {
+        "type": "String",
+        "example": "Hours of manual work"
+      },
+      "afterLabel": {
+        "type": "String",
+        "example": "After"
+      },
+      "after": {
+        "type": "String",
+        "example": "Seconds"
+      }
+    }
+  },
+  "storyTagQuiz": "Quiz",
+  "@storyTagQuiz": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters."
+  },
+  "storyHintTapAnswer": "Tap an answer",
+  "@storyHintTapAnswer": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short."
+  },
+  "storyQuizTheAnswer": "The answer",
+  "@storyQuizTheAnswer": {
+    "description": "Heading shown when the quiz reveals its answer by itself (nobody tapped). Short."
+  },
+  "storyQuizCorrect": "Correct",
+  "@storyQuizCorrect": {
+    "description": "Heading after the reader picked the right answer. Short."
+  },
+  "storyQuizNotQuite": "Not quite",
+  "@storyQuizNotQuite": {
+    "description": "Heading after the reader picked a wrong answer; friendly, not harsh. Short."
+  },
+  "storyOptionCorrect": "correct",
+  "@storyOptionCorrect": {
+    "description": "Screen-reader word after an answer option that is the right one (lower case, it follows the option text)."
+  },
+  "storyOptionWrong": "wrong",
+  "@storyOptionWrong": {
+    "description": "Screen-reader word after the wrong option the reader picked (lower case)."
+  },
+  "storyOptionPicked": "your pick",
+  "@storyOptionPicked": {
+    "description": "Screen-reader word after the option the reader voted for in a poll (lower case)."
+  },
+  "storyOptionLabel": "{letter}. {text}",
+  "@storyOptionLabel": {
+    "description": "Screen-reader label of an answer option: its letter (A, B, C, D) and its text.",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "A"
+      },
+      "text": {
+        "type": "String",
+        "example": "More GPUs"
+      }
+    }
+  },
+  "storyOptionLabelState": "{letter}. {text}, {state}",
+  "@storyOptionLabelState": {
+    "description": "Screen-reader label of an answer option with its state word (correct / wrong / your pick).",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "A"
+      },
+      "text": {
+        "type": "String",
+        "example": "More GPUs"
+      },
+      "state": {
+        "type": "String",
+        "example": "correct"
+      }
+    }
+  },
+  "storyTrue": "True",
+  "@storyTrue": {
+    "description": "Big button: the statement is true. One short word."
+  },
+  "storyFalse": "False",
+  "@storyFalse": {
+    "description": "Big button: the statement is false. One short word."
+  },
+  "storyTagTrueFalse": "True or false?",
+  "@storyTagTrueFalse": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters."
+  },
+  "storyHintTapTrueFalse": "Tap True or False",
+  "@storyHintTapTrueFalse": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short. Use the same words as the two buttons."
+  },
+  "storyItIsTrue": "It is true",
+  "@storyItIsTrue": {
+    "description": "Heading when the true/false answer is shown: the statement is true."
+  },
+  "storyItIsFalse": "It is false",
+  "@storyItIsFalse": {
+    "description": "Heading when the true/false answer is shown: the statement is false."
+  },
+  "storyTagPoll": "Your take",
+  "@storyTagPoll": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. A poll that asks the reader's opinion."
+  },
+  "storyHintTapVote": "Tap to vote",
+  "@storyHintTapVote": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short."
+  },
+  "storyPollLocal": "Your vote stays on this device",
+  "@storyPollLocal": {
+    "description": "Small note after voting: the vote is not sent anywhere."
+  },
+  "storyTagGuess": "Guess the number",
+  "@storyTagGuess": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters."
+  },
+  "storyHintDragLock": "Drag, then lock in",
+  "@storyHintDragLock": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short. Drag the slider, then confirm the guess."
+  },
+  "storyYourGuess": "Your guess",
+  "@storyYourGuess": {
+    "description": "Screen-reader name of the slider that sets the reader's guess."
+  },
+  "storyLockInGuess": "Lock in my guess",
+  "@storyLockInGuess": {
+    "description": "Screen-reader label of the button that confirms the guess."
+  },
+  "storyLockIn": "Lock in",
+  "@storyLockIn": {
+    "description": "Button that confirms the guess. Very short."
+  },
+  "storyRealNumber": "The real number",
+  "@storyRealNumber": {
+    "description": "Heading when the real number is shown (the reader did not guess). Short."
+  },
+  "storySpotOn": "Spot on",
+  "@storySpotOn": {
+    "description": "Heading when the guess was exactly right. Short and cheerful."
+  },
+  "storyGuessOff": "{amount} off",
+  "@storyGuessOff": {
+    "description": "Heading: how far the guess was from the real number. amount already has its sign and unit (e.g. '▲ +12%').",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "▲ +12%"
+      }
+    }
+  },
+  "storyTagFlipCard": "Flip card",
+  "@storyTagFlipCard": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. A card the reader can turn over."
+  },
+  "storyHintTapCard": "Tap the card",
+  "@storyHintTapCard": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short."
+  },
+  "storyCardFront": "Card front: {text}. Tap to flip.",
+  "@storyCardFront": {
+    "description": "Screen-reader label of the flip card showing its front.",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "What is a transformer?"
+      }
+    }
+  },
+  "storyCardBack": "Card back: {text}. Tap to flip.",
+  "@storyCardBack": {
+    "description": "Screen-reader label of the flip card showing its back.",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "A network that pays attention to every word."
+      }
+    }
+  },
+  "storyQuestion": "Question",
+  "@storyQuestion": {
+    "description": "Tag of an open-question card, and the label on the front of a flip card. Drawn in CAPITALS (write normal case). Short."
+  },
+  "storyAnswer": "Answer",
+  "@storyAnswer": {
+    "description": "Label above the answer (open question, back of a flip card). Drawn in CAPITALS (write normal case). Short."
+  },
+  "storyHintTapAnswerReveal": "Tap for the answer",
+  "@storyHintTapAnswerReveal": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short."
+  },
+  "storyTagBeforeNow": "Before and now",
+  "@storyTagBeforeNow": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. A slider that compares before and now (used when the reel gives no title)."
+  },
+  "storyHintDragHandle": "Drag the handle",
+  "@storyHintDragHandle": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short. The reader drags a slider handle."
+  },
+  "storyVersus": "{before} versus {after}",
+  "@storyVersus": {
+    "description": "Screen-reader name of a slider that compares two states.",
+    "placeholders": {
+      "before": {
+        "type": "String",
+        "example": "2020"
+      },
+      "after": {
+        "type": "String",
+        "example": "2026"
+      }
+    }
+  },
+  "storyTagSideBySide": "Side by side",
+  "@storyTagSideBySide": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. Two options shown one above the other."
+  },
+  "storyHintTapSide": "Tap a side to focus it",
+  "@storyHintTapSide": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short."
+  },
+  "storyVs": "VS",
+  "@storyVs": {
+    "description": "Tiny badge between two compared sides ('versus'). Keep it to 2-4 characters; keep VS if that is usual in your language."
+  },
+  "storyTagSurprise": "Surprise",
+  "@storyTagSurprise": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. A closed gift card hiding a surprising fact."
+  },
+  "storyHintTapOpen": "Tap to open",
+  "@storyHintTapOpen": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short."
+  },
+  "storyClosedGift": "Closed gift: {teaser}. Tap to open.",
+  "@storyClosedGift": {
+    "description": "Screen-reader label of the closed gift card.",
+    "placeholders": {
+      "teaser": {
+        "type": "String",
+        "example": "Guess how fast it learned"
+      }
+    }
+  },
+  "storyTagRecap": "Recap",
+  "@storyTagRecap": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. A summary of the main points."
+  },
+  "storyHintShowAll": "Tap to show all",
+  "@storyHintShowAll": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short."
+  },
+  "storyTagDidYouKnow": "Did you know?",
+  "@storyTagDidYouKnow": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters."
+  },
+  "storyHintTapMore": "Tap for more",
+  "@storyHintTapMore": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short."
+  },
+  "storyTagNextStep": "Next step",
+  "@storyTagNextStep": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. One thing the reader can do next."
+  },
+  "storyNextRead": "Read it",
+  "@storyNextRead": {
+    "description": "Button: read the paper or page. Very short."
+  },
+  "storyNextTry": "Try it",
+  "@storyNextTry": {
+    "description": "Button: try the tool or demo yourself. Very short."
+  },
+  "storyNextAsk": "Ask",
+  "@storyNextAsk": {
+    "description": "Button: ask a question about it. Very short."
+  },
+  "storyNextShare": "Share",
+  "@storyNextShare": {
+    "description": "Button: share it. Very short."
+  },
+  "storyTagDialogue": "Researcher vs skeptic",
+  "@storyTagDialogue": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. A short dialogue between a researcher and a skeptic."
+  },
+  "storyHintNextLine": "Tap for the next line",
+  "@storyHintNextLine": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short. The next line of the dialogue."
+  },
+  "storyResearcher": "Researcher",
+  "@storyResearcher": {
+    "description": "Name above a dialogue bubble: the scientist who wrote the paper. Drawn in CAPITALS (write normal case). Short."
+  },
+  "storySkeptic": "Skeptic",
+  "@storySkeptic": {
+    "description": "Name above a dialogue bubble: the person who doubts the claim. Drawn in CAPITALS (write normal case). Short."
+  },
+  "storyTagHeadline": "Headline",
+  "@storyTagHeadline": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. A newspaper-style headline."
+  },
+  "storyTagTakeaway": "Takeaway",
+  "@storyTagTakeaway": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. The one thing to remember."
+  },
+  "storyTagHotTake": "Hot take",
+  "@storyTagHotTake": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. A bold, provocative claim to check against the paper."
+  },
+  "storyHintVerdict": "Tap for the verdict",
+  "@storyHintVerdict": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short. What the paper really says about the claim."
+  },
+  "storyVerdictSupported": "The paper backs it up",
+  "@storyVerdictSupported": {
+    "description": "Verdict: the paper supports the claim."
+  },
+  "storyVerdictUnsupported": "The paper does not back it up",
+  "@storyVerdictUnsupported": {
+    "description": "Verdict: the paper does not support the claim."
+  },
+  "storyVerdictPartly": "Only partly backed up",
+  "@storyVerdictPartly": {
+    "description": "Verdict: the paper supports the claim only in part."
+  },
+  "storyTagCountdown": "Countdown",
+  "@storyTagCountdown": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. A 3-2-1 countdown before a result."
+  },
+  "storyHintSkip": "Tap to skip",
+  "@storyHintSkip": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short."
+  },
+  "storyTagBoom": "Boom",
+  "@storyTagBoom": {
+    "description": "Tag at the top of a story card, drawn in CAPITALS (write normal case). Short: max ~20 characters. A playful exclamation over an emoji burst. One short word."
+  },
+  "storyHintBurst": "Tap to burst again",
+  "@storyHintBurst": {
+    "description": "Small hint under a story card (next to a pointing-hand icon). Short. The emojis burst out again."
+  },
+  "explainKickerDefinition": "Definition",
+  "@explainKickerDefinition": {
+    "description": "Kicker (small label) above a card that defines a term. ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainForExample": "For example: {example}",
+  "@explainForExample": {
+    "description": "Line under a definition that gives an example (the example text comes from the reel).",
+    "placeholders": {
+      "example": {
+        "type": "String",
+        "example": "a spam filter that learns from your clicks"
+      }
+    }
+  },
+  "explainKickerAnalogy": "Analogy",
+  "@explainKickerAnalogy": {
+    "description": "Kicker above a card that compares an idea to something familiar. ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainIsLike": "is like",
+  "@explainIsLike": {
+    "description": "Small words between two cards: [idea] is like [familiar thing]. Next to a ≈ sign. Keep very short."
+  },
+  "explainAnalogySummary": "{thing} is like {analogy}. {why}",
+  "@explainAnalogySummary": {
+    "description": "Screen-reader summary of the analogy card.",
+    "placeholders": {
+      "thing": {
+        "type": "String",
+        "example": "Attention"
+      },
+      "analogy": {
+        "type": "String",
+        "example": "a highlighter"
+      },
+      "why": {
+        "type": "String",
+        "example": "It marks the words that matter most."
+      }
+    }
+  },
+  "explainKickerEli5": "Explain like I'm five",
+  "@explainKickerEli5": {
+    "description": "Kicker above a card that explains an idea in the simplest words, as to a small child. ALL CAPS in the UI. Keep it short (max ~24 characters)."
+  },
+  "explainQuoted": "“{text}”",
+  "@explainQuoted": {
+    "description": "A simple sentence shown in quotation marks. Use your language's usual quotation marks.",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "The computer looks at lots of pictures until it can tell cats from dogs."
+      }
+    }
+  },
+  "explainKickerTldr": "TL;DR",
+  "@explainKickerTldr": {
+    "description": "Kicker above two or three one-line takeaways (\"too long; didn't read\" = the short version). ALL CAPS in the UI. Max ~16 characters; a short word like \"In short\" is fine."
+  },
+  "explainKickerFaq": "FAQ",
+  "@explainKickerFaq": {
+    "description": "Kicker above one question and its answer (frequently asked question). ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainFaqQ": "Q",
+  "@explainFaqQ": {
+    "description": "ONE letter (or one character) inside a small round badge next to the question: the first letter of \"Question\" in your language."
+  },
+  "explainFaqA": "A",
+  "@explainFaqA": {
+    "description": "ONE letter (or one character) inside a small round badge next to the answer: the first letter of \"Answer\" in your language."
+  },
+  "explainFaqSummary": "Question: {question} Answer: {answer}",
+  "@explainFaqSummary": {
+    "description": "Screen-reader summary of the question and answer card.",
+    "placeholders": {
+      "question": {
+        "type": "String",
+        "example": "Does it need the internet?"
+      },
+      "answer": {
+        "type": "String",
+        "example": "No, it runs on the phone."
+      }
+    }
+  },
+  "explainKickerGlossary": "Glossary",
+  "@explainKickerGlossary": {
+    "description": "Kicker above a short list of terms and their meanings. ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainKickerMythFact": "Myth or fact",
+  "@explainKickerMythFact": {
+    "description": "Kicker above a card that shows a common belief (crossed out) and the fact. ALL CAPS in the UI. Max ~20 characters."
+  },
+  "explainMyth": "Myth",
+  "@explainMyth": {
+    "description": "Tag on the panel with the wrong belief (next to an ✗ icon). ALL CAPS in the UI. One short word."
+  },
+  "explainFact": "Fact",
+  "@explainFact": {
+    "description": "Tag on the panel with the true statement (next to a ✓ icon). ALL CAPS in the UI. One short word."
+  },
+  "explainMythFactSummary": "Myth: {myth}. Fact: {fact}",
+  "@explainMythFactSummary": {
+    "description": "Screen-reader summary of the myth/fact card.",
+    "placeholders": {
+      "myth": {
+        "type": "String",
+        "example": "Bigger models are always better"
+      },
+      "fact": {
+        "type": "String",
+        "example": "A small model trained well can match a big one."
+      }
+    }
+  },
+  "explainKickerProsCons": "Pros and cons",
+  "@explainKickerProsCons": {
+    "description": "Kicker above a card with strengths (+) and limits (−). ALL CAPS in the UI. Max ~20 characters."
+  },
+  "explainPros": "Pros",
+  "@explainPros": {
+    "description": "Heading of the list of strengths (each item has a + badge). ALL CAPS in the UI. One short word."
+  },
+  "explainCons": "Cons",
+  "@explainCons": {
+    "description": "Heading of the list of weaknesses (each item has a − badge). ALL CAPS in the UI. One short word."
+  },
+  "explainProsConsSummary": "{title}. Pros: {pros}. Cons: {cons}",
+  "@explainProsConsSummary": {
+    "description": "Screen-reader summary of the pros and cons card.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "On-device AI"
+      },
+      "pros": {
+        "type": "String",
+        "example": "private, fast"
+      },
+      "cons": {
+        "type": "String",
+        "example": "drains the battery"
+      }
+    }
+  },
+  "explainKickerCauseEffect": "Cause and effect",
+  "@explainKickerCauseEffect": {
+    "description": "Kicker above a card: a cause, an arrow, and its effect. ALL CAPS in the UI. Max ~20 characters."
+  },
+  "explainCause": "Cause",
+  "@explainCause": {
+    "description": "Tag on the cause panel (next to a flag icon). ALL CAPS in the UI. One short word."
+  },
+  "explainEffect": "Effect",
+  "@explainEffect": {
+    "description": "Tag on the effect panel (next to a lightning icon). ALL CAPS in the UI. One short word."
+  },
+  "explainCauseLine": "Cause: {text}",
+  "@explainCauseLine": {
+    "description": "Screen-reader summary: the cause.",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "Less sleep"
+      }
+    }
+  },
+  "explainEffectLine": "Effect: {text}",
+  "@explainEffectLine": {
+    "description": "Screen-reader summary: the effect.",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "Worse memory the next day"
+      }
+    }
+  },
+  "explainKickerMatrix": "Two by two",
+  "@explainKickerMatrix": {
+    "description": "Kicker above a 2×2 grid of four boxes between two axes. ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainMatrixSummary": "Vertical axis: {y}. Horizontal axis: {x}. The four boxes, in reading order: {cells}.",
+  "@explainMatrixSummary": {
+    "description": "Screen-reader summary of the 2×2 grid. The axis names and box texts come from the reel.",
+    "placeholders": {
+      "y": {
+        "type": "String",
+        "example": "Accuracy"
+      },
+      "x": {
+        "type": "String",
+        "example": "Cost"
+      },
+      "cells": {
+        "type": "String",
+        "example": "Ideal, Premium, Cheap and weak, Avoid"
+      }
+    }
+  },
+  "explainMatrixHighlighted": "Highlighted: {cell}.",
+  "@explainMatrixHighlighted": {
+    "description": "Screen-reader: the box of the 2×2 grid that is highlighted (it has a star).",
+    "placeholders": {
+      "cell": {
+        "type": "String",
+        "example": "Ideal"
+      }
+    }
+  },
+  "explainKickerVenn": "Overlap",
+  "@explainKickerVenn": {
+    "description": "Kicker above two overlapping circles (a Venn diagram): what two things share. ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainVennOnly": "{name} only",
+  "@explainVennOnly": {
+    "description": "Legend of the part of one circle that does not overlap the other.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Humans"
+      }
+    }
+  },
+  "explainVennBoth": "Both",
+  "@explainVennBoth": {
+    "description": "Legend of the overlap of the two circles (what both share). One short word."
+  },
+  "explainKickerChecklist": "Checklist",
+  "@explainKickerChecklist": {
+    "description": "Kicker above a to-do list with ticked and empty boxes. ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainDone": "done",
+  "@explainDone": {
+    "description": "Small word at the end of a checklist row that is ticked. Lower case. Max ~10 characters."
+  },
+  "explainToDo": "to do",
+  "@explainToDo": {
+    "description": "Small word at the end of a checklist row that is not ticked yet. Lower case. Max ~10 characters."
+  },
+  "explainNotDone": "not done",
+  "@explainNotDone": {
+    "description": "Screen-reader word for a checklist row that is not ticked."
+  },
+  "explainKickerFlowchart": "Flowchart",
+  "@explainKickerFlowchart": {
+    "description": "Kicker above a small flowchart: a start, a yes/no question, and two outcomes. ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainYes": "Yes",
+  "@explainYes": {
+    "description": "Tag on the outcome when the answer to the flowchart question is yes. ALL CAPS in the UI. One short word."
+  },
+  "explainNo": "No",
+  "@explainNo": {
+    "description": "Tag on the outcome when the answer to the flowchart question is no. ALL CAPS in the UI. One short word."
+  },
+  "explainFlowchartSummary": "{title}. Start: {start}. Question: {question} Yes: {yes}. No: {no}",
+  "@explainFlowchartSummary": {
+    "description": "Screen-reader summary of the flowchart.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "When to retrain"
+      },
+      "start": {
+        "type": "String",
+        "example": "New data arrives"
+      },
+      "question": {
+        "type": "String",
+        "example": "Did accuracy drop?"
+      },
+      "yes": {
+        "type": "String",
+        "example": "Retrain the model"
+      },
+      "no": {
+        "type": "String",
+        "example": "Keep the model"
+      }
+    }
+  },
+  "explainKickerPipeline": "Pipeline",
+  "@explainKickerPipeline": {
+    "description": "Kicker above numbered stages joined by arrows (a process, step after step). ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainStage": "stage {number}, {name}",
+  "@explainStage": {
+    "description": "Screen-reader: one numbered stage of the pipeline (lower case, it sits inside a list).",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      },
+      "name": {
+        "type": "String",
+        "example": "Clean the data"
+      }
+    }
+  },
+  "explainKickerLayers": "Layers",
+  "@explainKickerLayers": {
+    "description": "Kicker above stacked layers (a stack, widest at the bottom). ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainLayersTop": "Top",
+  "@explainLayersTop": {
+    "description": "Small tag on the top layer of the stack. ALL CAPS in the UI. One short word."
+  },
+  "explainLayersBase": "Base",
+  "@explainLayersBase": {
+    "description": "Small tag on the bottom layer of the stack. ALL CAPS in the UI. One short word."
+  },
+  "explainLayersSummary": "{title}, from top to base: {layers}",
+  "@explainLayersSummary": {
+    "description": "Screen-reader summary of the layer stack.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "How the app is built"
+      },
+      "layers": {
+        "type": "String",
+        "example": "Screen, Logic, Database"
+      }
+    }
+  },
+  "explainKickerTree": "Tree",
+  "@explainKickerTree": {
+    "description": "Kicker above a tree diagram: one root, its branches and their leaves. ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainTreeSummary": "{root} splits into {branches}",
+  "@explainTreeSummary": {
+    "description": "Screen-reader summary of the tree diagram.",
+    "placeholders": {
+      "root": {
+        "type": "String",
+        "example": "Machine learning"
+      },
+      "branches": {
+        "type": "String",
+        "example": "Supervised (classification, regression); Unsupervised (clustering)"
+      }
+    }
+  },
+  "explainKickerCycle": "Cycle",
+  "@explainKickerCycle": {
+    "description": "Kicker above stages arranged in a loop. ALL CAPS in the UI. Max ~16 characters."
+  },
+  "explainCycleBackTo": "Then back to {first}",
+  "@explainCycleBackTo": {
+    "description": "Last line of a numbered loop: after the last stage it starts again at stage 1.",
+    "placeholders": {
+      "first": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "explainCycleSummary": "{title}: {stages}, and back to {first}",
+  "@explainCycleSummary": {
+    "description": "Screen-reader summary of the loop: the stages in order, then back to the first one.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "The water cycle"
+      },
+      "stages": {
+        "type": "String",
+        "example": "Rain, Rivers, Sea, Clouds"
+      },
+      "first": {
+        "type": "String",
+        "example": "Rain"
+      }
+    }
+  },
+  "explainKickerTimeline": "Timeline",
+  "@explainKickerTimeline": {
+    "description": "Kicker above dated events on a vertical line. ALL CAPS in the UI. Max ~16 characters."
+  },
+  "metaVenuePeerReviewed": "Peer-reviewed journal",
+  "@metaVenuePeerReviewed": {
+    "description": "What kind of review the paper had: it appeared in a journal that checks papers with independent experts."
+  },
+  "metaVenuePreprint": "Preprint, not yet peer reviewed",
+  "@metaVenuePreprint": {
+    "description": "What kind of review the paper had: an early version posted before expert review."
+  },
+  "metaVenueConference": "Conference paper",
+  "@metaVenueConference": {
+    "description": "What kind of publication: a paper presented at a scientific conference."
+  },
+  "metaVenueThesis": "Thesis",
+  "@metaVenueThesis": {
+    "description": "What kind of publication: a university thesis (doctoral or master's)."
+  },
+  "metaLinkLabel": "{label}, opens in the browser",
+  "@metaLinkLabel": {
+    "description": "Screen-reader label of a link card (to the code or the PDF); the label comes from the reel.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Code on GitHub"
+      }
+    }
+  },
+  "metaOpensInBrowser": "Opens in your browser",
+  "@metaOpensInBrowser": {
+    "description": "Small line on a link card: tapping it opens the web browser."
+  },
+  "metaDatasetPublic": "Public: download it",
+  "@metaDatasetPublic": {
+    "description": "How to get the paper's dataset: anyone can download it."
+  },
+  "metaDatasetOnRequest": "Available on request",
+  "@metaDatasetOnRequest": {
+    "description": "How to get the paper's dataset: ask the authors."
+  },
+  "metaDatasetPrivate": "Not public",
+  "@metaDatasetPrivate": {
+    "description": "How to get the paper's dataset: it is not shared."
+  },
+  "metaLimitSummary": "Limit: {headline}. {detail}",
+  "@metaLimitSummary": {
+    "description": "Screen-reader summary of a card about one limitation of the study.",
+    "placeholders": {
+      "headline": {
+        "type": "String",
+        "example": "Only 40 patients"
+      },
+      "detail": {
+        "type": "String",
+        "example": "A bigger trial is needed."
+      }
+    }
+  },
+  "metaReproQuestion": "Can you rerun it?",
+  "@metaReproQuestion": {
+    "description": "Question above the reproducibility status: can other people repeat this work with the authors' code?"
+  },
+  "metaReproReleased": "Code released",
+  "@metaReproReleased": {
+    "description": "Reproducibility status: the authors published their code. Short."
+  },
+  "metaReproPartial": "Partly released",
+  "@metaReproPartial": {
+    "description": "Reproducibility status: only part of the code or data is published. Short."
+  },
+  "metaReproNotReleased": "Not released",
+  "@metaReproNotReleased": {
+    "description": "Reproducibility status: no code is published. Short."
+  },
+  "metaEthicsSummary": "Ethics: {note}",
+  "@metaEthicsSummary": {
+    "description": "Screen-reader summary of a card with a privacy, safety or fairness point.",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "Faces were blurred before training."
+      }
+    }
+  },
+  "metaPaperId": "Paper {id}",
+  "@metaPaperId": {
+    "description": "Small line naming another paper by its arXiv id.",
+    "placeholders": {
+      "id": {
+        "type": "String",
+        "example": "2401.01234"
+      }
+    }
+  },
+  "chartCountsIn": "Counts in {unit}",
+  "@chartCountsIn": {
+    "description": "Small note under a histogram (vertical bars): what the counts above the bars are measured in. The unit comes from the reel.",
+    "placeholders": {
+      "unit": {
+        "type": "String",
+        "example": "patients"
+      }
+    }
+  },
+  "chartAcross": "Across: {label}",
+  "@chartAcross": {
+    "description": "Small note under a line chart: what the horizontal axis (left to right) shows. Short.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "training steps"
+      }
+    }
+  },
+  "chartValuesIn": "Values in {unit}",
+  "@chartValuesIn": {
+    "description": "Small note under a line chart: the unit of the numbers on the line. Short.",
+    "placeholders": {
+      "unit": {
+        "type": "String",
+        "example": "ms"
+      }
+    }
+  },
+  "chartSparkStart": "start {value}",
+  "@chartSparkStart": {
+    "description": "Small label under the left end of a trend line: the first value. Lower case, very short.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "12"
+      }
+    }
+  },
+  "chartSparkNow": "now {value}",
+  "@chartSparkNow": {
+    "description": "Small label under the right end of a trend line: the latest value. Lower case, very short.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "31"
+      }
+    }
+  },
+  "chartHollowDot": "Hollow dot: a point without a name",
+  "@chartHollowDot": {
+    "description": "Legend line under a scatter plot: an empty (outlined) circle is a data point that has no label. Short, one line on a phone."
+  },
+  "chartRange": "{value} ({low} to {high})",
+  "@chartRange": {
+    "description": "A measured value with its low and high bounds (an error bar), shown on screen and read aloud. Keep the numbers as given.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "12%"
+      },
+      "low": {
+        "type": "String",
+        "example": "8"
+      },
+      "high": {
+        "type": "String",
+        "example": "16%"
+      }
+    }
+  },
+  "chartRangeUnit": "{value} ({low} to {high}) {unit}",
+  "@chartRangeUnit": {
+    "description": "Same as chartRange when the unit is a word, said once at the end. Keep the numbers as given.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1,000"
+      },
+      "low": {
+        "type": "String",
+        "example": "900"
+      },
+      "high": {
+        "type": "String",
+        "example": "1,100"
+      },
+      "unit": {
+        "type": "String",
+        "example": "patients"
+      }
+    }
+  },
+  "chartDirection": "{direction, select, up{up} down{down} other{unchanged}}",
+  "@chartDirection": {
+    "description": "Read aloud after a before/after chart: whether the value went up, went down or stayed the same. One word each, lower case.",
+    "placeholders": {
+      "direction": {
+        "type": "String",
+        "example": "up"
+      }
+    }
+  },
+  "chartSparklineSummary": "{direction, select, up{{last}, up from {first}. Trend: {trend}} down{{last}, down from {first}. Trend: {trend}} other{{last}, unchanged from {first}. Trend: {trend}}}",
+  "@chartSparklineSummary": {
+    "description": "Screen-reader text of a small trend line: the latest value, whether it went up or down from the first one, then all the values in order.",
+    "placeholders": {
+      "direction": {
+        "type": "String",
+        "example": "up"
+      },
+      "last": {
+        "type": "String",
+        "example": "31%"
+      },
+      "first": {
+        "type": "String",
+        "example": "12"
+      },
+      "trend": {
+        "type": "String",
+        "example": "12, 18, 25, 31"
+      }
+    }
+  },
+  "chartScatterSummary": "{yLabel} against {xLabel}: {points}",
+  "@chartScatterSummary": {
+    "description": "Screen-reader text of a scatter plot: the vertical axis name, the horizontal axis name, then the points as (x, y).",
+    "placeholders": {
+      "yLabel": {
+        "type": "String",
+        "example": "accuracy"
+      },
+      "xLabel": {
+        "type": "String",
+        "example": "model size"
+      },
+      "points": {
+        "type": "String",
+        "example": "Ours (7, 82), (13, 85)"
+      }
+    }
+  },
+  "chartGaugeSummary": "{value} on a scale from {min} to {max}",
+  "@chartGaugeSummary": {
+    "description": "Screen-reader text of a dial (gauge): the value and the two ends of the dial.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "72%"
+      },
+      "min": {
+        "type": "String",
+        "example": "0"
+      },
+      "max": {
+        "type": "String",
+        "example": "100"
+      }
+    }
+  },
+  "chartPercentSummary": "{percent} percent {label}",
+  "@chartPercentSummary": {
+    "description": "Screen-reader text of a percentage ring: the number, the word percent, then what it is about (may be empty). Example: \"45 percent of patients improved\".",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "45"
+      },
+      "label": {
+        "type": "String",
+        "example": "of patients improved"
+      }
+    }
+  },
+  "chartWaffleSummary": "{filled} out of 100 {label}",
+  "@chartWaffleSummary": {
+    "description": "Screen-reader text of a grid of 100 squares with some filled: how many out of 100, then what they stand for (may be empty).",
+    "placeholders": {
+      "filled": {
+        "type": "String",
+        "example": "37"
+      },
+      "label": {
+        "type": "String",
+        "example": "people answered yes"
+      }
+    }
+  },
+  "chartDeltaSummary": "{direction, select, up{up from {from} to {to}} down{down from {from} to {to}} other{no change from {from} to {to}}}",
+  "@chartDeltaSummary": {
+    "description": "Screen-reader text of a change between two values: up, down or no change, from the old value to the new one.",
+    "placeholders": {
+      "direction": {
+        "type": "String",
+        "example": "up"
+      },
+      "from": {
+        "type": "String",
+        "example": "62%"
+      },
+      "to": {
+        "type": "String",
+        "example": "71%"
+      }
+    }
+  },
+  "chartDeltaSummaryBy": "{direction, select, up{up by {change}, from {from} to {to}} down{down by {change}, from {from} to {to}} other{no change: {from} to {to}}}",
+  "@chartDeltaSummaryBy": {
+    "description": "Same as chartDeltaSummary with the size of the change. The no-change case leaves the amount out.",
+    "placeholders": {
+      "direction": {
+        "type": "String",
+        "example": "up"
+      },
+      "from": {
+        "type": "String",
+        "example": "62%"
+      },
+      "to": {
+        "type": "String",
+        "example": "71%"
+      },
+      "change": {
+        "type": "String",
+        "example": "9%"
+      }
+    }
+  },
+  "chartLabelled": "{label}: {text}",
+  "@chartLabelled": {
+    "description": "Screen-reader text: what a number is about, then the sentence about it (e.g. \"Accuracy: up by 9%, from 62% to 71%\"). Use the colon of your language.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Accuracy"
+      },
+      "text": {
+        "type": "String",
+        "example": "up by 9%, from 62% to 71%"
+      }
+    }
+  },
+  "sciCellSummary": "{count, plural, =1{{kind} with {count} part: {parts}} other{{kind} with {count} parts: {parts}}}",
+  "@sciCellSummary": {
+    "description": "Read by screen readers only (not drawn). A drawing of a cell with numbered parts; kind is a cell type from sciCell*, parts lists 'name, note' pairs. Always write {count} as the number in every plural branch.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "kind": {
+        "type": "String",
+        "example": "Animal cell"
+      },
+      "parts": {
+        "type": "String",
+        "example": "Nucleus, holds the DNA; Membrane, the outer wall"
+      }
+    }
+  },
+  "sciCellAnimal": "Animal cell",
+  "@sciCellAnimal": {
+    "description": "Read by screen readers only (not drawn). Kind of cell in a science drawing."
+  },
+  "sciCellBacterium": "Bacterium",
+  "@sciCellBacterium": {
+    "description": "Read by screen readers only (not drawn). Kind of cell in a science drawing."
+  },
+  "sciCellNeuron": "Neuron",
+  "@sciCellNeuron": {
+    "description": "Read by screen readers only (not drawn). Kind of cell in a science drawing (a nerve cell)."
+  },
+  "sciCellVirus": "Virus",
+  "@sciCellVirus": {
+    "description": "Read by screen readers only (not drawn). Kind of particle in a science drawing."
+  },
+  "sciCellGeneric": "Cell",
+  "@sciCellGeneric": {
+    "description": "Read by screen readers only (not drawn). A cell of no particular kind in a science drawing."
+  },
+  "sciCircuitSummary": "{count, plural, =1{Series circuit of {count} part: {parts}} other{Series circuit of {count} parts: {parts}}}",
+  "@sciCircuitSummary": {
+    "description": "Read by screen readers only (not drawn). An electric circuit drawing; parts lists each part's kind and label (e.g. 'resistor R1 10 Ω'). Always write {count} as the number in every plural branch.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "parts": {
+        "type": "String",
+        "example": "battery B1 9 V, resistor R1 10 Ω, LED D1"
+      }
+    }
+  },
+  "sciPartResistor": "resistor",
+  "@sciPartResistor": {
+    "description": "Read by screen readers only (not drawn). Circuit part in a list, lower case like a common noun: an electronic resistor."
+  },
+  "sciPartCapacitor": "capacitor",
+  "@sciPartCapacitor": {
+    "description": "Read by screen readers only (not drawn). Circuit part in a list, lower case like a common noun: an electronic capacitor."
+  },
+  "sciPartInductor": "inductor",
+  "@sciPartInductor": {
+    "description": "Read by screen readers only (not drawn). Circuit part in a list, lower case like a common noun: an electronic inductor (coil)."
+  },
+  "sciPartBattery": "battery",
+  "@sciPartBattery": {
+    "description": "Read by screen readers only (not drawn). Circuit part in a list, lower case like a common noun: a battery."
+  },
+  "sciPartLed": "LED",
+  "@sciPartLed": {
+    "description": "Read by screen readers only (not drawn). Circuit part in a list, lower case like a common noun: a light-emitting diode; keep the abbreviation if your language uses it."
+  },
+  "sciPartSwitch": "switch",
+  "@sciPartSwitch": {
+    "description": "Read by screen readers only (not drawn). Circuit part in a list, lower case like a common noun: an electric switch."
+  },
+  "sciPartGround": "ground",
+  "@sciPartGround": {
+    "description": "Read by screen readers only (not drawn). Circuit part in a list, lower case like a common noun: electrical ground (earth)."
+  },
+  "sciPartOpamp": "op-amp",
+  "@sciPartOpamp": {
+    "description": "Read by screen readers only (not drawn). Circuit part in a list, lower case like a common noun: an operational amplifier."
+  },
+  "sciPlotSummary": "{yLabel} against {xLabel}: {points}",
+  "@sciPlotSummary": {
+    "description": "Read by screen readers only (not drawn). A plot of one quantity against another, then its labelled points as (x, y).",
+    "placeholders": {
+      "yLabel": {
+        "type": "String",
+        "example": "Accuracy"
+      },
+      "xLabel": {
+        "type": "String",
+        "example": "Model size"
+      },
+      "points": {
+        "type": "String",
+        "example": "Small (1, 62); Large (8, 81)"
+      }
+    }
+  },
+  "sciPhaseSummary": "{yLabel} against {xLabel}, regions {regions}",
+  "@sciPhaseSummary": {
+    "description": "Read by screen readers only (not drawn). A phase diagram: two axes split into named regions.",
+    "placeholders": {
+      "yLabel": {
+        "type": "String",
+        "example": "Pressure"
+      },
+      "xLabel": {
+        "type": "String",
+        "example": "Temperature"
+      },
+      "regions": {
+        "type": "String",
+        "example": "Solid, Liquid, Gas"
+      }
+    }
+  },
+  "sciPhaseMarker": "{marker} is in {region}",
+  "@sciPhaseMarker": {
+    "description": "Read by screen readers only (not drawn). Where the studied case sits on the phase diagram.",
+    "placeholders": {
+      "marker": {
+        "type": "String",
+        "example": "Our sample"
+      },
+      "region": {
+        "type": "String",
+        "example": "Liquid"
+      }
+    }
+  },
+  "sciMean": "mean {value}",
+  "@sciMean": {
+    "description": "Label drawn next to the dashed mean line of a distribution curve, and read by screen readers. Lower case, short.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "12 kg"
+      }
+    }
+  },
+  "sciSpread": "spread {value}",
+  "@sciSpread": {
+    "description": "Label drawn under the spread bracket of a distribution curve (how wide it is), and read by screen readers. Lower case, short.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "3 kg"
+      }
+    }
+  },
+  "sciDistNormal": "Normal distribution of {label}",
+  "@sciDistNormal": {
+    "description": "Read by screen readers only (not drawn). The shape of a statistical distribution and what it measures (the statistics term).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Reaction time"
+      }
+    }
+  },
+  "sciDistSkewedRight": "Right-skewed distribution of {label}",
+  "@sciDistSkewedRight": {
+    "description": "Read by screen readers only (not drawn). The shape of a statistical distribution and what it measures (the statistics term).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Reaction time"
+      }
+    }
+  },
+  "sciDistSkewedLeft": "Left-skewed distribution of {label}",
+  "@sciDistSkewedLeft": {
+    "description": "Read by screen readers only (not drawn). The shape of a statistical distribution and what it measures (the statistics term).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Reaction time"
+      }
+    }
+  },
+  "sciDistBimodal": "Bimodal distribution of {label}",
+  "@sciDistBimodal": {
+    "description": "Read by screen readers only (not drawn). The shape of a statistical distribution and what it measures (the statistics term).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Reaction time"
+      }
+    }
+  },
+  "sciDistUniform": "Uniform distribution of {label}",
+  "@sciDistUniform": {
+    "description": "Read by screen readers only (not drawn). The shape of a statistical distribution and what it measures (the statistics term).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Reaction time"
+      }
+    }
+  },
+  "sciDistHeavyTail": "Heavy-tailed distribution of {label}",
+  "@sciDistHeavyTail": {
+    "description": "Read by screen readers only (not drawn). The shape of a statistical distribution and what it measures (the statistics term).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Reaction time"
+      }
+    }
+  },
+  "sciDistOther": "Distribution of {label}",
+  "@sciDistOther": {
+    "description": "Read by screen readers only (not drawn). The shape of a statistical distribution and what it measures (the statistics term).",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Reaction time"
+      }
+    }
+  },
+  "sciEquationTerm": "{symbol} is {meaning}",
+  "@sciEquationTerm": {
+    "description": "Read by screen readers only (not drawn). What a symbol in an equation stands for.",
+    "placeholders": {
+      "symbol": {
+        "type": "String",
+        "example": "η"
+      },
+      "meaning": {
+        "type": "String",
+        "example": "efficiency"
+      }
+    }
+  },
+  "sciGeometrySummary": "{shape}: {measures}",
+  "@sciGeometrySummary": {
+    "description": "Read by screen readers only (not drawn). A geometric shape and its measures (name = value unit).",
+    "placeholders": {
+      "shape": {
+        "type": "String",
+        "example": "Triangle"
+      },
+      "measures": {
+        "type": "String",
+        "example": "a = 3 cm, b = 4 cm"
+      }
+    }
+  },
+  "sciShapeTriangle": "Triangle",
+  "@sciShapeTriangle": {
+    "description": "Read by screen readers only (not drawn). Name of a geometric shape."
+  },
+  "sciShapeRectangle": "Rectangle",
+  "@sciShapeRectangle": {
+    "description": "Read by screen readers only (not drawn). Name of a geometric shape."
+  },
+  "sciShapeCircle": "Circle",
+  "@sciShapeCircle": {
+    "description": "Read by screen readers only (not drawn). Name of a geometric shape."
+  },
+  "sciShapePentagon": "Pentagon",
+  "@sciShapePentagon": {
+    "description": "Read by screen readers only (not drawn). Name of a geometric shape."
+  },
+  "sciShapeHexagon": "Hexagon",
+  "@sciShapeHexagon": {
+    "description": "Read by screen readers only (not drawn). Name of a geometric shape."
+  },
+  "sciShapeCube": "Cube",
+  "@sciShapeCube": {
+    "description": "Read by screen readers only (not drawn). Name of a geometric shape."
+  },
+  "sciMagnitudeSummary": "On a log scale: {items}",
+  "@sciMagnitudeSummary": {
+    "description": "Read by screen readers only (not drawn). Values compared on a logarithmic ruler.",
+    "placeholders": {
+      "items": {
+        "type": "String",
+        "example": "Virus 100 nm, Cell 10000 nm"
+      }
+    }
+  },
+  "sciLogScaleNote": "log scale: each tick is ×10",
+  "@sciLogScaleNote": {
+    "description": "Small note drawn under a logarithmic ruler: every tick mark is ten times the previous one. Keep ×10 as is. Short (one line on a phone)."
+  },
+  "sciRegionNorthAmerica": "North America",
+  "@sciRegionNorthAmerica": {
+    "description": "Continent name drawn on a small schematic world map (12 px, may wrap to 2 lines) and in its legend."
+  },
+  "sciRegionSouthAmerica": "South America",
+  "@sciRegionSouthAmerica": {
+    "description": "Continent name drawn on a small schematic world map (12 px, may wrap to 2 lines) and in its legend."
+  },
+  "sciRegionEurope": "Europe",
+  "@sciRegionEurope": {
+    "description": "Continent name drawn on a small schematic world map (12 px, may wrap to 2 lines) and in its legend."
+  },
+  "sciRegionAfrica": "Africa",
+  "@sciRegionAfrica": {
+    "description": "Continent name drawn on a small schematic world map (12 px, may wrap to 2 lines) and in its legend."
+  },
+  "sciRegionAsia": "Asia",
+  "@sciRegionAsia": {
+    "description": "Continent name drawn on a small schematic world map (12 px, may wrap to 2 lines) and in its legend."
+  },
+  "sciRegionOceania": "Oceania",
+  "@sciRegionOceania": {
+    "description": "Continent name drawn on a small schematic world map (12 px, may wrap to 2 lines) and in its legend."
+  },
+  "sciRegionWorld": "Worldwide",
+  "@sciRegionWorld": {
+    "description": "Map legend: the place is the whole world (not one continent). Short."
+  },
+  "sciMapSummary": "{count, plural, =1{{count} place: {places}} other{{count} places: {places}}}",
+  "@sciMapSummary": {
+    "description": "Read by screen readers only (not drawn). Places pinned on a world map, each with its region in brackets. Always write {count} as the number in every plural branch.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "places": {
+        "type": "String",
+        "example": "Lagos (Africa), Lima (South America)"
+      }
+    }
+  },
+  "sciMatrixSummary": "{rows} by {cols} matrix: {cells}",
+  "@sciMatrixSummary": {
+    "description": "Read by screen readers only (not drawn). Size of a grid of numbers (rows by columns), then each row.",
+    "placeholders": {
+      "rows": {
+        "type": "int",
+        "example": "2"
+      },
+      "cols": {
+        "type": "int",
+        "example": "3"
+      },
+      "cells": {
+        "type": "String",
+        "example": "row 1: 1, 0, 2; row 2: 0, 1, 3"
+      }
+    }
+  },
+  "sciMatrixRow": "row {number}",
+  "@sciMatrixRow": {
+    "description": "Read by screen readers only (not drawn). A row of a number grid that has no name of its own. Lower case.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "sciMoleculeChain": "{count, plural, =1{{count} atom in a chain: {atoms}} other{{count} atoms in a chain: {atoms}}}",
+  "@sciMoleculeChain": {
+    "description": "Read by screen readers only (not drawn). A molecule drawing: how many atoms, laid out in a chain (a chain shape), then the atoms. Always write {count} as the number in every plural branch.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      },
+      "atoms": {
+        "type": "String",
+        "example": "C, C, C, C, C, C"
+      }
+    }
+  },
+  "sciMoleculeRing": "{count, plural, =1{{count} atom in a ring: {atoms}} other{{count} atoms in a ring: {atoms}}}",
+  "@sciMoleculeRing": {
+    "description": "Read by screen readers only (not drawn). A molecule drawing: how many atoms, laid out in a ring (a ring shape), then the atoms. Always write {count} as the number in every plural branch.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      },
+      "atoms": {
+        "type": "String",
+        "example": "C, C, C, C, C, C"
+      }
+    }
+  },
+  "sciMoleculeStar": "{count, plural, =1{{count} atom in a star: {atoms}} other{{count} atoms in a star: {atoms}}}",
+  "@sciMoleculeStar": {
+    "description": "Read by screen readers only (not drawn). A molecule drawing: how many atoms, laid out in a star (a star shape), then the atoms. Always write {count} as the number in every plural branch.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      },
+      "atoms": {
+        "type": "String",
+        "example": "C, C, C, C, C, C"
+      }
+    }
+  },
+  "sciMoleculeAtoms": "{count, plural, =1{{count} atom: {atoms}} other{{count} atoms: {atoms}}}",
+  "@sciMoleculeAtoms": {
+    "description": "Read by screen readers only (not drawn). A molecule drawing: how many atoms, then the atoms. Always write {count} as the number in every plural branch.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "atoms": {
+        "type": "String",
+        "example": "H, O, H"
+      }
+    }
+  },
+  "sciNetworkNodes": "{count, plural, =1{{count} node: {names}} other{{count} nodes: {names}}}",
+  "@sciNetworkNodes": {
+    "description": "Read by screen readers only (not drawn). A network drawing: how many nodes (points), then their names. Always write {count} as the number in every plural branch.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      },
+      "names": {
+        "type": "String",
+        "example": "Server, Phone, Laptop, Router"
+      }
+    }
+  },
+  "sciNetworkLinks": "{count, plural, =1{{count} link: {links}} other{{count} links: {links}}}",
+  "@sciNetworkLinks": {
+    "description": "Read by screen readers only (not drawn). A network drawing: how many links (lines between nodes), then each link. Always write {count} as the number in every plural branch.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "links": {
+        "type": "String",
+        "example": "Phone to Router; Laptop to Router"
+      }
+    }
+  },
+  "sciNetworkLink": "{nodeA} to {nodeB}",
+  "@sciNetworkLink": {
+    "description": "Read by screen readers only (not drawn). One link of a network: a line from one node to another.",
+    "placeholders": {
+      "nodeA": {
+        "type": "String",
+        "example": "Phone"
+      },
+      "nodeB": {
+        "type": "String",
+        "example": "Router"
+      }
+    }
+  },
+  "sciNeuralLayers": "{count, plural, =1{{count} layer: {layers}} other{{count} layers: {layers}}}",
+  "@sciNeuralLayers": {
+    "description": "Read by screen readers only (not drawn). A neural network drawing: how many layers, then each layer's name and size. Always write {count} as the number in every plural branch.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "layers": {
+        "type": "String",
+        "example": "Input 784, Hidden 128, Output 10"
+      }
+    }
+  },
+  "sciOrbitSummary": "{count, plural, =1{{center} with {count} body in orbit: {bodies}} other{{center} with {count} bodies in orbit: {bodies}}}",
+  "@sciOrbitSummary": {
+    "description": "Read by screen readers only (not drawn). An orbit drawing: the central body, then the bodies that circle it (with their period). Always write {count} as the number in every plural branch.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "center": {
+        "type": "String",
+        "example": "Sun"
+      },
+      "bodies": {
+        "type": "String",
+        "example": "Earth · 365 days, Mars · 687 days"
+      }
+    }
+  },
+  "sciUnitEquals": "{amount} equals {meaning}",
+  "@sciUnitEquals": {
+    "description": "Read by screen readers only (not drawn). A value and what it means in everyday terms (e.g. '5 km equals about 3 miles').",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "5 km"
+      },
+      "meaning": {
+        "type": "String",
+        "example": "about 3 miles"
+      }
+    }
+  },
+  "sciFieldSummary": "{field}: {label}",
+  "@sciFieldSummary": {
+    "description": "Read by screen readers only (not drawn). A vector field drawing (arrows that show a flow): its kind, then its label.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "Rotation field"
+      },
+      "label": {
+        "type": "String",
+        "example": "Air around a storm"
+      }
+    }
+  },
+  "sciStrength": "strength {value}",
+  "@sciStrength": {
+    "description": "Label drawn under a vector field (arrows showing a flow): how strong the flow is. Lower case, short.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "3"
+      }
+    }
+  },
+  "sciFieldRotation": "Rotation field",
+  "@sciFieldRotation": {
+    "description": "Read by screen readers only (not drawn). Kind of vector field (physics/maths term): arrows turning around a centre."
+  },
+  "sciFieldSource": "Source field",
+  "@sciFieldSource": {
+    "description": "Read by screen readers only (not drawn). Kind of vector field (physics/maths term): arrows pointing out from a centre."
+  },
+  "sciFieldSink": "Sink field",
+  "@sciFieldSink": {
+    "description": "Read by screen readers only (not drawn). Kind of vector field (physics/maths term): arrows pointing into a centre."
+  },
+  "sciFieldSaddle": "Saddle field",
+  "@sciFieldSaddle": {
+    "description": "Read by screen readers only (not drawn). Kind of vector field (physics/maths term): a saddle point: in along one axis, out along the other."
+  },
+  "sciFieldShear": "Shear field",
+  "@sciFieldShear": {
+    "description": "Read by screen readers only (not drawn). Kind of vector field (physics/maths term): layers sliding past each other."
+  },
+  "sciFieldUniform": "Uniform field",
+  "@sciFieldUniform": {
+    "description": "Read by screen readers only (not drawn). Kind of vector field (physics/maths term): all arrows the same direction."
+  },
+  "sciFieldOther": "Vector field",
+  "@sciFieldOther": {
+    "description": "Read by screen readers only (not drawn). Kind of vector field (physics/maths term): a field of arrows of no named kind."
+  },
+  "sciFrequency": "frequency {value}",
+  "@sciFrequency": {
+    "description": "Label drawn under a wave (and read by screen readers): how often it repeats. Lower case, short.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "50 Hz"
+      }
+    }
+  },
+  "sciAmplitude": "amplitude {value}",
+  "@sciAmplitude": {
+    "description": "Label drawn beside a wave's height marker (and read by screen readers). Lower case, short (fits about 120 px).",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "sciWaveSine": "Sine wave",
+  "@sciWaveSine": {
+    "description": "Read by screen readers only (not drawn). Kind of wave (physics/signal term): smooth up-and-down wave."
+  },
+  "sciWaveSquare": "Square wave",
+  "@sciWaveSquare": {
+    "description": "Read by screen readers only (not drawn). Kind of wave (physics/signal term): jumps between two levels."
+  },
+  "sciWaveSawtooth": "Sawtooth wave",
+  "@sciWaveSawtooth": {
+    "description": "Read by screen readers only (not drawn). Kind of wave (physics/signal term): rises slowly, drops at once."
+  },
+  "sciWavePulse": "Pulse wave",
+  "@sciWavePulse": {
+    "description": "Read by screen readers only (not drawn). Kind of wave (physics/signal term): short spikes."
+  },
+  "sciWaveDecay": "Decaying wave",
+  "@sciWaveDecay": {
+    "description": "Read by screen readers only (not drawn). Kind of wave (physics/signal term): gets smaller over time."
+  },
+  "sciWaveChirp": "Chirp",
+  "@sciWaveChirp": {
+    "description": "Read by screen readers only (not drawn). Kind of wave (physics/signal term): frequency rises over time."
+  },
+  "sciWaveOther": "Wave",
+  "@sciWaveOther": {
+    "description": "Read by screen readers only (not drawn). Kind of wave (physics/signal term): any other wave."
+  }
+}

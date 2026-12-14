@@ -1,0 +1,28 @@
+PaperReels trasforma gli articoli scientifici in reel brevi e animati che capisci in circa 30 secondi.
+
+Ogni giorno escono migliaia di articoli, quasi sempre scritti per specialisti. PaperReels sceglie quelli di cui si parla di più e li racconta in modo semplice: un gancio iniziale, l'idea chiave, il numero che conta e perché conta. Poi decidi tu se leggere l'articolo originale.
+
+COSA TROVI
+• Un feed verticale: scorri verso l'alto per passare all'articolo successivo, tocca per avanzare tra le scene e tieni premuto per mettere in pausa.
+• Tre feed: i più discussi del mese su alphaXiv, le tendenze del giorno su Hugging Face e le novità inviate ad arXiv questa settimana.
+• Tutte le aree di arXiv: Informatica, Matematica, Fisica, Statistica, Biologia, Economia e molto altro, dal selettore degli argomenti, più i filtri IA, Sicurezza, Cloud, App e software, Robotica e Scienza.
+• Link agli argomenti: manda a un amico un link come paperreels.zadcode.com/dentistry e l'app si apre direttamente su quell'argomento.
+• Reel con voce: ogni reel viene letto ad alta voce, così impari a mani libere.
+• Nella tua lingua: l'app, i reel e la voce in italiano e in altre nove lingue. Gli articoli non ancora tradotti vengono riprodotti in inglese.
+• Una notifica al giorno con l'articolo di punta della giornata (puoi disattivarla quando vuoi).
+• Consigli per te, che imparano dagli articoli che salvi e che ti piacciono.
+• Articoli salvati: tieni da parte quelli su cui vuoi tornare.
+• L'originale con un tocco: ogni reel rimanda all'articolo su arXiv e alla discussione su alphaXiv.
+• Account con Google, Apple o email, così gli articoli salvati ti seguono su un nuovo telefono. Per sfogliare l'app l'account non serve.
+• Niente pubblicità. Nessun tracciamento.
+
+DA DOVE ARRIVANO GLI ARTICOLI
+Titoli, autori e abstract arrivano da arXiv. La classifica dei più discussi arriva da alphaXiv, quella delle tendenze da Hugging Face Daily Papers. PaperReels è un'app indipendente: non è affiliata ad arXiv, alphaXiv o Hugging Face, né approvata da loro.
+
+RIASSUNTI ONESTI
+I reel sono brevi riassunti scritti con l'aiuto dell'IA a partire dall'abstract di ogni articolo. Semplificano e possono contenere errori. Servono a scoprire articoli, non a sostituirne la lettura. I numeri mostrati in un reel vengono dall'abstract: controlla l'articolo originale prima di farci affidamento.
+
+I TUOI DATI
+Raccogliamo solo ciò che serve all'app: la tua email (e il tuo nome, se ce lo dai), gli articoli che salvi e che ti piacciono, un token per le notifiche push e i rapporti sugli arresti anomali. Non vendiamo mai dati e non c'è pubblicità. Puoi eliminare l'account e tutti i suoi dati dall'app. Informativa completa: vedi il link all'Informativa sulla privacy in questa pagina.
+
+Realizzato da Zad Code.

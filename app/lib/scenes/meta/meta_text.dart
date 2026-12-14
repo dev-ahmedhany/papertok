@@ -1,6 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'meta_common.dart';
@@ -124,7 +125,10 @@ class FutureWorkScene extends SceneBase {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      '→',
+                      // a "next" arrow: it points the reading way
+                      Directionality.of(context) == TextDirection.rtl
+                          ? '←'
+                          : '→',
                       style: body(
                         metaSz(context, 19),
                         color: metaTextAccent(accent),
@@ -164,7 +168,7 @@ class MethodRecipeScene extends SceneBase {
     return MetaFrame(
       scene: scene,
       accent: accent,
-      summary: '${scene.str('title')}. ${steps.join(', then ')}',
+      summary: '${scene.str('title')}. ${steps.join(', ')}',
       child: MetaCard(
         accent: accent,
         child: Column(
@@ -189,16 +193,20 @@ class ReproducibilityScene extends SceneBase {
     required super.accent,
   });
 
-  static const _words = {
-    'code_released': 'Code released',
-    'partial': 'Partly released',
-    'not_released': 'Not released',
-  };
+  /// The status in words (an unknown status is shown as the server sent it).
+  static String statusText(AppLocalizations l, String status) =>
+      switch (status) {
+        'code_released' => l.metaReproReleased,
+        'partial' => l.metaReproPartial,
+        'not_released' => l.metaReproNotReleased,
+        _ => status,
+      };
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final status = scene.str('status');
-    final word = _words[status] ?? status;
+    final word = statusText(l, status);
     final detail = scene.str('detail');
     final color = status == 'code_released'
         ? metaRoleColor('positive', accent)
@@ -216,7 +224,7 @@ class ReproducibilityScene extends SceneBase {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             MetaText(
-              'Can you rerun it?',
+              l.metaReproQuestion,
               style: body(16, color: Colors.white.withValues(alpha: 0.8)),
             ),
             const SizedBox(height: 6),
@@ -257,7 +265,7 @@ class EthicsNoteScene extends SceneBase {
     return MetaFrame(
       scene: scene,
       accent: accent,
-      summary: 'Ethics: $note',
+      summary: context.l10n.metaEthicsSummary(note),
       child: MetaCard(
         accent: accent,
         child: Row(
@@ -337,10 +345,11 @@ class RelatedReelScene extends SceneBase {
     final id = scene.str('paper_id');
     final title = scene.str('title');
     final why = scene.str('why');
+    final paper = context.l10n.metaPaperId(id);
     return MetaFrame(
       scene: scene,
       accent: accent,
-      summary: '$title. $why. Paper $id',
+      summary: '$title. $why. $paper',
       child: MetaCard(
         accent: accent,
         child: Column(
@@ -358,7 +367,7 @@ class RelatedReelScene extends SceneBase {
             ),
             const SizedBox(height: 10),
             MetaText(
-              'Paper $id',
+              paper,
               style: body(15, color: Colors.white.withValues(alpha: 0.78)),
             ),
           ],

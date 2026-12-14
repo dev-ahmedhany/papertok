@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'app_config.dart';
 import 'update_action.dart';
@@ -46,11 +47,22 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
       widget.platform ??
       (kIsWeb ? 'web' : defaultTargetPlatform.name.toLowerCase());
 
+  /// The UI language (sent as `lang=`, so the server can word its message for it).
+  String? _lang;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _check();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final lang = context.langCode;
+    if (lang == _lang) return;
+    _lang = lang;
+    _check(); // first build, and again when the language changes
   }
 
   @override
@@ -83,6 +95,7 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
       platform: _platform,
       build: build,
       client: widget.client,
+      lang: _lang ?? 'en',
     );
     if (cfg == null || !mounted) return;
     storeLive.value = cfg.storeLive;
@@ -142,11 +155,8 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
   }
 }
 
-String _message(AppConfig cfg) => cfg.message.isNotEmpty
-    ? cfg.message
-    : 'A newer version of PaperReels is available.';
-
-String get _updateLabel => updateLabel;
+String _message(AppLocalizations l, AppConfig cfg) =>
+    cfg.message.isNotEmpty ? cfg.message : l.updateDefaultMessage;
 
 class _UpdatePage extends StatelessWidget {
   const _UpdatePage({required this.cfg, required this.onUpdate});
@@ -154,52 +164,59 @@ class _UpdatePage extends StatelessWidget {
   final VoidCallback onUpdate;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        // scrolls when the text is huge (text x2.0 on a 280 px phone)
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
-          child: Semantics(
-            liveRegion: true,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.system_update_rounded, size: 64),
-                const SizedBox(height: 20),
-                Semantics(
-                  header: true,
-                  child: Text('Update PaperReels', style: display(26)),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  _message(cfg),
-                  textAlign: TextAlign.center,
-                  style: body(16, color: Colors.white70, height: 1.35),
-                ),
-                const SizedBox(height: 24),
-                Tooltip(
-                  message: _updateLabel,
-                  child: FilledButton.icon(
-                    onPressed: onUpdate,
-                    icon: Icon(
-                      kIsWeb
-                          ? Icons.refresh_rounded
-                          : Icons.open_in_new_rounded,
-                    ),
-                    label: Text(_updateLabel),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(220, 52),
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          // scrolls when the text is huge (text x2.0 on a 280 px phone)
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(28),
+            child: Semantics(
+              liveRegion: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.system_update_rounded, size: 64),
+                  const SizedBox(height: 20),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l.updateTitle,
+                      textAlign: TextAlign.center,
+                      style: display(26),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  Text(
+                    _message(l, cfg),
+                    textAlign: TextAlign.center,
+                    style: body(16, color: Colors.white70, height: 1.35),
+                  ),
+                  const SizedBox(height: 24),
+                  Tooltip(
+                    message: updateLabel(l),
+                    child: FilledButton.icon(
+                      onPressed: onUpdate,
+                      icon: Icon(
+                        kIsWeb
+                            ? Icons.refresh_rounded
+                            : Icons.open_in_new_rounded,
+                      ),
+                      label: Text(updateLabel(l)),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(220, 52),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _UpdateBanner extends StatelessWidget {
@@ -212,37 +229,58 @@ class _UpdateBanner extends StatelessWidget {
   final VoidCallback onUpdate, onDismiss;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: const Color(0xFF1F1B3A),
-    child: Semantics(
-      liveRegion: true,
-      container: true,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-        child: Row(
-          children: [
-            const Icon(Icons.system_update_rounded, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Update available. ${_message(cfg)}',
-                style: body(13, color: Colors.white),
-              ),
-            ),
-            Tooltip(
-              message: _updateLabel,
-              child: TextButton(onPressed: onUpdate, child: Text(_updateLabel)),
-            ),
-            Tooltip(
-              message: 'Dismiss update notice',
-              child: IconButton(
-                onPressed: onDismiss,
-                icon: const Icon(Icons.close_rounded),
-              ),
-            ),
-          ],
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = Text(
+      l.updateBanner(_message(l, cfg)),
+      style: body(13, color: Colors.white),
+    );
+    final update = Tooltip(
+      message: updateLabel(l),
+      child: TextButton(onPressed: onUpdate, child: Text(updateLabel(l))),
+    );
+    final close = Tooltip(
+      message: l.dismissUpdate,
+      child: IconButton(
+        onPressed: onDismiss,
+        icon: const Icon(Icons.close_rounded),
+      ),
+    );
+    // With big text (or a long translation) the button no longer fits beside the text: stack it.
+    final big = MediaQuery.textScalerOf(context).scale(13) > 17;
+    return Material(
+      color: const Color(0xFF1F1B3A),
+      child: Semantics(
+        liveRegion: true,
+        container: true,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
+          child: big
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.system_update_rounded, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(child: text),
+                        close,
+                      ],
+                    ),
+                    update,
+                  ],
+                )
+              : Row(
+                  children: [
+                    const Icon(Icons.system_update_rounded, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(child: text),
+                    update,
+                    close,
+                  ],
+                ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

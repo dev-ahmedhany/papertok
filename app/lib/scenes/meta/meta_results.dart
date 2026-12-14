@@ -1,6 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'meta_common.dart';
@@ -23,6 +24,8 @@ class BenchmarkTableScene extends SceneBase {
       (m, r) => metaNum(r['score']) > m ? metaNum(r['score']) : m,
     );
     final summary = rows.map((r) => '${r['name']} ${r['score']}').join(', ');
+    // Rows slide in from the reading start side.
+    final from = Directionality.of(context) == TextDirection.rtl ? 0.05 : -0.05;
     return MetaFrame(
       scene: scene,
       accent: accent,
@@ -50,7 +53,7 @@ class BenchmarkTableScene extends SceneBase {
                   [
                     FadeEffect(duration: 400.ms),
                     SlideEffect(
-                      begin: const Offset(-0.05, 0),
+                      begin: Offset(from, 0),
                       end: Offset.zero,
                       duration: 400.ms,
                     ),
@@ -161,7 +164,7 @@ class ResultHighlightScene extends SceneBase {
           children: [
             FittedBox(
               fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Text(
                 value,
                 style: display(metaSz(context, 64) - 6, color: accent),
@@ -212,7 +215,7 @@ class ComputeCostScene extends SceneBase {
                 children: [
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Text(value, style: display(40)),
                   ),
                   const SizedBox(height: 6),
@@ -250,7 +253,7 @@ class LimitationScene extends SceneBase {
     return MetaFrame(
       scene: scene,
       accent: accent,
-      summary: 'Limit: $headline. $detail',
+      summary: context.l10n.metaLimitSummary(headline, detail),
       child: MetaCard(
         accent: accent,
         borderColor: color,

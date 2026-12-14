@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -29,8 +30,11 @@ class OrbitScene extends SceneBase {
       accent: accent,
       aspect: 0.92,
       loop: true,
-      summary:
-          '${scene.str('center')} with ${orbiters.length} orbiting: ${orbiters.map(label).join(', ')}',
+      summary: context.l10n.sciOrbitSummary(
+        orbiters.length,
+        scene.str('center'),
+        orbiters.map(label).join(', '),
+      ),
       painter: (t, loop) => _OrbitPainter(
         t,
         loop,

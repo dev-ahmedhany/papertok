@@ -73,6 +73,28 @@ class InterestStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Asks the server again for every interest whose texts are not in [lang] (the UI language
+  /// changed): titles and headlines come back translated. An interest the server does not answer
+  /// for keeps its stored texts. No echo to the server (the slugs do not change).
+  Future<void> refreshFor(String lang) async {
+    final r = resolve;
+    final stale = [
+      for (final i in items)
+        if (i.lang != lang) i.slug,
+    ];
+    if (r == null || stale.isEmpty) return;
+    final fresh = <String, Interest>{};
+    for (final slug in stale) {
+      final i = await r(slug);
+      if (i != null && i.slug == slug) fresh[slug] = i;
+    }
+    if (fresh.isEmpty) return;
+    // Applied to the list as it is NOW (an interest may have been added or removed meanwhile).
+    items = [for (final i in items) fresh[i.slug] ?? i];
+    await _save();
+    notifyListeners();
+  }
+
   bool wasWelcomed(String slug) => _welcomed.contains(slug);
 
   Future<void> markWelcomed(String slug) async {

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -20,12 +21,26 @@ class GeometryScene extends SceneBase {
       scene: scene,
       accent: accent,
       aspect: 1.15,
-      summary: '${shape.replaceAll('_', ' ')}: ${ms.map(line).join(', ')}',
+      summary: context.l10n.sciGeometrySummary(
+        shapeName(context.l10n, shape),
+        ms.map(line).join(', '),
+      ),
       painter: (t, loop) =>
           _GeoPainter(t, loop, accent, shape, [for (final m in ms) line(m)]),
     );
   }
 }
+
+/// What a screen reader calls the shape (unknown shapes are read as written).
+String shapeName(AppLocalizations l, String shape) => switch (shape) {
+  'triangle' => l.sciShapeTriangle,
+  'rectangle' => l.sciShapeRectangle,
+  'circle' => l.sciShapeCircle,
+  'pentagon' => l.sciShapePentagon,
+  'hexagon' => l.sciShapeHexagon,
+  'cube' => l.sciShapeCube,
+  _ => shape.replaceAll('_', ' '),
+};
 
 class _GeoPainter extends SciencePainter {
   _GeoPainter(super.t, super.loop, super.accent, this.shape, this.lines);

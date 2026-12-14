@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -22,8 +23,16 @@ class CoordPlotScene extends SceneBase {
       scene: scene,
       accent: accent,
       aspect: 1.2,
-      summary:
-          '${scene.str('y_label')} against ${scene.str('x_label')}: ${pts.map((p) => '${p['label'] == null ? '' : '${p['label']} '}(${fmtNum(p['x'])}, ${fmtNum(p['y'])})').join('; ')}',
+      summary: context.l10n.sciPlotSummary(
+        scene.str('y_label'),
+        scene.str('x_label'),
+        pts
+            .map(
+              (p) =>
+                  '${p['label'] == null ? '' : '${p['label']} '}(${fmtNum(p['x'])}, ${fmtNum(p['y'])})',
+            )
+            .join('; '),
+      ),
       painter: (t, loop) => _PlotPainter(
         t,
         loop,

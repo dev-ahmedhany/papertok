@@ -1,0 +1,28 @@
+PaperReels convierte artículos científicos en reels cortos y animados que entiendes en unos 30 segundos.
+
+Cada día se publican miles de artículos científicos, casi siempre escritos para especialistas. PaperReels elige aquellos de los que todo el mundo habla y los cuenta con palabras sencillas: un gancho, la idea clave, la cifra que importa y por qué importa. Después, tú decides si leer el artículo original.
+
+QUÉ ENCONTRARÁS
+• Un feed vertical: desliza hacia arriba para pasar al siguiente artículo, toca para avanzar entre escenas y mantén pulsado para pausar.
+• Tres feeds: lo más comentado del mes en alphaXiv, lo que es tendencia hoy en Hugging Face y lo nuevo enviado a arXiv esta semana.
+• Todos los temas de arXiv: Informática, Matemáticas, Física, Estadística, Biología, Economía y mucho más, desde el selector de temas, además de filtros de IA, Seguridad, Nube, Apps y software, Robótica y Ciencia.
+• Enlaces a temas: envía a un amigo un enlace como paperreels.zadcode.com/dentistry y la app se abrirá directamente en ese tema.
+• Reels con voz: cada reel se narra en voz alta, para que aprendas sin usar las manos.
+• En tu idioma: la app, los reels y la voz en español y en otros nueve idiomas. Los artículos que aún no están traducidos se reproducen en inglés.
+• Una notificación diaria con el artículo más destacado del día (puedes desactivarla cuando quieras).
+• Recomendaciones para ti, que aprenden de los artículos que guardas y te gustan.
+• Artículos guardados: conserva los que quieras volver a ver.
+• El original a un toque: cada reel enlaza con el artículo en arXiv y con el debate en alphaXiv.
+• Cuentas con Google, Apple o correo electrónico, para que tus artículos guardados te acompañen a un móvil nuevo. No necesitas cuenta para explorar.
+• Sin anuncios. Sin rastreo.
+
+DE DÓNDE SALEN LOS ARTÍCULOS
+Los títulos, autores y resúmenes proceden de arXiv. La clasificación de lo más comentado procede de alphaXiv y la de tendencias, de Hugging Face Daily Papers. PaperReels es una app independiente: no está afiliada a arXiv, alphaXiv ni Hugging Face, ni cuenta con su respaldo.
+
+RESÚMENES HONESTOS
+Los reels son resúmenes breves redactados con ayuda de la IA a partir del abstract de cada artículo. Simplifican y pueden contener errores. Sirven para descubrir artículos, no para sustituir su lectura. Las cifras de cada reel proceden del abstract; consulta el artículo original antes de basarte en ellas.
+
+TUS DATOS
+Solo recopilamos lo que la app necesita: tu correo electrónico (y tu nombre, si nos lo das), los artículos que guardas y te gustan, un token de notificaciones push e informes de errores. Nunca vendemos datos y no hay publicidad. Puedes eliminar tu cuenta y todos sus datos desde la app. Política completa: consulta el enlace a la Política de privacidad en esta página.
+
+Creado por Zad Code.

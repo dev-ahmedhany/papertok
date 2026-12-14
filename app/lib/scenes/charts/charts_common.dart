@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../fit_text.dart';
 import '../scene_common.dart';
@@ -29,8 +31,16 @@ String field(Map<String, dynamic> m, String key) => '${m[key] ?? ''}';
 
 // ---- number formatting ------------------------------------------------------------------------
 
+/// A signed number ("-3", "−3%", "+5") keeps its sign on its left inside right-to-left (Arabic) text:
+/// it is wrapped in a left-to-right isolate (invisible, zero width). Other text is returned as is.
+String keepLtr(String s) =>
+    RegExp(r'^[-+−±]').hasMatch(s) ? '\u2066$s\u2069' : s;
+
 /// 98.5 -> "98.5", 12.0 -> "12", 1234567 -> "1,234,567" (keeps the precision the paper gave).
-String fmt(Object? v) {
+/// Negative numbers come wrapped by [keepLtr]; [fmtRaw] is the bare text.
+String fmt(Object? v) => keepLtr(fmtRaw(v));
+
+String fmtRaw(Object? v) {
   if (v is! num) return '$v';
   var s = v == v.roundToDouble() && v.abs() < 1e15
       ? v.round().toString()
@@ -55,7 +65,8 @@ String fmt(Object? v) {
 String withUnit(String text, String unit) =>
     unit.isEmpty ? text : (unit == '%' ? '$text%' : '$text $unit');
 
-String valueText(Object? v, String unit) => withUnit(fmt(v), unit);
+String valueText(Object? v, String unit) =>
+    unit == '%' ? keepLtr('${fmtRaw(v)}%') : withUnit(fmt(v), unit);
 
 /// 'up', 'down' or 'flat'. Drawn as a triangle (see [arrowIcon]): a shape that says the direction without
 /// colour, and without relying on a font having the ▲ ▼ glyphs.
@@ -108,8 +119,8 @@ Widget arrowIcon(String dir, double size, Color color) => SizedBox(
   child: CustomPaint(painter: _ArrowPainter(dir, color)),
 );
 
-String directionWord(String dir) =>
-    dir == 'up' ? 'up' : (dir == 'down' ? 'down' : 'unchanged');
+/// 'up' / 'down' / anything else (unchanged) as a word in the UI language.
+String directionWord(AppLocalizations l, String dir) => l.chartDirection(dir);
 
 // ---- motion -----------------------------------------------------------------------------------
 
@@ -259,6 +270,8 @@ class ChartFrame extends StatelessWidget {
 ///  3. then it wraps at word boundaries, up to [maxLines];
 ///  4. what still does not fit is cut with "…".
 /// Units are glued ("9 min", "km/s") so they stay together.
+/// The chart itself is always drawn left to right (numbers and axes as written); the text of a label
+/// takes the direction of its own words (an Arabic label is right-to-left) unless [direction] is given.
 class FitLabel {
   FitLabel(
     String text,
@@ -268,11 +281,12 @@ class FitLabel {
     TextAlign align = TextAlign.left,
     int maxLines = 1,
     double minPx = 12,
+    TextDirection? direction,
   }) {
     final shown = glueUnits(text);
     TextPainter make(double width, int lines) => TextPainter(
       text: TextSpan(text: shown, style: style),
-      textDirection: TextDirection.ltr,
+      textDirection: direction ?? textDirectionOf(shown),
       textAlign: align,
       textScaler: scaler,
       maxLines: lines,
@@ -322,6 +336,7 @@ Size drawText(
   bool fit = true,
   int maxLines = 1,
   double minPx = 12,
+  TextDirection? direction,
 }) {
   final l = FitLabel(
     text,
@@ -331,6 +346,7 @@ Size drawText(
     align: align,
     maxLines: maxLines,
     minPx: minPx,
+    direction: direction,
   );
   final s = l.size;
   l.paint(
@@ -458,11 +474,15 @@ String abbr(Object? v) {
   }
 
   final sign = v < 0 ? '-' : '';
-  if (a >= 1e9) return '$sign${one(a / 1e9, 'B')}';
-  if (a >= 1e6) return '$sign${one(a / 1e6, 'M')}';
-  if (a >= 1e3) return '$sign${one(a / 1e3, 'k')}';
+  if (a >= 1e9) return keepLtr('$sign${one(a / 1e9, 'B')}');
+  if (a >= 1e6) return keepLtr('$sign${one(a / 1e6, 'M')}');
+  if (a >= 1e3) return keepLtr('$sign${one(a / 1e3, 'k')}');
   return fmt(v);
 }
+
+/// Right-to-left when most of [text]'s words are (Arabic), else left-to-right.
+TextDirection textDirectionOf(String text) =>
+    Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;
 
 double _luminance(Color c) => c.computeLuminance();
 
@@ -534,17 +554,12 @@ void paintTexture(
   }
 }
 
-/// A value kept on one line, right-aligned, at most [maxWidth] wide: a wider value shrinks to the 12 px
-/// floor, then is cut with "…" (never wrapped, never split).
+/// A value kept on one line, aligned to the row's end, at most [maxWidth] wide: a wider value shrinks
+/// to the 12 px floor, then is cut with "…" (never wrapped, never split).
 Widget valueCell(String text, TextStyle style, double maxWidth) =>
     ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
-      child: FitText(
-        text,
-        style: style,
-        maxLines: 1,
-        textAlign: TextAlign.right,
-      ),
+      child: FitText(text, style: style, maxLines: 1, textAlign: TextAlign.end),
     );
 
 /// [style] at the largest size (not below 12) at which the longest word of [texts] fits [width]; for

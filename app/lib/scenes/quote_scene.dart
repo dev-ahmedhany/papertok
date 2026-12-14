@@ -1,6 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'core_common.dart';
 import 'scene_common.dart';
@@ -13,11 +14,16 @@ class QuoteScene extends SceneBase {
   Widget build(BuildContext context) {
     final text = scene.str('text');
     final by = scene.str('by');
+    final l = context.l10n;
     return liveRegion(
-      by.isEmpty ? 'Quote: $text' : 'Quote: $text — by $by',
+      by.isEmpty ? l.coreQuoteSummary(text) : l.coreQuoteSummaryBy(text, by),
       Stack(
         children: [
-          Glow(color: accent, alignment: const Alignment(0.5, -0.3), size: 520),
+          Glow(
+            color: accent,
+            alignment: const AlignmentDirectional(0.5, -0.3),
+            size: 520,
+          ),
           SceneBody(
             child: ExcludeSemantics(
               child: Column(

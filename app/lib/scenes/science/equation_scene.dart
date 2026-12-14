@@ -1,6 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
@@ -21,8 +22,9 @@ class EquationScene extends SceneBase {
   Widget build(BuildContext context) {
     final lines = strs(scene, 'lines');
     final terms = objs(scene, 'terms');
+    final l = context.l10n;
     final summary =
-        '${lines.join('; ')}${terms.isEmpty ? '' : '. ${terms.map((t) => '${t['symbol']} is ${t['meaning']}').join('; ')}'}';
+        '${lines.join('; ')}${terms.isEmpty ? '' : '. ${terms.map((t) => l.sciEquationTerm('${t['symbol']}', '${t['meaning']}')).join('; ')}'}';
     return ScienceFrame(
       scene: scene,
       accent: accent,
@@ -125,13 +127,17 @@ class EquationScene extends SceneBase {
 
 /// One line of maths: kept on ONE line when it fits at 20 px or more (an equation is easier to read
 /// unbroken); otherwise it follows the shared text rule (FitText: no split words, wrap, ellipsis).
+/// Maths reads left to right in every language (a leading minus stays in front in Arabic too).
 class _EquationLine extends StatelessWidget {
   const _EquationLine(this.text, this.style);
   final String text;
   final TextStyle style;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) =>
+      Directionality(textDirection: TextDirection.ltr, child: _line());
+
+  Widget _line() => LayoutBuilder(
     builder: (context, c) {
       final scaler = MediaQuery.textScalerOf(context);
       for (var size = style.fontSize!; size >= 20; size -= 1) {

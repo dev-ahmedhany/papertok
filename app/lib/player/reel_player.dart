@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../accounts/auth_state.dart';
 import '../api/models.dart';
 import '../feed/saved_store.dart';
+import '../l10n/l10n.dart';
 import '../scenes/scene_view.dart';
 import '../theme/labelled_icon_button.dart';
 import '../theme/theme.dart';
@@ -235,21 +236,47 @@ class _ReelPlayerState extends State<ReelPlayer>
     );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Link copied'),
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: Text(context.l10n.linkCopied),
+          duration: const Duration(seconds: 2),
         ),
       );
     }
   }
 
+  /// A scene is one picture in ONE language: the reel's. A reel shown in English while the UI is
+  /// another language (not translated yet, "EN" badge) draws its scenes in English, left to right,
+  /// with the scenes' own labels in English too; the controls around it stay in the UI language.
+  Widget _inReelLanguage(BuildContext context, Widget scene) {
+    final lang = widget.reel.lang;
+    if (lang == context.langCode ||
+        !appLanguages.containsKey(lang) ||
+        Localizations.maybeLocaleOf(context) == null) {
+      return scene;
+    }
+    return Localizations.override(
+      context: context,
+      locale: Locale(lang),
+      child: scene,
+    );
+  }
+
+  /// "A. Lee, B. Chen +3 more" in the UI language.
+  String _authorLine(AppLocalizations l, Reel reel) {
+    final base = reel.authors.join(', ');
+    return reel.moreAuthors > 0 ? l.authorsMore(base, reel.moreAuthors) : base;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final reel = widget.reel;
     final accent = _accent;
+    // Taps: the third on the reading-start side goes back (the left in English, the right in Arabic).
+    final rtl = isRtl(context);
     return Semantics(
       container: true,
-      label: 'Paper: ${reel.title}. ${reel.authorLine}',
+      label: l.reelSemantics(reel.title, _authorLine(l, reel)),
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -265,16 +292,19 @@ class _ReelPlayerState extends State<ReelPlayer>
               child: Semantics(
                 // Screen-reader users get the tap zones as actions.
                 customSemanticsActions: {
-                  const CustomSemanticsAction(label: 'Next scene'): _next,
-                  const CustomSemanticsAction(label: 'Previous scene'): _prev,
-                  CustomSemanticsAction(label: _paused ? 'Play' : 'Pause'):
+                  CustomSemanticsAction(label: l.nextScene): _next,
+                  CustomSemanticsAction(label: l.previousScene): _prev,
+                  CustomSemanticsAction(label: _paused ? l.play : l.pause):
                       _togglePause,
                 },
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapUp: (d) {
                     final w = context.size?.width ?? 400;
-                    d.localPosition.dx < w / 3 ? _prev() : _next();
+                    final back = rtl
+                        ? d.localPosition.dx > w * 2 / 3
+                        : d.localPosition.dx < w / 3;
+                    back ? _prev() : _next();
                   },
                   onLongPressStart: (_) => _setHeld(true),
                   onLongPressEnd: (_) => _setHeld(false),
@@ -286,8 +316,11 @@ class _ReelPlayerState extends State<ReelPlayer>
                             key: ValueKey('${reel.paperId}-$_index'),
                             child: Semantics(
                               container: true,
-                              label: 'Scene ${_index + 1} of ${_scenes.length}',
-                              child: buildScene(_scenes[_index], accent),
+                              label: l.sceneOf(_index + 1, _scenes.length),
+                              child: _inReelLanguage(
+                                context,
+                                buildScene(_scenes[_index], accent),
+                              ),
                             ),
                           ),
                         ),
@@ -299,16 +332,16 @@ class _ReelPlayerState extends State<ReelPlayer>
               top: 8,
               left: 14,
               right: 14,
-              child: _topBar(reel, accent),
+              child: _topBar(l, reel, accent),
             ),
             // Bottom: title, authors, actions.
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: _footer(reel, accent),
+              child: _footer(l, reel, accent),
             ),
-            if (_finished) _swipePrompt(accent),
+            if (_finished) _swipePrompt(l, accent),
             if (_held || _paused)
               Positioned(
                 left: 0,
@@ -317,7 +350,7 @@ class _ReelPlayerState extends State<ReelPlayer>
                 child: IgnorePointer(
                   child: Semantics(
                     liveRegion: true,
-                    label: 'Paused',
+                    label: l.paused,
                     child: Center(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -338,7 +371,7 @@ class _ReelPlayerState extends State<ReelPlayer>
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              'Paused',
+                              l.paused,
                               style: body(13, weight: FontWeight.w700),
                             ),
                           ],
@@ -354,16 +387,19 @@ class _ReelPlayerState extends State<ReelPlayer>
     );
   }
 
-  Widget _topBar(Reel reel, Color accent) {
+  Widget _topBar(AppLocalizations l, Reel reel, Color accent) {
     final badge = reel.upvotes != null
         ? '▲ ${reel.upvotes}'
         : reel.feedRank != null
-        ? 'Hot on alphaXiv #${reel.feedRank! + 1}'
+        ? l.hotRank(reel.feedRank! + 1)
         : null;
+    final badgeLabel = reel.upvotes != null ? l.upvotes(reel.upvotes!) : badge;
+    // The reel is in English while the UI is another language (not translated yet): say so.
+    final inEnglish = reel.lang != context.langCode;
     return Column(
       children: [
         Semantics(
-          label: 'Scene ${_index + 1} of ${_scenes.length}',
+          label: l.sceneOf(_index + 1, _scenes.length),
           excludeSemantics: true,
           child: Row(
             children: [
@@ -394,7 +430,9 @@ class _ReelPlayerState extends State<ReelPlayer>
             final iconOnly = c.maxWidth < 300;
             final trackLabel =
                 widget.badgeLabel ??
-                (reel.isArxiv ? _trackTitle(reel.track) : reel.sourceLabel);
+                (reel.isArxiv
+                    ? trackTitle(l, reel.track)
+                    : reel.sourceName ?? l.sourcePaper);
             return Row(
               children: [
                 Semantics(
@@ -403,8 +441,11 @@ class _ReelPlayerState extends State<ReelPlayer>
                   child: Text(reel.emoji, style: const TextStyle(fontSize: 24)),
                 ),
                 const SizedBox(width: 8),
+                // The topic pill may take up to 45% (a long name like the Arabic for "AI");
+                // the rank text gets the rest.
                 if (!iconOnly)
-                  Flexible(
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: c.maxWidth * 0.45),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -422,18 +463,26 @@ class _ReelPlayerState extends State<ReelPlayer>
                       ),
                     ),
                   ),
+                if (inEnglish) ...[
+                  const SizedBox(width: 6),
+                  _languageBadge(l, reel.lang),
+                ],
                 const SizedBox(width: 8),
                 Expanded(
                   child: iconOnly
                       ? const SizedBox.shrink()
-                      : Text(
-                          badge ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: body(
-                            12,
-                            color: Colors.white70,
-                            weight: FontWeight.w600,
+                      : Semantics(
+                          label: badgeLabel,
+                          excludeSemantics: true,
+                          child: Text(
+                            badge ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: body(
+                              12,
+                              color: Colors.white70,
+                              weight: FontWeight.w600,
+                            ),
                           ),
                         ),
                 ),
@@ -441,7 +490,7 @@ class _ReelPlayerState extends State<ReelPlayer>
                   valueListenable: Voice.instance.enabled,
                   builder: (_, on, _) => LabelledIconButton(
                     compact: true,
-                    label: on ? 'Voice on' : 'Voice off',
+                    label: on ? l.voiceOn : l.voiceOff,
                     onPressed: _toggleVoice,
                     icon: Icon(
                       on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
@@ -451,7 +500,7 @@ class _ReelPlayerState extends State<ReelPlayer>
                 ),
                 LabelledIconButton(
                   compact: true,
-                  label: _paused ? 'Play' : 'Pause',
+                  label: _paused ? l.play : l.pause,
                   onPressed: _togglePause,
                   icon: Icon(
                     _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
@@ -466,6 +515,34 @@ class _ReelPlayerState extends State<ReelPlayer>
     );
   }
 
+  /// "EN": this reel is shown in English (not translated into the UI language yet). Text plus a
+  /// border, not colour alone; screen readers hear "Shown in English" in the UI language.
+  /// (Any other reel language would show its own code; the server only ever falls back to English.)
+  Widget _languageBadge(AppLocalizations l, String lang) {
+    final label = lang == 'en' ? l.reelInEnglish : appLanguages[lang] ?? lang;
+    return Semantics(
+      container: true,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: Container(
+          key: const ValueKey('reel-en-badge'),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: Colors.white54),
+          ),
+          child: Text(
+            lang.toUpperCase(),
+            textDirection: TextDirection.ltr,
+            style: body(11, color: Colors.white, weight: FontWeight.w700),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _bar(double v, Color accent) => SizedBox(
     height: 4,
     child: LinearProgressIndicator(
@@ -476,7 +553,8 @@ class _ReelPlayerState extends State<ReelPlayer>
     ),
   );
 
-  Widget _footer(Reel reel, Color accent) {
+  Widget _footer(AppLocalizations l, Reel reel, Color accent) {
+    final source = reel.sourceName ?? l.sourcePaper;
     return Container(
       padding: EdgeInsets.fromLTRB(
         MediaQuery.sizeOf(context).width < 330 ? 10 : 18,
@@ -499,20 +577,25 @@ class _ReelPlayerState extends State<ReelPlayer>
             reel.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
+            textDirection: directionOfLanguage(reel.lang),
+            textAlign: uiStartAlign(context),
             style: display(18, height: 1.2),
           ),
           const SizedBox(height: 4),
           Text(
-            reel.authorLine,
+            _authorLine(l, reel),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            // Author names are written in Latin letters (arXiv), whatever the UI language.
+            textDirection: TextDirection.ltr,
+            textAlign: uiStartAlign(context),
             style: body(13, color: Colors.white60),
           ),
           if (reel.notice.isNotEmpty) ...[
             const SizedBox(height: 6),
             // Plain readable line (icon + text, not colour alone); read out as "Notice: …".
             Semantics(
-              label: 'Notice: ${reel.notice}',
+              label: l.noticeLabel(reel.notice),
               excludeSemantics: true,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -541,7 +624,7 @@ class _ReelPlayerState extends State<ReelPlayer>
               final narrow =
                   c.maxWidth < 300 || (c.maxWidth < 380 && scale > 1.3);
               final extras = <Widget>[
-                if (widget.auth != null) _heart(reel, accent),
+                if (widget.auth != null) _heart(l, reel, accent),
                 ValueListenableBuilder<Set<String>>(
                   valueListenable: widget.saved,
                   builder: (_, ids, _) {
@@ -550,7 +633,7 @@ class _ReelPlayerState extends State<ReelPlayer>
                       on
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
-                      on ? 'Unsave' : 'Save',
+                      on ? l.unsave : l.save,
                       () => widget.saved.toggle(reel.paperId),
                       on ? accent : Colors.white,
                     );
@@ -558,7 +641,7 @@ class _ReelPlayerState extends State<ReelPlayer>
                 ),
                 _iconAction(
                   Icons.ios_share_rounded,
-                  'Share',
+                  l.share,
                   _share,
                   Colors.white,
                 ),
@@ -571,8 +654,8 @@ class _ReelPlayerState extends State<ReelPlayer>
                   children: [
                     _action(
                       Icons.menu_book_rounded,
-                      reel.sourceLabel,
-                      'Read on ${reel.sourceLabel}',
+                      source,
+                      l.readOn(source),
                       () => _open(reel.paperLink),
                       accent,
                       filled: true,
@@ -583,7 +666,7 @@ class _ReelPlayerState extends State<ReelPlayer>
                       _action(
                         Icons.forum_rounded,
                         'alphaXiv',
-                        'Discuss on alphaXiv',
+                        l.discussOnAlphaxiv,
                         () => _open(reel.alphaxivUrl),
                         accent,
                         iconOnly: true,
@@ -597,8 +680,8 @@ class _ReelPlayerState extends State<ReelPlayer>
                   Expanded(
                     child: _action(
                       Icons.menu_book_rounded,
-                      reel.sourceLabel,
-                      'Read on ${reel.sourceLabel}',
+                      source,
+                      l.readOn(source),
                       () => _open(reel.paperLink),
                       accent,
                       filled: true,
@@ -610,7 +693,7 @@ class _ReelPlayerState extends State<ReelPlayer>
                       child: _action(
                         Icons.forum_rounded,
                         'alphaXiv',
-                        'Discuss on alphaXiv',
+                        l.discussOnAlphaxiv,
                         () => _open(reel.alphaxivUrl),
                         accent,
                       ),
@@ -632,7 +715,7 @@ class _ReelPlayerState extends State<ReelPlayer>
 
   /// Like button. Works signed out too (kept on the device; uploaded when the user signs in).
   /// The state shows in the icon shape (filled heart vs outline) and in the label, not by colour alone.
-  Widget _heart(Reel reel, Color accent) {
+  Widget _heart(AppLocalizations l, Reel reel, Color accent) {
     final auth = widget.auth!;
     return ListenableBuilder(
       listenable: auth,
@@ -640,7 +723,7 @@ class _ReelPlayerState extends State<ReelPlayer>
         final liked = auth.isLiked(reel.paperId);
         return _iconAction(
           liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          liked ? 'Unlike' : 'Like',
+          liked ? l.unlike : l.like,
           () => auth.toggleLike(reel.paperId),
           liked ? accent : Colors.white,
         );
@@ -720,38 +803,28 @@ class _ReelPlayerState extends State<ReelPlayer>
     icon: Icon(icon, color: color, size: 26),
   );
 
-  Widget _swipePrompt(Color accent) => Positioned(
+  Widget _swipePrompt(AppLocalizations l, Color accent) => Positioned(
     left: 0,
     right: 0,
     bottom: 150,
     child: IgnorePointer(
       child: Semantics(
         liveRegion: true,
-        label: 'End of reel. Swipe up for the next paper',
+        label: l.endOfReel,
         child: Column(
           children: [
             Icon(Icons.keyboard_arrow_up_rounded, color: accent, size: 40),
-            Text(
-              'Swipe up for the next paper',
-              style: body(15, color: Colors.white70, weight: FontWeight.w600),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                l.swipeUp,
+                textAlign: TextAlign.center,
+                style: body(15, color: Colors.white70, weight: FontWeight.w600),
+              ),
             ),
           ],
         ),
       ),
     ),
   );
-
-  String _trackTitle(String id) {
-    for (final t in const {
-      'ai': 'AI',
-      'security': 'Security',
-      'cloud': 'Cloud',
-      'apps': 'Apps & Software',
-      'robotics': 'Robotics',
-      'science': 'Science',
-    }.entries) {
-      if (t.key == id) return t.value;
-    }
-    return id;
-  }
 }

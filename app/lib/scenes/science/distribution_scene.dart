@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -22,25 +23,44 @@ class DistributionScene extends SceneBase {
         ? null
         : fmtNum(scene.data['spread']);
     final unit = scene.str('unit');
+    final l = context.l10n;
+    String withUnit(String v) => unit.isEmpty ? v : '$v $unit';
+    // the painted labels, e.g. "mean 12 kg" (also part of what a screen reader hears)
+    final meanText = mean == null ? null : l.sciMean(withUnit(mean));
+    final spreadText = spread == null ? null : l.sciSpread(withUnit(spread));
     return ScienceCanvas(
       scene: scene,
       accent: accent,
       aspect: 1.35,
-      summary:
-          '${shape.replaceAll('_', ' ')} distribution of ${scene.str('x_label')}${mean == null ? '' : ', mean $mean $unit'}${spread == null ? '' : ', spread $spread $unit'}',
+      summary: [
+        distributionName(l, shape, scene.str('x_label')),
+        ?meanText,
+        ?spreadText,
+      ].join(', '),
       painter: (t, loop) => _DistPainter(
         t,
         loop,
         accent,
         shape,
         scene.str('x_label'),
-        mean,
-        spread,
-        unit,
+        meanText,
+        spreadText,
       ),
     );
   }
 }
+
+/// "Normal distribution of <label>" for a screen reader (unknown shapes: "Distribution of …").
+String distributionName(AppLocalizations l, String shape, String label) =>
+    switch (shape) {
+      'normal' => l.sciDistNormal(label),
+      'skewed_right' => l.sciDistSkewedRight(label),
+      'skewed_left' => l.sciDistSkewedLeft(label),
+      'bimodal' => l.sciDistBimodal(label),
+      'uniform' => l.sciDistUniform(label),
+      'heavy_tail' => l.sciDistHeavyTail(label),
+      _ => l.sciDistOther(label),
+    };
 
 class _DistPainter extends SciencePainter {
   _DistPainter(
@@ -49,12 +69,13 @@ class _DistPainter extends SciencePainter {
     super.accent,
     this.shape,
     this.xLabel,
-    this.mean,
-    this.spread,
-    this.unit,
+    this.meanText,
+    this.spreadText,
   );
-  final String shape, xLabel, unit;
-  final String? mean, spread;
+  final String shape, xLabel;
+
+  /// Localized labels ("mean 12 kg", "spread 3 kg"); null when the scene has no such value.
+  final String? meanText, spreadText;
 
   double _g(double x, double m, double s) =>
       math.exp(-0.5 * math.pow((x - m) / s, 2));
@@ -139,7 +160,8 @@ class _DistPainter extends SciencePainter {
       maxWidth: size.width - 20,
       color: Colors.white.withValues(alpha: 0.8),
     );
-    if (mean != null && t >= 0.95) {
+    final meanText = this.meanText, spreadText = this.spreadText;
+    if (meanText != null && t >= 0.95) {
       final mx = left + w * meanX;
       dashedLine(
         canvas,
@@ -151,14 +173,14 @@ class _DistPainter extends SciencePainter {
       );
       paintText(
         canvas,
-        'mean $mean${unit.isEmpty ? '' : ' $unit'}',
+        meanText,
         Offset(mx, top - 18),
         size: 15,
         weight: FontWeight.w700,
         maxWidth: size.width * 0.6,
       );
     }
-    if (spread != null && t >= 0.95) {
+    if (spreadText != null && t >= 0.95) {
       final a = Offset(left + w * (meanX - 0.14), base + 8),
           b = Offset(left + w * (meanX + 0.14), base + 8);
       final p = Paint()
@@ -169,7 +191,7 @@ class _DistPainter extends SciencePainter {
       canvas.drawLine(b + const Offset(0, -5), b + const Offset(0, 5), p);
       paintText(
         canvas,
-        'spread $spread${unit.isEmpty ? '' : ' $unit'}',
+        spreadText,
         Offset(meanX * w + left, base + 50),
         size: 13,
         maxWidth: size.width * 0.6,

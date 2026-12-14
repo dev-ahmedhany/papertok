@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -19,17 +20,33 @@ class WaveScene extends SceneBase {
         ? null
         : fmtNum(scene.data['amplitude']);
     final unit = scene.str('unit');
+    final l = context.l10n;
+    // the painted labels, e.g. "frequency 50 Hz" (also part of what a screen reader hears)
+    final freq = f == null
+        ? null
+        : l.sciFrequency(unit.isEmpty ? f : '$f $unit');
+    final amp = a == null ? null : l.sciAmplitude(a);
     return ScienceCanvas(
       scene: scene,
       accent: accent,
       aspect: 1.5,
       loop: true,
-      summary:
-          '${shape.replaceAll('_', ' ')} wave${f == null ? '' : ', frequency $f $unit'}${a == null ? '' : ', amplitude $a'}',
-      painter: (t, loop) => _WavePainter(t, loop, accent, shape, f, a, unit),
+      summary: [waveName(l, shape), ?freq, ?amp].join(', '),
+      painter: (t, loop) => _WavePainter(t, loop, accent, shape, freq, amp),
     );
   }
 }
+
+/// What a screen reader calls the wave (unknown shapes: just "Wave").
+String waveName(AppLocalizations l, String shape) => switch (shape) {
+  'sine' => l.sciWaveSine,
+  'square' => l.sciWaveSquare,
+  'sawtooth' => l.sciWaveSawtooth,
+  'pulse' => l.sciWavePulse,
+  'decay' => l.sciWaveDecay,
+  'chirp' => l.sciWaveChirp,
+  _ => l.sciWaveOther,
+};
 
 class _WavePainter extends SciencePainter {
   _WavePainter(
@@ -39,9 +56,10 @@ class _WavePainter extends SciencePainter {
     this.shape,
     this.freq,
     this.amp,
-    this.unit,
   );
-  final String shape, unit;
+  final String shape;
+
+  /// Localized labels ("frequency 50 Hz", "amplitude 2"); null when the scene has no such value.
   final String? freq, amp;
 
   double v(double x) {
@@ -94,6 +112,7 @@ class _WavePainter extends SciencePainter {
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round,
     );
+    final amp = this.amp, freq = this.freq;
     if (amp != null && t >= 0.9) {
       final top = Offset(left + 16, mid - amplitude);
       final p = Paint()
@@ -103,7 +122,7 @@ class _WavePainter extends SciencePainter {
       canvas.drawLine(top + const Offset(-5, 0), top + const Offset(5, 0), p);
       paintText(
         canvas,
-        'amplitude $amp',
+        amp,
         Offset(left + 26, mid - amplitude / 2),
         size: 14,
         align: TextAlign.left,
@@ -115,7 +134,7 @@ class _WavePainter extends SciencePainter {
     if (freq != null && t >= 0.9) {
       paintText(
         canvas,
-        'frequency $freq${unit.isEmpty ? '' : ' $unit'}',
+        freq,
         Offset(size.width / 2, size.height * 0.93),
         size: 16,
         maxWidth: size.width - 30,

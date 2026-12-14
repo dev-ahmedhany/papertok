@@ -82,7 +82,9 @@ def max_len(limit, lang: str):
     return max(1, math.ceil(limit * LENGTH_FACTOR.get(lang, 1.0)))
 
 
-_NUM = re.compile(r"(?<![\w.])[-−]?\d+(?:[.,]\d+)*")
+# A number may follow a non-Latin letter (Arabic "و71" = "and 71", Chinese "第3"); digits glued to a Latin
+# letter ("GPT4", "x86") are part of a name on both sides, so they are skipped.
+_NUM = re.compile(r"(?<![A-Za-z0-9_.])[-−]?\d+(?:[.,]\d+)*")
 
 
 def numbers(text: str) -> list:

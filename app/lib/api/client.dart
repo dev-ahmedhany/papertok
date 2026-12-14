@@ -14,11 +14,8 @@ const String apiBase = String.fromEnvironment(
   defaultValue: 'https://paperreels.zadcode.com/v1', // Cloudflare-cached; /v1/auth and /v1/me are routed to the accounts service
 );
 
-const List<FeedInfo> defaultFeeds = [
-  FeedInfo('hot', 'Hot', 'Hot on alphaXiv'),
-  FeedInfo('trending', 'Trending', 'Hugging Face upvotes'),
-  FeedInfo('new', 'New', 'Submitted this week'),
-];
+/// The server feeds behind the first tabs (their names are in the ARB files: feedHot, ...).
+const List<String> defaultFeedIds = ['hot', 'trending', 'new'];
 
 const List<TrackInfo> defaultTracks = [
   TrackInfo('ai', 'AI'),
@@ -32,11 +29,20 @@ const List<TrackInfo> defaultTracks = [
 /// Talks to the PaperTok API; if it is unreachable, serves the bundled sample feed
 /// (offline / demo mode) so the app is never an empty screen.
 class PaperApi {
-  PaperApi({http.Client? client, this.base = apiBase})
+  PaperApi({http.Client? client, this.base = apiBase, this.lang = 'en'})
     : _client = client ?? http.Client();
 
   final http.Client _client;
   final String base;
+
+  /// The UI language. Every request carries it as `lang=`: the server answers with the reels,
+  /// interest texts and notices in that language (English where a reel is not translated yet).
+  String lang;
+
+  /// [path] under the API base with the scene level and the language on top of [query].
+  Uri _uri(String path, [Map<String, String> query = const {}]) => Uri.parse(
+    '$base$path',
+  ).replace(queryParameters: {...query, 'sv': '$kSceneLevel', 'lang': lang});
 
   /// True once we had to fall back to the bundled sample data.
   bool offline = false;
@@ -51,12 +57,11 @@ class PaperApi {
     final q = {
       'cursor': '$cursor',
       'limit': '$limit',
-      'sv': '$kSceneLevel',
       'track': ?track,
       'archive': ?archive,
     };
     try {
-      final uri = Uri.parse('$base/feed/$feed').replace(queryParameters: q);
+      final uri = _uri('/feed/$feed', q);
       final res = await _client.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) {
         throw http.ClientException('HTTP ${res.statusCode}');
@@ -86,10 +91,7 @@ class PaperApi {
   Future<Interest?> interest(String slug) async {
     try {
       final res = await _client
-          .get(
-            Uri.parse('$base/interest/${Uri.encodeComponent(slug)}')
-                .replace(queryParameters: {'sv': '$kSceneLevel'}),
-          )
+          .get(_uri('/interest/${Uri.encodeComponent(slug)}'))
           .timeout(const Duration(seconds: 6));
       if (res.statusCode != 200) return null;
       return Interest.fromJson(jsonDecode(utf8.decode(res.bodyBytes)));
@@ -105,14 +107,10 @@ class PaperApi {
     int limit = 10,
   }) async {
     try {
-      final uri = Uri.parse('$base/interest/${Uri.encodeComponent(slug)}/feed')
-          .replace(
-            queryParameters: {
-              'cursor': '$cursor',
-              'limit': '$limit',
-              'sv': '$kSceneLevel',
-            },
-          );
+      final uri = _uri('/interest/${Uri.encodeComponent(slug)}/feed', {
+        'cursor': '$cursor',
+        'limit': '$limit',
+      });
       final res = await _client.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return const FeedPage([], null, failed: true);
       return FeedPage.fromJson(
@@ -128,10 +126,7 @@ class PaperApi {
   Future<List<ArchiveInfo>> archives() async {
     try {
       final res = await _client
-          .get(
-            Uri.parse('$base/archives')
-                .replace(queryParameters: {'sv': '$kSceneLevel'}),
-          )
+          .get(_uri('/archives'))
           .timeout(const Duration(seconds: 5));
       if (res.statusCode != 200) return const [];
       final list = jsonDecode(utf8.decode(res.bodyBytes));
@@ -157,10 +152,7 @@ class PaperApi {
   Future<List<TrackInfo>> tracks() async {
     try {
       final res = await _client
-          .get(
-            Uri.parse('$base/tracks')
-                .replace(queryParameters: {'sv': '$kSceneLevel'}),
-          )
+          .get(_uri('/tracks'))
           .timeout(const Duration(seconds: 5));
       if (res.statusCode != 200) return defaultTracks;
       final list = jsonDecode(utf8.decode(res.bodyBytes));
@@ -202,10 +194,7 @@ class PaperApi {
   Future<Reel?> reel(String id) async {
     try {
       final res = await _client
-          .get(
-            Uri.parse('$base/reel/$id')
-                .replace(queryParameters: {'sv': '$kSceneLevel'}),
-          )
+          .get(_uri('/reel/$id'))
           .timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return null;
       return Reel.fromJson(

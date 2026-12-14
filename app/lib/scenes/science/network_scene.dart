@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -20,7 +21,7 @@ class NetworkScene extends SceneBase {
       aspect: 0.95,
       loop: true,
       summary:
-          '${nodes.length} nodes: ${labels.join(', ')}. ${edges.length} links: ${edges.map((e) => '${e['from']} to ${e['to']}').join('; ')}',
+          '${context.l10n.sciNetworkNodes(nodes.length, labels.join(', '))}. ${context.l10n.sciNetworkLinks(edges.length, edges.map((e) => context.l10n.sciNetworkLink('${e['from']}', '${e['to']}')).join('; '))}',
       painter: (t, loop) => _NetworkPainter(t, loop, accent, nodes, edges),
     );
   }

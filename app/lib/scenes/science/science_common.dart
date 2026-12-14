@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
@@ -126,6 +127,13 @@ double textWidth(
 
 // ---- drawing helpers ---------------------------------------------------------------------------
 
+/// A painted label is laid out in its own reading direction (an Arabic name right-to-left), while
+/// the picture itself (axes, maps, circuits, numbers) stays left-to-right.
+TextDirection labelDirection(String text) =>
+    intl.Bidi.detectRtlDirectionality(text)
+    ? TextDirection.rtl
+    : TextDirection.ltr;
+
 /// Paints [text] centred on [at] (or anchored by [align]). Returns the painted size.
 Size paintText(
   Canvas canvas,
@@ -148,6 +156,7 @@ Size paintText(
   // The scene text rule (same order as FitText): glue units, shrink to the 12 px floor until the
   // longest word fits, wrap at word boundaries, then ellipsize. A word is never split.
   final shown = glueUnits(text);
+  final dir = labelDirection(shown);
   final words = shown.split(RegExp(r'[ \t\n]+'));
   var longest = '';
   for (final w in words) {
@@ -173,7 +182,7 @@ Size paintText(
   final tp = TextPainter(
     text: TextSpan(text: shown, style: styleAt(fs)),
     textAlign: align,
-    textDirection: TextDirection.ltr,
+    textDirection: dir,
     maxLines: wordFits ? maxLines : 1,
     ellipsis: '…',
   )..layout(maxWidth: maxWidth);

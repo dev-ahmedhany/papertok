@@ -90,7 +90,7 @@ Nothing here uploads by itself: every workflow starts with `dry_run: true`.
 | What | Where |
 |---|---|
 | Words (title, short/full description, subtitle, keywords, promo text) | `docs/store-listing.md` (single source) |
-| Generated fastlane folders | `store/play/metadata/android/en-US/`, `store/appstore/metadata/en-US/` (text is committed; images are copied from `showcase/out` and `app/assets/brand` at build time) |
+| Generated fastlane folders | one folder per language under `store/play/metadata/android/<locale>/` (en-US, es-ES, fr-FR, pt-BR, it-IT, de-DE, hi-IN, ja-JP, zh-CN, ar) and `store/appstore/metadata/<locale>/` (en-US, es-ES, fr-FR, pt-BR, it, de-DE, hi, ja, zh-Hans, ar-SA). Text is committed and generated from `docs/store-listing.md` by `tool/store_metadata.py write`; images are copied from `showcase/out` and `app/assets/brand` at build time. The stores create missing languages on upload; upload the translated listings only with the build that ships the languages. |
 | URLs | privacy `https://paperreels.zadcode.com/privacy/`, support `https://paperreels.zadcode.com/support/` |
 
 Edit `docs/store-listing.md`, run `python3 tool/store_metadata.py build`, commit `store/`. `check` fails CI if limits are exceeded (title 30, short 80, subtitle 30, keywords 100, promo 170, description 4000), if the committed text is stale, or if an image has the wrong size (feature graphic 1024x500, App Store 6.9" 1320x2868 and 6.5" 1284x2778).

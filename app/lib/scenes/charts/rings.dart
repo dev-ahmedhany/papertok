@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../fit_text.dart';
 import '../scene_common.dart';
@@ -178,8 +179,11 @@ class GaugeScene extends SceneBase {
     return ChartFrame(
       scene: scene,
       accent: accent,
-      summary:
-          '${valueText(scene.data['value'], unit)} on a scale from ${fmt(lo)} to ${fmt(hi)}',
+      summary: context.l10n.chartGaugeSummary(
+        valueText(scene.data['value'], unit),
+        fmt(lo),
+        fmt(hi),
+      ),
       child: ChartAnim(
         builder: (context, t) => SizedBox(
           height: 280,
@@ -326,7 +330,9 @@ class PercentRingScene extends SceneBase {
     return ChartFrame(
       scene: scene,
       accent: accent,
-      summary: '${fmt(scene.data['percent'])} percent $label',
+      summary: context.l10n
+          .chartPercentSummary(fmt(scene.data['percent']), label)
+          .trim(),
       child: ChartAnim(
         builder: (context, t) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -420,7 +426,9 @@ class WaffleScene extends SceneBase {
     return ChartFrame(
       scene: scene,
       accent: accent,
-      summary: '${fmt(scene.data['filled'])} out of 100 $label',
+      summary: context.l10n
+          .chartWaffleSummary(fmt(scene.data['filled']), label)
+          .trim(),
       child: ChartAnim(
         builder: (context, t) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -438,7 +446,9 @@ class WaffleScene extends SceneBase {
               ),
             ),
             const SizedBox(height: 10),
+            // "37 / 100" is a number as written: it reads left to right in every language
             Row(
+              textDirection: TextDirection.ltr,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Flexible(
@@ -452,7 +462,11 @@ class WaffleScene extends SceneBase {
                 const SizedBox(width: 6),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: Text(' / 100', style: labelStyle(18, 0.9)),
+                  child: Text(
+                    ' / 100',
+                    textDirection: TextDirection.ltr,
+                    style: labelStyle(18, 0.9),
+                  ),
                 ),
               ],
             ),
@@ -564,15 +578,21 @@ class DeltaScene extends SceneBase {
     final dir = scene.str('direction');
 
     final sign = dir == 'up' ? '+' : (dir == 'down' ? '−' : '±');
-    final word = dir == 'up' ? 'up' : (dir == 'down' ? 'down' : 'no change');
     final change = scene.data['change'];
     final label = scene.str('label');
+    final l = context.l10n;
+    final said = change == null
+        ? l.chartDeltaSummary(dir, valueText(from, unit), valueText(to, unit))
+        : l.chartDeltaSummaryBy(
+            dir,
+            valueText(from, unit),
+            valueText(to, unit),
+            valueText(change, unit),
+          );
     return ChartFrame(
       scene: scene,
       accent: accent,
-      summary:
-          '$word from ${valueText(from, unit)} to ${valueText(to, unit)}'
-          '${change == null ? '' : ', by ${valueText(change, unit)}'} $label',
+      summary: label.isEmpty ? said : l.chartLabelled(label, said),
       child: ChartAnim(
         builder: (context, t) => Opacity(
           opacity: t.clamp(0.0, 1.0),
@@ -591,7 +611,9 @@ class DeltaScene extends SceneBase {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           FitText(
-                            '$sign${fmt(change)}${unit == '%' ? '%' : ''}',
+                            keepLtr(
+                              '$sign${fmtRaw(change)}${unit == '%' ? '%' : ''}',
+                            ),
                             style: display(48),
                             maxLines: 1,
                             glue: false,
@@ -604,7 +626,9 @@ class DeltaScene extends SceneBase {
                 ],
               ),
               const SizedBox(height: 14),
+              // "12 → 15": numbers as written, read left to right in every language
               Wrap(
+                textDirection: TextDirection.ltr,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 10,
                 children: [

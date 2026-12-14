@@ -1,0 +1,28 @@
+PaperReels transforme les articles scientifiques en reels courts et animés, que vous comprenez en 30 secondes environ.
+
+Chaque jour, des milliers d'articles sont publiés, presque tous écrits pour des spécialistes. PaperReels sélectionne ceux dont tout le monde parle et les raconte simplement : une accroche, l'idée clé, le chiffre qui compte et pourquoi il compte. À vous ensuite de décider si vous lisez l'article original.
+
+CE QUE VOUS Y TROUVEZ
+• Un fil vertical : glissez vers le haut pour passer à l'article suivant, touchez pour avancer d'une scène, maintenez appuyé pour mettre en pause.
+• Trois fils : les articles les plus discutés du mois sur alphaXiv, les tendances du jour sur Hugging Face et les nouveautés soumises à arXiv cette semaine.
+• Tous les domaines d'arXiv : informatique, mathématiques, physique, statistiques, biologie, économie et bien d'autres, depuis le sélecteur de sujets, ainsi que des filtres IA, sécurité, cloud, applis et logiciels, robotique et sciences.
+• Des liens vers les sujets : envoyez à un ami un lien comme paperreels.zadcode.com/dentistry, et l'appli s'ouvre directement sur ce sujet.
+• Des reels narrés : chaque reel est lu à voix haute, pour apprendre les mains libres.
+• Dans votre langue : l'appli, les reels et la voix en français et dans neuf autres langues. Les articles pas encore traduits sont lus en anglais.
+• Une notification par jour avec l'article phare du jour (désactivable à tout moment).
+• Des recommandations pour vous, qui s'affinent selon les articles que vous enregistrez et aimez.
+• Vos articles enregistrés : gardez ceux que vous voulez retrouver plus tard.
+• L'original en un geste : chaque reel renvoie vers l'article sur arXiv et vers la discussion sur alphaXiv.
+• Connexion avec Google, Apple ou par e-mail : vos articles enregistrés vous suivent sur un nouveau téléphone. Aucun compte n'est nécessaire pour parcourir l'appli.
+• Sans publicité. Sans pistage.
+
+D'OÙ VIENNENT LES ARTICLES
+Les titres, auteurs et résumés proviennent d'arXiv. Le classement des plus discutés vient d'alphaXiv, celui des tendances de Hugging Face Daily Papers. PaperReels est une application indépendante : elle n'est ni affiliée à arXiv, alphaXiv ou Hugging Face, ni approuvée par eux.
+
+DES RÉSUMÉS EN TOUTE HONNÊTETÉ
+Les reels sont de courts résumés rédigés avec l'aide de l'IA à partir de l'abstract de chaque article. Ils simplifient et peuvent contenir des erreurs. Ils servent à découvrir des articles, pas à remplacer leur lecture. Les chiffres affichés dans un reel proviennent de l'abstract : vérifiez l'article original avant de vous y fier.
+
+VOS DONNÉES
+Nous ne collectons que ce dont l'appli a besoin : votre e-mail (et votre nom, si vous le donnez), les articles que vous enregistrez et aimez, un jeton de notification push et les rapports de plantage. Nous ne vendons jamais de données et il n'y a aucune publicité. Vous pouvez supprimer votre compte et toutes ses données depuis l'appli. Politique complète : voir le lien Politique de confidentialité sur cette page.
+
+Conçu par Zad Code.

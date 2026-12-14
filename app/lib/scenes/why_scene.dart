@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'core_common.dart';
 import 'scene_common.dart';
@@ -12,8 +13,9 @@ class WhyScene extends SceneBase {
   @override
   Widget build(BuildContext context) {
     final text = scene.str('text');
+    final l = context.l10n;
     return liveRegion(
-      'Why it matters: $text',
+      l.coreWhySummary(text),
       Stack(
         children: [
           Glow(color: accent, alignment: const Alignment(0, -0.2), size: 560),
@@ -25,7 +27,10 @@ class WhyScene extends SceneBase {
                 children: [
                   animateIn(
                     context,
-                    Text('“', style: display(120, color: accent, height: 0.8)),
+                    Text(
+                      l.coreOpenQuote,
+                      style: display(120, color: accent, height: 0.8),
+                    ),
                     [
                       FadeEffect(duration: 400.ms),
                       ScaleEffect(
@@ -39,7 +44,7 @@ class WhyScene extends SceneBase {
                   animateIn(
                     context,
                     FitText(
-                      'WHY IT MATTERS',
+                      l.coreWhyKicker.toUpperCase(),
                       maxLines: 1,
                       style: body(
                         14,

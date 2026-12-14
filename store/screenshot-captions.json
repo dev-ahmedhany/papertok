@@ -1,0 +1,86 @@
+{
+  "about": "Captions for the six store screenshots (showcase/screenshots/store-wave8.mjs), one set per language. At most 6 words where words are spaced, at most 14 characters in Japanese and Chinese. Checked by tool/store_metadata.py check.",
+  "shots": ["chart", "story", "dentistry", "all-topics", "for-you", "saved"],
+  "captions": {
+    "en": {
+      "chart": "Numbers from the paper, charted.",
+      "story": "Takeaways, quizzes and surprises.",
+      "dentistry": "Dental research in 30-second reels.",
+      "all-topics": "Every topic, one feed.",
+      "for-you": "For you, from what you like.",
+      "saved": "Save papers for later."
+    },
+    "es": {
+      "chart": "Las cifras del artículo, en gráficos.",
+      "story": "Ideas clave, tests y sorpresas.",
+      "dentistry": "Odontología en reels de 30 segundos.",
+      "all-topics": "Todos los temas, un solo feed.",
+      "for-you": "Para ti, según tus gustos.",
+      "saved": "Guarda artículos para después."
+    },
+    "fr": {
+      "chart": "Les chiffres de l'article, en graphiques.",
+      "story": "L'essentiel, des quiz et des surprises.",
+      "dentistry": "Recherche dentaire, reels de 30 secondes.",
+      "all-topics": "Tous les sujets, un seul fil.",
+      "for-you": "Pour vous, selon vos goûts.",
+      "saved": "Gardez vos articles pour plus tard."
+    },
+    "pt": {
+      "chart": "Os números do artigo, em gráficos.",
+      "story": "Pontos-chave, quizzes e surpresas.",
+      "dentistry": "Odontologia em reels de 30 segundos.",
+      "all-topics": "Todos os temas, um só feed.",
+      "for-you": "Para você, pelo que você curte.",
+      "saved": "Salve artigos para ler depois."
+    },
+    "it": {
+      "chart": "I numeri dell'articolo, in grafici.",
+      "story": "Punti chiave, quiz e sorprese.",
+      "dentistry": "Odontoiatria in reel da 30 secondi.",
+      "all-topics": "Tutti gli argomenti, un solo feed.",
+      "for-you": "Per te, secondo i tuoi gusti.",
+      "saved": "Salva gli articoli per dopo."
+    },
+    "de": {
+      "chart": "Zahlen aus der Studie, als Grafik.",
+      "story": "Kernaussagen, Quiz und Überraschungen.",
+      "dentistry": "Zahnmedizin in 30-Sekunden-Reels.",
+      "all-topics": "Alle Themen, ein Feed.",
+      "for-you": "Für dich, nach deinem Geschmack.",
+      "saved": "Studien für später merken."
+    },
+    "hi": {
+      "chart": "पेपर के आँकड़े, चार्ट में।",
+      "story": "मुख्य बातें, क्विज़ और सरप्राइज़।",
+      "dentistry": "डेंटल रिसर्च, 30 सेकंड की रील्स।",
+      "all-topics": "हर विषय, एक ही फ़ीड।",
+      "for-you": "आपके लिए, आपकी पसंद से।",
+      "saved": "पेपर बाद के लिए सेव करें।"
+    },
+    "ja": {
+      "chart": "論文の数字を、グラフで。",
+      "story": "要点、クイズ、そして驚き。",
+      "dentistry": "歯科研究を30秒リールで。",
+      "all-topics": "全分野を1つのフィードで。",
+      "for-you": "あなた好みのおすすめ。",
+      "saved": "論文を保存して、あとで読む。"
+    },
+    "zh": {
+      "chart": "论文数据，一图看懂。",
+      "story": "要点、测验，还有惊喜。",
+      "dentistry": "30 秒看懂牙科研究。",
+      "all-topics": "所有主题，一个信息流。",
+      "for-you": "按你的喜好推荐。",
+      "saved": "收藏论文，稍后再读。"
+    },
+    "ar": {
+      "chart": "أرقام البحث في رسوم بيانية.",
+      "story": "خلاصات واختبارات ومفاجآت.",
+      "dentistry": "أبحاث طب الأسنان في 30 ثانية.",
+      "all-topics": "كل المواضيع في موجز واحد.",
+      "for-you": "مختارة لك حسب اهتماماتك.",
+      "saved": "احفظ الأبحاث لوقت لاحق."
+    }
+  }
+}

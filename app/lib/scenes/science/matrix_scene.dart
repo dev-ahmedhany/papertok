@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
@@ -19,6 +20,7 @@ class MatrixScene extends SceneBase {
             numOf(c) ?? 0.0,
         ],
     ];
+    final l = context.l10n;
     final rowLabels = strs(scene, 'row_labels');
     final colLabels = strs(scene, 'col_labels');
     final cols = rows.isEmpty
@@ -30,8 +32,14 @@ class MatrixScene extends SceneBase {
       aspect: cols / (rows.length + 1.2) * 1.25 < 0.9
           ? 0.9
           : cols / (rows.length + 1.2) * 1.25,
-      summary:
-          '${rows.length} by $cols matrix: ${[for (var i = 0; i < rows.length; i++) '${i < rowLabels.length ? '${rowLabels[i]}: ' : 'row ${i + 1}: '}${rows[i].map(fmtNum).join(', ')}'].join('; ')}',
+      summary: l.sciMatrixSummary(
+        rows.length,
+        cols,
+        [
+          for (var i = 0; i < rows.length; i++)
+            '${i < rowLabels.length ? rowLabels[i] : l.sciMatrixRow(i + 1)}: ${rows[i].map(fmtNum).join(', ')}',
+        ].join('; '),
+      ),
       painter: (t, loop) =>
           _MatrixPainter(t, loop, accent, rows, rowLabels, colLabels, cols),
     );

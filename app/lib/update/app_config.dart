@@ -47,6 +47,7 @@ Future<AppConfig?> fetchAppConfig({
   required int build,
   http.Client? client,
   String base = apiBase,
+  String lang = 'en',
 }) async {
   final c = client ?? http.Client();
   try {
@@ -55,6 +56,7 @@ Future<AppConfig?> fetchAppConfig({
         'platform': platform,
         'build': '$build',
         'sv': '$kSceneLevel',
+        'lang': lang,
       },
     );
     final res = await c.get(uri).timeout(const Duration(seconds: 4));

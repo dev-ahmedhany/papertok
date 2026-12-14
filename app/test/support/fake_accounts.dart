@@ -13,6 +13,9 @@ class FakeAccountsServer {
   final interests = <String>[];
   final devices = <Map<String, dynamic>>[];
   final calls = <String>[];
+
+  /// Every request's full URL (query included).
+  final uris = <Uri>[];
   bool deleted = false;
   bool failLikes = false;
   bool failDelete = false;
@@ -44,6 +47,7 @@ class FakeAccountsServer {
   late final MockClient client = MockClient((req) async {
     final path = req.url.path.replaceFirst('/v1', '');
     calls.add('${req.method} $path');
+    uris.add(req.url);
     http.Response ok(Object body) => http.Response(
       jsonEncode(body),
       200,

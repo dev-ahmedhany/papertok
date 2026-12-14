@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'core_common.dart';
 import 'scene_common.dart';
@@ -11,13 +12,22 @@ class CompareScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
-    final bl = scene.str('before_label'), b = scene.str('before');
-    final al = scene.str('after_label'), a = scene.str('after');
+    final l = context.l10n;
+    // The labels come with the reel; "Before" / "After" only when it has none.
+    final bl = scene.str('before_label').isEmpty
+        ? l.coreBefore
+        : scene.str('before_label');
+    final al = scene.str('after_label').isEmpty
+        ? l.coreAfter
+        : scene.str('after_label');
+    final b = scene.str('before'), a = scene.str('after');
+    // The cards slide in from opposite sides, mirrored in a right-to-left language.
+    final dir = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0;
     return liveRegion(
-      '$bl: $b. $al: $a',
+      l.coreCompareSummary(bl, b, al, a),
       Stack(
         children: [
-          Glow(color: accent, alignment: const Alignment(0.7, 0.5)),
+          Glow(color: accent, alignment: const AlignmentDirectional(0.7, 0.5)),
           SceneBody(
             align: Alignment.center,
             child: ExcludeSemantics(
@@ -37,7 +47,7 @@ class CompareScene extends SceneBase {
                     [
                       FadeEffect(duration: 400.ms),
                       SlideEffect(
-                        begin: const Offset(-1.2, 0),
+                        begin: Offset(-1.2 * dir, 0),
                         end: Offset.zero,
                         duration: 600.ms,
                         curve: Curves.easeOutCubic,
@@ -65,7 +75,7 @@ class CompareScene extends SceneBase {
                     [
                       FadeEffect(duration: 400.ms),
                       SlideEffect(
-                        begin: const Offset(1.2, 0),
+                        begin: Offset(1.2 * dir, 0),
                         end: Offset.zero,
                         duration: 600.ms,
                         curve: Curves.easeOutCubic,

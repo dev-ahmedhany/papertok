@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'story_common.dart';
@@ -22,12 +23,13 @@ class _QuizState extends State<QuizScene> with Reveals {
     final options = stringList(s, 'options');
     final answer = numberOf(s, 'answer').toInt();
     final right = picked == answer;
+    final l = context.l10n;
     return StoryFrame(
       accent: widget.accent,
       caption: s.str('caption'),
       tagIcon: Icons.quiz,
-      tagLabel: 'Quiz',
-      hint: 'Tap an answer',
+      tagLabel: l.storyTagQuiz,
+      hint: l.storyHintTapAnswer,
       showHint: !revealed,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,8 +59,8 @@ class _QuizState extends State<QuizScene> with Reveals {
             visible: revealed,
             icon: picked == null || right ? Icons.check_circle : Icons.cancel,
             title: picked == null
-                ? 'The answer'
-                : (right ? 'Correct' : 'Not quite'),
+                ? l.storyQuizTheAnswer
+                : (right ? l.storyQuizCorrect : l.storyQuizNotQuite),
             color: roleColor(
               picked == null || right ? 'positive' : 'negative',
               widget.accent,
@@ -86,6 +88,8 @@ class _TrueFalseState extends State<TrueFalseScene> with Reveals {
   bool? picked;
 
   Widget _button(bool value) {
+    final l = context.l10n;
+    final word = value ? l.storyTrue : l.storyFalse;
     final answer = widget.scene.data['answer'] == true;
     final good = roleColor('positive', widget.accent);
     final bad = roleColor('negative', widget.accent);
@@ -103,7 +107,7 @@ class _TrueFalseState extends State<TrueFalseScene> with Reveals {
     return Expanded(
       child: Semantics(
         button: !revealed,
-        label: value ? 'True' : 'False',
+        label: word,
         excludeSemantics: true,
         onTap: revealed ? null : () => _pick(value),
         child: GestureDetector(
@@ -111,7 +115,10 @@ class _TrueFalseState extends State<TrueFalseScene> with Reveals {
           onTap: revealed ? null : () => _pick(value),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),
-            margin: EdgeInsets.only(left: value ? 0 : 6, right: value ? 6 : 0),
+            margin: EdgeInsetsDirectional.only(
+              start: value ? 0 : 6,
+              end: value ? 6 : 0,
+            ),
             constraints: const BoxConstraints(minHeight: 88),
             padding: const EdgeInsets.symmetric(vertical: 18),
             decoration: BoxDecoration(
@@ -138,7 +145,7 @@ class _TrueFalseState extends State<TrueFalseScene> with Reveals {
                     color: color == Colors.white54 ? Colors.white : color,
                   ),
                   const SizedBox(height: 4),
-                  StoryText(value ? 'True' : 'False', style: display(22)),
+                  StoryText(word, style: display(22)),
                 ],
               ),
             ),
@@ -158,12 +165,13 @@ class _TrueFalseState extends State<TrueFalseScene> with Reveals {
     final s = widget.scene;
     final answer = s.data['answer'] == true;
     final right = picked == null || picked == answer;
+    final l = context.l10n;
     return StoryFrame(
       accent: widget.accent,
       caption: s.str('caption'),
       tagIcon: Icons.rule,
-      tagLabel: 'True or false?',
-      hint: 'Tap True or False',
+      tagLabel: l.storyTagTrueFalse,
+      hint: l.storyHintTapTrueFalse,
       showHint: !revealed,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,7 +183,7 @@ class _TrueFalseState extends State<TrueFalseScene> with Reveals {
           VerdictLine(
             visible: revealed,
             icon: right ? Icons.check_circle : Icons.cancel,
-            title: answer ? 'It is true' : 'It is false',
+            title: answer ? l.storyItIsTrue : l.storyItIsFalse,
             color: roleColor(right ? 'positive' : 'negative', widget.accent),
             detail: s.str('explain'),
           ),
@@ -199,12 +207,13 @@ class _PollState extends State<PollScene> {
   Widget build(BuildContext context) {
     final s = widget.scene;
     final options = stringList(s, 'options');
+    final l = context.l10n;
     return StoryFrame(
       accent: widget.accent,
       caption: s.str('caption'),
       tagIcon: Icons.how_to_vote,
-      tagLabel: 'Your take',
-      hint: picked == null ? 'Tap to vote' : 'Your vote stays on this device',
+      tagLabel: l.storyTagPoll,
+      hint: picked == null ? l.storyHintTapVote : l.storyPollLocal,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -252,12 +261,13 @@ class _GuessState extends State<GuessNumberScene> with Reveals {
     final unit = s.str('unit');
     final diff = value - answer;
     final accent = widget.accent;
+    final l = context.l10n;
     return StoryFrame(
       accent: accent,
       caption: s.str('caption'),
       tagIcon: Icons.tune,
-      tagLabel: 'Guess the number',
-      hint: 'Drag, then lock in',
+      tagLabel: l.storyTagGuess,
+      hint: l.storyHintDragLock,
       showHint: !revealed,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,7 +291,7 @@ class _GuessState extends State<GuessNumberScene> with Reveals {
           ),
           Semantics(
             slider: true,
-            label: 'Your guess',
+            label: l.storyYourGuess,
             value: '${fmtNumber(value)}$unit',
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(
@@ -317,7 +327,7 @@ class _GuessState extends State<GuessNumberScene> with Reveals {
                 child: FloorText(
                   '${fmtNumber(high)}$unit',
                   maxLines: 1,
-                  align: TextAlign.right,
+                  align: TextAlign.end,
                   color: Colors.white70,
                 ),
               ),
@@ -327,7 +337,7 @@ class _GuessState extends State<GuessNumberScene> with Reveals {
           if (!revealed)
             Semantics(
               button: true,
-              label: 'Lock in my guess',
+              label: l.storyLockInGuess,
               excludeSemantics: true,
               onTap: () {
                 setState(() => locked = true);
@@ -348,7 +358,7 @@ class _GuessState extends State<GuessNumberScene> with Reveals {
                   ),
                   child: Center(
                     child: StoryText(
-                      'Lock in',
+                      l.storyLockIn,
                       style: body(18, weight: FontWeight.w800),
                     ),
                   ),
@@ -362,10 +372,12 @@ class _GuessState extends State<GuessNumberScene> with Reveals {
                   ? (diff > 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down)
                   : Icons.check_circle,
               title: !locked
-                  ? 'The real number'
+                  ? l.storyRealNumber
                   : diff == 0
-                  ? 'Spot on'
-                  : '${diff > 0 ? '▲ +' : '▼ −'}${fmtNumber(diff.abs())}$unit off',
+                  ? l.storySpotOn
+                  : l.storyGuessOff(
+                      '${diff > 0 ? '▲ +' : '▼ −'}${fmtNumber(diff.abs())}$unit',
+                    ),
               color: roleColor(
                 locked && diff != 0 ? 'neutral' : 'positive',
                 accent,
@@ -391,19 +403,20 @@ class _FlipState extends State<FlipCardScene> with Reveals {
     final s = widget.scene;
     final accent = widget.accent;
     final reduce = reduceMotion(context);
+    final l = context.l10n;
     return StoryFrame(
       accent: accent,
       caption: s.str('caption'),
       tagIcon: Icons.flip,
-      tagLabel: 'Flip card',
-      hint: 'Tap the card',
+      tagLabel: l.storyTagFlipCard,
+      hint: l.storyHintTapCard,
       showHint: !revealed,
       align: Alignment.center,
       child: Semantics(
         button: true,
         label: revealed
-            ? 'Card back: ${s.str('back')}. Tap to flip.'
-            : 'Card front: ${s.str('front')}. Tap to flip.',
+            ? l.storyCardBack(s.str('back'))
+            : l.storyCardFront(s.str('front')),
         excludeSemantics: true,
         onTap: _toggle,
         child: GestureDetector(
@@ -442,7 +455,8 @@ class _FlipState extends State<FlipCardScene> with Reveals {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         FloorText(
-                          back ? 'ANSWER' : 'QUESTION',
+                          (back ? l.storyAnswer : l.storyQuestion)
+                              .toUpperCase(),
                           weight: FontWeight.w800,
                           color: back ? readableAccent(accent) : Colors.white70,
                           letterSpacing: 1.6,
@@ -491,12 +505,13 @@ class _SliderCompareState extends State<SliderCompareScene> with Reveals {
     final accent = widget.accent;
     final reduce = reduceMotion(context);
     final target = dragPos ?? (revealed ? 1.0 : 0.0);
+    final l = context.l10n;
     return StoryFrame(
       accent: accent,
       caption: s.str('caption'),
       tagIcon: Icons.compare,
-      tagLabel: s.str('title').isEmpty ? 'Before and now' : s.str('title'),
-      hint: 'Drag the handle',
+      tagLabel: s.str('title').isEmpty ? l.storyTagBeforeNow : s.str('title'),
+      hint: l.storyHintDragHandle,
       showHint: !revealed,
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: target),
@@ -512,18 +527,21 @@ class _SliderCompareState extends State<SliderCompareScene> with Reveals {
               Row(
                 children: [
                   Expanded(
-                    child: _label(s.str('before_label'), !now, TextAlign.left),
+                    // start/end: in Arabic the slider (and "before") starts on the right
+                    child: _label(s.str('before_label'), !now, TextAlign.start),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: _label(s.str('after_label'), now, TextAlign.right),
+                    child: _label(s.str('after_label'), now, TextAlign.end),
                   ),
                 ],
               ),
               Semantics(
                 slider: true,
-                label:
-                    '${s.str('before_label')} versus ${s.str('after_label')}',
+                label: l.storyVersus(
+                  s.str('before_label'),
+                  s.str('after_label'),
+                ),
                 value: now ? s.str('after_label') : s.str('before_label'),
                 child: SliderTheme(
                   data: SliderTheme.of(context).copyWith(
@@ -553,7 +571,7 @@ class _SliderCompareState extends State<SliderCompareScene> with Reveals {
                   width: double.infinity,
                   constraints: const BoxConstraints(minHeight: 150),
                   padding: const EdgeInsets.all(18),
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   decoration: BoxDecoration(
                     color: now ? accent.withValues(alpha: 0.18) : inkSoft,
                     borderRadius: BorderRadius.circular(22),

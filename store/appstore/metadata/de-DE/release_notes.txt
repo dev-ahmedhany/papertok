@@ -1,0 +1,7 @@
+- Jetzt in 10 Sprachen: App, Reels und Stimme.
+- Studien aus allen arXiv-Bereichen, mit einer Themenauswahl.
+- Themen per Link öffnen, zum Beispiel paperreels.zadcode.com/dentistry.
+- Neue Szenen: Diagramme, Schritt-für-Schritt-Erklärungen, Quizfragen und „Schon gewusst?“-Fakten.
+- Jedes Reel hat eine Stimme; ein Reel ohne Audio läuft jetzt stumm mit seinem Text.
+- Besser lesbar: größere Schrift und Unterstützung für kleine Bildschirme.
+- Fehlerbehebungen und mehr Tempo.

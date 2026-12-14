@@ -1,0 +1,7 @@
+- Now in 10 languages: the app, the reels and the narration.
+- Papers from every arXiv topic, with an All topics picker.
+- Open a topic from a link, for example paperreels.zadcode.com/dentistry.
+- New reel scenes: charts, step-by-step explainers, quizzes and "did you know" facts.
+- Every reel has a voice; a reel without audio now plays silently with its text.
+- Easier to read: bigger text and small screens are supported.
+- Fixes and speed-ups.
