@@ -410,3 +410,47 @@ def test_without_the_env_secret_nothing_changes(data_dir, monkeypatch):
     d = TestClient(create_app(data_dir, rate_limit=1), client=("127.0.0.1", 1))
     assert hits(d, 2, **{"X-Forwarded-For": "5.5.5.5, 10.0.0.1"}) == [200, 429]
     assert hits(d, 1, **{"X-Forwarded-For": "6.6.6.6"}) == [200]
+
+
+# ---- English numbers are read as words (2026-12-14) ------------------------------------------------------------
+@pytest.mark.parametrize("text,spoken", [
+    ("3.4%. best of 8", "3 point 4%. best of 8"),                 # was "three. four percent"
+    ("AUC 0.74 across 1,204 patients", "AUC 0 point 7 4 across 1204 patients"),
+    ("p<0.05", "p less than 0 point 0 5"),                        # espeak says nothing for "<"
+    (">83%. success", "more than 83%. success"),
+    ("1,204.5 ms", "1204 point 5 ms"),
+    ("A 3x faster model, ~40% less", "A 3 times faster model, about 40% less"),   # no number to fix: unchanged
+    ("x -> 2 and a<b", "x -> 2 and a<b"),
+])
+def test_english_numbers_read_as_words(text, spoken):
+    assert voice.for_tts(text) == spoken
+
+
+def test_only_a_text_with_such_a_number_gets_a_new_hash():
+    plain = "Can AI agents build the next AI? Not yet."
+    assert voice.older_hashes(plain) == ()
+    assert voice.text_hash(plain, "af_heart") == "21a8b105bd5f"                  # live hash, unchanged
+    stat = "3.4%. best of 8 frontier models reaching the expert bar (pass@1)"
+    assert voice.older_hashes(stat, "af_heart") == ("21f1d80e6ea5",)            # the live clip's hash
+    assert voice.text_hash(stat, "af_heart") != "21f1d80e6ea5"
+    assert voice.older_hashes(stat, "ef_dora", "es") == ()                      # translations: not affected
+
+
+def test_a_clip_with_the_old_reading_plays_until_it_is_revoiced(client, data_dir):
+    """The fixture's stat scene says "98.5%". Its clip was made before the number fix: the reel stays in the
+    feeds with that clip (same URL as before), and the re-voiced clip gets a new URL."""
+    make_audio(data_dir, hashes=True)
+    make_audio(data_dir, pid="1111.00002", hashes=True)
+    reel = json.loads((data_dir / "reels" / "1111.00001.json").read_text())
+    stat = voice.speakable(reel["scenes"][2])
+    assert "98.5" in stat
+    (old,) = voice.older_hashes(stat)
+    path = data_dir / "audio" / "1111.00001" / "hashes.json"
+    hashes = json.loads(path.read_text())
+    path.write_text(json.dumps({**hashes, "2": old}))
+    assert reel_json(client)["scenes"][2]["audio"] == f"audio/1111.00001/2.mp3?v={old}"
+    assert "1111.00001" in [i["paper_id"] for i in client.get("/v1/feed/hot").json()["items"]]
+    path.write_text(json.dumps({**hashes, "2": voice.text_hash(stat)}))        # the job re-voiced it
+    assert reel_json(client)["scenes"][2]["audio"] == f"audio/1111.00001/2.mp3?v={voice.text_hash(stat)}"
+    path.write_text(json.dumps({**hashes, "2": "0123456789ab"}))              # made from other text: no clip
+    assert "audio" not in reel_json(client)["scenes"][2]

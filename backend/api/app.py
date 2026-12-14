@@ -221,8 +221,9 @@ class Store:
                 now = voice.text_hash(text, vname, lang)
                 # an English clip from before hashes existed is trusted; a translation's clip must carry its hash
                 made_from = hashes.get(str(i), now if lang == i18n.SOURCE else None)
-                if made_from == now:
-                    scene = {**scene, "audio": f"{prefix}/{pid}/{i}.mp3?v={now}", "audio_ms": ms}
+                if made_from == now or made_from in voice.older_hashes(text, vname, lang):
+                    # ?v= is the hash the clip was MADE from: a re-voiced clip always gets a new URL
+                    scene = {**scene, "audio": f"{prefix}/{pid}/{i}.mp3?v={made_from}", "audio_ms": ms}
                 else:
                     complete = False
             elif text:
