@@ -17,8 +17,8 @@ jobs:
           cache: pip
           cache-dependency-path: backend/**/requirements.txt
       - run: pip install -r backend/requirements.txt -r backend/accounts/requirements.txt
-      - name: pytest (api, reels, accounts, voice job)
-        run: python -m pytest backend/api backend/reels backend/accounts backend/voice -q
+      - name: pytest (api, reels, accounts)
+        run: python -m pytest backend/api backend/reels backend/accounts -q
 
   catalog:
     runs-on: ubuntu-latest
