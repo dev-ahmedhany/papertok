@@ -31,7 +31,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get feedForYou => 'おすすめ';
 
   @override
-  String get feedForYouSubtitle => 'あなたのいいねから選出';
+  String get feedForYouSubtitle => 'いいねした論文から選出';
 
   @override
   String feedArchiveSubtitle(String archive) {
@@ -287,7 +287,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get checkingSignIn => 'ログイン方法を確認中';
 
   @override
-  String get signInNotReady => 'ログイン機能は準備中です。いいねと保存した論文は、当面この端末に保存されます。';
+  String get signInNotReady => 'ログイン機能は準備中です。いいねと保存した論文は、当面この端末に残ります。';
 
   @override
   String get continueWithApple => 'Appleで続ける';
@@ -625,7 +625,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyTagSideBySide => '並べて比較';
 
   @override
-  String get storyHintTapSide => '片方をタップして注目';
+  String get storyHintTapSide => '片方をタップして強調';
 
   @override
   String get storyVs => 'VS';
@@ -648,7 +648,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyHintShowAll => 'タップしてすべて表示';
 
   @override
-  String get storyTagDidYouKnow => '知ってた？';
+  String get storyTagDidYouKnow => '知っていますか？';
 
   @override
   String get storyHintTapMore => 'タップして続きを見る';
@@ -898,7 +898,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String explainCycleBackTo(int first) {
-    return 'そして$firstに戻る';
+    return 'そしてステップ$firstに戻る';
   }
 
   @override
@@ -916,7 +916,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get metaVenuePreprint => 'プレプリント（査読前）';
 
   @override
-  String get metaVenueConference => '国際会議論文';
+  String get metaVenueConference => '会議論文';
 
   @override
   String get metaVenueThesis => '学位論文';
@@ -944,7 +944,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get metaReproQuestion => '再現できる？';
+  String get metaReproQuestion => '再現できますか？';
 
   @override
   String get metaReproReleased => 'コード公開済み';

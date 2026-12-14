@@ -101,7 +101,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String youSignedInAs(String name) {
-    return 'Tú, sesión iniciada como $name';
+    return 'Tú, con sesión iniciada como $name';
   }
 
   @override
@@ -557,7 +557,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyHintTapTrueFalse => 'Toca Verdadero o Falso';
 
   @override
-  String get storyItIsTrue => 'Es verdadero';
+  String get storyItIsTrue => 'Es verdad';
 
   @override
   String get storyItIsFalse => 'Es falso';
@@ -587,7 +587,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyLockIn => 'Confirmar';
 
   @override
-  String get storyRealNumber => 'El número real';
+  String get storyRealNumber => 'La cifra real';
 
   @override
   String get storySpotOn => '¡Exacto!';
@@ -598,7 +598,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get storyTagFlipCard => 'Tarjeta giratoria';
+  String get storyTagFlipCard => 'Dale la vuelta';
 
   @override
   String get storyHintTapCard => 'Toca la tarjeta';
@@ -756,7 +756,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get explainKickerTldr => 'En resumen';
 
   @override
-  String get explainKickerFaq => 'Pregunta frecuente';
+  String get explainKickerFaq => 'Duda frecuente';
 
   @override
   String get explainFaqQ => 'P';
@@ -910,7 +910,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String explainCycleBackTo(int first) {
-    return 'Y de vuelta al $first';
+    return 'Y de vuelta a $first';
   }
 
   @override
@@ -945,14 +945,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get metaDatasetPublic => 'Público: puedes descargarlo';
 
   @override
-  String get metaDatasetOnRequest => 'Disponible bajo solicitud';
+  String get metaDatasetOnRequest => 'Disponible previa solicitud';
 
   @override
   String get metaDatasetPrivate => 'No es público';
 
   @override
   String metaLimitSummary(String headline, String detail) {
-    return 'Límite: $headline. $detail';
+    return 'Limitación: $headline. $detail';
   }
 
   @override
@@ -1266,7 +1266,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sciRegionOceania => 'Oceanía';
 
   @override
-  String get sciRegionWorld => 'Todo el mundo';
+  String get sciRegionWorld => 'Mundial';
 
   @override
   String sciMapSummary(int count, String places) {

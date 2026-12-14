@@ -465,25 +465,35 @@ class LanguageRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 52),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  const Icon(Icons.translate_rounded, color: Colors.white70),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l.language,
-                      style: body(15, weight: FontWeight.w600),
+              // The current language sits at the end, next to the chevron; the label takes the rest.
+              child: LayoutBuilder(
+                builder: (context, c) => Row(
+                  children: [
+                    const Icon(Icons.translate_rounded, color: Colors.white70),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        l.language,
+                        style: body(15, weight: FontWeight.w600),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: _nativeName(code, body(15, color: Colors.white70)),
-                  ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: Colors.white54,
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: c.maxWidth * 0.45),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _nativeName(
+                          code,
+                          body(15, color: Colors.white70),
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white54,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -502,7 +512,17 @@ Future<void> showLanguagePicker(
   builder: (ctx) {
     final current = ctx.langCode;
     return SimpleDialog(
-      title: Semantics(header: true, child: Text(ctx.l10n.language)),
+      // Narrow phone with big text: use the width, and never break a name inside a word.
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+      title: Semantics(
+        header: true,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(ctx.l10n.language),
+        ),
+      ),
       children: [
         for (final code in appLanguages.keys)
           Semantics(
@@ -519,19 +539,23 @@ Future<void> showLanguagePicker(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
+                    horizontal: 20,
                     vertical: 10,
                   ),
                   child: Row(
                     children: [
                       Expanded(
-                        child: _nativeName(
-                          code,
-                          body(
-                            17,
-                            weight: code == current
-                                ? FontWeight.w700
-                                : FontWeight.w500,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: _nativeName(
+                            code,
+                            body(
+                              17,
+                              weight: code == current
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
                           ),
                         ),
                       ),

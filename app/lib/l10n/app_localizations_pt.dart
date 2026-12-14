@@ -31,7 +31,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get feedForYou => 'Para você';
 
   @override
-  String get feedForYouSubtitle => 'Escolhidos pelas suas curtidas';
+  String get feedForYouSubtitle => 'Escolhidos com base nas suas curtidas';
 
   @override
   String feedArchiveSubtitle(String archive) {
@@ -558,7 +558,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyHintTapTrueFalse => 'Toque em Verdadeiro ou Falso';
 
   @override
-  String get storyItIsTrue => 'É verdadeiro';
+  String get storyItIsTrue => 'É verdade';
 
   @override
   String get storyItIsFalse => 'É falso';
@@ -588,7 +588,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyLockIn => 'Confirmar';
 
   @override
-  String get storyRealNumber => 'O número real';
+  String get storyRealNumber => 'O número certo';
 
   @override
   String get storySpotOn => 'Na mosca!';
@@ -746,7 +746,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get explainKickerEli5 => 'Explicado bem fácil';
+  String get explainKickerEli5 => 'Em palavras simples';
 
   @override
   String explainQuoted(String text) {
@@ -757,7 +757,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get explainKickerTldr => 'Resumindo';
 
   @override
-  String get explainKickerFaq => 'Pergunta frequente';
+  String get explainKickerFaq => 'Dúvida frequente';
 
   @override
   String get explainFaqQ => 'P';
@@ -911,7 +911,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String explainCycleBackTo(int first) {
-    return 'E volta ao $first';
+    return 'E volta a $first';
   }
 
   @override

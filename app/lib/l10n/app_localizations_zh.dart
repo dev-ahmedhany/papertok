@@ -19,7 +19,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get feedTrending => '趋势';
 
   @override
-  String get feedTrendingSubtitle => 'Hugging Face 点赞';
+  String get feedTrendingSubtitle => 'Hugging Face 投票';
 
   @override
   String get feedNew => '最新';
@@ -145,7 +145,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pushPromptTitle => '接收每日热门论文？';
+  String get pushPromptTitle => '要接收每日热门论文吗？';
 
   @override
   String get pushPromptBody =>
@@ -190,7 +190,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$authors 等另外 $count 人',
+      other: '$authors 及另外 $count 人',
     );
     return '$_temp0';
   }
@@ -217,7 +217,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String hotRank(int rank) {
-    return 'alphaXiv 热议第 $rank 名';
+    return 'alphaXiv 热议 #$rank';
   }
 
   @override
@@ -225,7 +225,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个点赞',
+      other: '$count 票',
     );
     return '$_temp0';
   }
@@ -374,7 +374,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteForeverTitle => '此操作无法撤销';
 
   @override
-  String get deleteForeverBody => '你的账号及其数据将被永久删除。现在删除吗？';
+  String get deleteForeverBody => '你的账号及其数据将被永久删除。确定要立即删除吗？';
 
   @override
   String get deleteForever => '永久删除';
@@ -502,10 +502,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyTagQuiz => '小测验';
 
   @override
-  String get storyHintTapAnswer => '点按一个答案';
+  String get storyHintTapAnswer => '点按选择答案';
 
   @override
-  String get storyQuizTheAnswer => '答案是';
+  String get storyQuizTheAnswer => '答案揭晓';
 
   @override
   String get storyQuizCorrect => '答对了';
@@ -575,10 +575,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyLockIn => '锁定';
 
   @override
-  String get storyRealNumber => '真实数字';
+  String get storyRealNumber => '实际数值';
 
   @override
-  String get storySpotOn => '完全正确';
+  String get storySpotOn => '猜得真准！';
 
   @override
   String storyGuessOff(String amount) {
@@ -611,7 +611,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyHintTapAnswerReveal => '点按查看答案';
 
   @override
-  String get storyTagBeforeNow => '以前与现在';
+  String get storyTagBeforeNow => '过去与现在';
 
   @override
   String get storyHintDragHandle => '拖动滑块';
@@ -987,7 +987,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chartSparkNow(String value) {
-    return '现在 $value';
+    return '当前 $value';
   }
 
   @override

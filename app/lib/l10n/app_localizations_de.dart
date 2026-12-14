@@ -194,7 +194,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$authors +$count weitere',
-      one: '$authors +$count weitere Person',
+      one: '$authors +$count weitere',
     );
     return '$_temp0';
   }
@@ -349,7 +349,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get errorNetwork =>
-      'Keine Verbindung. Prüfe dein Internet und versuche es erneut.';
+      'Keine Verbindung. Prüfe deine Internetverbindung und versuche es erneut.';
 
   @override
   String get errorMailNotConfigured =>
@@ -406,7 +406,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String welcomePickedFor(String audience) {
-    return 'Ausgewählt für $audience';
+    return 'Für $audience';
   }
 
   @override
@@ -590,7 +590,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storyLockIn => 'Festlegen';
 
   @override
-  String get storyRealNumber => 'Die echte Zahl';
+  String get storyRealNumber => 'Die richtige Zahl';
 
   @override
   String get storySpotOn => 'Volltreffer!';
@@ -684,7 +684,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storyNextShare => 'Teilen';
 
   @override
-  String get storyTagDialogue => 'Forscher vs. Skeptiker';
+  String get storyTagDialogue => 'Streitgespräch';
 
   @override
   String get storyHintNextLine => 'Tippe für den nächsten Satz';
@@ -726,7 +726,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storyTagBoom => 'Bumm';
 
   @override
-  String get storyHintBurst => 'Tippe für eine neue Explosion';
+  String get storyHintBurst => 'Tippe zum Wiederholen';
 
   @override
   String get explainKickerDefinition => 'Definition';
@@ -1068,7 +1068,7 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(direction, {
       'up': 'gestiegen von $from auf $to',
       'down': 'gesunken von $from auf $to',
-      'other': 'keine Änderung: $from zu $to',
+      'other': 'keine Änderung von $from auf $to',
     });
     return '$_temp0';
   }
@@ -1083,7 +1083,7 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(direction, {
       'up': 'um $change gestiegen, von $from auf $to',
       'down': 'um $change gesunken, von $from auf $to',
-      'other': 'keine Änderung: $from zu $to',
+      'other': 'keine Änderung: von $from auf $to',
     });
     return '$_temp0';
   }
@@ -1206,7 +1206,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String sciDistHeavyTail(String label) {
-    return 'Verteilung mit schweren Rändern von $label';
+    return 'Verteilung von $label mit schweren Rändern';
   }
 
   @override

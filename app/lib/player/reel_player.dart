@@ -441,8 +441,11 @@ class _ReelPlayerState extends State<ReelPlayer>
                   child: Text(reel.emoji, style: const TextStyle(fontSize: 24)),
                 ),
                 const SizedBox(width: 8),
+                // The topic pill may take up to 45% (a long name like the Arabic for "AI");
+                // the rank text gets the rest.
                 if (!iconOnly)
-                  Flexible(
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: c.maxWidth * 0.45),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,

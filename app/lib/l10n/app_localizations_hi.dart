@@ -35,7 +35,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String feedArchiveSubtitle(String archive) {
-    return '$archive की सभी रील्स, नई पहले';
+    return '$archive की सभी रील्स, सबसे नई पहले';
   }
 
   @override
@@ -291,7 +291,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get signInNotReady =>
-      'साइन इन की सुविधा तैयार की जा रही है। फ़िलहाल आपकी पसंद और सेव किए गए पेपर इसी डिवाइस पर रहेंगे।';
+      'साइन इन की सुविधा तैयार की जा रही है। फ़िलहाल आपके पसंद किए गए और सेव किए गए पेपर इसी डिवाइस पर रहेंगे।';
 
   @override
   String get continueWithApple => 'Apple के साथ जारी रखें';
@@ -372,7 +372,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'इससे हमारे सर्वर से आपका अकाउंट, सिंक किए गए सेव पेपर, पसंद और सूचना सेटिंग्स हट जाएँगी।';
+      'इससे हमारे सर्वर से आपका अकाउंट, सिंक किए गए सेव और पसंद किए गए पेपर, और सूचना सेटिंग्स हट जाएँगी।';
 
   @override
   String get continueLabel => 'जारी रखें';
@@ -519,7 +519,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyQuizCorrect => 'सही!';
 
   @override
-  String get storyQuizNotQuite => 'बस थोड़ा चूके';
+  String get storyQuizNotQuite => 'थोड़ा-सा चूक गए';
 
   @override
   String get storyOptionCorrect => 'सही';
@@ -528,7 +528,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyOptionWrong => 'गलत';
 
   @override
-  String get storyOptionPicked => 'आपकी पसंद';
+  String get storyOptionPicked => 'आपका चुनाव';
 
   @override
   String storyOptionLabel(String letter, String text) {
@@ -755,10 +755,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get explainKickerFaq => 'सवाल-जवाब';
 
   @override
-  String get explainFaqQ => 'स';
+  String get explainFaqQ => 'प्र';
 
   @override
-  String get explainFaqA => 'ज';
+  String get explainFaqA => 'उ';
 
   @override
   String explainFaqSummary(String question, String answer) {
@@ -906,7 +906,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String explainCycleBackTo(int first) {
-    return 'फिर वापस $first पर';
+    return 'फिर वापस चरण $first पर';
   }
 
   @override
@@ -990,7 +990,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chartSparkStart(String value) {
-    return 'शुरू $value';
+    return 'शुरुआत $value';
   }
 
   @override
@@ -1124,13 +1124,13 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get sciPartResistor => 'प्रतिरोधक';
+  String get sciPartResistor => 'रेज़िस्टर';
 
   @override
-  String get sciPartCapacitor => 'संधारित्र';
+  String get sciPartCapacitor => 'कैपेसिटर';
 
   @override
-  String get sciPartInductor => 'प्रेरक';
+  String get sciPartInductor => 'इंडक्टर';
 
   @override
   String get sciPartBattery => 'बैटरी';

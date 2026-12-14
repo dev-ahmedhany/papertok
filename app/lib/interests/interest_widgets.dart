@@ -17,6 +17,11 @@ Future<bool> showInterestWelcome(BuildContext context, Interest i) async =>
         final l = ctx.l10n;
         return AlertDialog(
           scrollable: true,
+          // a narrow phone with big text (or a long translation): use the width
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
           title: Semantics(
             header: true,
             child: Text(

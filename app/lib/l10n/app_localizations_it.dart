@@ -273,10 +273,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get endOfReel =>
-      'Fine del reel. Scorri in alto per il prossimo articolo';
+      'Fine del reel. Scorri verso l\'alto per il prossimo articolo';
 
   @override
-  String get swipeUp => 'Scorri in alto per il prossimo articolo';
+  String get swipeUp => 'Scorri verso l\'alto per il prossimo articolo';
 
   @override
   String get reelInEnglish => 'Mostrato in inglese';
@@ -346,7 +346,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get errorNetwork =>
-      'Nessuna connessione. Controlla internet e riprova.';
+      'Nessuna connessione. Controlla la rete e riprova.';
 
   @override
   String get errorMailNotConfigured =>
@@ -586,7 +586,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyLockIn => 'Conferma';
 
   @override
-  String get storyRealNumber => 'Il numero reale';
+  String get storyRealNumber => 'Il numero esatto';
 
   @override
   String get storySpotOn => 'Centrato!';
@@ -625,7 +625,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyTagBeforeNow => 'Prima e adesso';
 
   @override
-  String get storyHintDragHandle => 'Trascina la maniglia';
+  String get storyHintDragHandle => 'Trascina il cursore';
 
   @override
   String storyVersus(String before, String after) {
@@ -680,10 +680,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyNextShare => 'Condividi';
 
   @override
-  String get storyTagDialogue => 'Ricercatore vs scettico';
+  String get storyTagDialogue => 'Botta e risposta';
 
   @override
-  String get storyHintNextLine => 'Tocca per la battuta successiva';
+  String get storyHintNextLine => 'Tocca per continuare';
 
   @override
   String get storyResearcher => 'Ricercatore';
@@ -722,7 +722,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyTagBoom => 'Bum';
 
   @override
-  String get storyHintBurst => 'Tocca per un\'altra esplosione';
+  String get storyHintBurst => 'Tocca per ripetere';
 
   @override
   String get explainKickerDefinition => 'Definizione';
@@ -855,7 +855,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get explainNotDone => 'non fatto';
 
   @override
-  String get explainKickerFlowchart => 'Diagramma di flusso';
+  String get explainKickerFlowchart => 'Flowchart';
 
   @override
   String get explainYes => 'Sì';
@@ -924,7 +924,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get metaVenuePeerReviewed => 'Rivista con revisione paritaria';
 
   @override
-  String get metaVenuePreprint => 'Preprint, non ancora revisionato';
+  String get metaVenuePreprint => 'Preprint, non ancora sottoposto a revisione';
 
   @override
   String get metaVenueConference => 'Articolo di conferenza';
@@ -1437,7 +1437,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sciWaveSawtooth => 'Onda a dente di sega';
 
   @override
-  String get sciWavePulse => 'Onda impulsiva';
+  String get sciWavePulse => 'Treno di impulsi';
 
   @override
   String get sciWaveDecay => 'Onda smorzata';

@@ -250,7 +250,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get save => 'Enregistrer';
 
   @override
-  String get unsave => 'Retirer des enregistrements';
+  String get unsave => 'Retirer des enregistrés';
 
   @override
   String get share => 'Partager';
@@ -303,7 +303,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get continueWithGoogle => 'Continuer avec Google';
 
   @override
-  String get continueWithEmail => 'Continuer avec l’e-mail';
+  String get continueWithEmail => 'Continuer par e-mail';
 
   @override
   String get emailAddress => 'Adresse e-mail';
@@ -629,7 +629,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyTagBeforeNow => 'Avant et maintenant';
 
   @override
-  String get storyHintDragHandle => 'Faites glisser la poignée';
+  String get storyHintDragHandle => 'Faites glisser le curseur';
 
   @override
   String storyVersus(String before, String after) {

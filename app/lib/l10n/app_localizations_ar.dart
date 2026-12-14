@@ -220,7 +220,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String hotRank(int rank) {
-    return 'الرائج على alphaXiv #$rank';
+    return 'رقم $rank على alphaXiv';
   }
 
   @override

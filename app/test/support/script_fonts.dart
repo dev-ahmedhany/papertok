@@ -28,6 +28,8 @@ const scriptFontLanguages = {
 final Set<String> loadedScriptFonts = {};
 
 Map<String, String> _index() {
+  // PAPERREELS_NO_SCRIPT_FONTS=1: behave like a machine without Noto fonts (a bare CI runner).
+  if (Platform.environment['PAPERREELS_NO_SCRIPT_FONTS'] == '1') return const {};
   final home = Platform.environment['HOME'] ?? '';
   final dirs = [
     ...?Platform.environment['PAPERREELS_TEST_FONTS']?.split(':'),

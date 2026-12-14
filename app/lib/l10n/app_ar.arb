@@ -60,7 +60,7 @@
   "pause": "إيقاف مؤقت",
   "paused": "متوقف مؤقتًا",
   "sceneOf": "المشهد {current} من {total}",
-  "hotRank": "الرائج على alphaXiv #{rank}",
+  "hotRank": "رقم {rank} على alphaXiv",
   "upvotes": "{count, plural, zero{لا أصوات} one{صوت واحد} two{صوتان} few{{count} أصوات} many{{count} صوتًا} other{{count} صوت}}",
   "voiceOn": "الصوت مفعّل",
   "voiceOff": "الصوت مغلق",
