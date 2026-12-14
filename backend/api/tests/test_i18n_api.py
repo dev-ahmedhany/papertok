@@ -165,6 +165,9 @@ def test_numbers_normalise_across_languages():
     assert i18n.numbers("98,5 % de 1.204 essais") == [98.5, 1204.0]
     assert i18n.numbers("1 204 runs, −3") == [1204.0, -3.0]
     assert sorted(i18n.numbers("GPT-4 は 3.4 倍")) == [3.4, 4.0]
+    assert i18n.numbers("و71 مريضًا بـ3 طرق") == [71.0, 3.0]       # Arabic prefix letters before digits
+    assert i18n.numbers("第3组") == [3.0]
+    assert i18n.numbers("GPT4 on x86") == []                      # digits inside Latin names are names
 
 
 def test_notices_per_source_and_language():
