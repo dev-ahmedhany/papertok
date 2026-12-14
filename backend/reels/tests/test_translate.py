@@ -106,3 +106,14 @@ def test_apply_writes_only_valid_translations(tmp_path, monkeypatch, en):
     # a second packet skips what is done
     T.cmd_packet("it", [good, bad], str(out))
     assert [i["id"] for i in json.loads(out.read_text())["items"]] == [bad]
+
+
+def test_a_journal_article_cannot_call_itself_a_preprint(en):
+    from backend.reels.validate import validate_reel
+    reel = {**en, "paper_id": "openalex-W123456789", "links": {"paper": "https://doi.org/10.1/x"}}
+    reel["scenes"] = [dict(s) for s in reel["scenes"]]
+    reel["scenes"][1] = {"type": "venue", "name": "A trial", "kind": "preprint", "caption": "A randomised trial.",
+                         "ms": 4000}
+    assert any("not a preprint" in e for e in validate_reel(reel))
+    reel["scenes"][1]["kind"] = "peer_reviewed"
+    assert not any("not a preprint" in e for e in validate_reel(reel))

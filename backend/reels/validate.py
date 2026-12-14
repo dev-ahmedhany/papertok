@@ -391,6 +391,10 @@ def _validate_reel(reel, abstract=None):
         errs.append("scenes[-1]: last scene must be 'outro'")
     for i, s in enumerate(scenes):
         errs += validate_scene(s, i)
+        # a journal article (OpenAlex) is peer reviewed: its venue card must never call it a preprint
+        if isinstance(s, dict) and s.get("type") == "venue" and isinstance(pid, str) and pid.startswith("openalex-") \
+                and s.get("kind") == "preprint":
+            errs.append(f"scenes[{i}] (venue).kind: an OpenAlex journal article is not a preprint")
         if isinstance(s, dict) and s.get("type") in ("hook", "outro") and 0 < i < len(scenes) - 1:
             errs.append(f"scenes[{i}]: '{s['type']}' only allowed at its own end of the reel")
     total = sum(s["ms"] for s in scenes if isinstance(s, dict) and isinstance(s.get("ms"), int))
