@@ -41,7 +41,8 @@ CREATE TABLE IF NOT EXISTS saved (
   paper_id TEXT NOT NULL, position INTEGER NOT NULL, PRIMARY KEY (account_id, paper_id));
 CREATE TABLE IF NOT EXISTS devices (
   fcm_token TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-  platform TEXT NOT NULL, tz TEXT NOT NULL, created_at TEXT NOT NULL, last_push_day TEXT);
+  platform TEXT NOT NULL, tz TEXT NOT NULL, created_at TEXT NOT NULL, last_push_day TEXT,
+  lang TEXT NOT NULL DEFAULT 'en');                 -- the app's language: the daily push is worded in it
 CREATE TABLE IF NOT EXISTS likes (
   account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   paper_id TEXT NOT NULL, liked_at REAL NOT NULL, PRIMARY KEY (account_id, paper_id));
@@ -69,6 +70,9 @@ class Db:
         con = self.connect()
         con.execute("PRAGMA journal_mode=WAL")
         con.executescript(SCHEMA)
+        # devices.lang came with the ten languages (2026-12-14): an older database gets the column, English
+        if "lang" not in {r[1] for r in con.execute("PRAGMA table_info(devices)")}:
+            con.execute("ALTER TABLE devices ADD COLUMN lang TEXT NOT NULL DEFAULT 'en'")
         con.close()
 
     def connect(self):
@@ -236,12 +240,13 @@ class Db:
             con.close()
 
     # ---- devices -----------------------------------------------------------------------------
-    def upsert_device(self, account_id: str, fcm_token: str, platform: str, tz: str):
+    def upsert_device(self, account_id: str, fcm_token: str, platform: str, tz: str, lang: str = "en"):
         con = self.connect()
         # A token belongs to one account: signing in as someone else on the same phone moves it.
-        con.execute("INSERT INTO devices VALUES (?,?,?,?,?,NULL) ON CONFLICT(fcm_token) DO UPDATE "
-                    "SET account_id=?, platform=?, tz=?", (fcm_token, account_id, platform, tz, now_iso(),
-                                                           account_id, platform, tz))
+        con.execute("INSERT INTO devices (fcm_token, account_id, platform, tz, created_at, last_push_day, lang) "
+                    "VALUES (?,?,?,?,?,NULL,?) ON CONFLICT(fcm_token) DO UPDATE "
+                    "SET account_id=?, platform=?, tz=?, lang=?",
+                    (fcm_token, account_id, platform, tz, now_iso(), lang, account_id, platform, tz, lang))
         con.close()
 
     def delete_device(self, account_id: str, fcm_token: str):

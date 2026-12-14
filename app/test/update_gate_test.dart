@@ -83,6 +83,27 @@ void main() {
     expect(opened, ['https://store/x']);
   });
 
+  testWidgets('a message that is not plain text shows the default sentence', (
+    tester,
+  ) async {
+    // the server sent {"title", "body"} before 2026-12-14: it must never be shown as "{title: ...}"
+    final cfg = FakeConfig(
+      () async => json({
+        'min_build': 5,
+        'latest_build': 8,
+        'message': {'title': 'Update available', 'body': 'Please update.'},
+      }),
+    );
+    await open(tester, cfg, build: 5);
+    expect(
+      find.textContaining(
+        'Update available. A newer version of PaperReels is available.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('{'), findsNothing);
+  });
+
   testWidgets(
     'at min_build, below latest: dismissible banner, once per latest_build',
     (tester) async {

@@ -105,7 +105,7 @@ def test_sender_from_env_dry_run_without_credentials(monkeypatch, tmp_path):
 
 def test_main_dry_run_end_to_end(tmp_path, monkeypatch, capsys):
     db = make_db(tmp_path, [("tok-main-aaaaaaaaaaaaaaaaaaaaaa", "UTC")])
-    monkeypatch.setattr(daily_push, "fetch_top_hot", lambda base: TOP)
+    monkeypatch.setattr(daily_push, "fetch_top_hot", lambda base, lang="en": TOP)
     monkeypatch.delenv("FCM_SERVICE_ACCOUNT", raising=False)
     assert daily_push.main(["--data-dir", str(tmp_path)]) == 0
     out = capsys.readouterr().out
@@ -163,7 +163,7 @@ def test_each_kind_of_user_gets_its_own_copy(tmp_path):
     db, _ = person_db(tmp_path)
     calls = []
 
-    def recommend(liked, seen, interests):
+    def recommend(liked, seen, interests, lang="en"):
         calls.append((liked, seen, interests))
         return {"paper_id": "openalex-W1" if interests else "2612.77", "title": "A Dental Study" if interests else "A Robot Study"}
 
@@ -191,3 +191,76 @@ def test_copy_is_the_title_only_short_and_clean():
     assert b == "For you: Scaling laws for robots"
     long = daily_push.message_for({"paper_id": "x", "title": "word " * 60}, "For you")[1]
     assert len(long) <= 100 and long.endswith("…") and "  " not in long
+
+
+# ---- ten languages: the push is worded in the device's app language ------------------------------------------
+def test_old_database_gets_the_lang_column(tmp_path):
+    import sqlite3
+    path = tmp_path / "accounts.db"
+    con = sqlite3.connect(path)
+    con.executescript("""CREATE TABLE accounts (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
+        CREATE TABLE devices (fcm_token TEXT PRIMARY KEY, account_id TEXT NOT NULL, platform TEXT NOT NULL,
+        tz TEXT NOT NULL, created_at TEXT NOT NULL, last_push_day TEXT);
+        INSERT INTO accounts VALUES ('a1', 'a@example.com', '', '2026-12-01');
+        INSERT INTO devices VALUES ('tok-old-aaaaaaaaaaaaaaaaaaaa', 'a1', 'android', 'UTC', '2026-12-01', NULL);""")
+    con.close()
+    db = Db(path)
+    assert [d["lang"] for d in db.all_devices()] == ["en"]
+    db.upsert_device("a1", "tok-old-aaaaaaaaaaaaaaaaaaaa", "android", "UTC", "ja")
+    assert [d["lang"] for d in db.all_devices()] == ["ja"]
+    Db(path)                                                    # opening again is a no-op
+
+
+def lang_db(tmp_path):
+    db = Db(tmp_path / "accounts.db")
+    ids = {}
+    for name, lang in (("en", "en"), ("es", "es"), ("ja", "ja"), ("ar", "ar"), ("dent", "es")):
+        acc = db.resolve_account("email", name, f"{name}@example.com")
+        db.upsert_device(acc["id"], f"tok-{name}-aaaaaaaaaaaaaaaaaaa", "android", "UTC", lang)
+        ids[name] = acc["id"]
+    db.set_interests(ids["dent"], ["dentistry"])
+    return db
+
+
+def test_each_device_gets_its_language_and_its_languages_hot_number_one(tmp_path):
+    db = lang_db(tmp_path)
+    asked, rec = [], []
+    tops = {"en": TOP, "es": {"paper_id": "2612.5", "title": "A Spanish-voiced Reel"}, "ja": None}
+
+    def top_for(lang):
+        asked.append(lang)
+        return tops.get(lang, TOP)
+
+    def recommend(liked, seen, interests, lang="en"):
+        rec.append(lang)
+        return {"paper_id": "openalex-W1", "title": "A Dental Study"}
+
+    s = FakeSender()
+    daily_push.run(db, s, top_for, now=NOW, recommend=recommend)
+    got = {t.split("-")[1]: (b, d["paper_id"]) for t, _, b, d in s.sent}
+    assert got["en"] == ("Today's #1: Small Models That Practise on Their Own Mistakes", "2612.12474")
+    assert got["es"] == ("El n.º 1 de hoy: A Spanish-voiced Reel", "2612.5")      # Hot #1 of the Spanish feed
+    assert got["ja"] == ("今日の1位：Small Models That Practise on Their Own Mistakes", "2612.12474")  # none: English #1
+    assert got["ar"][0] == "الأول اليوم: Small Models That Practise on Their Own Mistakes"
+    assert got["dent"] == ("Odontología hoy: A Dental Study", "openalex-W1")       # interest named in Spanish
+    assert rec == ["es"] and sorted(set(asked)) == ["ar", "en", "es", "ja"] and len(asked) == 4   # once per language
+
+
+def test_leads_exist_for_every_language():
+    from backend import i18n
+    assert set(daily_push.LEADS) == set(i18n.LANGUAGES)
+    assert daily_push.lead_for("interest", "ja", "dentistry") == "今日の歯科"
+    assert daily_push.lead_for("interest", "de", "dentistry") == "Zahnmedizin heute"
+    assert daily_push.lead_for("interest", "fr", "some-other-interest") == "Pour vous"
+    assert daily_push.lead_for("top", "xx") == "Today's #1"
+
+
+def test_fetch_top_hot_asks_in_the_language(monkeypatch):
+    class R:
+        def raise_for_status(self): pass
+        def json(self): return {"items": [TOP]}
+    seen = {}
+    monkeypatch.setattr(daily_push.httpx, "get", lambda url, **kw: seen.update(**kw) or R())
+    daily_push.fetch_top_hot("http://api/v1", "es")
+    assert seen["params"] == {"limit": 1, "lang": "es"}

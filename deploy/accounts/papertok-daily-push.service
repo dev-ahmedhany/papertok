@@ -9,8 +9,8 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/papertok-store
+WorkingDirectory=%h/papertok
 EnvironmentFile=%h/.papertok-accounts.env
-ExecStart=/usr/bin/flock -n -E 0 %t/papertok-daily-push.lock %h/papertok-store/backend/.venv/bin/python -m backend.accounts.daily_push --hour 9
+ExecStart=/usr/bin/flock -n -E 0 %t/papertok-daily-push.lock %h/papertok/backend/.venv/bin/python -m backend.accounts.daily_push --hour 9
 TimeoutStartSec=300
 Nice=10
