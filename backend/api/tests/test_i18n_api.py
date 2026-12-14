@@ -175,3 +175,12 @@ def test_notices_per_source_and_language():
     assert i18n.notice("medrxiv", False, "de") == f"{i18n.PREPRINT['de']} {i18n.NOT_MEDICAL['de']}"
     assert i18n.notice("openalex", True, "ja") == i18n.NOT_MEDICAL["ja"]
     assert i18n.notice("openalex", False, "ja") is None
+
+
+def test_cjk_limits_shrink_prose_but_never_short_number_fields():
+    assert i18n.max_len(120, "ja") == 72          # prose: 0.6x
+    assert i18n.max_len(10, "ja") == 10           # a value like "33.5-46.5%" keeps its full limit
+    assert i18n.max_len(16, "zh") == 16
+    assert i18n.max_len(17, "zh") == 11
+    assert i18n.max_len(10, "de") == 13           # the longer languages still grow
+    assert i18n.max_len(None, "ja") is None

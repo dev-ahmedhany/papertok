@@ -75,11 +75,18 @@ def notice(source: str, health: bool, lang: str) -> str | None:
     return PREPRINT[lang]   # arxiv (the default source)
 
 
+SHORT_FIELD = 16   # labels and values this short are mostly numbers and names: CJK keeps the full limit
+
+
 def max_len(limit, lang: str):
-    """A catalog text limit for this language (None stays None)."""
+    """A catalog text limit for this language (None stays None). A short field (a value like "33.5–46.5%", a
+    label like "1994 to 2018") never shrinks: its numbers alone may fill it, and numbers cannot be shortened."""
     if limit is None:
         return None
-    return max(1, math.ceil(limit * LENGTH_FACTOR.get(lang, 1.0)))
+    factor = LENGTH_FACTOR.get(lang, 1.0)
+    if factor < 1.0 and limit <= SHORT_FIELD:
+        return limit
+    return max(1, math.ceil(limit * factor))
 
 
 # A number may follow a non-Latin letter (Arabic "و71" = "and 71", Chinese "第3"); digits glued to a Latin
