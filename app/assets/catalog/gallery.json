@@ -4639,6 +4639,32 @@
      }
     }
    ]
+  },
+  {
+   "family": "system",
+   "scenes": [
+    {
+     "type": "update_required",
+     "level": 3,
+     "summary": "Built by the server for a client too old to show this reel: asks the user to update the app",
+     "fallback": {
+      "type": "point",
+      "icon": "system_update",
+      "title": "Update PaperReels",
+      "text": "This reel needs the latest version of the app."
+     },
+     "disabled": null,
+     "samples": {
+      "sample": {
+       "type": "update_required",
+       "title": "This reel needs the latest PaperReels",
+       "text": "Update the app to watch this reel. Saving and sharing still work.",
+       "caption": "This reel needs the latest PaperReels. Update the app to watch it.",
+       "ms": 5000
+      }
+     }
+    }
+   ]
   }
  ]
 }

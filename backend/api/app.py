@@ -252,7 +252,9 @@ class Store:
         the paper comes from (`source`, `paper_url`) and a `notice` by source: arXiv and medRxiv are preprints, OpenAlex
         papers in a health interest say "Not medical advice."."""
         reel = self.add_audio(reel)
-        if chaos.is_on(self.chaos_path):
+        if catalog.needs_update(reel, sv):
+            reel = catalog.update_reel(reel)
+        elif chaos.is_on(self.chaos_path):
             reel = chaos.add_quote_scene(reel, abstract)
         source = source or "arxiv"
         extra = {"source": source,
@@ -513,8 +515,12 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
             return [(row, reel) for row in store.query(sql + " ORDER BY f.rank", args)
                     if (reel := store.servable(row["paper_id"])) is not None]
         rows = store.swr(("feed", feed, track, archive), 10, servable_rows)
-        items = []
+        items, updates = [], 0
         for row, reel in rows[cursor:cursor + limit]:       # only the page is built (adds audio, downgrades)
+            if catalog.needs_update(reel, sv):              # at most one "update required" reel per page
+                updates += 1
+                if updates > 1:
+                    continue
             item = {**store.serve(reel, row["abstract"], sv, *source_of(row)), "feed_rank": row["rank"]}
             if feed == "trending":
                 item["upvotes"] = row["hf_upvotes"]
@@ -549,7 +555,13 @@ def create_app(data_dir: Path = DATA_DIR, rate_limit: int = RATE_LIMIT, global_l
         sv, limit, cursor = parse_sv(sv), max(1, min(limit, 20)), max(0, cursor)
         rows = [(row, reel) for row in store.interest_rows(d["slug"])
                 if (reel := store.servable(row["paper_id"])) is not None]
-        items = [store.serve(reel, row["abstract"], sv, *source_of(row)) for row, reel in rows[cursor:cursor + limit]]
+        items, updates = [], 0
+        for row, reel in rows[cursor:cursor + limit]:
+            if catalog.needs_update(reel, sv):              # at most one "update required" reel per page
+                updates += 1
+                if updates > 1:
+                    continue
+            items.append(store.serve(reel, row["abstract"], sv, *source_of(row)))
         more = cursor + limit < len(rows)
         return {"items": items, "next_cursor": cursor + limit if more else None}
 

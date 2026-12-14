@@ -1,0 +1,33 @@
+{
+  "family": "system",
+  "scenes": [
+    {
+      "type": "update_required",
+      "level": 3,
+      "summary": "Built by the server for a client too old to show this reel: asks the user to update the app",
+      "use_when": "never written in reels; the API inserts it between the hook and the outro for clients below the reel's min_sv",
+      "old_client": "fallback",
+      "fields": {
+        "title": {
+          "kind": "text",
+          "max": 60
+        },
+        "text": {
+          "kind": "text",
+          "max": 120
+        },
+        "caption": {
+          "kind": "text",
+          "max": 120
+        }
+      },
+      "fallback": {
+        "type": "point",
+        "icon": "system_update",
+        "title": "Update PaperReels",
+        "text": "This reel needs the latest version of the app."
+      },
+      "voice": "{caption}"
+    }
+  ]
+}

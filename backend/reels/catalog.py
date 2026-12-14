@@ -130,17 +130,71 @@ def render_fallback(scene: dict, catalog=None):
     return out
 
 
+MAX_HOPS = 5
+
+
+def usable(d, sv: int) -> bool:
+    """A client with scene level `sv` can draw a type of definition `d`."""
+    return bool(d) and d["level"] <= sv and not d.get("disabled")
+
+
+def downgrade_scene(scene: dict, sv: int, catalog=None):
+    """The scene a client with scene level `sv` can show: itself, or its fallback, or the fallback's fallback...
+    (at most MAX_HOPS hops; a fallback may be ANY type of a lower level, the chain ends at level 0).
+    None when the type is unknown, a link has no fallback, or the chain is too long. audio/audio_ms stay."""
+    catalog = get_catalog() if catalog is None else catalog
+    cur = scene
+    for _ in range(MAX_HOPS + 1):
+        d = catalog.get(cur.get("type")) if isinstance(cur, dict) else None
+        if d is None:
+            return None
+        if usable(d, sv):
+            if cur is scene:
+                return scene
+            return {**cur, **{k: scene[k] for k in ("audio", "audio_ms") if k in scene}}
+        cur = render_fallback(cur, catalog)
+        if cur is None:
+            return None
+    return None
+
+
 def downgrade_scenes(scenes: list, sv: int, catalog=None) -> list:
     """Scenes a client with scene level `sv` can show. A type that is newer than sv, disabled or unknown is
-    replaced by its fallback (unknown or without fallback: dropped). audio/audio_ms stay on the replacement."""
+    replaced by its fallback chain (unknown or without fallback: dropped). audio/audio_ms stay on the replacement."""
     catalog = get_catalog() if catalog is None else catalog
     out = []
     for s in scenes:
-        d = catalog.get(s.get("type")) if isinstance(s, dict) else None
-        if d and d["level"] <= sv and not d.get("disabled"):
-            out.append(s)
-            continue
-        fb = render_fallback(s, catalog) if d else None
-        if fb:
-            out.append({**fb, **{k: s[k] for k in ("audio", "audio_ms") if k in s}})
+        r = downgrade_scene(s, sv, catalog) if isinstance(s, dict) else None
+        if r is not None:
+            out.append(r)
     return out
+
+
+# ---- "update required": a reel the client is too old to show ----------------------------------------------
+UPDATE_TEXT = {"title": "This reel needs the latest PaperReels",
+               "text": "Update the app to watch this reel. Saving and sharing still work.",
+               "caption": "This reel needs the latest PaperReels. Update the app to watch it."}
+
+
+def needs_update(reel: dict, sv: int, catalog=None) -> bool:
+    """True when a client with scene level `sv` is too old for this reel: sv < reel['min_sv'], or a scene whose type
+    has old_client == "update" and a level above sv."""
+    catalog = get_catalog() if catalog is None else catalog
+    ms = reel.get("min_sv")
+    if isinstance(ms, int) and not isinstance(ms, bool) and sv < ms:
+        return True
+    for s in reel.get("scenes", []):
+        d = catalog.get(s.get("type")) if isinstance(s, dict) else None
+        if d and d.get("old_client") == "update" and d["level"] > sv:
+            return True
+    return False
+
+
+def update_reel(reel: dict, catalog=None) -> dict:
+    """The reel as an old client sees it: hook, one update_required scene, outro (audio of those two stays).
+    paper_id, title, links and everything else stay, so Save and Share still work."""
+    scenes = reel.get("scenes", [])
+    hook = next((s for s in scenes if s.get("type") == "hook"), None)
+    outro = next((s for s in reversed(scenes) if s.get("type") == "outro"), None)
+    new = [s for s in (hook, {"type": "update_required", **UPDATE_TEXT, "ms": 5000}, outro) if s]
+    return {**reel, "scenes": new}

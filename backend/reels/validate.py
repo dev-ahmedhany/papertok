@@ -12,7 +12,7 @@ ICONS = set(
     "psychology memory bolt speed security lock cloud hub science insights smart_toy "
     "visibility translate code bug_report rocket_launch savings eco health_and_safety "
     "school groups auto_graph functions image mic videocam public lightbulb warning "
-    "check_circle".split()
+    "check_circle system_update".split()
 )
 
 
@@ -30,6 +30,8 @@ TOP_FIELDS = {
 }
 # the API adds these on top of the stored reel; tolerate them (fixtures have them)
 API_FIELDS = {"feed_rank", "upvotes"}
+# optional in a stored reel: the lowest scene level (sv) that may see it; below it clients get the update treatment
+OPTIONAL_TOP = {"min_sv"}
 
 ID_RE = re.compile(r"^\d{4}\.\d{4,5}$")
 # papers from other sources (interest links): medrxiv-<doi suffix>, openalex-W<number>
@@ -243,11 +245,14 @@ def check_catalog(cat=None, samples_dir=None):
             cap = d["fields"].get("caption", {})
             if cap.get("kind") != "text" or cap.get("optional") or not (isinstance(cap.get("max"), int) and cap["max"] <= 120):
                 errs.append(f"{w}: level >= 2 needs a required text field 'caption' with max <= 120")
+        if d.get("old_client", "fallback") not in ("fallback", "update"):
+            errs.append(f"{w}: old_client must be 'fallback' or 'update'")
         fb = d.get("fallback")
         if d["level"] >= 1 and not fb:
             errs.append(f"{w}: level >= 1 needs a fallback")
-        if fb and (fb.get("type") not in cat or cat[fb.get("type")]["level"] != 0):
-            errs.append(f"{w}: fallback type must be a level-0 type, got {fb.get('type')!r}")
+        if fb and (fb.get("type") not in cat or cat[fb.get("type")]["level"] >= d["level"]):
+            errs.append(f"{w}: fallback type must exist and have a strictly lower level than {d['level']}, "
+                        f"got {fb.get('type')!r}")
         # the sample, and the fallback it renders
         try:
             sample = json.loads((Path(samples_dir) / f"{t}.json").read_text(encoding="utf-8"))
@@ -261,9 +266,30 @@ def check_catalog(cat=None, samples_dir=None):
                 errs.append(f"{w}: fallback does not render")
             else:
                 errs += [f"fallback of {t}: {e}" for e in validate_scene(out, 0, cat)]
+                errs += _check_chain(t, sample, cat)
         if d.get("voice") and not catalog.render_template(d["voice"], sample):
             errs.append(f"{w}: voice template renders empty for the sample")
     return errs
+
+
+def _check_chain(t, sample, cat):
+    """Follow the fallbacks of a type's sample: every hop renders a valid scene of a strictly lower level, there is no
+    cycle, and the chain ends at level 0 within MAX_HOPS (so apps that send no sv keep working forever)."""
+    errs, cur, seen = [], sample, [t]
+    for _ in range(catalog.MAX_HOPS):
+        cur = catalog.render_fallback(cur, cat)
+        if cur is None:
+            break
+        nxt = cur["type"]
+        if nxt in seen:
+            return errs + [f"chain of {t}: cycle {' -> '.join(seen + [nxt])}"]
+        seen.append(nxt)
+        errs += [f"chain of {t} at {nxt}: {e}" for e in validate_scene(cur, 0, cat)]
+        if cat[nxt]["level"] == 0:
+            return errs
+    if cur is not None:
+        return errs + [f"chain of {t}: longer than {catalog.MAX_HOPS} hops ({' -> '.join(seen)})"]
+    return errs + [f"chain of {t}: does not end at level 0 ({' -> '.join(seen)})"]
 
 
 def numbers_in(text):
@@ -280,11 +306,14 @@ def validate_reel(reel, abstract=None):
     errs = []
     if not isinstance(reel, dict):
         return ["reel: must be a JSON object"]
-    for k in sorted(set(reel) - TOP_FIELDS - API_FIELDS):
+    for k in sorted(set(reel) - TOP_FIELDS - API_FIELDS - OPTIONAL_TOP):
         errs.append(f"unexpected top-level field {k!r}")
     for k in sorted(TOP_FIELDS - set(reel)):
         errs.append(f"missing top-level field {k!r}")
 
+    ms = reel.get("min_sv")
+    if "min_sv" in reel and (not isinstance(ms, int) or isinstance(ms, bool) or not 1 <= ms <= 99):
+        errs.append("min_sv: must be an integer 1..99")
     if reel.get("schema") != 1 or isinstance(reel.get("schema"), bool):
         errs.append("schema: must be 1")
     pid = reel.get("paper_id")

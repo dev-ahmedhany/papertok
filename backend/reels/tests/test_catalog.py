@@ -178,9 +178,10 @@ def test_level_two_needs_a_required_caption_of_at_most_120(cat_dir, tmp_path):
 
 def test_fallback_rules(cat_dir, tmp_path):
     assert any("needs a fallback" in e for e in problems(cat_dir, tmp_path, sc("neat", 2, {"caption": CAP}, None)))
-    assert any("level-0" in e for e in problems(cat_dir, tmp_path, sc("neat", 2, {"caption": CAP},
-                                                                      {"type": "quote", "text": "{caption}", "by": "x"})))
-    assert any("level-0" in e for e in problems(cat_dir, tmp_path, sc("neat", 2, {"caption": CAP}, {"type": "nope"})))
+    assert any("strictly lower level" in e for e in problems(cat_dir, tmp_path, sc("neat", 2, {"caption": CAP}, {"type": "nope"})))
+    # a fallback may be ANY lower-level type (quote is level 1), but never the same or a higher level
+    assert problems(cat_dir, tmp_path, sc("neat", 2, {"caption": CAP}, {"type": "quote", "text": "{caption}", "by": "x"})) == []
+    assert any("strictly lower level" in e for e in problems(cat_dir, tmp_path, sc("neat", 1, {"caption": CAP}, {"type": "quote", "text": "{caption}", "by": "x"})))
     # a template that renders an invalid level-0 scene (empty text) is caught
     bad = problems(cat_dir, tmp_path, sc("neat", 2, {"caption": CAP}, {"type": "why", "text": "{missing}"}))
     assert any("fallback of neat" in e and "non-empty string" in e for e in bad)
@@ -258,3 +259,75 @@ def test_list_fallback_drops_items_whose_template_renders_empty(cat_dir):
                              {"type": "steps", "title": "Flow", "items": ["{items.0}", "{items.1}", "{items.2}", "{items.3}"]}))
     out = render_fallback({"type": "flow2", "caption": "c", "items": ["a", "b"], "ms": 4000})
     assert out["items"] == ["a", "b"] and validate_scene(out, 0) == []
+
+
+# ---- chained fallbacks (level 3 -> bar (2) -> stat (0)) ----------------------------------------------
+def chain_catalog(cat_dir):
+    write(cat_dir, "chain",
+          sc("bar", 2, {"caption": CAP, "value": {"kind": "number"}},
+             {"type": "stat", "value": "{value}", "label": "{caption}"}),
+          sc("newbar", 3, {"caption": CAP, "value": {"kind": "number"}},
+             {"type": "bar", "caption": "{caption}", "value": "{value}"}))
+
+
+def test_chained_fallback_serves_the_right_type_per_level(cat_dir):
+    write(cat_dir, "chain",
+          sc("bar", 2, {"caption": CAP, "n": {"kind": "text", "max": 10}},
+             {"type": "stat", "number": "{n}", "label": "{caption}"}),
+          sc("newbar", 3, {"caption": CAP, "n": {"kind": "text", "max": 10}},
+             {"type": "bar", "caption": "{caption}", "n": "{n}"}))
+    s = {"type": "newbar", "caption": "cap", "n": "42", "ms": 5000, "audio": "audio/1/2.mp3", "audio_ms": 9}
+    got = {sv: downgrade_scenes([s], sv)[0] for sv in (3, 2, 0)}
+    assert got[3] == s
+    assert got[2] == {"type": "bar", "caption": "cap", "n": "42", "ms": 5000, "audio": "audio/1/2.mp3", "audio_ms": 9}
+    assert got[0]["type"] == "stat" and got[0]["label"] == "cap" and got[0]["number"] == "42"
+    assert got[0]["audio"] == "audio/1/2.mp3" and got[0]["ms"] == 5000
+    assert downgrade_scenes([s], 1)[0]["type"] == "stat"        # level 1 client: bar is level 2, so one more hop
+
+
+def test_chain_drops_when_a_link_has_no_fallback_and_caps_hops(cat_dir):
+    defs = [sc("t0", 0, {"caption": CAP}, None)]
+    for i in range(1, 8):                                       # t1 -> t0, t2 -> t1, ... a chain of 7 hops
+        defs.append(sc(f"t{i}", i, {"caption": CAP}, {"type": f"t{i-1}", "caption": "{caption}"}))
+    write(cat_dir, "long", *defs)
+    s = lambda t: {"type": t, "caption": "c", "ms": 4000}
+    assert downgrade_scenes([s("t5")], 0)[0]["type"] == "t0"    # 5 hops: allowed
+    assert downgrade_scenes([s("t6")], 0) == []                 # 6 hops: over the cap, dropped
+    assert downgrade_scenes([s("t3")], 1)[0]["type"] == "t1"
+
+
+def test_check_catalog_validates_chains(cat_dir, tmp_path):
+    bar = sc("bar", 2, {"caption": CAP}, {"type": "why", "text": "{caption}"})
+    nb = lambda fb: sc("newbar", 3, {"caption": CAP}, fb)
+    ok = {"type": "bar", "caption": "{caption}"}
+    def run(*defs, samples=None):
+        write(cat_dir, "chain", *defs)
+        sd = tmp_path / "s"
+        shutil.rmtree(sd, ignore_errors=True)
+        shutil.copytree(catalog.SAMPLES_DIR, sd)
+        for d in defs:
+            (sd / f"{d['type']}.json").write_text(json.dumps({"type": d["type"], "caption": "cap", "ms": 4000}))
+        return check_catalog(load_catalog(cat_dir), sd)
+    assert run(bar, nb(ok)) == []
+    assert any("strictly lower level" in e for e in run(bar, nb({"type": "newbar", "caption": "{caption}"})))   # self
+    assert any("strictly lower level" in e for e in run(bar, nb({"type": "bar2", "caption": "x"})))
+    # a mid-chain template that renders an invalid scene is reported against the chain
+    bad = sc("bar", 2, {"caption": CAP}, {"type": "why", "text": "{missing}"})
+    assert any("fallback of bar" in e for e in run(bad, nb(ok)))
+    # cycle: a (level 3) -> b (level 2) -> a is impossible by the level rule; equal levels are rejected
+    a = sc("a", 2, {"caption": CAP}, {"type": "b", "caption": "{caption}"})
+    b = sc("b", 2, {"caption": CAP}, {"type": "a", "caption": "{caption}"})
+    assert any("strictly lower level" in e for e in run(a, b))
+    # a level-1+ type with no fallback cannot end the chain at level 0
+    assert any("needs a fallback" in e for e in run(sc("bar", 2, {"caption": CAP}, None), nb(ok)))
+
+
+def test_real_catalog_chains_all_end_at_level_0():
+    cat = load_catalog()
+    for t, d in cat.items():
+        cur, hops = {"type": t}, 0
+        while cat[cur["type"]]["level"] > 0:
+            fb = cat[cur["type"]]["fallback"]["type"]
+            assert cat[fb]["level"] < cat[cur["type"]]["level"], t
+            cur, hops = {"type": fb}, hops + 1
+            assert hops <= catalog.MAX_HOPS, t
