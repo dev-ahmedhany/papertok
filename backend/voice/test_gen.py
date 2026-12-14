@@ -80,16 +80,19 @@ def test_text_rules_and_hash_are_the_apis_own():
     assert gen.speakable is voice.speakable and gen.for_tts is voice.for_tts and gen.text_hash is voice.text_hash
 
 
-def test_english_hashes_are_unchanged():
-    """Two clips of the live reel 2612.17333 (audio/2612.17333/hashes.json, made by the job before the languages):
-    the hash formula must keep giving exactly these, or every English clip would be re-made."""
+def test_english_hashes_are_unchanged_unless_a_number_reads_differently():
+    """Two clips of the live reel 2612.17333 (audio/2612.17333/hashes.json, made by the job before the languages).
+    A text with no number to fix keeps its hash, so its clip is never re-made. "3.4%" was read "three. four
+    percent": that clip gets the fixed reading, a new hash, and is re-voiced (its old clip plays until then)."""
     hook = {"type": "hook", "text": "Can AI agents build the next AI? Not yet."}
     stat = {"type": "stat", "value": "3.4%", "label": "best of 8 frontier models reaching the expert bar (pass@1)"}
     assert gen.text_hash(gen.speakable(hook), "af_heart") == "21a8b105bd5f"
-    assert gen.text_hash(gen.speakable(stat), "af_heart") == "21f1d80e6ea5"
+    assert gen.text_hash(gen.speakable(stat), "af_heart") != "21f1d80e6ea5"
+    assert voice.older_hashes(gen.speakable(stat), "af_heart") == ("21f1d80e6ea5",)
     jobs, stale, new = gen.plan({"paper_id": "2612.17333", "scenes": [hook, stat]}, {"0": 3285, "1": 5589},
                                 {"0": "21a8b105bd5f", "1": "21f1d80e6ea5"}, "af_heart", {"0", "1"})
-    assert jobs == [] and stale == [] and new == {"0": "21a8b105bd5f", "1": "21f1d80e6ea5"}
+    assert jobs == [(1, gen.speakable(stat))] and stale == ["1"]
+    assert new == {"0": "21a8b105bd5f", "1": gen.text_hash(gen.speakable(stat), "af_heart")}
 
 
 def test_translation_plan_uses_the_language_in_text_and_hash():
@@ -168,9 +171,9 @@ def fake_model(monkeypatch):
     return k
 
 
-def test_english_is_spoken_exactly_as_before(fake_model):
+def test_english_goes_through_espeak_with_numbers_as_words(fake_model):
     gen.audio_of("Speed 3.4x → more", "af_heart", "en")
-    assert fake_model.calls == [{"text": "Speed 3.4 times to more", "voice": "af_heart", "lang": "en-us",
+    assert fake_model.calls == [{"text": "Speed 3 point 4 times to more", "voice": "af_heart", "lang": "en-us",
                                  "is_phonemes": False}]
 
 

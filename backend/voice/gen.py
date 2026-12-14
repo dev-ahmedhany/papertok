@@ -216,7 +216,7 @@ def short_runs(ps, limit=400):
 
 def audio_of(text, voice, lang):
     """(float samples, sample rate) for one scene."""
-    if lang == EN:      # exactly as before the languages: espeak en-us inside kokoro-onnx
+    if lang == EN:      # espeak en-us inside kokoro-onnx, as before the languages (numbers: voice.for_tts)
         return _k.create(for_tts(text), voice=voice, speed=1.0, lang="en-us")
     return _k.create(short_runs(phonemes(for_tts(text, lang), lang)), voice=voice, speed=1.0, is_phonemes=True)
 
