@@ -110,3 +110,17 @@ def test_logs_never_contain_codes_tokens_or_full_emails(env, caplog):
     text = caplog.text
     assert "carol.secret@example.com" not in text and env.mailer.last_code not in text.replace("c***@example.com", "")
     assert s["token"] not in text
+
+
+def test_a_device_keeps_the_apps_language_for_the_daily_push(env, session):
+    """Every app call carries ?lang=; the device row keeps it so the push is worded in that language."""
+    c, h = env.client, bearer(session["token"])
+    good = {"fcm_token": TOKEN_A, "platform": "android", "tz": "Africa/Cairo"}
+    con = sqlite3.connect(env.cfg.data_dir / "accounts.db")
+    langs = lambda: [r[0] for r in con.execute("SELECT lang FROM devices")]   # noqa: E731
+    assert c.post("/v1/me/devices?lang=pt-BR", json=good, headers=h).status_code == 200
+    assert langs() == ["pt"]
+    assert c.post("/v1/me/devices", json={**good, "lang": "ar"}, headers=h).status_code == 200
+    assert langs() == ["ar"]
+    assert c.post("/v1/me/devices?lang=klingon", json=good, headers=h).status_code == 200
+    assert langs() == ["en"]

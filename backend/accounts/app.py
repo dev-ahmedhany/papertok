@@ -628,7 +628,9 @@ def create_app(config: Config = None, mailer=None, google_keys=None, apple_keys=
             ZoneInfo(tz)
         except Exception:
             return err(400, "bad_tz")
-        db.upsert_device(account["id"], token, platform, tz)
+        # the app's language words the daily push; every app call carries it as ?lang= (a body field also works)
+        lang = i18n.parse_lang(body.get("lang") or request.query_params.get("lang"))
+        db.upsert_device(account["id"], token, platform, tz, lang)
         return {"ok": True}
 
     @app.delete("/v1/me/devices/{token:path}")
