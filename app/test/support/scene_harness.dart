@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:papertok/api/models.dart';
+import 'package:papertok/l10n/l10n.dart';
 import 'package:papertok/scenes/scene_view.dart';
 
 /// Pumps any scene type the way the player shows it and checks the rules every scene must follow:
@@ -14,6 +15,10 @@ import 'package:papertok/scenes/scene_view.dart';
 ///
 /// Samples come from `catalog/samples/<type>.json` (repo root; `<type>.max.json` is the
 /// longest-text variant). Until the catalog exists, `test/support/samples/` has the core ones.
+/// UI languages every scene family is also checked in (280x560, text x2.0): right-to-left Arabic,
+/// long German words, tall Devanagari, and Japanese.
+const sceneTestLocales = ['ar', 'de', 'hi', 'ja'];
+
 class SceneHarness {
   static const sampleDirs = ['../catalog/samples', 'test/support/samples'];
 
@@ -38,9 +43,23 @@ class SceneHarness {
     return [read(base), if (max != null) read(max)];
   }
 
-  /// Registers the tests for one scene type.
-  static void run(String type) {
+  /// Registers the tests for one scene type. [locales]: the UI languages to check at the smallest
+  /// size too (the scene's own labels are translated and Arabic is right-to-left).
+  static void run(String type, {List<String> locales = const []}) {
     final all = samples(type);
+    for (final code in locales) {
+      testWidgets(
+        '$type (max sample, $code): 280x560, text x2.0',
+        (tester) => check(
+          tester,
+          all.last,
+          textScale: 2.0,
+          reduceMotion: false,
+          size: const Size(280, 560),
+          locale: Locale(code),
+        ),
+      );
+    }
     for (var n = 0; n < all.length; n++) {
       final sample = all[n];
       final variant = n == 0 ? 'sample' : 'max sample';
@@ -73,6 +92,7 @@ class SceneHarness {
     required double textScale,
     required bool reduceMotion,
     Size size = const Size(360, 640),
+    Locale? locale,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -80,6 +100,9 @@ class SceneHarness {
     final scene = Scene.fromJson(sample);
     await tester.pumpWidget(
       MaterialApp(
+        locale: locale,
+        supportedLocales: [for (final c in appLanguages.keys) Locale(c)],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(textScale),
@@ -101,7 +124,7 @@ class SceneHarness {
     expect(
       tester.takeException(),
       isNull,
-      reason: '${scene.type} overflowed or threw',
+      reason: '${scene.type} overflowed or threw (${locale ?? 'en'})',
     );
     final labelled = find.byWidgetPredicate(
       (w) => w is Semantics && (w.properties.label ?? '').trim().isNotEmpty,

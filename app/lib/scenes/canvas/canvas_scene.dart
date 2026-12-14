@@ -32,6 +32,10 @@ String roleMark(String role) => switch (role) {
   _ => '',
 };
 
+/// A number as the scene shows it. A negative one ("-3", "-3%") is wrapped in a left-to-right isolate
+/// (invisible, zero width) so its sign stays on its left inside right-to-left (Arabic) text.
+String _shownNumber(String s) => s.startsWith('-') ? '\u2066$s\u2069' : s;
+
 class _CanvasBody extends StatefulWidget {
   const _CanvasBody({required this.scene, required this.accent});
   final dynamic scene;
@@ -232,11 +236,13 @@ class _CanvasBodyState extends State<_CanvasBody>
   static const _minPx = 12.0;
   double _textScale = 1;
 
+  /// The grid itself is a drawing and keeps its places in every language; the text inside a box
+  /// starts at the box's reading start (its right edge in Arabic).
   Widget _lines(
     String text,
     Size s,
     TextStyle style, {
-    TextAlign align = TextAlign.left,
+    TextAlign align = TextAlign.start,
     int? maxLines,
   }) {
     final lines =
@@ -252,19 +258,22 @@ class _CanvasBodyState extends State<_CanvasBody>
     );
   }
 
-  Widget _box(Size s, Widget child, {Alignment align = Alignment.centerLeft}) =>
-      SizedBox(
-        width: s.width,
-        height: s.height,
-        child: ClipRect(
-          child: OverflowBox(
-            alignment: align,
-            minHeight: 0,
-            maxHeight: double.infinity,
-            child: child,
-          ),
-        ),
-      );
+  Widget _box(
+    Size s,
+    Widget child, {
+    AlignmentGeometry align = AlignmentDirectional.centerStart,
+  }) => SizedBox(
+    width: s.width,
+    height: s.height,
+    child: ClipRect(
+      child: OverflowBox(
+        alignment: align,
+        minHeight: 0,
+        maxHeight: double.infinity,
+        child: child,
+      ),
+    ),
+  );
 
   Widget _content(Prim p, Size s, double ch, Color color, double progress) {
     final base = math.max(_minPx, (ch * 0.62).clamp(11.0, 26.0));
@@ -285,7 +294,7 @@ class _CanvasBodyState extends State<_CanvasBody>
       case 'counter':
         final from = p.from ?? 0;
         final v = from + (p.value! - from) * progress;
-        final shown = '${formatNumber(v, p.value!)}${p.unit}';
+        final shown = _shownNumber('${formatNumber(v, p.value!)}${p.unit}');
         final big = base * 2.2;
         final labelStyle = body(
           base,
@@ -293,7 +302,7 @@ class _CanvasBodyState extends State<_CanvasBody>
         );
         return _box(
           s,
-          align: Alignment.topLeft,
+          align: AlignmentDirectional.topStart,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -303,7 +312,7 @@ class _CanvasBodyState extends State<_CanvasBody>
                 width: s.width,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(shown, style: display(big, color: color)),
                 ),
               ),
@@ -344,7 +353,9 @@ class _CanvasBodyState extends State<_CanvasBody>
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${formatNumber(p.value!, p.value!)}${p.unit}',
+                    _shownNumber(
+                      '${formatNumber(p.value!, p.value!)}${p.unit}',
+                    ),
                     style: display(base, color: color),
                   ),
                 ],
@@ -366,7 +377,7 @@ class _CanvasBodyState extends State<_CanvasBody>
               ),
             ],
           ),
-          align: Alignment.topLeft,
+          align: AlignmentDirectional.topStart,
         );
       case 'shape':
         return CustomPaint(

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -16,6 +17,7 @@ class MagnitudeScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final items = objs(scene, 'items');
     String line(Map<String, dynamic> m) =>
         '${m['label']} ${fmtNum(m['value'])}${m['unit'] == null ? '' : ' ${m['unit']}'}';
@@ -23,11 +25,12 @@ class MagnitudeScene extends SceneBase {
       scene: scene,
       accent: accent,
       aspect: 1.0,
-      summary: 'On a log scale: ${items.map(line).join(', ')}',
+      summary: l.sciMagnitudeSummary(items.map(line).join(', ')),
       painter: (t, loop) => _MagPainter(
         t,
         loop,
         accent,
+        l.sciLogScaleNote,
         [for (final m in items) numOf(m['value']) ?? 1.0],
         [for (final m in items) '${m['label']}'],
         [
@@ -44,10 +47,14 @@ class _MagPainter extends SciencePainter {
     super.t,
     super.loop,
     super.accent,
+    this.note,
     this.values,
     this.labels,
     this.texts,
   );
+
+  /// "log scale: each tick is ×10", in the UI language.
+  final String note;
   final List<double> values;
   final List<String> labels, texts;
 
@@ -188,7 +195,7 @@ class _MagPainter extends SciencePainter {
     }
     paintText(
       canvas,
-      'log scale: each tick is ×10',
+      note,
       Offset(size.width / 2, size.height - 9),
       size: 12,
       color: Colors.white.withValues(alpha: 0.6),

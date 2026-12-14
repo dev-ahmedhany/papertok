@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:papertok/api/models.dart';
 import 'package:papertok/scenes/scene_view.dart';
+import 'package:papertok/scenes/science/science_common.dart';
 
 import '../support/scene_harness.dart';
 
@@ -13,14 +14,14 @@ const spoken = <String, List<String>>{
   'network': ['4 nodes', 'Drug to Gene A'],
   'neural_net': ['3 layers', 'Input 784', 'Output 10'],
   'matrix': ['2 by 2 matrix', 'Healthy: 90, 10'],
-  'distribution': ['normal distribution', 'mean 72', 'spread 8'],
-  'wave': ['sine wave', 'frequency 50 Hz', 'amplitude 3'],
-  'orbit': ['Star with 2 orbiting', 'Planet b · 5 days'],
-  'vector_field': ['rotation field', 'Wind circling a storm', 'strength 40'],
+  'distribution': ['Normal distribution', 'mean 72', 'spread 8'],
+  'wave': ['Sine wave', 'frequency 50 Hz', 'amplitude 3'],
+  'orbit': ['Star with 2 bodies in orbit', 'Planet b · 5 days'],
+  'vector_field': ['Rotation field', 'Wind circling a storm', 'strength 40'],
   'molecule': ['C2H4O', '4 atoms in a chain'],
   'dna': ['Start of the gene', 'A T G G C G T A C C'],
-  'cell': ['animal with 2 parts', 'Nucleus, holds the DNA'],
-  'geometry': ['circle', 'radius = 5 cm'],
+  'cell': ['Animal cell with 2 parts', 'Nucleus, holds the DNA'],
+  'geometry': ['Circle', 'radius = 5 cm'],
   'phase_diagram': ['Pressure against Temperature', 'Our sample is in Liquid'],
   'circuit': ['Series circuit of 3 parts', 'battery Battery 9 V'],
   'map_pins': ['2 places', 'Norway (Europe)'],
@@ -30,9 +31,17 @@ const spoken = <String, List<String>>{
 };
 
 void main() {
+  test('painted labels take their own reading direction; numbers and maths stay left-to-right', () {
+    expect(labelDirection('النواة'), TextDirection.rtl);
+    expect(labelDirection('متوسط 72 كغ'), TextDirection.rtl);
+    expect(labelDirection('Nucleus'), TextDirection.ltr);
+    expect(labelDirection('(10, 20)'), TextDirection.ltr);
+    expect(labelDirection('E = mc²'), TextDirection.ltr);
+  });
+
   for (final type in spoken.keys) {
     group(type, () {
-      SceneHarness.run(type);
+      SceneHarness.run(type, locales: sceneTestLocales);
       testWidgets('$type: the Semantics label has the caption and the data', (
         tester,
       ) async {

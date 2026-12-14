@@ -31,10 +31,14 @@ class OutroScene extends SceneBase {
             ),
           ),
           const SizedBox(width: 10),
-          const Icon(
-            Icons.arrow_outward_rounded,
-            color: Colors.black,
-            size: 28,
+          // ↗ points along the reading direction (mirrored in Arabic).
+          Transform.flip(
+            flipX: Directionality.of(context) == TextDirection.rtl,
+            child: const Icon(
+              Icons.arrow_outward_rounded,
+              color: Colors.black,
+              size: 28,
+            ),
           ),
         ],
       ),

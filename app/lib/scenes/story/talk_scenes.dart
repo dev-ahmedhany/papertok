@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'story_common.dart';
@@ -23,12 +24,13 @@ class _DialogueState extends State<DialogueScene> with Sequence {
   @override
   Widget build(BuildContext context) {
     final accent = widget.accent;
+    final l = context.l10n;
     return StoryFrame(
       accent: accent,
       caption: widget.scene.str('caption'),
       tagIcon: Icons.forum,
-      tagLabel: 'Researcher vs skeptic',
-      hint: 'Tap for the next line',
+      tagLabel: l.storyTagDialogue,
+      hint: l.storyHintNextLine,
       showHint: shown < total,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -50,24 +52,27 @@ class _DialogueState extends State<DialogueScene> with Sequence {
       opacity: visible ? 1 : 0,
       child: ExcludeSemantics(
         excluding: !visible,
+        // The researcher speaks from the reading start, the skeptic answers from the other side.
         child: Align(
-          alignment: researcher ? Alignment.centerLeft : Alignment.centerRight,
+          alignment: researcher
+              ? AlignmentDirectional.centerStart
+              : AlignmentDirectional.centerEnd,
           child: Container(
-            margin: EdgeInsets.only(
+            margin: EdgeInsetsDirectional.only(
               bottom: 10,
-              left: researcher ? 0 : 36,
-              right: researcher ? 36 : 10,
+              start: researcher ? 0 : 36,
+              end: researcher ? 36 : 10,
             ),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: researcher
                   ? accent.withValues(alpha: 0.2)
                   : Colors.white.withValues(alpha: 0.07),
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(18),
-                topRight: const Radius.circular(18),
-                bottomLeft: Radius.circular(researcher ? 4 : 18),
-                bottomRight: Radius.circular(researcher ? 18 : 4),
+              borderRadius: BorderRadiusDirectional.only(
+                topStart: const Radius.circular(18),
+                topEnd: const Radius.circular(18),
+                bottomStart: Radius.circular(researcher ? 4 : 18),
+                bottomEnd: Radius.circular(researcher ? 18 : 4),
               ),
               border: Border.all(
                 color: researcher ? accent : Colors.white38,
@@ -90,7 +95,10 @@ class _DialogueState extends State<DialogueScene> with Sequence {
                     const SizedBox(width: 6),
                     Flexible(
                       child: FloorText(
-                        researcher ? 'RESEARCHER' : 'SKEPTIC',
+                        (researcher
+                                ? context.l10n.storyResearcher
+                                : context.l10n.storySkeptic)
+                            .toUpperCase(),
                         size: 12,
                         weight: FontWeight.w800,
                         color: researcher
@@ -127,7 +135,7 @@ class HeadlineScene extends SceneBase {
       accent: accent,
       caption: scene.str('caption'),
       tagIcon: Icons.newspaper,
-      tagLabel: 'Headline',
+      tagLabel: context.l10n.storyTagHeadline,
       child: animateIn(
         context,
         Container(
@@ -152,12 +160,18 @@ class HeadlineScene extends SceneBase {
                   letterSpacing: 2,
                 ),
                 const SizedBox(height: 12),
-                StoryText(scene.str('headline'), style: display(34, height: 1.08)),
+                StoryText(
+                  scene.str('headline'),
+                  style: display(34, height: 1.08),
+                ),
                 if (source.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   const Divider(color: Colors.white24, height: 1),
                   const SizedBox(height: 10),
-                  StoryText('— $source', style: body(15, color: Colors.white70)),
+                  StoryText(
+                    '— $source',
+                    style: body(15, color: Colors.white70),
+                  ),
                 ],
               ],
             ),
@@ -183,7 +197,7 @@ class TakeawayScene extends SceneBase {
       accent: accent,
       caption: scene.str('caption'),
       tagIcon: Icons.flag,
-      tagLabel: 'Takeaway',
+      tagLabel: context.l10n.storyTagTakeaway,
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,10 +218,15 @@ class TakeawayScene extends SceneBase {
               ],
             ),
             const SizedBox(height: 16),
-            animateIn(context, StoryText(scene.str('text'), style: display(32)), [
-              FadeEffect(duration: 500.ms),
-              SlideEffect(begin: const Offset(0, 0.08), duration: 500.ms),
-            ], delay: 250.ms),
+            animateIn(
+              context,
+              StoryText(scene.str('text'), style: display(32)),
+              [
+                FadeEffect(duration: 500.ms),
+                SlideEffect(begin: const Offset(0, 0.08), duration: 500.ms),
+              ],
+              delay: 250.ms,
+            ),
             if (detail.isNotEmpty) ...[
               const SizedBox(height: 14),
               animateIn(
@@ -240,21 +259,18 @@ class _HotTakeState extends State<HotTakeScene> with Reveals {
     final s = widget.scene;
     final accent = widget.accent;
     final verdict = s.str('verdict');
+    final l = context.l10n;
     final (IconData icon, String word, String role) = switch (verdict) {
-      'supported' => (Icons.check_circle, 'The paper backs it up', 'positive'),
-      'unsupported' => (
-        Icons.cancel,
-        'The paper does not back it up',
-        'negative',
-      ),
-      _ => (Icons.help, 'Only partly backed up', 'neutral'),
+      'supported' => (Icons.check_circle, l.storyVerdictSupported, 'positive'),
+      'unsupported' => (Icons.cancel, l.storyVerdictUnsupported, 'negative'),
+      _ => (Icons.help, l.storyVerdictPartly, 'neutral'),
     };
     return StoryFrame(
       accent: accent,
       caption: s.str('caption'),
       tagIcon: Icons.local_fire_department,
-      tagLabel: 'Hot take',
-      hint: 'Tap for the verdict',
+      tagLabel: l.storyTagHotTake,
+      hint: l.storyHintVerdict,
       showHint: !revealed,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -262,7 +278,7 @@ class _HotTakeState extends State<HotTakeScene> with Reveals {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            StoryText('“${s.str('claim')}”', style: display(30)),
+            StoryText(l.coreQuoted(s.str('claim')), style: display(30)),
             const SizedBox(height: 20),
             VerdictLine(
               visible: revealed,
@@ -341,8 +357,8 @@ class _CountdownState extends State<CountdownScene> {
       accent: accent,
       caption: s.str('caption'),
       tagIcon: Icons.timer,
-      tagLabel: 'Countdown',
-      hint: 'Tap to skip',
+      tagLabel: context.l10n.storyTagCountdown,
+      hint: context.l10n.storyHintSkip,
       showHint: !done,
       align: Alignment.center,
       child: GestureDetector(
@@ -441,8 +457,8 @@ class _EmojiBurstState extends State<EmojiBurstScene>
       accent: widget.accent,
       caption: s.str('caption'),
       tagIcon: Icons.celebration,
-      tagLabel: 'Boom',
-      hint: 'Tap to burst again',
+      tagLabel: context.l10n.storyTagBoom,
+      hint: context.l10n.storyHintBurst,
       showHint: !reduce,
       align: Alignment.center,
       child: GestureDetector(

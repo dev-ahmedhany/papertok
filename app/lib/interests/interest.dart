@@ -6,8 +6,12 @@ class Interest {
     this.audience = '',
     this.headline = '',
     this.description = '',
+    this.lang = 'en',
   });
   final String slug, title, audience, headline, description;
+
+  /// The language of the texts (the server answers in the `lang=` it was asked for).
+  final String lang;
 
   /// null = not usable (missing slug, or the server says it is not ready).
   static Interest? fromJson(Object? j) {
@@ -23,6 +27,7 @@ class Interest {
       audience: '${j['audience'] ?? ''}',
       headline: '${j['headline'] ?? ''}',
       description: '${j['description'] ?? ''}',
+      lang: '${j['lang'] ?? 'en'}',
     );
   }
 
@@ -32,6 +37,7 @@ class Interest {
     'audience': audience,
     'headline': headline,
     'description': description,
+    'lang': lang,
   };
 }
 

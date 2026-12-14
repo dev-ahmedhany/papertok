@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:papertok/api/models.dart';
+import 'package:papertok/l10n/app_localizations_en.dart';
 import 'package:papertok/scenes/families/system.dart';
 import 'package:papertok/scenes/catalog.g.dart';
 import 'package:papertok/scenes/scene_view.dart';
@@ -73,7 +74,7 @@ void main() {
       find.bySemanticsLabel(RegExp('Update PaperReels. This reel needs')),
       findsOneWidget,
     );
-    expect(find.text(updateLabel), findsOneWidget);
+    expect(find.text(updateLabel(AppLocalizationsEn())), findsOneWidget);
     semantics.dispose();
   });
 }

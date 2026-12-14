@@ -16,6 +16,7 @@ import '../interests/interest_entry.dart';
 import '../interests/interest_store.dart';
 import '../interests/interest_widgets.dart';
 import '../interests/link_sources.dart';
+import '../l10n/l10n.dart';
 import '../player/reel_keyboard.dart';
 import '../player/reel_player.dart';
 import '../theme/labelled_icon_button.dart';
@@ -41,6 +42,7 @@ class FeedScreen extends StatefulWidget {
     this.openLegal,
     this.openStoreUrl,
     this.storeLive,
+    this.language,
   });
   final PaperApi? api;
   final AuthState? auth;
@@ -57,6 +59,8 @@ class FeedScreen extends StatefulWidget {
   final Future<void> Function(String url)? openStoreUrl;
   final ValueListenable<bool>?
   storeLive; // tests: pretend the stores are (not) live
+  final LanguageController?
+  language; // tests: the Language row's store (null = appLanguage)
 
   @override
   State<FeedScreen> createState() => _FeedScreenState();
@@ -66,25 +70,40 @@ const _forYouId = 'foryou';
 const _interestPrefix = 'interest:';
 
 class _FeedScreenState extends State<FeedScreen> {
-  /// The tabs. "For you" works signed out too (ranked from likes kept on this device).
-  List<FeedInfo> get _feeds => [
-    // Picked interests come first (e.g. "Dentistry").
-    // An archive picked in "All topics" is shown as the active feed (e.g. "Statistics").
-    if (_archive != null)
-      FeedInfo(
-        '$_archiveTabPrefix$_archive',
-        _archives
-                .where((a) => a.id == _archive)
+  /// The tabs, in the UI language. "For you" works signed out too (ranked from likes kept on this
+  /// device).
+  List<FeedInfo> _feeds(AppLocalizations l) {
+    final archive = _archive;
+    final archiveName = archive == null
+        ? ''
+        : archiveTitle(
+            l,
+            archive,
+            _archives
+                .where((a) => a.id == archive)
                 .map((a) => a.title)
-                .firstOrNull ??
-            _archive!,
-        'All $_archive reels, newest first',
-      ),
-    for (final i in _interests.items)
-      FeedInfo('$_interestPrefix${i.slug}', i.title, i.headline),
-    ...defaultFeeds,
-    const FeedInfo(_forYouId, 'For you', 'Picked from your likes'),
-  ];
+                .firstOrNull,
+          );
+    return [
+      // Picked interests come first (e.g. "Dentistry"; their texts come from the server, translated).
+      // An archive picked in "All topics" is shown as the active feed (e.g. "Statistics").
+      if (archive != null)
+        FeedInfo(
+          '$_archiveTabPrefix$archive',
+          archiveName,
+          l.feedArchiveSubtitle(archiveName),
+        ),
+      for (final i in _interests.items)
+        FeedInfo('$_interestPrefix${i.slug}', i.title, i.headline),
+      for (final id in defaultFeedIds)
+        switch (id) {
+          'hot' => FeedInfo(id, l.feedHot, l.feedHotSubtitle),
+          'trending' => FeedInfo(id, l.feedTrending, l.feedTrendingSubtitle),
+          _ => FeedInfo(id, l.feedNew, l.feedNewSubtitle),
+        },
+      FeedInfo(_forYouId, l.feedForYou, l.feedForYouSubtitle),
+    ];
+  }
 
   late final PaperApi _api = widget.api ?? PaperApi();
   final SavedStore _saved = SavedStore();
@@ -121,12 +140,44 @@ class _FeedScreenState extends State<FeedScreen> {
     _saved.load();
     _auth.attachSaved(_saved);
     _auth.addListener(_onAuthChanged);
-    _auth.loadLocal().then((_) => _auth.restore()).then((_) => _startPush());
     _auth.attachInterests(_interests);
     _interests.addListener(_onInterestsChanged);
+  }
+
+  bool _started = false;
+
+  /// The UI language decides the `lang=` of every request: set before the first one, and when it
+  /// changes (the Language row in the You sheet) everything is asked for again in the new language.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final lang = context.langCode;
+    if (_started && lang == _api.lang) return;
+    _api.lang = lang;
+    _auth.api.lang = lang;
+    if (!_started) {
+      _started = true;
+      _start();
+    } else {
+      _onLanguageChanged();
+    }
+  }
+
+  void _onLanguageChanged() {
+    _loadTracks();
+    _interests.refreshFor(_api.lang);
+    _reload();
+  }
+
+  void _loadTracks() {
     _api.tracks().then((t) {
       if (mounted) setState(() => _tracks = t);
     });
+  }
+
+  void _start() {
+    _auth.loadLocal().then((_) => _auth.restore()).then((_) => _startPush());
+    _loadTracks();
     _api.archives().then((a) {
       if (mounted) setState(() => _archives = a);
     });
@@ -139,6 +190,8 @@ class _FeedScreenState extends State<FeedScreen> {
         _archive = null;
         _reload();
       }
+      // Interests stored in another language (the device language changed) are asked for again.
+      _interests.refreshFor(_api.lang);
       _entry = InterestEntry(
         api: _api,
         store: _interests,
@@ -264,29 +317,29 @@ class _FeedScreenState extends State<FeedScreen> {
     if (!mounted) return false;
     return await showDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text('Get the daily top paper?'),
-            content: const Text(
-              'PaperReels can send one notification a day with the top paper. '
-              'Your phone will ask for permission next. You can turn it off any time in system settings.',
-            ),
-            actions: [
-              Tooltip(
-                message: 'Not now',
-                child: TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Not now'),
+          builder: (ctx) {
+            final l = ctx.l10n;
+            return AlertDialog(
+              title: Text(l.pushPromptTitle),
+              content: Text(l.pushPromptBody),
+              actions: [
+                Tooltip(
+                  message: l.notNow,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text(l.notNow),
+                  ),
                 ),
-              ),
-              Tooltip(
-                message: 'Turn on daily notification',
-                child: TextButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('Turn on'),
+                Tooltip(
+                  message: l.pushTurnOnTooltip,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: Text(l.pushTurnOn),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         ) ??
         false;
   }
@@ -301,7 +354,7 @@ class _FeedScreenState extends State<FeedScreen> {
           reel: reel,
           saved: _saved,
           auth: _auth,
-          backLabel: 'Back to feed',
+          backLabel: context.l10n.backToFeed,
         ),
       ),
     );
@@ -335,6 +388,7 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   Widget _feedScaffold() {
+    final l = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: ReelKeyboard(
@@ -352,17 +406,18 @@ class _FeedScreenState extends State<FeedScreen> {
                 open: widget.openStoreUrl,
                 storeLive: widget.storeLive,
               ),
-              _tabs(),
+              _tabs(l),
               // Track chips do not filter an interest feed, so they are hidden there.
               if (!_feed.startsWith(_interestPrefix)) ...[
-                _chips(),
-                if (_archives.isNotEmpty) _archiveChips(),
+                _chips(l),
+                if (_archives.isNotEmpty) _archiveChips(l),
               ],
               if (_api.offline)
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
                   child: Text(
-                    'Offline demo — showing sample reels',
+                    l.offlineDemo,
+                    textAlign: TextAlign.center,
                     style: body(12, color: Colors.white54),
                   ),
                 ),
@@ -379,26 +434,29 @@ class _FeedScreenState extends State<FeedScreen> {
     final ok =
         await showDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text('Remove ${f.title}?'),
-            content: const Text('You can pick it again from its link.'),
-            actions: [
-              Tooltip(
-                message: 'Cancel',
-                child: TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Cancel'),
+          builder: (ctx) {
+            final l = ctx.l10n;
+            return AlertDialog(
+              title: Text(l.removeInterestTitle(f.title)),
+              content: Text(l.removeInterestBody),
+              actions: [
+                Tooltip(
+                  message: l.cancel,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text(l.cancel),
+                  ),
                 ),
-              ),
-              Tooltip(
-                message: 'Remove ${f.title}',
-                child: TextButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('Remove'),
+                Tooltip(
+                  message: l.removeInterestTooltip(f.title),
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: Text(l.remove),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         ) ??
         false;
     if (ok) _interests.remove(f.id.substring(_interestPrefix.length));
@@ -439,14 +497,14 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   /// On a wide desktop window the header is a centred column, like a phone.
-  Widget _tabs() => Center(
+  Widget _tabs(AppLocalizations l) => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 640),
-      child: _tabsRow(),
+      child: _tabsRow(l),
     ),
   );
 
-  Widget _tabsRow() {
+  Widget _tabsRow(AppLocalizations l) {
     // Phones: slightly smaller tabs so all four fit; they scroll when the font is bigger still.
     final compactTabs = MediaQuery.sizeOf(context).width < 420;
     return Padding(
@@ -477,13 +535,13 @@ class _FeedScreenState extends State<FeedScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          for (final f in _feeds)
+                          for (final f in _feeds(l))
                             Semantics(
                               button: true,
                               selected: _isActiveTab(f),
-                              label: '${f.title}, ${f.subtitle}',
+                              label: l.feedTabLabel(f.title, f.subtitle),
                               child: Tooltip(
-                                message: '${f.title}: ${f.subtitle}',
+                                message: l.feedTabTooltip(f.title, f.subtitle),
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(20),
                                   onLongPress: f.id.startsWith(_interestPrefix)
@@ -542,17 +600,18 @@ class _FeedScreenState extends State<FeedScreen> {
           ),
           LabelledIconButton(
             label: _auth.signedIn
-                ? 'You, signed in as ${_auth.account!.label}'
-                : 'You (sign in)',
+                ? l.youSignedInAs(_auth.account!.label)
+                : l.youSignIn,
             icon: Icon(
               _auth.signedIn
                   ? Icons.account_circle_rounded
                   : Icons.account_circle_outlined,
             ),
-            onPressed: () => showAccountSheet(context, _auth),
+            onPressed: () =>
+                showAccountSheet(context, _auth, language: widget.language),
           ),
           LabelledIconButton(
-            label: 'Saved reels',
+            label: l.savedReels,
             icon: const Icon(Icons.bookmarks_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -566,28 +625,34 @@ class _FeedScreenState extends State<FeedScreen> {
     );
   }
 
-  Widget _chips() => SizedBox(
+  // Horizontal lists start at the reading side: from the right in Arabic.
+  Widget _chips(AppLocalizations l) => SizedBox(
     height: 48,
     child: ListView(
+      key: const ValueKey('tracks'),
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       children: [
-        _chip('All', null),
-        for (final t in _tracks) _chip(t.title, t.id),
+        _chip(l.trackAll, null),
+        for (final t in _tracks) _chip(trackTitle(l, t.id, t.title), t.id),
       ],
     ),
   );
 
-  Widget _archiveChips() => SizedBox(
+  Widget _archiveChips(AppLocalizations l) => SizedBox(
     height: 48,
     child: ListView(
       key: const ValueKey('archives'),
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       children: [
-        _pill('All topics', _archive == null, () => _pickArchive(null)),
+        _pill(l.archiveAll, _archive == null, () => _pickArchive(null)),
         for (final a in _archives)
-          _pill(a.title, _archive == a.id, () => _pickArchive(a.id)),
+          _pill(
+            archiveTitle(l, a.id, a.title),
+            _archive == a.id,
+            () => _pickArchive(a.id),
+          ),
       ],
     ),
   );
@@ -617,7 +682,7 @@ class _FeedScreenState extends State<FeedScreen> {
   /// A selectable chip: the selected one is white with a check mark (never colour alone).
   Widget _pill(String label, bool on, VoidCallback pick) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsetsDirectional.only(end: 8),
       child: Semantics(
         button: true,
         selected: on,
@@ -666,10 +731,11 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   Widget _content() {
+    final l = context.l10n;
     if (_loading) {
       return Center(
         child: Semantics(
-          label: 'Loading reels',
+          label: l.loadingReels,
           liveRegion: true,
           child: const CircularProgressIndicator(),
         ),
@@ -687,9 +753,7 @@ class _FeedScreenState extends State<FeedScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(
-                    _loadFailed
-                        ? "Couldn't load reels. Check your connection."
-                        : 'No reels here yet.',
+                    _loadFailed ? l.loadFailed : l.noReels,
                     textAlign: TextAlign.center,
                     style: body(16, color: Colors.white70),
                   ),
@@ -697,14 +761,14 @@ class _FeedScreenState extends State<FeedScreen> {
               ),
               const SizedBox(height: 12),
               Tooltip(
-                message: 'Retry loading reels',
+                message: l.retryLoadingReels,
                 child: Semantics(
                   button: true,
-                  label: 'Retry loading reels',
+                  label: l.retryLoadingReels,
                   excludeSemantics: true,
                   child: OutlinedButton(
                     onPressed: _reload,
-                    child: const Text('Retry'),
+                    child: Text(l.retry),
                   ),
                 ),
               ),
@@ -742,7 +806,7 @@ class _FeedScreenState extends State<FeedScreen> {
             onPointerSignal: _onWheelSignal,
             child: ReelPlayer(
               key: ValueKey(
-                '${_feed}_${_track}_${_archive}_${_reels[i].paperId}',
+                '${_feed}_${_track}_${_archive}_${_reels[i].paperId}_${_reels[i].lang}',
               ),
               reel: _reels[i],
               active: i == _page,

@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:google_sign_in_web/web_only.dart' as web;
 
+import '../l10n/l10n.dart';
+
 Future<void>? _init;
 
 /// index.html holds Google's script back; this lets it load (only once the sign-in sheet shows
@@ -61,11 +63,18 @@ class _GoogleWebButtonState extends State<_GoogleWebButton> {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Continue with Google',
+    label: context.l10n.continueWithGoogle,
     child: FutureBuilder<void>(
       future: _ready,
       builder: (_, snap) => snap.connectionState == ConnectionState.done
-          ? Center(child: web.renderButton())
+          // Google draws its own button text: ask for it in the UI language.
+          ? Center(
+              child: web.renderButton(
+                configuration: web.GSIButtonConfiguration(
+                  locale: context.langCode,
+                ),
+              ),
+            )
           : const SizedBox(height: 44),
     ),
   );

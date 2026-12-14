@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -21,12 +22,25 @@ class MoleculeScene extends SceneBase {
       aspect: 1.2,
       loop: true,
       summary:
-          '${formula.isEmpty ? '' : '$formula: '}${atoms.length} atoms in a $layout: ${atoms.join(', ')}',
+          '${formula.isEmpty ? '' : '$formula: '}${moleculeLayout(context.l10n, layout, atoms.length, atoms.join(', '))}',
       painter: (t, loop) =>
           _MolPainter(t, loop, accent, atoms, layout, formula),
     );
   }
 }
+
+/// "6 atoms in a ring: C, C, …" for a screen reader.
+String moleculeLayout(
+  AppLocalizations l,
+  String layout,
+  int count,
+  String atoms,
+) => switch (layout) {
+  'chain' => l.sciMoleculeChain(count, atoms),
+  'ring' => l.sciMoleculeRing(count, atoms),
+  'star' => l.sciMoleculeStar(count, atoms),
+  _ => l.sciMoleculeAtoms(count, atoms),
+};
 
 class _MolPainter extends SciencePainter {
   _MolPainter(

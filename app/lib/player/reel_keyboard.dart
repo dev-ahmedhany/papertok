@@ -1,10 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import 'reel_player.dart';
 
 /// Keyboard shortcuts for a laptop / projector demo:
-/// Left/Right = previous/next scene, Space = pause, Up/Down/PageUp/PageDown = previous/next reel.
+/// Left/Right = previous/next scene (mirrored in a right-to-left language, like the progress bars
+/// and the tap zones), Space = pause, Up/Down/PageUp/PageDown = previous/next reel.
 class ReelKeyboard extends StatelessWidget {
   const ReelKeyboard({
     super.key,
@@ -24,9 +26,16 @@ class ReelKeyboard extends StatelessWidget {
     onKeyEvent: (_, e) {
       if (e is KeyUpEvent) return KeyEventResult.ignored;
       final k = e.logicalKey;
-      if (k == LogicalKeyboardKey.arrowRight) {
+      final rtl = isRtl(context);
+      final forward = rtl
+          ? LogicalKeyboardKey.arrowLeft
+          : LogicalKeyboardKey.arrowRight;
+      final back = rtl
+          ? LogicalKeyboardKey.arrowRight
+          : LogicalKeyboardKey.arrowLeft;
+      if (k == forward) {
         controller.next?.call();
-      } else if (k == LogicalKeyboardKey.arrowLeft) {
+      } else if (k == back) {
         controller.prev?.call();
       } else if (k == LogicalKeyboardKey.space) {
         controller.togglePause?.call();

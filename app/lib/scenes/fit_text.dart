@@ -64,7 +64,7 @@ double? fitFontSize(
   var size = math.max(style.fontSize ?? 14, minSize);
   if (!width.isFinite) return size;
   final scaler = MediaQuery.textScalerOf(context);
-  final words = [for (final t in texts) ...t.split(RegExp(r'[ \t\n]+'))];
+  final words = [for (final t in texts) ...unbreakableRuns(t)];
   var widest = 0.0;
   String longest = '';
   // Measure the widest word at the starting size, then scale down proportionally and re-check.
@@ -87,6 +87,23 @@ double? fitFontSize(
     size = math.max(minSize, size - 0.5);
   }
 }
+
+/// Chinese and Japanese characters (and kana, CJK punctuation, full-width forms): a line may
+/// break between any two of them, there are no spaces between words.
+final RegExp cjkChar = RegExp(
+  r'[\u3000-\u303f\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]',
+);
+
+/// The pieces of [text] a line can never break inside: the words between spaces, and every single
+/// CJK character (Chinese and Japanese break lines between characters, so a whole CJK sentence is
+/// not one "longest word" that would shrink the font to nothing).
+List<String> unbreakableRuns(String text) => [
+  for (final w
+      in text
+          .replaceAllMapped(cjkChar, (m) => ' ${m[0]} ')
+          .split(RegExp(r'[ \t\n]+'))) // not no-break spaces: they glue units
+    if (w.isNotEmpty) w,
+];
 
 /// A plain wrapped text that is cut with "…" after [lines].
 Widget clip(String text, TextStyle style, int lines, {TextAlign? align}) =>

@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:papertok/api/models.dart';
+import 'package:papertok/l10n/l10n.dart';
 import 'package:papertok/scenes/scene_view.dart';
 import 'package:papertok/theme/theme.dart';
 
@@ -58,6 +59,8 @@ Future<void> _loadFonts() async {
 }
 
 final _family = Platform.environment['SHEET_FAMILY'];
+// SHEET_LOCALE=ar draws the scenes' own labels in that UI language (Arabic right to left).
+final _locale = Platform.environment['SHEET_LOCALE'];
 
 void main() {
   final family = _family;
@@ -110,6 +113,9 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             debugShowCheckedModeBanner: false,
+            locale: _locale == null ? null : Locale(_locale!),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             // a phone has emoji and Greek fallback fonts; the test machine needs them named
             theme: ThemeData(fontFamilyFallback: const ['NotoColorEmoji', 'Roboto']),
             home: RepaintBoundary(
@@ -128,7 +134,7 @@ void main() {
         final boundary =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final file = File(
-          '$out/$family-${pw.toInt()}x${ph.toInt()}-text${scale.toStringAsFixed(1)}-p${page + 1}.png',
+          '$out/$family${_locale == null ? '' : '-$_locale'}-${pw.toInt()}x${ph.toInt()}-text${scale.toStringAsFixed(1)}-p${page + 1}.png',
         );
         await tester.runAsync(() async {
           final image = await boundary.toImage(pixelRatio: 1);

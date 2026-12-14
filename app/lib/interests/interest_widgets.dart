@@ -3,43 +3,51 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import '../update/app_config.dart' as config;
 import 'interest.dart';
 
 /// One-time card after an interest was picked. Returns true if the user chose "Remove".
+/// The interest's texts come from the server in the UI language; the frame is ours.
 Future<bool> showInterestWelcome(BuildContext context, Interest i) async =>
     await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        scrollable: true,
-        title: Semantics(
-          header: true,
-          child: Text(
-            i.audience.isEmpty ? 'Picked for you' : 'Picked for ${i.audience}',
-          ),
-        ),
-        content: Text(
-          '${i.headline.isEmpty ? 'New research in 30-second reels.' : i.headline}. Change anytime.'
-              .replaceAll('..', '.'),
-        ),
-        actions: [
-          Tooltip(
-            message: 'Remove ${i.title} from my feeds',
-            child: TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Remove'),
+      builder: (ctx) {
+        final l = ctx.l10n;
+        return AlertDialog(
+          scrollable: true,
+          title: Semantics(
+            header: true,
+            child: Text(
+              i.audience.isEmpty
+                  ? l.welcomePickedForYou
+                  : l.welcomePickedFor(i.audience),
             ),
           ),
-          Tooltip(
-            message: 'Keep ${i.title}',
-            child: FilledButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Got it'),
-            ),
+          // The headline, then "Change anytime." as its own line (works whatever the headline's
+          // closing punctuation is in its language).
+          content: Text(
+            '${i.headline.isEmpty ? l.welcomeDefaultHeadline : i.headline}\n${l.welcomeChangeAnytime}',
           ),
-        ],
-      ),
+          actions: [
+            Tooltip(
+              message: l.welcomeRemoveTooltip(i.title),
+              child: TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l.remove),
+              ),
+            ),
+            Tooltip(
+              message: l.welcomeKeepTooltip(i.title),
+              child: FilledButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l.gotIt),
+              ),
+            ),
+          ],
+        );
+      },
     ) ??
     false;
 
@@ -121,16 +129,14 @@ class _GetAppBarState extends State<GetAppBar> {
 
   Widget _bar(BuildContext context) {
     if (!_onPhoneWeb || _dismissed) return const SizedBox.shrink();
-    final label = Text(
-      'PaperReels is better in the app',
-      style: body(13, color: Colors.white),
-    );
+    final l = context.l10n;
+    final label = Text(l.getAppText, style: body(13, color: Colors.white));
     final get = Tooltip(
-      message: 'Get the app',
-      child: TextButton(onPressed: _open, child: const Text('Get the app')),
+      message: l.getApp,
+      child: TextButton(onPressed: _open, child: Text(l.getApp)),
     );
     final close = Tooltip(
-      message: 'Dismiss',
+      message: l.dismiss,
       child: IconButton(
         onPressed: _dismiss,
         icon: const Icon(Icons.close_rounded),
@@ -141,7 +147,7 @@ class _GetAppBarState extends State<GetAppBar> {
     return Material(
       color: const Color(0xFF1F1B3A),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 4, 4, 4),
         child: big
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

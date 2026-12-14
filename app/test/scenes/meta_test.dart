@@ -11,7 +11,7 @@ import '../support/scene_harness.dart';
 void main() {
   for (final type in metaScenes.keys) {
     group(type, () {
-      SceneHarness.run(type);
+      SceneHarness.run(type, locales: sceneTestLocales);
 
       testWidgets('is in the registry and reads its caption', (tester) async {
         final semantics = tester.ensureSemantics();

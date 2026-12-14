@@ -62,7 +62,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       await auth.forYou(cursor: 3);
       expect(server.calls, ['POST /recommend']);
-      expect(server.recommendCalls.single['likes'], ['a', 'b']);
+      expect(server.recommendCalls.single['liked'], ['a', 'b']);
       expect(server.recommendCalls.single['seen'], ['s1']);
       expect(server.recommendCalls.single['cursor'], 3);
     },

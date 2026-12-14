@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../interests/interest_widgets.dart' show appStoreUrl, playStoreUrl;
+import '../l10n/l10n.dart';
 import 'reload_stub.dart' if (dart.library.js_interop) 'reload_web.dart';
 
 /// The store page of this platform (used when the server did not send one).
@@ -30,4 +31,5 @@ Future<void> updateApp(
 }
 
 /// Button label that matches [updateApp].
-String get updateLabel => kIsWeb ? 'Reload' : 'Open the store';
+String updateLabel(AppLocalizations l) =>
+    kIsWeb ? l.updateReload : l.updateOpenStore;

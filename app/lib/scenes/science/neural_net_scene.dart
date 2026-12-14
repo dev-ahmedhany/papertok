@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -22,8 +23,15 @@ class NeuralNetScene extends SceneBase {
       accent: accent,
       aspect: 1.2,
       loop: true,
-      summary:
-          '${layers.length} layers: ${layers.map((l) => '${l['name']}${l['size'] == null ? '' : ' ${fmtNum(l['size'])}'}').join(', ')}',
+      summary: context.l10n.sciNeuralLayers(
+        layers.length,
+        layers
+            .map(
+              (l) =>
+                  '${l['name']}${l['size'] == null ? '' : ' ${fmtNum(l['size'])}'}',
+            )
+            .join(', '),
+      ),
       painter: (t, loop) => _NetPainter(t, loop, accent, layers),
     );
   }

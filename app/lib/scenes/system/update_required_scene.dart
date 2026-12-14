@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../../update/update_action.dart';
 import '../core_common.dart';
@@ -25,7 +26,7 @@ class UpdateRequiredScene extends SceneBase {
   Widget build(BuildContext context) {
     final title = scene.str('title');
     final text = scene.str('text');
-    final label = updateLabel;
+    final label = updateLabel(context.l10n);
     return liveRegion(
       '$title. $text',
       Stack(

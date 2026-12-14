@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'story_common.dart';
@@ -29,7 +30,7 @@ class _SplitState extends State<SplitScreenScene> {
     final color = i == 0 ? accent : Colors.white70;
     return Semantics(
       button: true,
-      label: '$title: $text',
+      label: context.l10n.coreLabelled(title, text),
       excludeSemantics: true,
       onTap: () => setState(() => focus = on ? null : i),
       child: GestureDetector(
@@ -81,12 +82,13 @@ class _SplitState extends State<SplitScreenScene> {
   @override
   Widget build(BuildContext context) {
     final s = widget.scene;
+    final l = context.l10n;
     return StoryFrame(
       accent: widget.accent,
       caption: s.str('caption'),
       tagIcon: Icons.vertical_split,
-      tagLabel: 'Side by side',
-      hint: 'Tap a side to focus it',
+      tagLabel: l.storyTagSideBySide,
+      hint: l.storyHintTapSide,
       showHint: focus == null,
       child: Column(
         children: [
@@ -103,7 +105,10 @@ class _SplitState extends State<SplitScreenScene> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Text('VS', style: display(16, color: Colors.black87)),
+                child: Text(
+                  l.storyVs,
+                  style: display(16, color: Colors.black87),
+                ),
               ),
             ),
           ),
@@ -126,12 +131,13 @@ class _QuestionState extends State<QuestionScene> with Reveals {
   Widget build(BuildContext context) {
     final s = widget.scene;
     final accent = widget.accent;
+    final l = context.l10n;
     return StoryFrame(
       accent: accent,
       caption: s.str('caption'),
       tagIcon: Icons.help,
-      tagLabel: 'Question',
-      hint: 'Tap for the answer',
+      tagLabel: l.storyQuestion,
+      hint: l.storyHintTapAnswerReveal,
       showHint: !revealed,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -158,7 +164,7 @@ class _QuestionState extends State<QuestionScene> with Reveals {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       FloorText(
-                        'ANSWER',
+                        l.storyAnswer.toUpperCase(),
                         weight: FontWeight.w800,
                         color: readableAccent(accent),
                         letterSpacing: 1.5,
@@ -197,19 +203,18 @@ class _SurpriseState extends State<SurpriseFactScene> with Reveals {
     final s = widget.scene;
     final accent = widget.accent;
     final reduce = reduceMotion(context);
+    final l = context.l10n;
     return StoryFrame(
       accent: accent,
       caption: s.str('caption'),
       tagIcon: Icons.card_giftcard,
-      tagLabel: 'Surprise',
-      hint: 'Tap to open',
+      tagLabel: l.storyTagSurprise,
+      hint: l.storyHintTapOpen,
       showHint: !revealed,
       align: Alignment.center,
       child: Semantics(
         button: !revealed,
-        label: revealed
-            ? s.str('fact')
-            : 'Closed gift: ${s.str('teaser')}. Tap to open.',
+        label: revealed ? s.str('fact') : l.storyClosedGift(s.str('teaser')),
         excludeSemantics: true,
         onTap: reveal,
         child: GestureDetector(
@@ -283,12 +288,13 @@ class _RecapState extends State<RecapScene> with Sequence {
   @override
   Widget build(BuildContext context) {
     final accent = widget.accent;
+    final l = context.l10n;
     return StoryFrame(
       accent: accent,
       caption: widget.scene.str('caption'),
       tagIcon: Icons.checklist,
-      tagLabel: 'Recap',
-      hint: 'Tap to show all',
+      tagLabel: l.storyTagRecap,
+      hint: l.storyHintShowAll,
       showHint: shown < total,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -354,12 +360,13 @@ class _DidYouKnowState extends State<DidYouKnowScene> with Reveals {
     final s = widget.scene;
     final accent = widget.accent;
     final more = s.str('more');
+    final l = context.l10n;
     return StoryFrame(
       accent: accent,
       caption: s.str('caption'),
       tagIcon: Icons.lightbulb,
-      tagLabel: 'Did you know?',
-      hint: more.isEmpty ? null : 'Tap for more',
+      tagLabel: l.storyTagDidYouKnow,
+      hint: more.isEmpty ? null : l.storyHintTapMore,
       showHint: !revealed,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -387,9 +394,11 @@ class _DidYouKnowState extends State<DidYouKnowScene> with Reveals {
                   duration: const Duration(milliseconds: 450),
                   opacity: revealed ? 1 : 0,
                   child: Container(
-                    padding: const EdgeInsets.only(left: 14),
+                    padding: const EdgeInsetsDirectional.only(start: 14),
                     decoration: BoxDecoration(
-                      border: Border(left: BorderSide(color: accent, width: 4)),
+                      border: BorderDirectional(
+                        start: BorderSide(color: accent, width: 4),
+                      ),
                     ),
                     child: StoryText(
                       more,
@@ -423,11 +432,11 @@ class _NextStepState extends State<NextStepScene> {
     'ask': Icons.forum,
     'share': Icons.ios_share,
   };
-  static const _labels = {
-    'read': 'Read it',
-    'try': 'Try it',
-    'ask': 'Ask',
-    'share': 'Share',
+  static String _label(AppLocalizations l, String kind) => switch (kind) {
+    'try' => l.storyNextTry,
+    'ask' => l.storyNextAsk,
+    'share' => l.storyNextShare,
+    _ => l.storyNextRead,
   };
 
   @override
@@ -436,7 +445,8 @@ class _NextStepState extends State<NextStepScene> {
     final accent = widget.accent;
     final kind = _icons.containsKey(s.str('kind')) ? s.str('kind') : 'read';
     final url = s.str('url');
-    final label = s.str('label').isEmpty ? _labels[kind]! : s.str('label');
+    final l = context.l10n;
+    final label = s.str('label').isEmpty ? _label(l, kind) : s.str('label');
     // SceneBody may have scaled the scene down: grow the button text so it stays ~12px.
     void open() {
       final uri = Uri.tryParse(url);
@@ -449,7 +459,7 @@ class _NextStepState extends State<NextStepScene> {
       accent: accent,
       caption: s.str('caption'),
       tagIcon: Icons.arrow_forward,
-      tagLabel: 'Next step',
+      tagLabel: l.storyTagNextStep,
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

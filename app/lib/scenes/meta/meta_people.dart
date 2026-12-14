@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../api/models.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'meta_common.dart';
@@ -16,6 +17,8 @@ class AuthorsScene extends SceneBase {
   Widget build(BuildContext context) {
     final names = metaStrs(scene, 'names');
     final team = scene.str('team');
+    // Names slide in from the reading start side.
+    final from = Directionality.of(context) == TextDirection.rtl ? 0.1 : -0.1;
     return MetaFrame(
       scene: scene,
       accent: accent,
@@ -43,7 +46,7 @@ class AuthorsScene extends SceneBase {
                   [
                     FadeEffect(duration: 400.ms),
                     SlideEffect(
-                      begin: const Offset(-0.1, 0),
+                      begin: Offset(from, 0),
                       end: Offset.zero,
                       duration: 400.ms,
                     ),
@@ -69,17 +72,19 @@ class AuthorsScene extends SceneBase {
 class VenueScene extends SceneBase {
   const VenueScene({super.key, required super.scene, required super.accent});
 
-  static const _kinds = {
-    'peer_reviewed': 'Peer-reviewed journal',
-    'preprint': 'Preprint, not yet peer reviewed',
-    'conference': 'Conference paper',
-    'thesis': 'Thesis',
+  /// The kind of review, written out (an unknown kind is shown as the server sent it).
+  static String kindText(AppLocalizations l, String kind) => switch (kind) {
+    'peer_reviewed' => l.metaVenuePeerReviewed,
+    'preprint' => l.metaVenuePreprint,
+    'conference' => l.metaVenueConference,
+    'thesis' => l.metaVenueThesis,
+    _ => kind,
   };
 
   @override
   Widget build(BuildContext context) {
     final name = scene.str('name');
-    final kind = _kinds[scene.str('kind')] ?? scene.str('kind');
+    final kind = kindText(context.l10n, scene.str('kind'));
     return MetaFrame(
       scene: scene,
       accent: accent,
@@ -177,7 +182,7 @@ class _LinkFrame extends StatelessWidget {
     summary: '$label. $url',
     child: Semantics(
       button: true,
-      label: '$label, opens in the browser',
+      label: context.l10n.metaLinkLabel(label),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -229,7 +234,7 @@ class _LinkFrame extends StatelessWidget {
                       ],
                       const SizedBox(height: 6),
                       MetaText(
-                        'Opens in your browser',
+                        context.l10n.metaOpensInBrowser,
                         style: body(
                           15,
                           color: Colors.white.withValues(alpha: 0.78),
@@ -251,16 +256,19 @@ class _LinkFrame extends StatelessWidget {
 class DatasetScene extends SceneBase {
   const DatasetScene({super.key, required super.scene, required super.accent});
 
-  static const _access = {
-    'public': 'Public: download it',
-    'on_request': 'Available on request',
-    'private': 'Not public',
-  };
+  /// How to get the data, written out (an unknown value is shown as the server sent it).
+  static String accessText(AppLocalizations l, String access) =>
+      switch (access) {
+        'public' => l.metaDatasetPublic,
+        'on_request' => l.metaDatasetOnRequest,
+        'private' => l.metaDatasetPrivate,
+        _ => access,
+      };
 
   @override
   Widget build(BuildContext context) {
     final size = scene.str('size');
-    final access = _access[scene.str('access')] ?? scene.str('access');
+    final access = accessText(context.l10n, scene.str('access'));
     return MetaFrame(
       scene: scene,
       accent: accent,

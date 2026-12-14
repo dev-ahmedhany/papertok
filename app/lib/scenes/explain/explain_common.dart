@@ -35,14 +35,16 @@ class ExplainFrame extends StatelessWidget {
     required this.kicker,
     required this.child,
     this.summary = '',
-    this.align = Alignment.centerLeft,
+    this.align = AlignmentDirectional.centerStart,
   });
   final Scene scene;
   final Color accent;
   final String kicker;
   final String summary;
   final Widget child;
-  final Alignment align;
+
+  /// Where the content sits; start/end follow the reading direction (Arabic: right).
+  final AlignmentGeometry align;
 
   @override
   Widget build(BuildContext context) {
@@ -57,18 +59,21 @@ class ExplainFrame extends StatelessWidget {
     final mq = MediaQuery.of(context);
     return MediaQuery(
       data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.3)),
-      child: _frame(label),
+      child: _frame(label, Directionality.of(context)),
     );
   }
 
-  Widget _frame(String label) {
+  Widget _frame(String label, TextDirection dir) {
     return liveRegion(
       label,
       Stack(
         children: [
-          Glow(color: accent, alignment: const Alignment(0.7, -0.7)),
+          Glow(
+            color: accent,
+            alignment: const AlignmentDirectional(0.7, -0.7).resolve(dir),
+          ),
           SceneBody(
-            align: align,
+            align: align.resolve(dir),
             child: ExcludeSemantics(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -10,33 +11,66 @@ import 'science_common.dart';
 class MapPinsScene extends SceneBase {
   const MapPinsScene({super.key, required super.scene, required super.accent});
 
+  /// Where each region sits on the schematic world (the map stays left-to-right in every language).
   static const regions = {
-    'north_america': ('North America', Rect.fromLTWH(0.03, 0.08, 0.28, 0.42)),
-    'south_america': ('South America', Rect.fromLTWH(0.09, 0.54, 0.22, 0.42)),
-    'europe': ('Europe', Rect.fromLTWH(0.37, 0.04, 0.17, 0.36)),
-    'africa': ('Africa', Rect.fromLTWH(0.38, 0.44, 0.18, 0.42)),
-    'asia': ('Asia', Rect.fromLTWH(0.56, 0.08, 0.3, 0.4)),
-    'oceania': ('Oceania', Rect.fromLTWH(0.66, 0.58, 0.24, 0.3)),
-    'world': ('Worldwide', Rect.fromLTWH(0.03, 0.05, 0.9, 0.85)),
+    'north_america': Rect.fromLTWH(0.03, 0.08, 0.28, 0.42),
+    'south_america': Rect.fromLTWH(0.09, 0.54, 0.22, 0.42),
+    'europe': Rect.fromLTWH(0.37, 0.04, 0.17, 0.36),
+    'africa': Rect.fromLTWH(0.38, 0.44, 0.18, 0.42),
+    'asia': Rect.fromLTWH(0.56, 0.08, 0.3, 0.4),
+    'oceania': Rect.fromLTWH(0.66, 0.58, 0.24, 0.3),
+    'world': Rect.fromLTWH(0.03, 0.05, 0.9, 0.85),
+  };
+
+  /// A region's name in the UI language (an unknown id is shown as written).
+  static String regionName(AppLocalizations l, String id) => switch (id) {
+    'north_america' => l.sciRegionNorthAmerica,
+    'south_america' => l.sciRegionSouthAmerica,
+    'europe' => l.sciRegionEurope,
+    'africa' => l.sciRegionAfrica,
+    'asia' => l.sciRegionAsia,
+    'oceania' => l.sciRegionOceania,
+    'world' => l.sciRegionWorld,
+    _ => id.replaceAll('_', ' '),
   };
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final pins = objs(scene, 'pins');
+    final names = {for (final id in regions.keys) id: regionName(l, id)};
+    final rtl = isRtl(context);
     return ScienceCanvas(
       scene: scene,
       accent: accent,
       aspect: 0.9,
-      summary:
-          '${pins.length} places: ${pins.map((p) => '${p['place']} (${regions[p['region']]?.$1 ?? p['region']})').join(', ')}',
-      painter: (t, loop) => _MapPainter(t, loop, accent, pins),
+      summary: l.sciMapSummary(
+        pins.length,
+        pins
+            .map((p) => '${p['place']} (${regionName(l, '${p['region']}')})')
+            .join(', '),
+      ),
+      painter: (t, loop) => _MapPainter(t, loop, accent, pins, names, rtl),
     );
   }
 }
 
 class _MapPainter extends SciencePainter {
-  _MapPainter(super.t, super.loop, super.accent, this.pins);
+  _MapPainter(
+    super.t,
+    super.loop,
+    super.accent,
+    this.pins,
+    this.names,
+    this.rtl,
+  );
   final List<Map<String, dynamic>> pins;
+
+  /// Region id -> its name in the UI language.
+  final Map<String, String> names;
+
+  /// Right-to-left UI: the legend's numbers sit on the right and its lines are right-aligned.
+  final bool rtl;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -45,7 +79,8 @@ class _MapPainter extends SciencePainter {
     final world = hit.contains('world');
     for (final e in MapPinsScene.regions.entries) {
       if (e.key == 'world') continue;
-      final r = e.value.$2;
+      final r = e.value;
+      final name = names[e.key] ?? e.key;
       final rect = Rect.fromLTWH(
         map.left + r.left * map.width,
         map.top + r.top * map.height,
@@ -80,13 +115,13 @@ class _MapPainter extends SciencePainter {
         canvas.restore();
       }
       // names are 12px; a word never breaks, so the label may be a little wider than its region
-      final longest = e.value.$1
+      final longest = name
           .split(' ')
           .map((word) => textWidth(word, 12))
           .reduce(math.max);
       paintText(
         canvas,
-        e.value.$1,
+        name,
         Offset(
           rect.center.dx,
           rect.bottom - 3,
@@ -106,8 +141,7 @@ class _MapPainter extends SciencePainter {
           ? 'north_america'
           : '${pins[i]['region']}';
       final r =
-          MapPinsScene.regions[key]?.$2 ??
-          const Rect.fromLTWH(0.4, 0.4, 0.1, 0.1);
+          MapPinsScene.regions[key] ?? const Rect.fromLTWH(0.4, 0.4, 0.1, 0.1);
       final k = used[key] = (used[key] ?? 0) + 1;
       final at = Offset(
         map.left + (r.left + r.width * (0.3 + 0.2 * (k - 1))) * map.width,
@@ -128,14 +162,15 @@ class _MapPainter extends SciencePainter {
     final n = pins.length;
     final top = size.height * 0.58,
         row = (size.height * 0.42 - 4) / (n == 0 ? 1 : n);
+    final numX = rtl ? size.width - 24 : 24.0;
     for (var i = 0; i < n; i++) {
       final y = top + row * (i + 0.5);
       final p = part(t, 0.3 + 0.08 * i, 0.7 + 0.08 * i);
-      canvas.drawCircle(Offset(24, y), 11 * p, Paint()..color = Colors.white);
+      canvas.drawCircle(Offset(numX, y), 11 * p, Paint()..color = Colors.white);
       paintText(
         canvas,
         '${i + 1}',
-        Offset(24, y),
+        Offset(numX, y),
         size: 13,
         weight: FontWeight.w700,
         color: const Color(0xFF0B0B12),
@@ -143,10 +178,10 @@ class _MapPainter extends SciencePainter {
       );
       paintText(
         canvas,
-        '${pins[i]['place']}  ·  ${MapPinsScene.regions['${pins[i]['region']}']?.$1 ?? ''}',
-        Offset(46, y),
+        '${pins[i]['place']}  ·  ${names['${pins[i]['region']}'] ?? ''}',
+        Offset(rtl ? size.width - 46 : 46, y),
         size: 15,
-        align: TextAlign.left,
+        align: rtl ? TextAlign.right : TextAlign.left,
         weight: FontWeight.w600,
         maxWidth: size.width - 56,
         maxLines: 1,

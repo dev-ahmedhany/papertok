@@ -65,6 +65,7 @@ class Reel {
     this.paperUrl = '',
     this.notice = '',
     this.venue = '',
+    this.lang = 'en',
   });
 
   final String paperId, title, track, category, published, accent, emoji;
@@ -81,19 +82,28 @@ class Reel {
   /// Journal name when the API knows it (optional).
   final String venue;
 
+  /// The language of the reel's text and voice ("en" when the reel is not translated yet, or when
+  /// the server is older than the language switch and says nothing).
+  final String lang;
+
   /// The "read the paper" link: the paper's own page when the API gives one.
   String get paperLink => paperUrl.isNotEmpty ? paperUrl : arxivUrl;
 
   bool get isArxiv => source.isEmpty || source == 'arxiv';
 
-  String get sourceLabel => switch (source) {
+  /// The source's short name for the "Read on ..." button; null when it has none (the app then
+  /// says "Paper" in the UI language).
+  String? get sourceName => switch (source) {
     '' || 'arxiv' => 'arXiv',
     'medrxiv' => 'medRxiv',
     'biorxiv' => 'bioRxiv',
-    // Journal articles: the journal name when it is short enough for a button, else "Paper"
+    // Journal articles: the journal name when it is short enough for a button
     // ("OpenAlex" means nothing to a reader).
-    _ => venue.isNotEmpty && venue.length <= 16 ? venue : 'Paper',
+    _ => venue.isNotEmpty && venue.length <= 16 ? venue : null,
   };
+
+  /// [sourceName] or the English "Paper" (the player uses the translated word).
+  String get sourceLabel => sourceName ?? 'Paper';
 
   int get totalMs => scenes.fold(0, (a, s) => a + s.ms);
 
@@ -134,6 +144,10 @@ class Reel {
       paperUrl: _s(j['paper_url']),
       notice: _s(j['notice']),
       venue: _s(j['venue'] ?? j['journal']).trim(),
+      lang: _s(
+        j['lang'],
+        'en',
+      ).trim().toLowerCase().split(RegExp('[-_]')).first,
     );
   }
 }
@@ -157,6 +171,7 @@ class FeedPage {
   );
 }
 
+/// A feed tab: its id and its (translated) name and detail.
 class FeedInfo {
   const FeedInfo(this.id, this.title, this.subtitle);
   final String id, title, subtitle;

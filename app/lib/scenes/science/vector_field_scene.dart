@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -16,22 +17,35 @@ class VectorFieldScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final kind = scene.str('field');
     final strength = scene.data['strength'] == null
         ? null
-        : fmtNum(scene.data['strength']);
+        : l.sciStrength(fmtNum(scene.data['strength']));
     return ScienceCanvas(
       scene: scene,
       accent: accent,
       aspect: 1.0,
       loop: true,
       summary:
-          '${kind.replaceAll('_', ' ')} field: ${scene.str('label')}${strength == null ? '' : ', strength $strength'}',
+          '${l.sciFieldSummary(fieldName(l, kind), scene.str('label'))}${strength == null ? '' : ', $strength'}',
       painter: (t, loop) =>
           _FieldPainter(t, loop, accent, kind, scene.str('label'), strength),
     );
   }
 }
+
+/// What a screen reader calls the kind of field (unknown kinds are read as written).
+String fieldName(AppLocalizations l, String kind) => switch (kind) {
+  'rotation' => l.sciFieldRotation,
+  'source' => l.sciFieldSource,
+  'sink' => l.sciFieldSink,
+  'saddle' => l.sciFieldSaddle,
+  'shear' => l.sciFieldShear,
+  'uniform' => l.sciFieldUniform,
+  '' => l.sciFieldOther,
+  _ => kind.replaceAll('_', ' '),
+};
 
 class _FieldPainter extends SciencePainter {
   _FieldPainter(
@@ -43,6 +57,8 @@ class _FieldPainter extends SciencePainter {
     this.strength,
   );
   final String kind, label;
+
+  /// The localized "strength 3" label, or null.
   final String? strength;
 
   /// direction at (x, y) in -1..1 (y up)
@@ -120,10 +136,11 @@ class _FieldPainter extends SciencePainter {
       maxWidth: size.width - 30,
       color: Colors.white.withValues(alpha: t),
     );
+    final strength = this.strength;
     if (strength != null) {
       paintText(
         canvas,
-        'strength $strength',
+        strength,
         Offset(size.width / 2, size.height - 12),
         size: 14,
         maxWidth: size.width - 30,

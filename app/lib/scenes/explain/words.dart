@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'explain_common.dart';
@@ -14,14 +15,16 @@ class DefinitionScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final term = scene.str('term');
     final def = scene.str('definition');
     final example = scene.str('example');
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Definition',
-      summary: '$term: $def${example.isEmpty ? '' : ' For example: $example'}',
+      kicker: l.explainKickerDefinition,
+      summary:
+          '$term: $def${example.isEmpty ? '' : ' ${l.explainForExample(example)}'}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -47,7 +50,7 @@ class DefinitionScene extends SceneBase {
                     const SizedBox(width: 10),
                     Expanded(
                       child: fit(
-                        'For example: $example',
+                        l.explainForExample(example),
                         body(16, color: Colors.white70),
                         8,
                       ),
@@ -70,14 +73,15 @@ class AnalogyScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final thing = scene.str('thing');
     final analogy = scene.str('analogy');
     final why = scene.str('explanation');
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Analogy',
-      summary: '$thing is like $analogy. $why',
+      kicker: l.explainKickerAnalogy,
+      summary: l.explainAnalogySummary(thing, analogy, why),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -90,7 +94,12 @@ class AnalogyScene extends SceneBase {
                 children: [
                   Text('≈', style: display(36, color: accent)),
                   const SizedBox(width: 10),
-                  Text('is like', style: body(15, color: Colors.white70)),
+                  Flexible(
+                    child: Text(
+                      l.explainIsLike,
+                      style: body(15, color: Colors.white70),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -115,12 +124,13 @@ class Eli5Scene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final concept = scene.str('concept');
     final simple = scene.str('simple');
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: "Explain like I'm five",
+      kicker: l.explainKickerEli5,
       summary: '$concept: $simple',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,7 +159,7 @@ class Eli5Scene extends SceneBase {
               accent: accent,
               strong: true,
               padding: const EdgeInsets.all(18),
-              fit('“$simple”', body(20, height: 1.4), 12),
+              fit(l.explainQuoted(simple), body(20, height: 1.4), 12),
             ),
             2,
           ),
@@ -169,7 +179,7 @@ class TldrScene extends SceneBase {
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'TL;DR',
+      kicker: context.l10n.explainKickerTldr,
       summary: [
         for (var i = 0; i < points.length; i++) '${i + 1}. ${points[i]}',
       ].join(' '),
@@ -209,13 +219,14 @@ class FaqScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final q = scene.str('question');
     final a = scene.str('answer');
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'FAQ',
-      summary: 'Question: $q Answer: $a',
+      kicker: l.explainKickerFaq,
+      summary: l.explainFaqSummary(q, a),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -224,7 +235,7 @@ class FaqScene extends SceneBase {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                badge('Q', accent, filled: false, size: 38),
+                badge(l.explainFaqQ, accent, filled: false, size: 38),
                 const SizedBox(width: 14),
                 Expanded(child: fit(q, display(26, height: 1.2), 6)),
               ],
@@ -237,7 +248,7 @@ class FaqScene extends SceneBase {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                badge('A', accent, size: 38),
+                badge(l.explainFaqA, accent, size: 38),
                 const SizedBox(width: 14),
                 Expanded(child: fit(a, body(20, height: 1.4), 10)),
               ],
@@ -260,7 +271,7 @@ class GlossaryScene extends SceneBase {
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Glossary',
+      kicker: context.l10n.explainKickerGlossary,
       summary: [
         for (final t in terms) '${field(t, 'term')}: ${field(t, 'meaning')}',
       ].join('. '),

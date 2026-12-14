@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:papertok/api/models.dart';
+import 'package:papertok/l10n/l10n.dart';
 import 'package:papertok/scenes/families/story.dart';
 import 'package:papertok/scenes/scene_view.dart';
 
@@ -13,8 +14,12 @@ Widget host(
   Map<String, dynamic> json, {
   bool reduce = false,
   double scale = 1,
+  Locale? locale,
 }) {
   return MaterialApp(
+    locale: locale,
+    supportedLocales: [for (final c in appLanguages.keys) Locale(c)],
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context).copyWith(
         textScaler: TextScaler.linear(scale),
@@ -64,7 +69,7 @@ void main() {
   });
 
   for (final t in types) {
-    group(t, () => SceneHarness.run(t));
+    group(t, () => SceneHarness.run(t, locales: sceneTestLocales));
   }
 
   // ---- behaviour ----
@@ -164,6 +169,41 @@ void main() {
     await settle(t, 800);
     expect(find.text('A tiny model that practises'), findsOneWidget);
     await settle(t, 5000);
+  });
+
+  testWidgets(
+    'slider_compare in Arabic: the handle starts on the right, drag left for now',
+    (t) async {
+      await t.pumpWidget(
+        host(sample('slider_compare'), locale: const Locale('ar')),
+      );
+      await settle(t, 300);
+      expect(find.text('A huge model on many GPUs'), findsOneWidget);
+      // "before" (the slider's start) is the label on the right
+      expect(
+        t.getCenter(find.textContaining('BEFORE')).dx,
+        greaterThan(t.getCenter(find.textContaining('NOW')).dx),
+      );
+      await t.drag(find.byType(Slider), const Offset(-300, 0));
+      await settle(t, 800);
+      expect(find.text('A tiny model that practises'), findsOneWidget);
+      await settle(t, 5000);
+    },
+  );
+
+  testWidgets('dialogue in Arabic: the researcher speaks from the right', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      host(sample('dialogue'), reduce: true, locale: const Locale('ar')),
+    );
+    await settle(t, 500);
+    expect(
+      t.getTopRight(find.text('A tiny model can out-reason a giant one.')).dx,
+      greaterThan(
+        t.getTopRight(find.text('Surely it just memorised the test?')).dx,
+      ),
+    );
   });
 
   testWidgets('dialogue: lines appear one by one, a tap shows the next', (

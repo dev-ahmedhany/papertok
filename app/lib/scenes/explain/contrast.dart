@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'explain_common.dart';
@@ -28,13 +29,14 @@ class MythFactScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final myth = scene.str('myth');
     final fact = scene.str('fact');
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Myth or fact',
-      summary: 'Myth: $myth. Fact: $fact',
+      kicker: l.explainKickerMythFact,
+      summary: l.explainMythFactSummary(myth, fact),
       child: Column(
         children: [
           enter(
@@ -44,7 +46,7 @@ class MythFactScene extends SceneBase {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _tag(Icons.close_rounded, 'Myth', accent),
+                  _tag(Icons.close_rounded, l.explainMyth, accent),
                   const SizedBox(height: 8),
                   fit(
                     myth,
@@ -69,7 +71,12 @@ class MythFactScene extends SceneBase {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _tag(Icons.check_rounded, 'Fact', accent, strong: true),
+                  _tag(
+                    Icons.check_rounded,
+                    l.explainFact,
+                    accent,
+                    strong: true,
+                  ),
                   const SizedBox(height: 8),
                   fit(fact, display(22, height: 1.25), 10),
                 ],
@@ -89,6 +96,7 @@ class ProsConsScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final pros = strings(scene, 'pros');
     final cons = strings(scene, 'cons');
     Widget group(String name, String sign, List<String> items, int start) =>
@@ -125,17 +133,20 @@ class ProsConsScene extends SceneBase {
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Pros and cons',
-      summary:
-          '${scene.str('title')}. Pros: ${pros.join(', ')}. Cons: ${cons.join(', ')}',
+      kicker: l.explainKickerProsCons,
+      summary: l.explainProsConsSummary(
+        scene.str('title'),
+        pros.join(', '),
+        cons.join(', '),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           enter(context, fit(scene.str('title'), display(28), 2), 0),
           const SizedBox(height: 12),
-          enter(context, group('Pros', '+', pros, 0), 1),
+          enter(context, group(l.explainPros, '+', pros, 0), 1),
           const SizedBox(height: 10),
-          enter(context, group('Cons', '−', cons, 1), 2),
+          enter(context, group(l.explainCons, '−', cons, 1), 2),
         ],
       ),
     );
@@ -152,14 +163,19 @@ class CauseEffectScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final cause = scene.str('cause');
     final effect = scene.str('effect');
     final via = scene.str('via');
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Cause and effect',
-      summary: 'Cause: $cause. ${via.isEmpty ? '' : '$via. '}Effect: $effect',
+      kicker: l.explainKickerCauseEffect,
+      summary: [
+        l.explainCauseLine(cause),
+        if (via.isNotEmpty) via,
+        l.explainEffectLine(effect),
+      ].join('. '),
       child: Column(
         children: [
           enter(
@@ -169,7 +185,7 @@ class CauseEffectScene extends SceneBase {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _tag(Icons.flag_outlined, 'Cause', accent),
+                  _tag(Icons.flag_outlined, l.explainCause, accent),
                   const SizedBox(height: 6),
                   fit(cause, display(22, height: 1.2), 8),
                 ],
@@ -203,7 +219,12 @@ class CauseEffectScene extends SceneBase {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _tag(Icons.bolt_rounded, 'Effect', accent, strong: true),
+                  _tag(
+                    Icons.bolt_rounded,
+                    l.explainEffect,
+                    accent,
+                    strong: true,
+                  ),
                   const SizedBox(height: 6),
                   fit(effect, display(22, height: 1.2), 8),
                 ],
@@ -227,7 +248,11 @@ class Matrix2x2Scene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final hi = scene.str('highlight');
+    // The grid is built from Rows, so in Arabic it mirrors: "right" is the reading end, and the
+    // horizontal axis arrow points that way.
     const keys = ['top_left', 'top_right', 'bottom_left', 'bottom_right'];
     Widget cell(String key, int i, double size, bool fits) {
       final on = hi == key;
@@ -250,7 +275,7 @@ class Matrix2x2Scene extends SceneBase {
               children: [
                 if (on) Icon(Icons.star_rounded, color: accent, size: 20),
                 Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     scene.str(key),
                     style: body(size, height: 1.25),
@@ -275,11 +300,10 @@ class Matrix2x2Scene extends SceneBase {
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Two by two',
+      kicker: l.explainKickerMatrix,
       summary:
-          'Up: ${scene.str('y_label')}. Right: ${scene.str('x_label')}. '
-          'Top left, top right, bottom left, bottom right: $cells.'
-          '${hi.isEmpty ? '' : ' Highlighted: ${scene.str(hi)}.'}',
+          '${l.explainMatrixSummary(scene.str('y_label'), scene.str('x_label'), cells)}'
+          '${hi.isEmpty ? '' : ' ${l.explainMatrixHighlighted(scene.str(hi))}'}',
       child: LayoutBuilder(
         builder: (context, c) {
           // one font size for all four cells: the longest word must fit a cell
@@ -325,15 +349,15 @@ class Matrix2x2Scene extends SceneBase {
               pair('bottom_left', 2, 'bottom_right', 3),
               const SizedBox(height: 8),
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: FitText(
-                  '${scene.str('x_label')} →',
+                  '${scene.str('x_label')} ${rtl ? '←' : '→'}',
                   style: body(
                     14,
                     color: Colors.white70,
                     weight: FontWeight.w700,
                   ),
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                 ),
               ),
             ],
@@ -351,15 +375,21 @@ class VennScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.l10n;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final l = scene.str('left_label');
     final r = scene.str('right_label');
+    // The first set is drawn on the reading start side (Arabic: right), like the labels above it.
+    final regions = [
+      ('1', t.explainVennOnly(l), scene.str('left_only')),
+      ('2', t.explainVennBoth, scene.str('shared')),
+      ('3', t.explainVennOnly(r), scene.str('right_only')),
+    ];
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Overlap',
-      summary:
-          '$l only: ${scene.str('left_only')}. Both: ${scene.str('shared')}. '
-          '$r only: ${scene.str('right_only')}',
+      kicker: t.explainKickerVenn,
+      summary: [for (final g in regions) '${g.$2}: ${g.$3}'].join('. '),
       child: enter(
         context,
         LayoutBuilder(
@@ -369,8 +399,8 @@ class VennScene extends SceneBase {
             final h = d + 8;
             final lens = d * 2 - w; // width of the overlap
             // A numbered badge sits in each region; the legend below says what each number is.
-            Widget mark(String n, double cx) => Positioned(
-              left: cx - 15,
+            Widget mark(String n, double cx) => PositionedDirectional(
+              start: cx - 15,
               top: h / 2 - 15,
               child: badge(n, accent, size: 30),
             );
@@ -396,7 +426,7 @@ class VennScene extends SceneBase {
                     Expanded(child: fit(l, display(17), 2)),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: fit(r, display(17), 2, align: TextAlign.right),
+                      child: fit(r, display(17), 2, align: TextAlign.end),
                     ),
                   ],
                 ),
@@ -407,7 +437,9 @@ class VennScene extends SceneBase {
                   child: Stack(
                     children: [
                       Positioned.fill(
-                        child: CustomPaint(painter: _VennPainter(accent, d, 4)),
+                        child: CustomPaint(
+                          painter: _VennPainter(accent, d, 4, rtl: rtl),
+                        ),
                       ),
                       mark('1', (d - lens) / 2),
                       mark('2', w / 2),
@@ -415,9 +447,7 @@ class VennScene extends SceneBase {
                     ],
                   ),
                 ),
-                legend('1', '$l only', scene.str('left_only')),
-                legend('2', 'Both', scene.str('shared')),
-                legend('3', '$r only', scene.str('right_only')),
+                for (final g in regions) legend(g.$1, g.$2, g.$3),
               ],
             );
           },
@@ -429,16 +459,21 @@ class VennScene extends SceneBase {
 }
 
 class _VennPainter extends CustomPainter {
-  _VennPainter(this.accent, this.d, this.top);
+  _VennPainter(this.accent, this.d, this.top, {this.rtl = false});
   final Color accent;
   final double d;
   final double top;
 
+  /// Right-to-left: the first (solid) circle is on the right.
+  final bool rtl;
+
   @override
   void paint(Canvas canvas, Size size) {
     final r = d / 2;
-    final left = Offset(r, top + r);
-    final right = Offset(size.width - r, top + r);
+    final a = Offset(r, top + r);
+    final b = Offset(size.width - r, top + r);
+    final left = rtl ? b : a; // the first set (solid)
+    final right = rtl ? a : b; // the second set (dashed)
     for (final c in [left, right]) {
       canvas.drawCircle(c, r, Paint()..color = accent.withValues(alpha: 0.16));
     }
@@ -466,7 +501,7 @@ class _VennPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_VennPainter old) =>
-      old.accent != accent || old.d != d || old.top != top;
+      old.accent != accent || old.d != d || old.top != top || old.rtl != rtl;
 }
 
 /// A to-do list: ☑ + the word "done" or ☐ + "to do".
@@ -479,15 +514,16 @@ class ChecklistScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final items = objects(scene, 'items');
     bool done(Map<String, dynamic> m) => m['done'] == true;
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Checklist',
+      kicker: l.explainKickerChecklist,
       summary: [
         for (final m in items)
-          '${field(m, 'text')}: ${done(m) ? 'done' : 'not done'}',
+          '${field(m, 'text')}: ${done(m) ? l.explainDone : l.explainNotDone}',
       ].join('. '),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -521,7 +557,7 @@ class ChecklistScene extends SceneBase {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        done(items[i]) ? 'done' : 'to do',
+                        done(items[i]) ? l.explainDone : l.explainToDo,
                         style: body(
                           13,
                           color: Colors.white70,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'explain_common.dart';
@@ -41,6 +42,7 @@ class FlowchartScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     Widget outcome(String word, IconData icon, String text, bool yes, int i) =>
         Expanded(
           child: enter(
@@ -60,12 +62,14 @@ class FlowchartScene extends SceneBase {
                         color: yes ? accent : Colors.white70,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        word.toUpperCase(),
-                        style: body(
-                          13,
-                          weight: FontWeight.w700,
-                          color: Colors.white70,
+                      Flexible(
+                        child: Text(
+                          word.toUpperCase(),
+                          style: body(
+                            13,
+                            weight: FontWeight.w700,
+                            color: Colors.white70,
+                          ),
                         ),
                       ),
                     ],
@@ -81,10 +85,14 @@ class FlowchartScene extends SceneBase {
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Flowchart',
-      summary:
-          '${scene.str('title')}. Start: ${scene.str('start')}. Question: ${scene.str('question')} '
-          'Yes: ${scene.str('yes')}. No: ${scene.str('no')}',
+      kicker: l.explainKickerFlowchart,
+      summary: l.explainFlowchartSummary(
+        scene.str('title'),
+        scene.str('start'),
+        scene.str('question'),
+        scene.str('yes'),
+        scene.str('no'),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -117,9 +125,21 @@ class FlowchartScene extends SceneBase {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              outcome('Yes', Icons.check_rounded, scene.str('yes'), true, 3),
+              outcome(
+                l.explainYes,
+                Icons.check_rounded,
+                scene.str('yes'),
+                true,
+                3,
+              ),
               const SizedBox(width: 10),
-              outcome('No', Icons.close_rounded, scene.str('no'), false, 4),
+              outcome(
+                l.explainNo,
+                Icons.close_rounded,
+                scene.str('no'),
+                false,
+                4,
+              ),
             ],
           ),
         ],
@@ -134,13 +154,14 @@ class PipelineScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final stages = strings(scene, 'stages');
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Pipeline',
+      kicker: l.explainKickerPipeline,
       summary:
-          '${scene.str('title')}: ${[for (var i = 0; i < stages.length; i++) 'stage ${i + 1}, ${stages[i]}'].join('; ')}',
+          '${scene.str('title')}: ${[for (var i = 0; i < stages.length; i++) l.explainStage(i + 1, stages[i])].join('; ')}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -161,16 +182,21 @@ class PipelineScene extends SceneBase {
                     children: [
                       if (i > 0)
                         Padding(
-                          padding: const EdgeInsets.only(right: 6),
+                          padding: const EdgeInsetsDirectional.only(end: 6),
                           child: Icon(
-                            Icons.arrow_forward_rounded,
+                            Icons.arrow_forward_rounded, // points the reading way
                             color: accent,
                             size: 22,
                           ),
                         ),
                       Flexible(
                         child: Container(
-                          padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            8,
+                            8,
+                            14,
+                            8,
+                          ),
                           decoration: BoxDecoration(
                             color: inkSoft,
                             borderRadius: BorderRadius.circular(40),
@@ -215,13 +241,13 @@ class LayersScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final layers = strings(scene, 'layers');
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Layers',
-      summary:
-          '${scene.str('title')}, from top to base: ${layers.join(', then ')}',
+      kicker: l.explainKickerLayers,
+      summary: l.explainLayersSummary(scene.str('title'), layers.join(', ')),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -236,7 +262,7 @@ class LayersScene extends SceneBase {
                   widthFactor: layers.length == 1
                       ? 1
                       : 0.6 + 0.4 * i / (layers.length - 1),
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -257,7 +283,8 @@ class LayersScene extends SceneBase {
                       children: [
                         if (i == 0 || i == layers.length - 1)
                           Text(
-                            i == 0 ? 'TOP' : 'BASE',
+                            (i == 0 ? l.explainLayersTop : l.explainLayersBase)
+                                .toUpperCase(),
                             style: body(
                               13,
                               color: Colors.white70,
@@ -293,10 +320,15 @@ class TreeScene extends SceneBase {
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Tree',
+      kicker: context.l10n.explainKickerTree,
       align: Alignment.center,
-      summary:
-          '${scene.str('root')} splits into ${[for (final b in branches) '${field(b, 'label')} (${(b['leaves'] is List ? (b['leaves'] as List).join(', ') : '')})'].join('; ')}',
+      summary: context.l10n.explainTreeSummary(
+        scene.str('root'),
+        [
+          for (final b in branches)
+            '${field(b, 'label')} (${(b['leaves'] is List ? (b['leaves'] as List).join(', ') : '')})',
+        ].join('; '),
+      ),
       child: LayoutBuilder(
         builder: (context, c) {
           List leavesOf(Map<String, dynamic> b) =>
@@ -433,11 +465,13 @@ class TreeScene extends SceneBase {
         enter(
           context,
           Padding(
-            padding: const EdgeInsets.only(top: 8, left: 14),
+            padding: const EdgeInsetsDirectional.only(top: 8, start: 14),
             child: Container(
-              padding: const EdgeInsets.only(left: 10),
+              padding: const EdgeInsetsDirectional.only(start: 10),
               decoration: BoxDecoration(
-                border: Border(left: BorderSide(color: accent, width: 2.5)),
+                border: BorderDirectional(
+                  start: BorderSide(color: accent, width: 2.5),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -445,7 +479,10 @@ class TreeScene extends SceneBase {
                   fit(field(branches[i], 'label'), display(16), 2),
                   for (final leaf in leavesOf(branches[i]))
                     Padding(
-                      padding: const EdgeInsets.only(top: 4, left: 10),
+                      padding: const EdgeInsetsDirectional.only(
+                        top: 4,
+                        start: 10,
+                      ),
                       child: fit('– $leaf', body(14, color: Colors.white70), 2),
                     ),
                 ],
@@ -500,7 +537,7 @@ class CycleScene extends SceneBase {
             context,
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 14, 8),
               decoration: BoxDecoration(
                 color: inkSoft,
                 borderRadius: BorderRadius.circular(20),
@@ -529,7 +566,7 @@ class CycleScene extends SceneBase {
             const SizedBox(width: 8),
             Expanded(
               child: fit(
-                'Then back to 1',
+                context.l10n.explainCycleBackTo(1),
                 body(14, color: Colors.white70, weight: FontWeight.w700),
                 2,
               ),
@@ -541,14 +578,18 @@ class CycleScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final stages = strings(scene, 'stages');
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Cycle',
+      kicker: l.explainKickerCycle,
       align: Alignment.center,
-      summary:
-          '${scene.str('title')}: ${stages.join(', then ')}, and back to ${stages.isEmpty ? '' : stages.first}',
+      summary: l.explainCycleSummary(
+        scene.str('title'),
+        stages.join(', '),
+        stages.isEmpty ? '' : stages.first,
+      ),
       child: Column(
         children: [
           enter(context, fit(scene.str('title'), display(26), 2), 0),
@@ -698,7 +739,7 @@ class TimelineScene extends SceneBase {
     return ExplainFrame(
       scene: scene,
       accent: accent,
-      kicker: 'Timeline',
+      kicker: context.l10n.explainKickerTimeline,
       summary:
           '${scene.str('title')}: ${[for (final e in events) '${field(e, 'when')}, ${field(e, 'what')}'].join('; ')}',
       child: Column(

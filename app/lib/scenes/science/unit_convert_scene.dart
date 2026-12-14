@@ -1,6 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
@@ -32,7 +33,9 @@ class UnitConvertScene extends SceneBase {
     return ScienceFrame(
       scene: scene,
       accent: accent,
-      summary: plain('$from equals $to${note.isEmpty ? '' : '. $note'}'),
+      summary: plain(
+        '${context.l10n.sciUnitEquals(from, to)}${note.isEmpty ? '' : '. $note'}',
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

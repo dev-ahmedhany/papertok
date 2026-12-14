@@ -3,6 +3,7 @@ import 'dart:ui' show ClipOp;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
 
@@ -13,6 +14,7 @@ class CircuitScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final parts = objs(scene, 'parts');
     String label(Map<String, dynamic> p) =>
         '${p['label']}${p['value'] == null ? '' : ' ${fmtNum(p['value'])}${p['unit'] == null ? '' : ' ${p['unit']}'}'}';
@@ -21,8 +23,12 @@ class CircuitScene extends SceneBase {
       accent: accent,
       aspect: 1.1,
       loop: true,
-      summary:
-          'Series circuit of ${parts.length} parts: ${parts.map((p) => '${p['kind']} ${label(p)}').join(', ')}',
+      summary: l.sciCircuitSummary(
+        parts.length,
+        parts
+            .map((p) => '${circuitPartName(l, '${p['kind']}')} ${label(p)}')
+            .join(', '),
+      ),
       painter: (t, loop) => _CircuitPainter(
         t,
         loop,
@@ -38,6 +44,19 @@ class CircuitScene extends SceneBase {
     );
   }
 }
+
+/// What a screen reader calls a circuit part (unknown kinds are read as written).
+String circuitPartName(AppLocalizations l, String kind) => switch (kind) {
+  'resistor' => l.sciPartResistor,
+  'capacitor' => l.sciPartCapacitor,
+  'inductor' => l.sciPartInductor,
+  'battery' => l.sciPartBattery,
+  'led' => l.sciPartLed,
+  'switch' => l.sciPartSwitch,
+  'ground' => l.sciPartGround,
+  'opamp' => l.sciPartOpamp,
+  _ => kind.replaceAll('_', ' '),
+};
 
 class _CircuitPainter extends SciencePainter {
   _CircuitPainter(super.t, super.loop, super.accent, this.kinds, this.labels);

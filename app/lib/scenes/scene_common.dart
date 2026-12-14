@@ -30,7 +30,8 @@ Widget animateIn(
 Widget liveRegion(String label, Widget child) =>
     Semantics(liveRegion: true, label: label, child: child);
 
-/// Soft glow blob behind a scene, in the reel's accent colour.
+/// Soft glow blob behind a scene, in the reel's accent colour. An [AlignmentDirectional] mirrors
+/// it in a right-to-left language.
 class Glow extends StatelessWidget {
   const Glow({
     super.key,
@@ -40,7 +41,7 @@ class Glow extends StatelessWidget {
   });
   final Color color;
   final double size;
-  final Alignment alignment;
+  final AlignmentGeometry alignment;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
@@ -62,14 +63,15 @@ class Glow extends StatelessWidget {
 
 /// Standard padding + alignment for scene content. If the content is taller than the
 /// space left between the header and footer (small phones), it scales down instead of overflowing.
+/// The default sits at the reading start: the left, or the right in Arabic.
 class SceneBody extends StatelessWidget {
   const SceneBody({
     super.key,
     required this.child,
-    this.align = Alignment.centerLeft,
+    this.align = AlignmentDirectional.centerStart,
   });
   final Widget child;
-  final Alignment align;
+  final AlignmentGeometry align;
 
   @override
   Widget build(BuildContext context) {
@@ -79,9 +81,8 @@ class SceneBody extends StatelessWidget {
     final short = size.height < 600;
     // Scene type is already display-sized: past x1.5 it would be shrunk to unreadable by the
     // fit-to-box below (and words would break). The full text is always in the Semantics label.
-    final scaler = MediaQuery.textScalerOf(
-      context,
-    ).clamp(maxScaleFactor: narrow ? 1.3 : 1.5);
+    final scaler = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: narrow ? 1.3 : 1.5);
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: scaler),
       child: _padded(narrow, short),
@@ -131,7 +132,7 @@ class _FitToBox extends StatefulWidget {
     required this.child,
   });
   final double width, height;
-  final Alignment align;
+  final AlignmentGeometry align;
   final Widget child;
 
   @override

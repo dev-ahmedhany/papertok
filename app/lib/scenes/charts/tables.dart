@@ -137,7 +137,7 @@ class MiniTableScene extends SceneBase {
               SizedBox(
                 width: widths[i] - (i == 0 ? 0 : 0),
                 child: Padding(
-                  padding: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsetsDirectional.only(end: 6),
                   child: FitText(
                     header ? cells[i].toUpperCase() : cells[i],
                     maxLines: 2,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../fit_text.dart';
 import '../scene_common.dart';
@@ -56,8 +57,8 @@ class LineScene extends SceneBase {
               const SizedBox(height: 10),
               FitText(
                 [
-                  if (xLabel.isNotEmpty) 'Across: $xLabel',
-                  if (unit.isNotEmpty) 'Values in $unit',
+                  if (xLabel.isNotEmpty) context.l10n.chartAcross(xLabel),
+                  if (unit.isNotEmpty) context.l10n.chartValuesIn(unit),
                 ].join(' · '),
                 style: labelStyle(12, 0.8),
                 maxLines: 2,
@@ -206,12 +207,16 @@ class SparklineScene extends SceneBase {
     final unit = scene.str('unit');
     final first = pts.isEmpty ? 0.0 : pts.first, last = dbl(scene.data['last']);
     final glyph = arrowFor(first, pts.isEmpty ? last : pts.last);
+    final l = context.l10n;
     return ChartFrame(
       scene: scene,
       accent: accent,
-      summary:
-          '${valueText(scene.data['last'], unit)}, ${directionWord(glyph)} '
-          'from ${fmt(first)}; trend ${pts.map(fmt).join(', ')}',
+      summary: l.chartSparklineSummary(
+        glyph,
+        valueText(scene.data['last'], unit),
+        fmt(first),
+        pts.map(fmt).join(', '),
+      ),
       child: ChartAnim(
         builder: (context, t) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -240,19 +245,22 @@ class SparklineScene extends SceneBase {
               ),
             ),
             const SizedBox(height: 6),
+            // under the line, which always runs left to right: "start" stays under its left end
             Row(
+              textDirection: TextDirection.ltr,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Flexible(
                   child: FitText(
-                    'start ${fmt(first)}',
+                    l.chartSparkStart(fmt(first)),
                     style: labelStyle(13, 0.9),
+                    textAlign: TextAlign.left,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Flexible(
                   child: FitText(
-                    'now ${fmt(pts.isEmpty ? last : pts.last)}',
+                    l.chartSparkNow(fmt(pts.isEmpty ? last : pts.last)),
                     style: labelStyle(13, 0.9),
                     textAlign: TextAlign.right,
                   ),
@@ -324,8 +332,16 @@ class ScatterScene extends SceneBase {
     return ChartFrame(
       scene: scene,
       accent: accent,
-      summary:
-          '${scene.str('y_label')} against ${scene.str('x_label')}: ${points.map((p) => '${p['label'] == null ? '' : '${p['label']} '}(${fmt(p['x'])}, ${fmt(p['y'])})').join(', ')}',
+      summary: context.l10n.chartScatterSummary(
+        scene.str('y_label'),
+        scene.str('x_label'),
+        points
+            .map(
+              (p) =>
+                  '${p['label'] == null ? '' : '${p['label']} '}(${fmt(p['x'])}, ${fmt(p['y'])})',
+            )
+            .join(', '),
+      ),
       child: ChartAnim(
         builder: (context, t) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -361,7 +377,7 @@ class ScatterScene extends SceneBase {
                   const SizedBox(width: 8),
                   Expanded(
                     child: FitText(
-                      'Hollow dot: a point without a name',
+                      context.l10n.chartHollowDot,
                       style: labelStyle(12, 0.9),
                     ),
                   ),
@@ -407,6 +423,7 @@ class _ScatterPainter extends CustomPainter {
       ..strokeWidth = 1.8;
     canvas.drawLine(plot.bottomLeft, plot.bottomRight, axis);
     canvas.drawLine(plot.bottomLeft, plot.topLeft, axis);
+    // the axes run left to right and up: the arrow stays at the label's right end in every language
     drawText(
       canvas,
       '$xLabel →',
@@ -415,6 +432,7 @@ class _ScatterPainter extends CustomPainter {
       anchor: Alignment.bottomCenter,
       maxWidth: plot.width,
       scaler: scaler,
+      direction: TextDirection.ltr,
     );
     canvas.save();
     canvas.translate(2, plot.center.dy);
@@ -427,6 +445,7 @@ class _ScatterPainter extends CustomPainter {
       anchor: Alignment.topCenter,
       maxWidth: plot.height,
       scaler: scaler,
+      direction: TextDirection.ltr,
     );
     canvas.restore();
     if (points.isEmpty) return;

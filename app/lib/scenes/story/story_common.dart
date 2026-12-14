@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../api/models.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../fit_text.dart';
 import '../scene_common.dart';
@@ -293,16 +294,18 @@ class StoryFrame extends StatelessWidget {
     required this.child,
     this.hint,
     this.showHint = true,
-    this.align = Alignment.centerLeft,
+    this.align = AlignmentDirectional.centerStart,
   });
   final Color accent;
   final String caption;
   final IconData tagIcon;
+
+  /// Normal case in the ARB; the tag draws it in capitals.
   final String tagLabel;
   final Widget child;
   final String? hint;
   final bool showHint;
-  final Alignment align;
+  final AlignmentGeometry align;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -311,7 +314,7 @@ class StoryFrame extends StatelessWidget {
     label: caption,
     child: Stack(
       children: [
-        Glow(color: accent, alignment: const Alignment(0.6, -0.5)),
+        Glow(color: accent, alignment: const AlignmentDirectional(0.6, -0.5)),
         SceneBody(
           align: align,
           child: LayoutBuilder(
@@ -328,9 +331,7 @@ class StoryFrame extends StatelessWidget {
                       accent: accent,
                     ),
                   ),
-                  SizedBox(
-                    height: StoryScale.of(context) < 1 ? 10 : 18,
-                  ),
+                  SizedBox(height: StoryScale.of(context) < 1 ? 10 : 18),
                   child,
                   if (hint != null) ...[
                     const SizedBox(height: 14),
@@ -397,12 +398,17 @@ class OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final good = roleColor('positive', accent);
     final bad = roleColor('negative', accent);
     final (Color edge, IconData? mark, String word) = switch (state) {
-      TileState.correct => (good, Icons.check_circle, 'correct'),
-      TileState.wrong => (bad, Icons.cancel, 'wrong'),
-      TileState.picked => (accent, Icons.radio_button_checked, 'your pick'),
+      TileState.correct => (good, Icons.check_circle, l.storyOptionCorrect),
+      TileState.wrong => (bad, Icons.cancel, l.storyOptionWrong),
+      TileState.picked => (
+        accent,
+        Icons.radio_button_checked,
+        l.storyOptionPicked,
+      ),
       _ => (Colors.white24, null, ''),
     };
     final dim = state == TileState.dim;
@@ -411,7 +417,9 @@ class OptionTile extends StatelessWidget {
     final textPx = math.min(18 * 1.6, math.max(18.0, 12.5 / k));
     return Semantics(
       button: onTap != null,
-      label: '$letter. $text${word.isEmpty ? '' : ', $word'}',
+      label: word.isEmpty
+          ? l.storyOptionLabel(letter, text)
+          : l.storyOptionLabelState(letter, text, word),
       onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(

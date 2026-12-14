@@ -64,7 +64,7 @@ void main() {
     await tester.tap(find.text('For you'));
     await settle(tester);
     expect(server.calls, ['POST /recommend']);
-    expect(server.recommendCalls.single['likes'], hasLength(1));
+    expect(server.recommendCalls.single['liked'], hasLength(1));
     await closeFeed(tester);
   });
 

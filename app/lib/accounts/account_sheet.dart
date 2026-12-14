@@ -1,14 +1,17 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'accounts_api.dart';
 import 'auth_state.dart';
 
-/// The "You" sheet: sign in (optional!) or manage the account.
+/// The "You" sheet: sign in (optional!) or manage the account, and the UI language.
 Future<void> showAccountSheet(
   BuildContext context,
-  AuthState auth,
-) => showModalBottomSheet<void>(
+  AuthState auth, {
+  LanguageController? language,
+}) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   backgroundColor: const Color(0xFF14141C),
@@ -17,25 +20,27 @@ Future<void> showAccountSheet(
   constraints: const BoxConstraints(maxWidth: 480),
   builder: (_) => Padding(
     padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: AccountSheet(auth: auth),
+    child: AccountSheet(auth: auth, language: language),
   ),
 );
 
-String _errorText(Object e) {
+String _errorText(AppLocalizations l, Object e) {
   final code = e is AccountsException ? e.code : '';
   return switch (code) {
-    'bad_code' ||
-    'bad_token' => 'That code is not right. Check it and try again.',
-    'too_many_tries' => 'Too many tries. Ask for a new code.',
-    'network_error' => 'No connection. Check your internet and try again.',
-    'mail_not_configured' => 'Email sign-in is not available right now.',
-    _ => 'Something went wrong. Please try again.',
+    'bad_code' || 'bad_token' => l.errorBadCode,
+    'too_many_tries' => l.errorTooManyTries,
+    'network_error' => l.errorNetwork,
+    'mail_not_configured' => l.errorMailNotConfigured,
+    _ => l.errorGeneric,
   };
 }
 
 class AccountSheet extends StatefulWidget {
-  const AccountSheet({super.key, required this.auth});
+  const AccountSheet({super.key, required this.auth, this.language});
   final AuthState auth;
+
+  /// Where the Language row stores the choice (tests pass their own; the app uses [appLanguage]).
+  final LanguageController? language;
 
   @override
   State<AccountSheet> createState() => _AccountSheetState();
@@ -69,7 +74,7 @@ class _AccountSheetState extends State<AccountSheet> {
     try {
       await job();
     } catch (e) {
-      if (mounted) setState(() => _error = _errorText(e));
+      if (mounted) setState(() => _error = _errorText(context.l10n, e));
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -82,10 +87,20 @@ class _AccountSheetState extends State<AccountSheet> {
   Widget build(BuildContext context) => SafeArea(
     child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-      child: ListenableBuilder(
-        listenable: auth,
-        builder: (context, _) =>
-            auth.signedIn ? _signedIn(context) : _signedOut(context),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListenableBuilder(
+            listenable: auth,
+            builder: (context, _) =>
+                auth.signedIn ? _signedIn(context) : _signedOut(context),
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: Colors.white24),
+          const SizedBox(height: 6),
+          LanguageRow(language: widget.language),
+        ],
       ),
     ),
   );
@@ -98,12 +113,11 @@ class _AccountSheetState extends State<AccountSheet> {
     children: [
       Semantics(
         header: true,
-        child: Text('Sign in to PaperReels', style: display(22)),
+        child: Text(context.l10n.signInTitle, style: display(22)),
       ),
       const SizedBox(height: 8),
       Text(
-        'Optional. Everything works without an account. Signing in adds synced '
-        'saved papers, likes that shape “For you”, and a daily top-paper notification.',
+        context.l10n.signInIntro,
         style: body(14, color: Colors.white70, height: 1.35),
       ),
       const SizedBox(height: 18),
@@ -113,7 +127,7 @@ class _AccountSheetState extends State<AccountSheet> {
           if (!snap.hasData) {
             return Semantics(
               liveRegion: true,
-              label: 'Checking sign-in options',
+              label: context.l10n.checkingSignIn,
               child: const Center(
                 child: Padding(
                   padding: EdgeInsets.all(12),
@@ -148,7 +162,7 @@ class _AccountSheetState extends State<AccountSheet> {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Sign-in is being set up. Your likes and saved papers stay on this device for now.',
+            context.l10n.signInNotReady,
             style: body(14, color: Colors.white70, height: 1.35),
           ),
         ),
@@ -161,6 +175,7 @@ class _AccountSheetState extends State<AccountSheet> {
     required bool apple,
     required bool google,
   }) {
+    final l = context.l10n;
     switch (_step) {
       case _Step.choose:
         final webGoogle = google
@@ -171,7 +186,7 @@ class _AccountSheetState extends State<AccountSheet> {
             : null;
         return [
           if (apple)
-            _bigButton(Icons.apple, 'Continue with Apple', () async {
+            _bigButton(Icons.apple, l.continueWithApple, () async {
               await _run(() async {
                 await auth.signInWithApple();
               });
@@ -185,7 +200,7 @@ class _AccountSheetState extends State<AccountSheet> {
           else if (google)
             _bigButton(
               Icons.g_mobiledata_rounded,
-              'Continue with Google',
+              l.continueWithGoogle,
               () async {
                 await _run(() async {
                   await auth.signInWithGoogle();
@@ -194,7 +209,7 @@ class _AccountSheetState extends State<AccountSheet> {
               },
             ),
           if (p.email)
-            _bigButton(Icons.mail_outline_rounded, 'Continue with email', () {
+            _bigButton(Icons.mail_outline_rounded, l.continueWithEmail, () {
               setState(() {
                 _step = _Step.email;
                 _error = null;
@@ -207,15 +222,17 @@ class _AccountSheetState extends State<AccountSheet> {
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(
-              labelText: 'Email address',
-              border: OutlineInputBorder(),
+            // An email address is always written left to right, also in Arabic.
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(
+              labelText: l.emailAddress,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
-          _bigButton(Icons.send_rounded, 'Send me a code', () async {
+          _bigButton(Icons.send_rounded, l.sendCode, () async {
             if (!_email.text.contains('@')) {
-              setState(() => _error = 'Enter a valid email address.');
+              setState(() => _error = l.enterValidEmail);
               return;
             }
             await _run(() async {
@@ -228,7 +245,12 @@ class _AccountSheetState extends State<AccountSheet> {
       case _Step.code:
         return [
           Text(
-            'We sent a 6-digit code to ${_email.text.trim()}.',
+            // In a right-to-left sentence the address is isolated, so its dots and @ stay put.
+            l.codeSent(
+              isRtl(context)
+                  ? '\u2068${_email.text.trim()}\u2069'
+                  : _email.text.trim(),
+            ),
             style: body(14, color: Colors.white70),
           ),
           const SizedBox(height: 10),
@@ -237,14 +259,15 @@ class _AccountSheetState extends State<AccountSheet> {
             keyboardType: TextInputType.number,
             maxLength: 6,
             autofillHints: const [AutofillHints.oneTimeCode],
-            decoration: const InputDecoration(
-              labelText: '6-digit code',
-              border: OutlineInputBorder(),
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(
+              labelText: l.codeLabel,
+              border: const OutlineInputBorder(),
             ),
           ),
-          _bigButton(Icons.check_rounded, 'Verify and sign in', () async {
+          _bigButton(Icons.check_rounded, l.verifyAndSignIn, () async {
             if (_code.text.trim().length != 6) {
-              setState(() => _error = 'Enter the 6-digit code.');
+              setState(() => _error = l.enterCode);
               return;
             }
             await _run(() => auth.verifyEmailCode(_email.text, _code.text));
@@ -255,7 +278,13 @@ class _AccountSheetState extends State<AccountSheet> {
     }
   }
 
-  Widget _bigButton(IconData icon, String label, VoidCallback onTap) => Padding(
+  /// [mirror]: the icon points the reading way (sign out), so it flips in right-to-left languages.
+  Widget _bigButton(
+    IconData icon,
+    String label,
+    VoidCallback onTap, {
+    bool mirror = false,
+  }) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: Semantics(
       button: true,
@@ -267,7 +296,10 @@ class _AccountSheetState extends State<AccountSheet> {
         message: label,
         child: FilledButton.icon(
           onPressed: _busy ? null : onTap,
-          icon: Icon(icon),
+          icon: Transform.flip(
+            flipX: mirror && isRtl(context),
+            child: Icon(icon),
+          ),
           label: Text(label),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         ),
@@ -276,9 +308,9 @@ class _AccountSheetState extends State<AccountSheet> {
   );
 
   Widget _backLink() => Align(
-    alignment: Alignment.centerLeft,
+    alignment: AlignmentDirectional.centerStart,
     child: Tooltip(
-      message: 'Other sign-in options',
+      message: context.l10n.otherSignInOptions,
       child: TextButton.icon(
         onPressed: _busy
             ? null
@@ -287,7 +319,7 @@ class _AccountSheetState extends State<AccountSheet> {
                 _error = null;
               }),
         icon: const Icon(Icons.arrow_back_rounded),
-        label: const Text('Other options'),
+        label: Text(context.l10n.otherOptions),
       ),
     ),
   );
@@ -307,7 +339,7 @@ class _AccountSheetState extends State<AccountSheet> {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              'Error: $text',
+              context.l10n.errorLine(text),
               style: body(13, color: Colors.orangeAccent),
             ),
           ),
@@ -319,26 +351,27 @@ class _AccountSheetState extends State<AccountSheet> {
   // --- signed in -------------------------------------------------------------
 
   Widget _signedIn(BuildContext context) {
+    final l = context.l10n;
     final a = auth.account!;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(header: true, child: Text('You', style: display(22))),
+        Semantics(header: true, child: Text(l.youTitle, style: display(22))),
         const SizedBox(height: 8),
         Semantics(
-          label: 'Signed in as ${a.label}',
+          label: l.signedInAs(a.label),
           child: Text(
             a.name.isNotEmpty ? '${a.name}\n${a.email}' : a.email,
             style: body(15, color: Colors.white70, height: 1.35),
           ),
         ),
         const SizedBox(height: 18),
-        _bigButton(Icons.logout_rounded, 'Sign out', () async {
+        _bigButton(Icons.logout_rounded, l.signOut, () async {
           await _run(auth.signOut);
           if (mounted) Navigator.of(this.context).pop();
-        }),
-        _bigButton(Icons.delete_forever_rounded, 'Delete account', () async {
+        }, mirror: true),
+        _bigButton(Icons.delete_forever_rounded, l.deleteAccount, () async {
           if (!await _confirmDelete(context)) return;
           await _run(auth.deleteAccount);
           if (mounted && !auth.signedIn) Navigator.of(this.context).pop();
@@ -350,6 +383,7 @@ class _AccountSheetState extends State<AccountSheet> {
 
   /// Two steps, so it cannot happen by accident.
   Future<bool> _confirmDelete(BuildContext context) async {
+    final l = context.l10n;
     Future<bool> ask(String title, String text, String yes) async =>
         await showDialog<bool>(
           context: context,
@@ -358,10 +392,10 @@ class _AccountSheetState extends State<AccountSheet> {
             content: Text(text),
             actions: [
               Tooltip(
-                message: 'Cancel',
+                message: l.cancel,
                 child: TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Cancel'),
+                  child: Text(l.cancel),
                 ),
               ),
               Tooltip(
@@ -376,17 +410,140 @@ class _AccountSheetState extends State<AccountSheet> {
         ) ??
         false;
     if (!await ask(
-      'Delete your account?',
-      'This removes your account, synced saved papers, likes and notification settings from our servers.',
-      'Continue',
+      l.deleteAccountTitle,
+      l.deleteAccountBody,
+      l.continueLabel,
     )) {
       return false;
     }
     if (!context.mounted) return false;
-    return ask(
-      'This cannot be undone',
-      'Your account and its data will be deleted permanently. Delete it now?',
-      'Delete forever',
+    return ask(l.deleteForeverTitle, l.deleteForeverBody, l.deleteForever);
+  }
+}
+
+/// A language's name in its own script, marked with its locale: the right glyphs (Japanese vs
+/// Chinese forms) and the right screen-reader voice, whatever the UI language is.
+Widget _nativeName(String code, TextStyle style) {
+  final name = appLanguages[code]!;
+  return Semantics(
+    attributedLabel: AttributedString(
+      name,
+      attributes: [
+        LocaleStringAttribute(
+          range: TextRange(start: 0, end: name.length),
+          locale: Locale(code),
+        ),
+      ],
+    ),
+    excludeSemantics: true,
+    child: Text(name, locale: Locale(code), style: style),
+  );
+}
+
+/// "Language: English" in the You sheet; opens the list of the ten languages. The choice is stored
+/// on this device and applied at once (the feed reloads in the new language).
+class LanguageRow extends StatelessWidget {
+  const LanguageRow({super.key, this.language});
+  final LanguageController? language;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final code = context.langCode;
+    return Semantics(
+      button: true,
+      label: l.languageRowLabel(appLanguages[code]!),
+      excludeSemantics: true,
+      onTap: () => showLanguagePicker(context, language: language),
+      child: Tooltip(
+        message: l.language,
+        child: InkWell(
+          key: const ValueKey('language-row'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => showLanguagePicker(context, language: language),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.translate_rounded, color: Colors.white70),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l.language,
+                      style: body(15, weight: FontWeight.w600),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: _nativeName(code, body(15, color: Colors.white70)),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: Colors.white54,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
+
+/// The ten languages, each in its own script; the current one has a check mark (never colour alone).
+Future<void> showLanguagePicker(
+  BuildContext context, {
+  LanguageController? language,
+}) => showDialog<void>(
+  context: context,
+  builder: (ctx) {
+    final current = ctx.langCode;
+    return SimpleDialog(
+      title: Semantics(header: true, child: Text(ctx.l10n.language)),
+      children: [
+        for (final code in appLanguages.keys)
+          Semantics(
+            button: true,
+            selected: code == current,
+            inMutuallyExclusiveGroup: true,
+            child: InkWell(
+              key: ValueKey('language-$code'),
+              onTap: () {
+                Navigator.pop(ctx);
+                (language ?? appLanguage).select(code);
+              },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _nativeName(
+                          code,
+                          body(
+                            17,
+                            weight: code == current
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      if (code == current)
+                        const Icon(Icons.check_rounded, color: Colors.white),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  },
+);

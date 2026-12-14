@@ -7,7 +7,7 @@ import 'package:papertok/scenes/scene_view.dart';
 import '../support/scene_harness.dart';
 
 void main() {
-  SceneHarness.run('canvas');
+  SceneHarness.run('canvas', locales: sceneTestLocales);
 
   testWidgets('the screen reader label has the caption and the numbers shown', (
     tester,

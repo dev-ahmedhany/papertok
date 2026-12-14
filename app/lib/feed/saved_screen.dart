@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../accounts/auth_state.dart';
 import '../api/client.dart';
 import '../api/models.dart';
+import '../l10n/l10n.dart';
 import '../player/reel_keyboard.dart';
 import '../player/reel_player.dart';
 import '../theme/labelled_icon_button.dart';
@@ -32,16 +33,23 @@ class _SavedScreenState extends State<SavedScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: inkBlack,
-        title: Text('Saved', style: display(24)),
+        title: Text(l.savedTitle, style: display(24)),
       ),
       body: FutureBuilder<List<Reel>>(
         future: _reels,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return Center(
+              child: Semantics(
+                label: l.loadingReels,
+                liveRegion: true,
+                child: const CircularProgressIndicator(),
+              ),
+            );
           }
           return ValueListenableBuilder<Set<String>>(
             valueListenable: widget.saved,
@@ -55,7 +63,7 @@ class _SavedScreenState extends State<SavedScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(32),
                     child: Text(
-                      'Nothing saved yet.\nTap the bookmark on a reel to keep it here.',
+                      l.savedEmpty,
                       textAlign: TextAlign.center,
                       style: body(16, color: Colors.white70),
                     ),
@@ -76,13 +84,14 @@ class _SavedScreenState extends State<SavedScreen> {
   }
 
   Widget _tile(BuildContext context, Reel r) {
+    final l = context.l10n;
     final accent = accentFor(r.accent);
     return Semantics(
       button: true,
-      label: 'Open reel: ${r.title}',
+      label: l.openReel(r.title),
       excludeSemantics: true,
       child: Tooltip(
-        message: 'Open reel: ${r.title}',
+        message: l.openReel(r.title),
         child: Material(
           color: Colors.white10,
           borderRadius: BorderRadius.circular(18),
@@ -117,11 +126,13 @@ class _SavedScreenState extends State<SavedScreen> {
                           r.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
+                          textDirection: directionOfLanguage(r.lang),
+                          textAlign: uiStartAlign(context),
                           style: display(17, height: 1.2),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${r.track.toUpperCase()} · ${r.published}',
+                          '${trackTitle(l, r.track).toUpperCase()} · ${r.published}',
                           style: body(
                             12,
                             color: Colors.white60,
@@ -152,12 +163,14 @@ class ReelScreen extends StatefulWidget {
     required this.reel,
     required this.saved,
     this.auth,
-    this.backLabel = 'Back to saved reels',
+    this.backLabel,
   });
   final Reel reel;
   final SavedStore saved;
   final AuthState? auth;
-  final String backLabel;
+
+  /// The back button's label; default "Back to saved reels" in the UI language.
+  final String? backLabel;
 
   @override
   State<ReelScreen> createState() => _ReelScreenState();
@@ -175,9 +188,9 @@ class _ReelScreenState extends State<ReelScreen> {
           child: Column(
             children: [
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: LabelledIconButton(
-                  label: widget.backLabel,
+                  label: widget.backLabel ?? context.l10n.backToSaved,
                   icon: const Icon(Icons.arrow_back_rounded),
                   onPressed: () => Navigator.of(context).pop(),
                 ),

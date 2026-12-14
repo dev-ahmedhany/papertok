@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'core_common.dart';
 import 'scene_common.dart';
@@ -13,11 +14,15 @@ class PointScene extends SceneBase {
   Widget build(BuildContext context) {
     final title = scene.str('title');
     final text = scene.str('text');
+    final dir = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0;
     return liveRegion(
-      '$title. $text',
+      context.l10n.coreTitleThenText(title, text),
       Stack(
         children: [
-          Glow(color: accent, alignment: const Alignment(-0.7, -0.6)),
+          Glow(
+            color: accent,
+            alignment: const AlignmentDirectional(-0.7, -0.6),
+          ),
           SceneBody(
             child: ExcludeSemantics(
               child: Column(
@@ -56,7 +61,7 @@ class PointScene extends SceneBase {
                     [
                       FadeEffect(duration: 400.ms),
                       SlideEffect(
-                        begin: const Offset(-0.3, 0),
+                        begin: Offset(-0.3 * dir, 0),
                         end: Offset.zero,
                         duration: 500.ms,
                         curve: Curves.easeOutCubic,

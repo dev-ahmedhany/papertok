@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/theme.dart';
 import '../scene_common.dart';
 import 'science_common.dart';
@@ -13,24 +14,49 @@ class CellScene extends SceneBase {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final parts = objs(scene, 'parts');
     final kind = scene.str('kind');
+    final rtl = isRtl(context);
     return ScienceCanvas(
       scene: scene,
       accent: accent,
       aspect: 0.95,
       loop: true,
-      summary:
-          '${kind.isEmpty ? 'Cell' : kind} with ${parts.length} parts: ${parts.map((p) => '${p['name']}, ${p['note']}').join('; ')}',
-      painter: (t, loop) => _CellPainter(t, loop, accent, kind, parts),
+      summary: l.sciCellSummary(
+        parts.length,
+        cellKindName(l, kind),
+        parts.map((p) => '${p['name']}, ${p['note']}').join('; '),
+      ),
+      painter: (t, loop) => _CellPainter(t, loop, accent, kind, parts, rtl),
     );
   }
 }
 
+/// What a screen reader calls the cell kind (unknown kinds are read as written).
+String cellKindName(AppLocalizations l, String kind) => switch (kind) {
+  'animal' => l.sciCellAnimal,
+  'bacterium' => l.sciCellBacterium,
+  'neuron' => l.sciCellNeuron,
+  'virus' => l.sciCellVirus,
+  '' || 'generic' => l.sciCellGeneric,
+  _ => kind.replaceAll('_', ' '),
+};
+
 class _CellPainter extends SciencePainter {
-  _CellPainter(super.t, super.loop, super.accent, this.kind, this.parts);
+  _CellPainter(
+    super.t,
+    super.loop,
+    super.accent,
+    this.kind,
+    this.parts,
+    this.rtl,
+  );
   final String kind;
   final List<Map<String, dynamic>> parts;
+
+  /// Right-to-left UI: the legend's numbers sit on the right and its lines are right-aligned.
+  final bool rtl;
 
   void _outline(Canvas canvas, Rect box, Paint fill, Paint stroke) {
     switch (kind) {
@@ -181,14 +207,17 @@ class _CellPainter extends SciencePainter {
     }
     final top = size.height * 0.55;
     final row = (size.height * 0.45 - 6) / math.max(n, 1);
+    final numX = rtl ? size.width - 26 : 26.0;
+    final textX = rtl ? size.width - 48 : 48.0;
+    final textAlign = rtl ? TextAlign.right : TextAlign.left;
     for (var i = 0; i < n; i++) {
       final y = top + row * (i + 0.5);
       final p = part(t, 0.3 + 0.08 * i, 0.7 + 0.08 * i);
-      canvas.drawCircle(Offset(26, y), 11 * p, Paint()..color = Colors.white);
+      canvas.drawCircle(Offset(numX, y), 11 * p, Paint()..color = Colors.white);
       paintText(
         canvas,
         '${i + 1}',
-        Offset(26, y),
+        Offset(numX, y),
         size: 13,
         weight: FontWeight.w700,
         color: inkBlack,
@@ -197,9 +226,9 @@ class _CellPainter extends SciencePainter {
       paintText(
         canvas,
         '${parts[i]['name']}',
-        Offset(48, y - (row > 30 ? 8 : 0)),
+        Offset(textX, y - (row > 30 ? 8 : 0)),
         size: 14,
-        align: TextAlign.left,
+        align: textAlign,
         weight: FontWeight.w700,
         maxWidth: size.width - 60,
         maxLines: 1,
@@ -209,9 +238,9 @@ class _CellPainter extends SciencePainter {
         paintText(
           canvas,
           '${parts[i]['note']}',
-          Offset(48, y + 9),
+          Offset(textX, y + 9),
           size: 12,
-          align: TextAlign.left,
+          align: textAlign,
           maxWidth: size.width - 60,
           maxLines: 1,
           color: Colors.white.withValues(alpha: 0.75 * p),

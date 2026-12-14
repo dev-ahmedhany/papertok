@@ -53,8 +53,25 @@ const Map<String, IconData> reelIcons = {
 
 IconData iconFor(String name) => reelIcons[name] ?? Icons.auto_awesome;
 
+/// Font families tried after the bundled Latin ones (Space Grotesk, Inter) for the scripts they do
+/// not cover: Arabic, Devanagari, Chinese and Japanese. EMPTY in the app, on purpose: Android, iOS
+/// and the web engine fall back to their own script fonts by themselves, and nothing here may stand
+/// in the way of that. `flutter test` has no platform fallback, so test/flutter_test_config.dart
+/// registers real Noto fonts and lists them here: every language is measured and drawn with real
+/// glyphs in tests.
+List<String> scriptFallbackFonts = const [];
+
+// The script fonts go before google_fonts' own fallback name ("Inter"), which no platform has
+// installed: a font manager that answers an unknown name with its default font (the test one
+// does) would otherwise draw CJK with that font.
+TextStyle _withScriptFallback(TextStyle s) => scriptFallbackFonts.isEmpty
+    ? s
+    : s.copyWith(
+        fontFamilyFallback: [...scriptFallbackFonts, ...?s.fontFamilyFallback],
+      );
+
 ThemeData buildTheme() {
-  return ThemeData(
+  final theme = ThemeData(
     brightness: Brightness.dark,
     useMaterial3: true,
     scaffoldBackgroundColor: inkBlack,
@@ -64,6 +81,14 @@ ThemeData buildTheme() {
       surface: inkBlack,
     ),
   );
+  // Material's own text (dialogs, buttons, fields) uses the platform font; see scriptFallbackFonts.
+  return scriptFallbackFonts.isEmpty
+      ? theme
+      : theme.copyWith(
+          textTheme: theme.textTheme.apply(
+            fontFamilyFallback: scriptFallbackFonts,
+          ),
+        );
 }
 
 /// Big, confident display type used by every scene.
@@ -72,12 +97,14 @@ TextStyle display(
   Color color = Colors.white,
   FontWeight weight = FontWeight.w700,
   double height = 1.1,
-}) => GoogleFonts.spaceGrotesk(
-  fontSize: size,
-  fontWeight: weight,
-  color: color,
-  height: height,
-  letterSpacing: -size * 0.02,
+}) => _withScriptFallback(
+  GoogleFonts.spaceGrotesk(
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    height: height,
+    letterSpacing: -size * 0.02,
+  ),
 );
 
 TextStyle body(
@@ -85,9 +112,11 @@ TextStyle body(
   Color color = Colors.white,
   FontWeight weight = FontWeight.w500,
   double height = 1.35,
-}) => GoogleFonts.inter(
-  fontSize: size,
-  fontWeight: weight,
-  color: color,
-  height: height,
+}) => _withScriptFallback(
+  GoogleFonts.inter(
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    height: height,
+  ),
 );

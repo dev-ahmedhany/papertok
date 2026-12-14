@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import 'core_common.dart';
 import 'scene_common.dart';
@@ -13,11 +14,13 @@ class StepsScene extends SceneBase {
   Widget build(BuildContext context) {
     final title = scene.str('title');
     final items = scene.items;
+    final l = context.l10n;
+    final dir = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0;
     return liveRegion(
-      '$title: ${items.join(', ')}',
+      l.coreLabelled(title, items.join(l.coreListSeparator)),
       Stack(
         children: [
-          Glow(color: accent, alignment: const Alignment(-0.6, 0.6)),
+          Glow(color: accent, alignment: const AlignmentDirectional(-0.6, 0.6)),
           SceneBody(
             child: ExcludeSemantics(
               child: LayoutBuilder(
@@ -124,7 +127,8 @@ class StepsScene extends SceneBase {
                                       constraints: const BoxConstraints(
                                         minHeight: 44,
                                       ),
-                                      alignment: Alignment.centerLeft,
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
                                       child: Text(
                                         glueUnits(items[i]),
                                         maxLines: 4,
@@ -137,7 +141,7 @@ class StepsScene extends SceneBase {
                                     [
                                       FadeEffect(duration: 400.ms),
                                       SlideEffect(
-                                        begin: const Offset(0.2, 0),
+                                        begin: Offset(0.2 * dir, 0),
                                         end: Offset.zero,
                                         duration: 450.ms,
                                       ),
