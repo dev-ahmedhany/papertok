@@ -1,4 +1,4 @@
-# Store console forms: exact answers (PaperReels 1.0.0+2)
+# Store console forms: exact answers (PaperReels 1.0.0+3)
 
 What the app really collects (from `docs/privacy-policy.md` and the code): an **optional account** (email, optional
 name; or a Sign in with Apple / Google id), the papers you **like and save**, a **push token** (only if you opt in to

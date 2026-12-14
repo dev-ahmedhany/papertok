@@ -30,4 +30,5 @@ def test_a_catalog_change_makes_it_stale(tmp_path):
 def test_content_of_the_current_file():
     text = gen_catalog.OUT.read_text(encoding="utf-8")
     assert text.startswith("// GENERATED")
-    assert "'quote': 1," in text and "'hook': 0," in text and "const int kSceneLevel = 1;" in text
+    assert "'quote': 1," in text and "'hook': 0," in text and f"const int kSceneLevel = {catalog.max_level(catalog.load_catalog())};" in text
+    assert "'update_required': 3," in text  # level 3 = first public build 1.0.0+3

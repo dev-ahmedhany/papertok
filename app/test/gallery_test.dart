@@ -30,6 +30,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(const MaterialApp(home: GalleryScreen()));
+      // the catalog asset is big now (98 scenes with samples): give the real loader time
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('CORE · 8 SCENES'), findsOneWidget);
       expect(find.byKey(const ValueKey('gallery-hook')), findsOneWidget);

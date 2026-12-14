@@ -25,3 +25,10 @@ axis maximum. `text` fields opt in with `"numeric": true`.
 
 ## Icon list
 auto_graph, bolt, bug_report, check_circle, cloud, code, eco, functions, groups, health_and_safety, hub, image, insights, lightbulb, lock, memory, mic, psychology, public, rocket_launch, savings, school, science, security, smart_toy, speed, translate, videocam, visibility, warning
+
+## Scene levels
+- level 0: the first app versions (hook, point, stat, compare, steps, why, outro).
+- level 1: quote.
+- level 2: the wave-6 families (charts, explain, science, story, meta, canvas).
+- **level 3 = first public build 1.0.0+3: the 97 base types + `update_required`** (family `system`, built by the
+  server, never written in reels; its fallback is `point`). Build +2 stays an internal test build.

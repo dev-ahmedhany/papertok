@@ -9,6 +9,7 @@ import 'families/explain.dart';
 import 'families/meta.dart';
 import 'families/science.dart';
 import 'families/story.dart';
+import 'families/system.dart';
 
 /// Every scene family merged: type -> builder. A new family only adds one line here.
 final Map<String, SceneBuilder> sceneRegistry = {
@@ -19,6 +20,7 @@ final Map<String, SceneBuilder> sceneRegistry = {
   ...storyScenes,
   ...metaScenes,
   ...canvasScenes,
+  ...systemScenes,
 };
 
 /// Scene types this app version can draw.
