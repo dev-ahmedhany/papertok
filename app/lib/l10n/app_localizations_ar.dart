@@ -587,7 +587,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyLockIn => 'تثبيت';
 
   @override
-  String get storyRealNumber => 'الرقم الحقيقي';
+  String get storyRealNumber => 'الرقم الفعلي';
 
   @override
   String get storySpotOn => 'في الصميم!';
