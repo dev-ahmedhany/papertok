@@ -46,19 +46,26 @@ void reportUnknownScene(String type) {
   if (_reported.add(type)) unknownSceneReporter(type);
 }
 
-/// What to draw for [scene]: itself if known, else the fallback the API embedded (if that is
-/// known), else null. The fallback keeps the original timing and audio.
+/// Most fallbacks followed in a row (same cap as the server).
+const int maxFallbackHops = 5;
+
+/// What to draw for [scene]: itself if known, else its embedded fallback, else THAT one's
+/// fallback, and so on (up to [maxFallbackHops]); null if the chain ends unknown. The result
+/// keeps the original timing and audio.
 Scene? resolveScene(Scene scene) {
   if (isKnownScene(scene)) return scene;
-  final f = scene.fallback;
-  if (f != null && isKnownScene(f)) {
-    return Scene(
-      type: f.type,
-      ms: scene.ms,
-      data: f.data,
-      audio: scene.audio,
-      audioMs: scene.audioMs,
-    );
+  var f = scene.fallback;
+  for (var hop = 0; f != null && hop < maxFallbackHops; hop++) {
+    if (isKnownScene(f)) {
+      return Scene(
+        type: f.type,
+        ms: scene.ms,
+        data: f.data,
+        audio: scene.audio,
+        audioMs: scene.audioMs,
+      );
+    }
+    f = f.fallback;
   }
   return null;
 }

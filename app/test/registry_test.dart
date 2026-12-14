@@ -94,6 +94,36 @@ void main() {
     },
   );
 
+  Map<String, dynamic> chain(int unknownHops) {
+    var m = <String, dynamic>{'type': 'point', 'title': 'T', 'text': 'x'};
+    for (var i = 0; i < unknownHops; i++) {
+      m = {'type': 'novel_$i', 'fallback': m};
+    }
+    return m;
+  }
+
+  test('a fallback chain is followed: unknown -> unknown -> point', () {
+    final s = Scene.fromJson({
+      ...chain(2),
+      'ms': 3333,
+      'audio': 'audio/a/0.mp3',
+    });
+    final r = resolveScene(s)!;
+    expect(r.type, 'point');
+    expect(r.ms, 3333);
+    expect(r.audio, 'audio/a/0.mp3');
+    expect(playableScenes([s]), hasLength(1));
+    expect(reported, isEmpty);
+  });
+
+  test('a fallback chain is cut at 5 hops, then skipped and reported', () {
+    expect(resolveScene(Scene.fromJson(chain(5))), isNotNull);
+    final tooLong = Scene.fromJson(chain(6));
+    expect(resolveScene(tooLong), isNull);
+    expect(playableScenes([tooLong]), isEmpty);
+    expect(reported, ['novel_5']);
+  });
+
   test('every feed and reel request carries sv=kSceneLevel', () async {
     final uris = <Uri>[];
     final client = MockClient((req) async {
