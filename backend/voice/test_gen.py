@@ -91,7 +91,7 @@ def test_english_hashes_are_unchanged_unless_a_number_reads_differently():
     assert voice.older_hashes(gen.speakable(stat), "af_heart") == ("21f1d80e6ea5",)
     jobs, stale, new = gen.plan({"paper_id": "2612.17333", "scenes": [hook, stat]}, {"0": 3285, "1": 5589},
                                 {"0": "21a8b105bd5f", "1": "21f1d80e6ea5"}, "af_heart", {"0", "1"})
-    assert jobs == [(1, gen.speakable(stat))] and stale == ["1"]
+    assert jobs == [(1, gen.speakable(stat))] and stale == []      # re-made in place: the old clip plays until then
     assert new == {"0": "21a8b105bd5f", "1": gen.text_hash(gen.speakable(stat), "af_heart")}
 
 
@@ -367,3 +367,35 @@ def test_checkpoint_saves_index_and_hashes_during_a_long_run(data, monkeypatch):
     gen.run("af_heart", 1, executor=FakePool())
     assert seen          # flushed before the end of the run
     assert (data / "audio" / "2612.00001" / "hashes.json").exists()
+
+
+def test_an_older_reading_keeps_its_clip_until_the_new_one_is_made(data):
+    """A reading fix (same text, numbers now said as words) never takes a reel off the feeds: the old clip, its
+    index entry and its old hash stay until the new clip replaces it, even across a checkpoint."""
+    from backend.api.app import Store
+    gen.run("af_heart", 1, executor=FakePool(), langs=["en"])
+    d = data / "audio" / "2612.00001"
+    stat = voice.speakable(EN_REEL["scenes"][1])
+    (old,) = voice.older_hashes(stat, "af_heart")
+    (d / "hashes.json").write_text(json.dumps({**read(d / "hashes.json"), "1": old}))
+    (d / "1.mp3").write_bytes(b"ID3old")
+    st = gen.Language("en", "af_heart")
+    jobs = st.collect()
+    assert [(j[1], j[2]) for j in jobs] == [("2612.00001", 1)]
+    assert (d / "1.mp3").read_bytes() == b"ID3old" and "1" in st.index["2612.00001"]       # not deleted
+    st.touched.add("2612.00001")
+    st.flush()                                    # a checkpoint before the clip is made keeps the old hash
+    assert read(d / "hashes.json")["1"] == old
+    assert Store(data).voiced(EN_REEL, "en")[1]                    # complete: the reel stays in the feeds
+    st.done("2612.00001", 1, 1234)
+    st.flush(final=True)
+    assert read(d / "hashes.json")["1"] == voice.text_hash(stat, "af_heart")
+
+
+def test_a_changed_text_still_drops_its_clip_at_once(data):
+    gen.run("af_heart", 1, executor=FakePool(), langs=["en"])
+    d = data / "audio" / "2612.00001"
+    (d / "hashes.json").write_text(json.dumps({**read(d / "hashes.json"), "1": "0123456789ab"}))
+    st = gen.Language("en", "af_heart")
+    st.collect()
+    assert not (d / "1.mp3").exists() and "1" not in st.index["2612.00001"]
