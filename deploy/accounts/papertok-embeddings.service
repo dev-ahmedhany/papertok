@@ -9,9 +9,9 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/papertok-store
+WorkingDirectory=%h/papertok
 EnvironmentFile=%h/.papertok-accounts.env
-ExecStart=/usr/bin/flock -n -E 0 %t/papertok-embeddings.lock %h/papertok-store/backend/.venv/bin/python -m backend.accounts.embeddings backfill --days 30
+ExecStart=/usr/bin/flock -n -E 0 %t/papertok-embeddings.lock %h/papertok/backend/.venv/bin/python -m backend.accounts.embeddings backfill --days 30
 TimeoutStartSec=1800
 Nice=15
 IOSchedulingClass=idle

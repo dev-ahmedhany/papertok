@@ -11,9 +11,9 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/papertok-store
+WorkingDirectory=%h/papertok
 Environment=REELS_DATA=%h/papertok/backend/data
 EnvironmentFile=%h/.papertok-reels.env
-ExecStart=/usr/bin/flock -n -E 0 %t/papertok-autoreels.lock %h/papertok-store/backend/.venv/bin/python -m backend.reels.auto
+ExecStart=/usr/bin/flock -n -E 0 %t/papertok-autoreels.lock %h/papertok/backend/.venv/bin/python -m backend.reels.auto
 TimeoutStartSec=900
 Nice=10
