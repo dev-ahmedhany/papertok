@@ -1,0 +1,28 @@
+PaperReels macht aus wissenschaftlichen Studien kurze, animierte Reels, die du in rund 30 Sekunden verstehst.
+
+Jeden Tag erscheinen Tausende neue Studien, die meisten davon für Fachleute geschrieben. PaperReels wählt die aus, über die gerade alle sprechen, und erzählt jede in einfachen Worten: ein Aufhänger, die Kernidee, die Zahl, auf die es ankommt, und warum sie wichtig ist. Danach entscheidest du, ob du das Original lesen willst.
+
+DAS ERWARTET DICH
+• Ein vertikaler Feed: nach oben wischen für die nächste Studie, tippen für die nächste Szene, gedrückt halten zum Pausieren.
+• Drei Feeds: die meistdiskutierten Studien des Monats auf alphaXiv, die Trends des Tages auf Hugging Face und Neues, das diese Woche bei arXiv eingereicht wurde.
+• Alle arXiv-Bereiche: Informatik, Mathematik, Physik, Statistik, Biologie, Wirtschaft und mehr, über die Themenauswahl, dazu Filter für KI, Sicherheit, Cloud, Apps & Software, Robotik und Wissenschaft.
+• Themen-Links: Schick einem Freund einen Link wie paperreels.zadcode.com/dentistry, und die App öffnet sich direkt bei diesem Thema.
+• Reels mit Stimme: Jedes Reel wird vorgelesen, so lernst du ganz nebenbei, ohne hinzusehen.
+• In deiner Sprache: die App, die Reels und die Stimme auf Deutsch und in neun weiteren Sprachen. Noch nicht übersetzte Studien laufen auf Englisch.
+• Eine tägliche Benachrichtigung mit der Top-Studie des Tages (jederzeit abschaltbar).
+• Empfehlungen für dich, die aus den Studien lernen, die du speicherst und likest.
+• Gespeicherte Studien: Behalte die, zu denen du zurückkehren willst.
+• Das Original mit einem Tipp: Jedes Reel verlinkt die Studie auf arXiv und die Diskussion auf alphaXiv.
+• Konten mit Google, Apple oder E-Mail, damit deine gespeicherten Studien mit aufs neue Handy umziehen. Zum Stöbern brauchst du kein Konto.
+• Keine Werbung. Kein Tracking.
+
+WOHER DIE STUDIEN KOMMEN
+Titel, Autorinnen und Autoren sowie Abstracts stammen von arXiv. Das Ranking der meistdiskutierten Studien stammt von alphaXiv, das der Trends von Hugging Face Daily Papers. PaperReels ist eine unabhängige App und steht in keiner Verbindung zu arXiv, alphaXiv oder Hugging Face, die sie auch nicht empfehlen oder unterstützen.
+
+EHRLICH ÜBER DIE ZUSAMMENFASSUNGEN
+Die Reels sind kurze Zusammenfassungen, die mithilfe von KI aus dem Abstract jeder Studie entstehen. Sie vereinfachen und können Fehler enthalten. Sie helfen dir, Studien zu entdecken, ersetzen aber nicht das Lesen. Zahlen in einem Reel stammen aus dem Abstract; prüfe die Originalstudie, bevor du dich darauf verlässt.
+
+DEINE DATEN
+Wir erfassen nur, was die App braucht: deine E-Mail-Adresse (und deinen Namen, wenn du ihn angibst), die Studien, die du speicherst und likest, ein Push-Token und Absturzberichte. Wir verkaufen niemals Daten, und es gibt keine Werbung. Du kannst dein Konto und alle zugehörigen Daten direkt in der App löschen. Vollständige Richtlinie: siehe den Link zur Datenschutzerklärung auf dieser Seite.
+
+Entwickelt von Zad Code.

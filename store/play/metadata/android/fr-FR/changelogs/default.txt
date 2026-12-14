@@ -1,0 +1,7 @@
+- Désormais en 10 langues : l'appli, les reels et la voix.
+- Des articles de tous les domaines d'arXiv, avec un sélecteur de sujets.
+- Ouvrez un sujet depuis un lien, par exemple paperreels.zadcode.com/dentistry.
+- Nouvelles scènes : graphiques, explications pas à pas, quiz et anecdotes.
+- Chaque reel a une voix ; un reel sans audio se lit désormais en silence avec son texte.
+- Plus lisible : texte plus grand et prise en charge des petits écrans.
+- Corrections et gains de rapidité.

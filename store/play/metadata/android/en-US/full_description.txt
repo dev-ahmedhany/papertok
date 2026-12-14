@@ -1,4 +1,4 @@
-PaperReels turns research papers into short, animated reels you can understand in about one minute.
+PaperReels turns research papers into short, animated reels you can understand in about 30 seconds.
 
 Every day, thousands of papers are published. Most are written for specialists. PaperReels picks the ones people are talking about and retells each one in plain English: a hook, the key idea, one number that matters, and why it matters. Then you decide whether to read the real paper.
 
@@ -8,6 +8,7 @@ WHAT YOU GET
 • Every arXiv topic: Computer Science, Mathematics, Physics, Statistics, Biology, Economics and more, from the All topics picker, plus AI, Security, Cloud, Apps & Software, Robotics and Science filters.
 • Topic links: send a friend a link such as paperreels.zadcode.com/dentistry and the app opens straight on that topic.
 • Reels with voice: each reel is read aloud, so you can learn hands-free.
+• Ten languages: the app, the reels and the voice in English, Spanish, French, Portuguese, Italian, German, Hindi, Japanese, Chinese and Arabic. A paper that is not translated yet plays in English.
 • A daily notification with the top paper of the day (you can turn it off at any time).
 • "For you": recommendations that learn from the papers you save and like.
 • Saved papers: keep the ones you want to come back to.

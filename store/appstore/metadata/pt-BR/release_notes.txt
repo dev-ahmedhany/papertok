@@ -1,0 +1,7 @@
+- Agora em 10 idiomas: o app, os reels e a narração.
+- Artigos de todas as áreas do arXiv, com um seletor de temas.
+- Abra um tema por um link, por exemplo paperreels.zadcode.com/dentistry.
+- Novas cenas: gráficos, explicações passo a passo, quizzes e curiosidades.
+- Todo reel tem narração; um reel sem áudio agora toca em silêncio, com o texto.
+- Mais fácil de ler: texto maior e suporte a telas pequenas.
+- Correções e melhorias de desempenho.
