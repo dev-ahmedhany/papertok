@@ -1,0 +1,366 @@
+"""Tests for the voice job (backend/voice/gen.py). No model and no real synthesis: the synth is faked.
+
+  python -m pytest backend/voice
+"""
+import json
+import os
+import shutil
+import types
+
+import pytest
+
+from backend.api import voice
+from backend.voice import gen
+
+V = "af_heart"
+R = lambda *texts: {"paper_id": "x", "scenes": [{"type": "hook", "text": t} for t in texts]}
+
+
+def hashes_of(r, voice_name=V, lang="en"):
+    return {str(i): gen.text_hash(gen.speakable(s, lang), voice_name, lang) for i, s in enumerate(r["scenes"])}
+
+
+# ---------------------------------------------------------------- planning (English, as before the languages)
+
+def test_new_reel_makes_every_clip():
+    jobs, stale, new = gen.plan(R("a", "b"), {}, {}, V)
+    assert [i for i, _ in jobs] == [0, 1] and stale == [] and set(new) == {"0", "1"}
+
+
+def test_unchanged_reel_makes_nothing():
+    r = R("a", "b")
+    jobs, stale, _ = gen.plan(r, {"0": 1000, "1": 2000}, hashes_of(r), V)
+    assert jobs == [] and stale == []
+
+
+def test_changed_text_is_revoiced_and_only_that_scene():
+    old = R("a", "b")
+    h = hashes_of(old)
+    jobs, stale, new = gen.plan(R("a", "changed"), {"0": 1000, "1": 2000}, h, V)
+    assert [i for i, _ in jobs] == [1] and stale == ["1"] and new["0"] == h["0"] and new["1"] != h["1"]
+
+
+def test_legacy_clip_without_hash_is_trusted_once():
+    r = R("a", "b")
+    jobs, stale, new = gen.plan(r, {"0": 1000, "1": 2000}, {}, V)
+    assert jobs == [] and stale == [] and new == hashes_of(r)
+
+
+def test_different_voice_is_revoiced():
+    r = R("a")
+    jobs, _, _ = gen.plan(r, {"0": 1000}, hashes_of(r), "am_michael")
+    assert len(jobs) == 1
+
+
+def test_scenes_that_disappeared_are_removed():
+    jobs, stale, _ = gen.plan(R("a"), {"0": 1000, "1": 2000, "2": 3000}, {}, V)
+    assert jobs == [] and sorted(stale) == ["1", "2"]
+
+
+def test_scene_that_became_silent_is_removed_and_tts_whitespace_does_not_matter():
+    r = {"paper_id": "x", "scenes": [{"type": "hook", "text": ""}, {"type": "hook", "text": "a  b"}]}
+    jobs, stale, _ = gen.plan(r, {"0": 5, "1": 6}, {"1": gen.text_hash("a b", V)}, V)
+    assert jobs == [] and stale == ["0"]
+
+
+def test_index_entry_without_mp3_file_is_not_trusted():
+    r = R("a", "b")
+    idx = {"0": 1000, "1": 2000}
+    jobs, stale, _ = gen.plan(r, idx, hashes_of(r), V, files={"0"})   # clip 1's mp3 was deleted
+    assert [i for i, _ in jobs] == [1] and stale == ["1"]
+    jobs, _, _ = gen.plan(r, idx, hashes_of(r), V, files={"0", "1"})
+    assert jobs == []
+    jobs, _, _ = gen.plan(r, idx, hashes_of(r), V, files=set())       # whole folder gone
+    assert [i for i, _ in jobs] == [0, 1]
+
+
+# ---------------------------------------------------------------- one source of truth with the API
+
+def test_text_rules_and_hash_are_the_apis_own():
+    assert gen.speakable is voice.speakable and gen.for_tts is voice.for_tts and gen.text_hash is voice.text_hash
+
+
+def test_english_hashes_are_unchanged():
+    """Two clips of the live reel 2612.17333 (audio/2612.17333/hashes.json, made by the job before the languages):
+    the hash formula must keep giving exactly these, or every English clip would be re-made."""
+    hook = {"type": "hook", "text": "Can AI agents build the next AI? Not yet."}
+    stat = {"type": "stat", "value": "3.4%", "label": "best of 8 frontier models reaching the expert bar (pass@1)"}
+    assert gen.text_hash(gen.speakable(hook), "af_heart") == "21a8b105bd5f"
+    assert gen.text_hash(gen.speakable(stat), "af_heart") == "21f1d80e6ea5"
+    jobs, stale, new = gen.plan({"paper_id": "2612.17333", "scenes": [hook, stat]}, {"0": 3285, "1": 5589},
+                                {"0": "21a8b105bd5f", "1": "21f1d80e6ea5"}, "af_heart", {"0", "1"})
+    assert jobs == [] and stale == [] and new == {"0": "21a8b105bd5f", "1": "21f1d80e6ea5"}
+
+
+def test_translation_plan_uses_the_language_in_text_and_hash():
+    r = {"paper_id": "x", "lang": "es", "scenes": [{"type": "compare", "before": "lento", "after": "rápido"}]}
+    jobs, _, new = gen.plan(r, {}, {}, "ef_dora", lang="es")
+    assert jobs == [(0, "Antes. lento. Después. rápido")]
+    assert new["0"] == voice.text_hash("Antes. lento. Después. rápido", "ef_dora", "es")
+    assert new["0"] != voice.text_hash("Antes. lento. Después. rápido", "ef_dora")    # not the English formula
+    jobs, stale, _ = gen.plan(r, {"0": 900}, new, "ef_dora", {"0"}, lang="es")
+    assert jobs == [] and stale == []
+
+
+def test_languages_wanted():
+    assert gen.langs_wanted("") == ["en", "es", "fr", "it", "pt", "hi", "ja", "zh"]
+    assert gen.langs_wanted("zh, en") == ["en", "zh"]                 # English first
+    assert gen.langs_wanted("de,ar,xx") == []                         # no Kokoro voice (bake-off): never voiced
+
+
+def test_every_voice_is_a_translated_language_with_a_kokoro_voice():
+    from backend import i18n
+    assert set(gen.VOICES) <= set(i18n.TRANSLATED)
+    for lang, (name, _) in gen.VOICES.items():
+        assert name[0] == lang[0] or (lang, name[0]) == ("pt", "p"), (lang, name)   # Kokoro: 1st letter = language
+
+
+# ---------------------------------------------------------------- text -> phonemes helpers
+
+def test_split_latin_keeps_model_names_whole_and_joins_back():
+    text = "AIエージェントは割合（pass@1）、GPT-4.5とR&Dで3.4%"
+    parts = gen.split_latin(text)
+    assert "".join(s for _, s in parts) == text
+    assert [s for latin, s in parts if latin] == ["AI", "pass@1", "GPT-4.5", "R&D"]
+
+
+def test_numbers_are_read_the_local_way():
+    assert gen.spoken_numbers("3.4% de 1,204 casos, 2,300,000 y 12", "es") == \
+        "3 coma 4% de 1204 casos, 2300000 y 12"
+    assert gen.spoken_numbers("3.4%", "fr") == "3 virgule 4%"
+    assert gen.spoken_numbers("3.4%", "pt") == "3 vírgula 4%"
+    assert gen.spoken_numbers("3.4%", "hi") == "3 दशमलव 4%"
+    assert gen.spoken_numbers("3.4%と1,204", "ja") == "3.4%と1204"          # pyopenjtalk reads 3.4 itself
+    assert gen.spoken_numbers("1,2,3 and 12,34", "es") == "1,2,3 and 12,34"   # not thousands groups
+    assert gen.spoken_numbers("1,204.5 y GPT-4.5", "it") == "1204 virgola 5 y GPT-4 virgola 5"
+
+
+def test_short_runs_breaks_long_runs_only():
+    short = "a b c. d e f"
+    assert gen.short_runs(short) == short
+    long = " ".join(["abcdefghi"] * 100)                   # 999 chars, no punctuation
+    out = gen.short_runs(long, limit=400)
+    assert all(len(run) <= 400 for run in out.split(","))
+    assert out.replace(",", "") == long
+
+
+class FakeKokoro:
+    """Records what the model was asked; returns 1.5 s of silence."""
+
+    def __init__(self):
+        self.calls = []
+        self.tokenizer = types.SimpleNamespace(phonemize=lambda text, lang: f"<en:{text}>")
+
+    def create(self, text, voice, speed=1.0, lang="en-us", is_phonemes=False):
+        import numpy as np
+        self.calls.append({"text": text, "voice": voice, "lang": lang, "is_phonemes": is_phonemes})
+        return np.zeros(36000, dtype="float32"), 24000
+
+
+@pytest.fixture
+def fake_model(monkeypatch):
+    k = FakeKokoro()
+    monkeypatch.setattr(gen, "_k", k)
+    monkeypatch.setattr(gen, "_g2p", {
+        "es": lambda t: (f"<es:{t}>", None),
+        "ja": lambda t: (f"<ja:{t}>", None),
+    })
+    return k
+
+
+def test_english_is_spoken_exactly_as_before(fake_model):
+    gen.audio_of("Speed 3.4x → more", "af_heart", "en")
+    assert fake_model.calls == [{"text": "Speed 3.4 times to more", "voice": "af_heart", "lang": "en-us",
+                                 "is_phonemes": False}]
+
+
+def test_translation_goes_through_its_g2p(fake_model):
+    gen.audio_of("Velocidad 3.4x", "ef_dora", "es")
+    assert fake_model.calls[-1] == {"text": "<es:Velocidad 3 coma 4 veces>", "voice": "ef_dora", "lang": "en-us",
+                                    "is_phonemes": True}
+
+
+def test_japanese_model_names_use_the_english_g2p(fake_model, monkeypatch):
+    monkeypatch.setattr(gen, "ja_reading", lambda t: f"[kana {t}]")
+    gen.audio_of("LLMの3.4%", "jf_alpha", "ja")
+    assert fake_model.calls[-1]["text"] == "<en:LLM> <ja:[kana の3.4%]>"
+    assert fake_model.calls[-1]["is_phonemes"] is True
+
+
+def test_chinese_model_names_use_the_english_g2p(fake_model, monkeypatch):
+    monkeypatch.setitem(gen._g2p, "zh", lambda t: (f"<zh:{t}>", None))
+    gen.audio_of("8 个模型（pass@1）", "zf_xiaobei", "zh")
+    assert fake_model.calls[-1]["text"] == "<zh:8 个模型（> <en:pass@1> <zh:）>"
+
+
+def test_translation_numbers_reach_the_g2p_in_local_format(fake_model):
+    gen.audio_of("3.4% de 1,204", "ef_dora", "es")
+    assert fake_model.calls[-1]["text"] == "<es:3 coma 4% de 1204>"
+
+
+def test_very_long_scene_is_cut_into_batches_the_model_accepts(fake_model):
+    gen.audio_of(" ".join(["palabra"] * 120), "ef_dora", "es")
+    assert all(len(run) <= 400 for run in fake_model.calls[-1]["text"].split(","))
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
+def test_synth_writes_the_clip_atomically(fake_model, tmp_path):
+    path = tmp_path / "es" / "x" / "0.mp3"
+    lang, pid, i, ms = gen.synth(("es", "x", 0, "hola", "ef_dora", str(path)))
+    assert (lang, pid, i, ms) == ("es", "x", 0, 1500)
+    assert path.stat().st_size > 0 and not (tmp_path / "es" / "x" / "0.mp3.part").exists()
+
+
+# ---------------------------------------------------------------- a whole run (fake synth, real files)
+
+class FakePool:
+    """Stands in for the process pool: no model; each 'clip' is a few bytes and takes 1000 ms + scene index."""
+
+    def __init__(self):
+        self.jobs = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def map(self, fn, jobs, chunksize=1):
+        for lang, pid, i, text, voice_name, path in jobs:
+            self.jobs.append((lang, pid, i, voice_name))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(b"ID3" + text.encode())
+            yield lang, pid, i, 1000 + i
+
+
+EN_REEL = {"schema": 1, "paper_id": "2612.00001", "lang": "en", "title": "T", "scenes": [
+    {"type": "hook", "text": "Can AI agents build the next AI? Not yet."},
+    {"type": "stat", "value": "3.4%", "label": "best of 8 models"},
+    {"type": "compare", "before": "slow", "after": "fast"},
+    {"type": "outro", "text": ""},
+]}
+
+
+def tr(lang, *texts):
+    scenes = [dict(s) for s in EN_REEL["scenes"]]
+    scenes[0]["text"] = texts[0] if texts else f"[{lang}] hook"
+    scenes[1]["label"] = f"[{lang}] label"
+    return {**EN_REEL, "lang": lang, "scenes": scenes}
+
+
+@pytest.fixture
+def data(tmp_path, monkeypatch):
+    reels = tmp_path / "reels"
+    (reels / "es").mkdir(parents=True)
+    (reels / "ja").mkdir()
+    (reels / "de").mkdir()                               # translated, but no Kokoro voice yet
+    (reels / "2612.00001.json").write_text(json.dumps(EN_REEL))
+    (reels / "es" / "2612.00001.json").write_text(json.dumps(tr("es"), ensure_ascii=False))
+    (reels / "ja" / "2612.00001.json").write_text(json.dumps(tr("ja"), ensure_ascii=False))
+    (reels / "de" / "2612.00001.json").write_text(json.dumps(tr("de")))
+    monkeypatch.setattr(gen, "REELS", str(reels))
+    monkeypatch.setattr(gen, "OUT", str(tmp_path / "audio"))
+    return tmp_path
+
+
+def read(p):
+    return json.loads(p.read_text())
+
+
+def test_run_voices_english_and_every_translation(data):
+    pool = FakePool()
+    assert gen.run("af_heart", 1, executor=pool) == 9                 # 3 spoken scenes x en, es, ja
+    assert [j[0] for j in pool.jobs] == ["en"] * 3 + ["es"] * 3 + ["ja"] * 3   # English first
+    audio = data / "audio"
+    assert read(audio / "index.json") == {"2612.00001": {"0": 1000, "1": 1001, "2": 1002}}
+    assert read(audio / "es" / "index.json") == {"2612.00001": {"0": 1000, "1": 1001, "2": 1002}}
+    assert (audio / "es" / "voice.txt").read_text().strip() == "ef_dora"
+    assert (audio / "ja" / "voice.txt").read_text().strip() == "jf_alpha"
+    assert not (audio / "voice.txt").exists() and not (audio / "de").exists()
+    # English: the old formula; translations: their language and voice
+    assert read(audio / "2612.00001" / "hashes.json") == {
+        str(i): voice.text_hash(voice.speakable(s), "af_heart") for i, s in enumerate(EN_REEL["scenes"][:3])}
+    es = tr("es")
+    assert read(audio / "es" / "2612.00001" / "hashes.json") == {
+        str(i): voice.text_hash(voice.speakable(s, "es"), "ef_dora", "es") for i, s in enumerate(es["scenes"][:3])}
+    assert sorted(os.listdir(audio / "es" / "2612.00001")) == ["0.mp3", "1.mp3", "2.mp3", "hashes.json"]
+
+
+def test_the_api_serves_what_the_job_made(data):
+    """The API's own check (Store.voiced): every spoken scene of each language has an up-to-date clip."""
+    from backend.api.app import Store
+    gen.run("af_heart", 1, executor=FakePool())
+    store = Store(data)
+    for lang, reel in (("en", EN_REEL), ("es", tr("es")), ("ja", tr("ja"))):
+        served, complete = store.voiced(reel, lang)
+        assert complete, lang
+        prefix = "audio" if lang == "en" else f"audio/{lang}"
+        assert served["scenes"][1]["audio"].startswith(f"{prefix}/2612.00001/1.mp3?v=")
+
+
+def test_second_run_makes_nothing_and_rewrites_nothing(data):
+    gen.run("af_heart", 1, executor=FakePool())
+    audio = data / "audio"
+    watched = [audio / "index.json", audio / "es" / "index.json", audio / "es" / "voice.txt",
+               audio / "2612.00001" / "hashes.json", audio / "es" / "2612.00001" / "hashes.json"]
+    before = [p.stat().st_mtime_ns for p in watched] + [(audio / "es" / "2612.00001").stat().st_mtime_ns]
+    pool = FakePool()
+    assert gen.run("af_heart", 1, executor=pool) == 0 and pool.jobs == []
+    after = [p.stat().st_mtime_ns for p in watched] + [(audio / "es" / "2612.00001").stat().st_mtime_ns]
+    assert after == before
+
+
+def test_changed_translation_revoices_only_that_scene_of_that_language(data):
+    gen.run("af_heart", 1, executor=FakePool())
+    (data / "reels" / "es" / "2612.00001.json").write_text(json.dumps(tr("es", "¿Otra frase?"), ensure_ascii=False))
+    pool = FakePool()
+    assert gen.run("af_heart", 1, executor=pool) == 1
+    assert pool.jobs == [("es", "2612.00001", 0, "ef_dora")]
+    h = read(data / "audio" / "es" / "2612.00001" / "hashes.json")
+    assert h["0"] == voice.text_hash("¿Otra frase?", "ef_dora", "es")
+
+
+def test_new_voice_for_a_language_revoices_it_and_says_so(data, monkeypatch):
+    gen.run("af_heart", 1, executor=FakePool())
+    monkeypatch.setitem(gen.VOICES, "es", ("em_alex", "es"))
+    pool = FakePool()
+    assert gen.run("af_heart", 1, executor=pool) == 3
+    assert {j[3] for j in pool.jobs} == {"em_alex"}
+    assert (data / "audio" / "es" / "voice.txt").read_text().strip() == "em_alex"
+
+
+def test_bad_translation_files_are_skipped_not_fatal(data):
+    (data / "reels" / "es" / "2612.00002.json").write_text("{half a fil")
+    (data / "reels" / "es" / "2612.00003.json").write_text(json.dumps({**tr("fr"), "paper_id": "2612.00003"}))
+    pool = FakePool()
+    assert gen.run("af_heart", 1, executor=pool) == 9
+    assert set(read(data / "audio" / "es" / "index.json")) == {"2612.00001"}
+
+
+def test_gen_langs_limits_the_run(data, monkeypatch):
+    monkeypatch.setenv("GEN_LANGS", "es")
+    pool = FakePool()
+    assert gen.run("af_heart", 1, executor=pool) == 3
+    assert {j[0] for j in pool.jobs} == {"es"} and not (data / "audio" / "index.json").exists()
+
+
+def test_paper_ids_limit_the_run(data):
+    pool = FakePool()
+    assert gen.run("af_heart", 1, ids={"nope"}, executor=pool) == 0
+
+
+def test_checkpoint_saves_index_and_hashes_during_a_long_run(data, monkeypatch):
+    monkeypatch.setattr(gen, "CHECKPOINT", 2)
+    seen = []
+    real_flush = gen.Language.flush
+
+    def spy(self, final=False):
+        if not final and self.lang == "en":
+            seen.append(read(data / "audio" / "index.json") if (data / "audio" / "index.json").exists() else None)
+        return real_flush(self, final)
+
+    monkeypatch.setattr(gen.Language, "flush", spy)
+    gen.run("af_heart", 1, executor=FakePool())
+    assert seen          # flushed before the end of the run
+    assert (data / "audio" / "2612.00001" / "hashes.json").exists()

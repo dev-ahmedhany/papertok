@@ -1,0 +1,16 @@
+# The voice job's own venv (NOT the API's, NOT ~/zadcode-tts/.venv which serves tts.zadcode.com). On cx53:
+#   ~/voice-gen/bin/uv venv -p 3.12 ~/voice-gen/.venv-ml
+#   ~/voice-gen/bin/uv pip install -p ~/voice-gen/.venv-ml/bin/python -r backend/voice/requirements.txt
+#   ~/voice-gen/.venv-ml/bin/python -m unidic download     # misaki ja: UniDic 3.1.0 (~770 MB, once)
+# pyopenjtalk fetches its own dictionary (open_jtalk_dic_utf_8-1.11, ~23 MB) on first use.
+# English pins = the versions that made every existing English clip (same model, same espeak-ng, same numbers).
+kokoro-onnx==0.4.7
+onnxruntime==1.32.0
+numpy==2.5.5
+phonemizer-fork==3.3.1
+espeakng-loader==0.2.4
+soundfile==0.14.0
+misaki[ja,zh]==0.9.4
+pyopenjtalk==0.4.1
+unidic==1.1.0
+pytest

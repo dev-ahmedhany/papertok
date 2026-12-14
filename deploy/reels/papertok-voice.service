@@ -1,5 +1,5 @@
 [Unit]
-Description=PaperTok voice: make Kokoro clips for reels that have none (skips existing; index written atomically)
+Description=PaperTok voice: Kokoro clips for every reel, English and each translation (skips unchanged clips; index and hashes written atomically)
 
 [Service]
 Type=oneshot
@@ -8,4 +8,7 @@ Environment=GEN_REELS=%h/papertok/backend/data/reels
 Environment=GEN_OUT=%h/papertok/backend/data/audio
 Environment=GEN_MODELS=%h/zadcode-tts/models
 Nice=15
-ExecStart=/usr/bin/flock -n %h/voice-gen/.lock %h/zadcode-tts/.venv/bin/python -u %h/voice-gen/gen.py all af_heart 3
+# The job runs from the live checkout, so it reads the same backend/api/voice.py (speakable, for_tts, text_hash) as
+# the API. Its own venv (kokoro-onnx + misaki for ja/zh, built from backend/voice/requirements.txt) is never the
+# zadcode-tts one. English first, then every reels/<lang>/ that has a Kokoro voice (GEN_LANGS to limit).
+ExecStart=/usr/bin/flock -n %h/voice-gen/.lock %h/voice-gen/.venv-ml/bin/python -u %h/papertok/backend/voice/gen.py all af_heart 3
