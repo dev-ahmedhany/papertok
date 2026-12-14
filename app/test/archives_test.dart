@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:papertok/scenes/scene_level.dart';
 import 'package:papertok/api/client.dart';
 import 'package:papertok/feed/feed_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -83,7 +84,7 @@ void main() {
     await f.api.feed('hot', archive: 'math');
     expect(f.feedCalls.first.queryParameters.containsKey('archive'), isFalse);
     expect(f.feedCalls.last.queryParameters['archive'], 'math');
-    expect(f.feedCalls.last.queryParameters['sv'], '2');
+    expect(f.feedCalls.last.queryParameters['sv'], '$kSceneLevel');
   });
 
   testWidgets(

@@ -19,6 +19,7 @@ const Color inkSoft = Color(0xFF16161F);
 /// Material icon names allowed by SPEC §4 -> icon data.
 const Map<String, IconData> reelIcons = {
   'psychology': Icons.psychology,
+  'system_update': Icons.system_update_rounded,
   'memory': Icons.memory,
   'bolt': Icons.bolt,
   'speed': Icons.speed,

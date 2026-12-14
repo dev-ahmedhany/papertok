@@ -3,11 +3,10 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/theme.dart';
 import 'app_config.dart';
-import 'reload_stub.dart' if (dart.library.js_interop) 'reload_web.dart';
+import 'update_action.dart';
 
 const _dismissedKey = 'update_banner_dismissed_build';
 const recheckEvery = Duration(hours: 6);
@@ -112,21 +111,8 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
     await prefs.setInt(_dismissedKey, b.latestBuild);
   }
 
-  Future<void> _update(AppConfig cfg) async {
-    if (kIsWeb) {
-      reloadPage();
-      return;
-    }
-    if (cfg.storeUrl.isEmpty) return;
-    if (widget.openStore != null) {
-      await widget.openStore!(cfg.storeUrl);
-      return;
-    }
-    await launchUrl(
-      Uri.parse(cfg.storeUrl),
-      mode: LaunchMode.externalApplication,
-    );
-  }
+  Future<void> _update(AppConfig cfg) =>
+      updateApp(cfg.storeUrl, open: widget.openStore);
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +146,7 @@ String _message(AppConfig cfg) => cfg.message.isNotEmpty
     ? cfg.message
     : 'A newer version of PaperReels is available.';
 
-String get _updateLabel => kIsWeb ? 'Reload' : 'Open the store';
+String get _updateLabel => updateLabel;
 
 class _UpdatePage extends StatelessWidget {
   const _UpdatePage({required this.cfg, required this.onUpdate});

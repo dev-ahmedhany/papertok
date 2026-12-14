@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:papertok/scenes/scene_level.dart';
 import 'package:papertok/accounts/auth_state.dart';
 import 'package:papertok/accounts/session_store.dart';
 import 'package:papertok/api/client.dart';
@@ -463,7 +464,7 @@ void main() {
           f.calls.any(
             (u) =>
                 u.path == '/v1/interest/dentistry/feed' &&
-                u.queryParameters['sv'] == '2',
+                u.queryParameters['sv'] == '$kSceneLevel',
           ),
           isTrue,
         );
