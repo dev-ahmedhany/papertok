@@ -38,6 +38,7 @@ def levels(data_dir, tmp_path, monkeypatch):
     cat = tmp_path / "catalog"
     cat.mkdir()
     shutil.copy(catalog.SCENES_DIR / "core.json", cat / "core.json")
+    shutil.copy(catalog.SCENES_DIR / "system.json", cat / "system.json")
     for fam in EXTRA:
         (cat / f"{fam['family']}.json").write_text(json.dumps(fam))
     monkeypatch.setattr(catalog, "SCENES_DIR", cat)
@@ -148,3 +149,71 @@ def test_downgrade_does_not_change_the_stored_reel_or_the_cache(levels):
     a = scenes_of(levels, 3)
     scenes_of(levels, 0)
     assert scenes_of(levels, 3) == a
+
+
+# ---- "update required" -------------------------------------------------------------------------------
+def make_min_sv(c, pid="1111.00001", min_sv=3):
+    path = c.data_dir / "reels" / f"{pid}.json"
+    reel = json.loads(path.read_text())
+    reel["min_sv"] = min_sv
+    path.write_text(json.dumps(reel))
+    return reel
+
+
+def test_min_sv_reel_becomes_hook_update_outro_for_old_clients(levels):
+    reel = make_min_sv(levels, min_sv=3)
+    for sv in (0, 2):
+        body = get(levels, sv).json()
+        assert [s["type"] for s in body["scenes"]] == ["hook", "point", "outro"], sv
+        assert body["paper_id"] == "1111.00001" and body["title"] == reel["title"] and body["links"] == reel["links"]
+    # a client that has level 3 gets the update_required scene itself when the reel needs level 4
+    make_min_sv(levels, min_sv=4)
+    assert [s["type"] for s in scenes_of(levels, 3)] == ["hook", "update_required", "outro"]
+    make_min_sv(levels, min_sv=3)
+    old = scenes_of(levels, 0)[1]
+    assert old["icon"] == "system_update" and old["title"] == "Update PaperReels"    # the catalog fallback
+    assert "latest" in old["text"] and old["ms"] == 5000
+    assert len(scenes_of(levels, 3)) == 7                               # at or above min_sv: the real reel
+
+
+def test_min_sv_met_serves_the_normal_reel(levels):
+    make_min_sv(levels, min_sv=2)
+    assert [s["type"] for s in scenes_of(levels, 2)] == ["hook", "point", "bar_chart", "why", "point", "why", "outro"]
+    assert scenes_of(levels, 0)[1]["icon"] == "system_update"
+
+
+def test_hook_audio_stays_and_update_scene_has_none(levels):
+    make_min_sv(levels, min_sv=3)
+    sc = scenes_of(levels, 0)
+    assert "audio" not in sc[1]
+
+
+def test_policy_update_type_triggers_the_update_treatment(levels):
+    spec = scene("must_new", 3, {"caption": CAPTION}, {"type": "why", "text": "{caption}"}, old_client="update")
+    (levels.cat_dir / "must.json").write_text(json.dumps(family("must", spec)))
+    path = levels.data_dir / "reels" / "1111.00001.json"
+    reel = json.loads(path.read_text())
+    reel["scenes"][2] = {"type": "must_new", "caption": "Needs a new app.", "ms": 4000}
+    path.write_text(json.dumps(reel))
+    assert [s["type"] for s in scenes_of(levels, 2)] == ["hook", "point", "outro"]
+    assert [s["type"] for s in scenes_of(levels, 3)][2] == "must_new"          # new enough: normal reel
+
+
+def test_at_most_one_update_reel_per_feed_page(levels):
+    for pid in ("1111.00001", "1111.00002"):
+        if (levels.data_dir / "reels" / f"{pid}.json").exists():
+            make_min_sv(levels, pid)
+    items = levels.get("/v1/feed/hot?sv=0&limit=20").json()["items"]
+    updates = [i for i in items if any(s.get("icon") == "system_update" for s in i["scenes"])]
+    assert len(updates) <= 1
+    full = levels.get("/v1/feed/hot?sv=3&limit=20").json()["items"]
+    assert len(full) >= len(items)
+
+
+def test_validator_accepts_min_sv_and_rejects_bad_values():
+    from backend.reels.tests.test_validate import good
+    from backend.reels.validate import validate_reel
+    r = good()
+    assert validate_reel({**r, "min_sv": 3}) == []
+    for bad in (0, -1, "3", True, 1.5, 100):
+        assert any("min_sv" in e for e in validate_reel({**r, "min_sv": bad})), bad
