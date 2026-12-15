@@ -20,7 +20,7 @@ DE ONDE VÊM OS ARTIGOS
 Títulos, autores e resumos vêm do arXiv. O ranking dos mais comentados vem do alphaXiv, e o dos destaques, do Hugging Face Daily Papers. O PaperReels é um app independente, sem afiliação com arXiv, alphaXiv ou Hugging Face e sem endosso deles.
 
 RESUMOS HONESTOS
-Os reels são resumos curtos escritos com a ajuda de IA a partir do abstract de cada artigo. Eles simplificam e podem conter erros. Servem para descobrir artigos, não para substituir a leitura. Os números mostrados em um reel vêm do abstract; confira o artigo original antes de confiar neles.
+Os reels são resumos curtos escritos com a ajuda de IA a partir do abstract de cada artigo. A voz também é gerada por IA (conversão de texto em fala). Eles simplificam e podem conter erros. Servem para descobrir artigos, não para substituir a leitura. Os números mostrados em um reel vêm do abstract; confira o artigo original antes de confiar neles.
 
 SEUS DADOS
 Coletamos só o que o app precisa: seu e-mail (e seu nome, se você informar), os artigos que você salva e curte, um token de notificação push e relatórios de falhas. Nunca vendemos dados e não há publicidade. Você pode excluir sua conta e todos os dados dela no próprio app. Política completa: veja o link da Política de Privacidade nesta página.

@@ -40,7 +40,7 @@ WHERE THE PAPERS COME FROM
 Paper titles, authors and abstracts come from arXiv. The "Hot" ranking comes from alphaXiv. The "Trending" ranking comes from Hugging Face Daily Papers. PaperReels is an independent app and is not affiliated with or endorsed by arXiv, alphaXiv or Hugging Face.
 
 HONEST ABOUT THE SUMMARIES
-The reels are short summaries written with the help of AI from each paper's abstract. They simplify, and they can contain mistakes. They are a way to discover papers, not a substitute for reading them. Numbers shown in a reel come from the abstract; check the original paper before relying on them.
+The reels are short summaries written with the help of AI from each paper's abstract. The voice is made by AI too (text-to-speech). They simplify, and they can contain mistakes. They are a way to discover papers, not a substitute for reading them. Numbers shown in a reel come from the abstract; check the original paper before relying on them.
 
 YOUR DATA
 We collect only what the app needs: your email (and name, if you give it), the papers you save and like, a push-notification token, and crash reports. We never sell data and there is no advertising. You can delete your account and all its data inside the app. Full policy: see the Privacy Policy link on this page.
@@ -182,7 +182,7 @@ DE DÓNDE SALEN LOS ARTÍCULOS
 Los títulos, autores y resúmenes proceden de arXiv. La clasificación de lo más comentado procede de alphaXiv y la de tendencias, de Hugging Face Daily Papers. PaperReels es una app independiente: no está afiliada a arXiv, alphaXiv ni Hugging Face, ni cuenta con su respaldo.
 
 RESÚMENES HONESTOS
-Los reels son resúmenes breves redactados con ayuda de la IA a partir del abstract de cada artículo. Simplifican y pueden contener errores. Sirven para descubrir artículos, no para sustituir su lectura. Las cifras de cada reel proceden del abstract; consulta el artículo original antes de basarte en ellas.
+Los reels son resúmenes breves redactados con ayuda de la IA a partir del abstract de cada artículo. La voz también la genera una IA (texto a voz). Simplifican y pueden contener errores. Sirven para descubrir artículos, no para sustituir su lectura. Las cifras de cada reel proceden del abstract; consulta el artículo original antes de basarte en ellas.
 
 TUS DATOS
 Solo recopilamos lo que la app necesita: tu correo electrónico (y tu nombre, si nos lo das), los artículos que guardas y te gustan, un token de notificaciones push e informes de errores. Nunca vendemos datos y no hay publicidad. Puedes eliminar tu cuenta y todos sus datos desde la app. Política completa: consulta el enlace a la Política de privacidad en esta página.
@@ -237,7 +237,7 @@ D'OÙ VIENNENT LES ARTICLES
 Les titres, auteurs et résumés proviennent d'arXiv. Le classement des plus discutés vient d'alphaXiv, celui des tendances de Hugging Face Daily Papers. PaperReels est une application indépendante : elle n'est ni affiliée à arXiv, alphaXiv ou Hugging Face, ni approuvée par eux.
 
 DES RÉSUMÉS EN TOUTE HONNÊTETÉ
-Les reels sont de courts résumés rédigés avec l'aide de l'IA à partir de l'abstract de chaque article. Ils simplifient et peuvent contenir des erreurs. Ils servent à découvrir des articles, pas à remplacer leur lecture. Les chiffres affichés dans un reel proviennent de l'abstract : vérifiez l'article original avant de vous y fier.
+Les reels sont de courts résumés rédigés avec l'aide de l'IA à partir de l'abstract de chaque article. La voix est elle aussi générée par une IA (synthèse vocale). Ils simplifient et peuvent contenir des erreurs. Ils servent à découvrir des articles, pas à remplacer leur lecture. Les chiffres affichés dans un reel proviennent de l'abstract : vérifiez l'article original avant de vous y fier.
 
 VOS DONNÉES
 Nous ne collectons que ce dont l'appli a besoin : votre e-mail (et votre nom, si vous le donnez), les articles que vous enregistrez et aimez, un jeton de notification push et les rapports de plantage. Nous ne vendons jamais de données et il n'y a aucune publicité. Vous pouvez supprimer votre compte et toutes ses données depuis l'appli. Politique complète : voir le lien Politique de confidentialité sur cette page.
@@ -292,7 +292,7 @@ DE ONDE VÊM OS ARTIGOS
 Títulos, autores e resumos vêm do arXiv. O ranking dos mais comentados vem do alphaXiv, e o dos destaques, do Hugging Face Daily Papers. O PaperReels é um app independente, sem afiliação com arXiv, alphaXiv ou Hugging Face e sem endosso deles.
 
 RESUMOS HONESTOS
-Os reels são resumos curtos escritos com a ajuda de IA a partir do abstract de cada artigo. Eles simplificam e podem conter erros. Servem para descobrir artigos, não para substituir a leitura. Os números mostrados em um reel vêm do abstract; confira o artigo original antes de confiar neles.
+Os reels são resumos curtos escritos com a ajuda de IA a partir do abstract de cada artigo. A voz também é gerada por IA (conversão de texto em fala). Eles simplificam e podem conter erros. Servem para descobrir artigos, não para substituir a leitura. Os números mostrados em um reel vêm do abstract; confira o artigo original antes de confiar neles.
 
 SEUS DADOS
 Coletamos só o que o app precisa: seu e-mail (e seu nome, se você informar), os artigos que você salva e curte, um token de notificação push e relatórios de falhas. Nunca vendemos dados e não há publicidade. Você pode excluir sua conta e todos os dados dela no próprio app. Política completa: veja o link da Política de Privacidade nesta página.
@@ -347,7 +347,7 @@ DA DOVE ARRIVANO GLI ARTICOLI
 Titoli, autori e abstract arrivano da arXiv. La classifica dei più discussi arriva da alphaXiv, quella delle tendenze da Hugging Face Daily Papers. PaperReels è un'app indipendente: non è affiliata ad arXiv, alphaXiv o Hugging Face, né approvata da loro.
 
 RIASSUNTI ONESTI
-I reel sono brevi riassunti scritti con l'aiuto dell'IA a partire dall'abstract di ogni articolo. Semplificano e possono contenere errori. Servono a scoprire articoli, non a sostituirne la lettura. I numeri mostrati in un reel vengono dall'abstract: controlla l'articolo originale prima di farci affidamento.
+I reel sono brevi riassunti scritti con l'aiuto dell'IA a partire dall'abstract di ogni articolo. Anche la voce è generata dall'IA (sintesi vocale). Semplificano e possono contenere errori. Servono a scoprire articoli, non a sostituirne la lettura. I numeri mostrati in un reel vengono dall'abstract: controlla l'articolo originale prima di farci affidamento.
 
 I TUOI DATI
 Raccogliamo solo ciò che serve all'app: la tua email (e il tuo nome, se ce lo dai), gli articoli che salvi e che ti piacciono, un token per le notifiche push e i rapporti sugli arresti anomali. Non vendiamo mai dati e non c'è pubblicità. Puoi eliminare l'account e tutti i suoi dati dall'app. Informativa completa: vedi il link all'Informativa sulla privacy in questa pagina.
@@ -402,7 +402,7 @@ WOHER DIE STUDIEN KOMMEN
 Titel, Autorinnen und Autoren sowie Abstracts stammen von arXiv. Das Ranking der meistdiskutierten Studien stammt von alphaXiv, das der Trends von Hugging Face Daily Papers. PaperReels ist eine unabhängige App und steht in keiner Verbindung zu arXiv, alphaXiv oder Hugging Face, die sie auch nicht empfehlen oder unterstützen.
 
 EHRLICH ÜBER DIE ZUSAMMENFASSUNGEN
-Die Reels sind kurze Zusammenfassungen, die mithilfe von KI aus dem Abstract jeder Studie entstehen. Sie vereinfachen und können Fehler enthalten. Sie helfen dir, Studien zu entdecken, ersetzen aber nicht das Lesen. Zahlen in einem Reel stammen aus dem Abstract; prüfe die Originalstudie, bevor du dich darauf verlässt.
+Die Reels sind kurze Zusammenfassungen, die mithilfe von KI aus dem Abstract jeder Studie entstehen. Auch die Stimme erzeugt eine KI (Sprachsynthese). Sie vereinfachen und können Fehler enthalten. Sie helfen dir, Studien zu entdecken, ersetzen aber nicht das Lesen. Zahlen in einem Reel stammen aus dem Abstract; prüfe die Originalstudie, bevor du dich darauf verlässt.
 
 DEINE DATEN
 Wir erfassen nur, was die App braucht: deine E-Mail-Adresse (und deinen Namen, wenn du ihn angibst), die Studien, die du speicherst und likest, ein Push-Token und Absturzberichte. Wir verkaufen niemals Daten, und es gibt keine Werbung. Du kannst dein Konto und alle zugehörigen Daten direkt in der App löschen. Vollständige Richtlinie: siehe den Link zur Datenschutzerklärung auf dieser Seite.
@@ -457,7 +457,7 @@ PaperReels रिसर्च पेपर्स को छोटी, एनि�
 पेपर के शीर्षक, लेखक और सार (abstract) arXiv से आते हैं। सबसे चर्चित पेपर्स की रैंकिंग alphaXiv से और ट्रेंडिंग रैंकिंग Hugging Face Daily Papers से आती है। PaperReels एक स्वतंत्र ऐप है; arXiv, alphaXiv या Hugging Face से इसका कोई संबंध नहीं है और न ही उनका इसे समर्थन प्राप्त है।
 
 सारांश, पूरी ईमानदारी से
-रील्स हर पेपर के सार से AI की मदद से लिखे गए छोटे सारांश हैं। ये बातों को सरल बनाते हैं और इनमें गलतियाँ हो सकती हैं। ये पेपर खोजने का ज़रिया हैं, उन्हें पढ़ने का विकल्प नहीं। रील में दिखाए गए आँकड़े सार से लिए जाते हैं; उन पर भरोसा करने से पहले मूल पेपर ज़रूर देखें।
+रील्स हर पेपर के सार से AI की मदद से लिखे गए छोटे सारांश हैं। आवाज़ भी AI से बनी है (टेक्स्ट-टू-स्पीच)। ये बातों को सरल बनाते हैं और इनमें गलतियाँ हो सकती हैं। ये पेपर खोजने का ज़रिया हैं, उन्हें पढ़ने का विकल्प नहीं। रील में दिखाए गए आँकड़े सार से लिए जाते हैं; उन पर भरोसा करने से पहले मूल पेपर ज़रूर देखें।
 
 आपका डेटा
 हम सिर्फ़ वही जानकारी लेते हैं जिसकी ऐप को ज़रूरत है: आपका ईमेल (और नाम, अगर आप दें), आपके सेव और पसंद किए गए पेपर, पुश नोटिफ़िकेशन टोकन और क्रैश रिपोर्ट। हम कभी डेटा नहीं बेचते और कोई विज्ञापन नहीं है। आप ऐप के अंदर ही अपना अकाउंट और उसका सारा डेटा डिलीट कर सकते हैं। पूरी नीति: इस पेज पर प्राइवेसी पॉलिसी का लिंक देखें।
@@ -512,7 +512,7 @@ PaperReelsは、研究論文を短いアニメーションのリールに変え�
 論文のタイトル、著者、アブストラクトはarXivから取得しています。話題ランキングはalphaXiv、トレンドランキングはHugging Face Daily Papersによるものです。PaperReelsは独立したアプリであり、arXiv、alphaXiv、Hugging Faceと提携しておらず、これらの承認を受けたものでもありません。
 
 要約について、正直にお伝えします
-リールは、各論文のアブストラクトをもとにAIの助けを借りて作成した短い要約です。内容を簡略化しているため、誤りを含むことがあります。論文を見つけるためのものであり、論文を読む代わりになるものではありません。リールに表示される数字はアブストラクトからの引用です。参考にする前に、必ず元の論文をご確認ください。
+リールは、各論文のアブストラクトをもとにAIの助けを借りて作成した短い要約です。音声もAIによる合成音声です。内容を簡略化しているため、誤りを含むことがあります。論文を見つけるためのものであり、論文を読む代わりになるものではありません。リールに表示される数字はアブストラクトからの引用です。参考にする前に、必ず元の論文をご確認ください。
 
 データについて
 収集するのは、アプリに必要な情報だけです：メールアドレス（お名前は任意）、保存した論文と「いいね」した論文、プッシュ通知用トークン、クラッシュレポート。データを販売することは一切なく、広告もありません。アカウントとそのすべてのデータは、アプリ内から削除できます。詳しくは、このページのプライバシーポリシーのリンクをご覧ください。
@@ -567,7 +567,7 @@ PaperReels 把科研论文变成简短的动画短片，大约 30 秒就能看�
 论文的标题、作者和摘要来自 arXiv。热议排行来自 alphaXiv，热门排行来自 Hugging Face Daily Papers。PaperReels 是一款独立应用，与 arXiv、alphaXiv 和 Hugging Face 均无关联，也未获得其认可。
 
 关于摘要，坦诚说明
-短片内容是借助 AI、根据每篇论文的摘要写成的简短总结。它们做了简化，可能存在错误。它们帮助你发现论文，但不能代替阅读原文。短片中的数字来自论文摘要；引用之前，请先核对原文。
+短片内容是借助 AI、根据每篇论文的摘要写成的简短总结。语音同样由 AI 合成。它们做了简化，可能存在错误。它们帮助你发现论文，但不能代替阅读原文。短片中的数字来自论文摘要；引用之前，请先核对原文。
 
 你的数据
 我们只收集应用运行所需的信息：你的邮箱（以及你愿意提供的名字）、你收藏和点赞的论文、推送通知令牌和崩溃报告。我们绝不出售数据，也没有任何广告。你可以在应用内删除账号及其全部数据。完整政策：请查看本页面上的隐私政策链接。
@@ -622,7 +622,7 @@ PaperReels 把科研论文变成简短的动画短片，大约 30 秒就能看�
 تأتي عناوين الأبحاث وأسماء مؤلفيها وملخصاتها من arXiv، ويأتي ترتيب الأكثر نقاشًا من alphaXiv، وترتيب الأكثر رواجًا من Hugging Face Daily Papers. ويُعدّ PaperReels تطبيقًا مستقلًا، لا يتبع arXiv أو alphaXiv أو Hugging Face، ولا يحظى بتأييد أيٍّ منها.
 
 بصراحة عن الملخصات
-المقاطع ملخصات قصيرة كُتبت بمساعدة الذكاء الاصطناعي انطلاقًا من ملخص كل بحث. وهي تبسّط الأفكار وقد تحتوي على أخطاء. إنها وسيلة لاكتشاف الأبحاث، لا بديل عن قراءتها. الأرقام التي تظهر في المقطع مأخوذة من الملخص؛ راجع البحث الأصلي قبل الاعتماد عليها.
+المقاطع ملخصات قصيرة كُتبت بمساعدة الذكاء الاصطناعي انطلاقًا من ملخص كل بحث. والصوت أيضًا مُولَّد بالذكاء الاصطناعي (تحويل النص إلى كلام). وهي تبسّط الأفكار وقد تحتوي على أخطاء. إنها وسيلة لاكتشاف الأبحاث، لا بديل عن قراءتها. الأرقام التي تظهر في المقطع مأخوذة من الملخص؛ راجع البحث الأصلي قبل الاعتماد عليها.
 
 بياناتك
 لا نجمع إلا ما يحتاجه التطبيق: بريدك الإلكتروني (واسمك إن قدّمته)، والأبحاث التي تحفظها وتعجبك، ورمز الإشعارات الفورية، وتقارير الأعطال. لا نبيع البيانات أبدًا، ولا توجد إعلانات. يمكنك حذف حسابك وكل بياناته من داخل التطبيق. السياسة الكاملة: راجع رابط سياسة الخصوصية في هذه الصفحة.

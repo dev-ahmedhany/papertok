@@ -20,7 +20,7 @@ WOHER DIE STUDIEN KOMMEN
 Titel, Autorinnen und Autoren sowie Abstracts stammen von arXiv. Das Ranking der meistdiskutierten Studien stammt von alphaXiv, das der Trends von Hugging Face Daily Papers. PaperReels ist eine unabhängige App und steht in keiner Verbindung zu arXiv, alphaXiv oder Hugging Face, die sie auch nicht empfehlen oder unterstützen.
 
 EHRLICH ÜBER DIE ZUSAMMENFASSUNGEN
-Die Reels sind kurze Zusammenfassungen, die mithilfe von KI aus dem Abstract jeder Studie entstehen. Sie vereinfachen und können Fehler enthalten. Sie helfen dir, Studien zu entdecken, ersetzen aber nicht das Lesen. Zahlen in einem Reel stammen aus dem Abstract; prüfe die Originalstudie, bevor du dich darauf verlässt.
+Die Reels sind kurze Zusammenfassungen, die mithilfe von KI aus dem Abstract jeder Studie entstehen. Auch die Stimme erzeugt eine KI (Sprachsynthese). Sie vereinfachen und können Fehler enthalten. Sie helfen dir, Studien zu entdecken, ersetzen aber nicht das Lesen. Zahlen in einem Reel stammen aus dem Abstract; prüfe die Originalstudie, bevor du dich darauf verlässt.
 
 DEINE DATEN
 Wir erfassen nur, was die App braucht: deine E-Mail-Adresse (und deinen Namen, wenn du ihn angibst), die Studien, die du speicherst und likest, ein Push-Token und Absturzberichte. Wir verkaufen niemals Daten, und es gibt keine Werbung. Du kannst dein Konto und alle zugehörigen Daten direkt in der App löschen. Vollständige Richtlinie: siehe den Link zur Datenschutzerklärung auf dieser Seite.
