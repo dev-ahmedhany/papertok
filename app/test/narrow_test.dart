@@ -48,7 +48,7 @@ void main() {
         // 2. no empty badge pill: the track label is spoken (icon-only), not drawn as an empty pill
         final semantics = tester.ensureSemantics();
         expect(tester.getSemantics(find.text('🧠')).label, contains('AI'));
-        // 3. the two text buttons are icon buttons with tooltips and labels
+        // 3. the paper button and the action column keep 48 px targets, tooltips and labels
         expect(find.byTooltip('Read on arXiv'), findsOneWidget);
         expect(find.byTooltip('Discuss on alphaXiv'), findsOneWidget);
         expect(find.text('alphaXiv'), findsNothing);
@@ -63,11 +63,14 @@ void main() {
     );
   }
 
-  testWidgets('360x640 at text x1.0 keeps the full text buttons', (
+  testWidgets('360x640 at text x1.0: the paper button keeps its text', (
     tester,
   ) async {
     await open(tester, const Size(360, 640), 1.0);
-    expect(find.text('alphaXiv'), findsOneWidget);
+    expect(find.text('Read on arXiv'), findsOneWidget);
+    // the action column is icons (with tooltips), like TikTok
+    expect(find.byTooltip('Discuss on alphaXiv'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await close(tester);
   });
 }

@@ -18,6 +18,8 @@ import 'package:papertok/interests/interest_widgets.dart';
 import 'package:papertok/interests/link_sources.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/feed_ui.dart';
+
 import 'support/fake_accounts.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
@@ -629,21 +631,21 @@ void main() {
         await tester.tap(find.text('Got it'));
         await tester.pump(const Duration(milliseconds: 800));
         expect(find.text('Dental Caries Study'), findsOneWidget);
-        expect(
-          find.text('All'),
-          findsNothing,
-        ); // chips hidden on an interest feed
+        // no topic filter on an interest feed (the button is not there)
+        expect(find.byKey(const ValueKey('filter-button')), findsNothing);
+        expect(find.text('All'), findsNothing);
         expect(find.text('Security'), findsNothing);
         expect(find.text('Science'), findsNothing);
         expect(
           find.text('Dentistry'),
           findsNWidgets(2),
         ); // the tab and the reel badge
-        // back on a normal feed the chips return
+        // back on a normal feed the filter returns, and opens the topic chips
         await tester.tap(find.text('Hot'));
         for (var i = 0; i < 6; i++) {
           await tester.pump(const Duration(milliseconds: 300));
         }
+        await toggleTopics(tester);
         expect(find.text('All'), findsOneWidget);
         await close(tester);
       },

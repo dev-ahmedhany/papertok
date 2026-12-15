@@ -364,5 +364,8 @@
   "sciWavePulse": "Train d’impulsions",
   "sciWaveDecay": "Onde amortie",
   "sciWaveChirp": "Chirp",
-  "sciWaveOther": "Onde"
+  "sciWaveOther": "Onde",
+  "navHome": "Accueil",
+  "filterTopics": "Filtrer par sujet",
+  "filterTopicsOn": "Filtrer par sujet, actuellement : {name}"
 }

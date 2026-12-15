@@ -17,6 +17,8 @@ import 'package:papertok/player/voice.dart';
 import 'package:papertok/update/update_gate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/feed_ui.dart';
+
 import 'lang_test.dart' show RecordingApi, quietFeed;
 import 'support/fake_accounts.dart';
 
@@ -78,6 +80,11 @@ void main() {
         );
         expect(tester.takeException(), isNull, reason: '$code feed');
         expect(find.text(l.feedHot), findsOneWidget);
+        // the topic chips sit behind the filter button
+        expect(find.text(l.trackAll), findsNothing);
+        await toggleTopics(tester);
+        await frames(tester);
+        expect(tester.takeException(), isNull, reason: '$code topics');
         expect(find.text(l.trackAll), findsOneWidget);
         expect(
           Directionality.of(tester.element(find.byType(FeedScreen))),
@@ -215,7 +222,9 @@ void main() {
   }
 
   group('Arabic is laid out right to left', () {
-    testWidgets('tabs row, chips and buttons mirror', (tester) async {
+    testWidgets('top row, topic chips, action column and bottom bar mirror', (
+      tester,
+    ) async {
       final l = lookupAppLocalizations(const Locale('ar'));
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -227,10 +236,37 @@ void main() {
         ),
       );
       await frames(tester);
-      // You and Saved sit on the left, the topic chips start from the right
-      expect(tester.getCenter(find.byTooltip(l.youSignIn)).dx, lessThan(100));
-      expect(tester.getCenter(find.byTooltip(l.savedReels)).dx, lessThan(100));
-      final chips = find.byKey(const ValueKey('tracks'));
+      // the language button at the right (reading start), the topic filter at the left
+      expect(
+        tester.getCenter(find.byKey(const ValueKey('language-button'))).dx,
+        greaterThan(300),
+      );
+      expect(
+        tester.getCenter(find.byKey(const ValueKey('filter-button'))).dx,
+        lessThan(100),
+      );
+      // bottom bar: Home at the right, You at the left
+      expect(
+        tester.getCenter(find.byKey(const ValueKey('nav-0'))).dx,
+        greaterThan(250),
+      );
+      expect(
+        tester.getCenter(find.byKey(const ValueKey('nav-2'))).dx,
+        lessThan(140),
+      );
+      // the reel: action column at the left, caption at the right
+      expect(
+        tester.getCenter(find.byKey(const ValueKey('reel-actions'))).dx,
+        lessThan(100),
+      );
+      expect(
+        tester.getRect(find.byKey(const ValueKey('reel-caption'))).right,
+        greaterThan(300),
+      );
+      // the topic chips start from the right
+      await toggleTopics(tester);
+      await frames(tester);
+      final chips = find.byKey(const ValueKey('topics'));
       final all = tester.getRect(
         find.descendant(of: chips, matching: find.text(l.trackAll)),
       );

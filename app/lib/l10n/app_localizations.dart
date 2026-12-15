@@ -2321,6 +2321,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wave'**
   String get sciWaveOther;
+
+  /// Bottom navigation bar: the reels feed (like Home in TikTok or Instagram).
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// Button next to the feed tabs: shows or hides the row of topic chips (AI, Security, Mathematics, ...).
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by topic'**
+  String get filterTopics;
+
+  /// Same button while a topic is picked; name is the picked topic.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by topic, now: {name}'**
+  String filterTopicsOn(String name);
 }
 
 class _AppLocalizationsDelegate

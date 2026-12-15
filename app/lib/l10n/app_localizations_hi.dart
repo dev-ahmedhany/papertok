@@ -1444,4 +1444,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sciWaveOther => 'तरंग';
+
+  @override
+  String get navHome => 'होम';
+
+  @override
+  String get filterTopics => 'विषय से छाँटें';
+
+  @override
+  String filterTopicsOn(String name) {
+    return 'विषय से छाँटें, अभी: $name';
+  }
 }

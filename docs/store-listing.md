@@ -23,9 +23,9 @@ PaperReels turns research papers into short, animated reels you can understand i
 Every day, thousands of papers are published. Most are written for specialists. PaperReels picks the ones people are talking about and retells each one in plain English: a hook, the key idea, one number that matters, and why it matters. Then you decide whether to read the real paper.
 
 WHAT YOU GET
-• A vertical swipe feed. Swipe up for the next paper, tap to move between scenes, press and hold to pause.
+• A vertical swipe feed. Swipe up for the next paper, swipe sideways between scenes, tap to pause.
 • Three feeds: "Hot on alphaXiv" (most discussed this month), "Trending today" (papers upvoted on Hugging Face) and "New" (submitted to arXiv this week).
-• Every arXiv topic: Computer Science, Mathematics, Physics, Statistics, Biology, Economics and more, from the All topics picker, plus AI, Security, Cloud, Apps & Software, Robotics and Science filters.
+• Every arXiv topic: Computer Science, Mathematics, Physics, Statistics, Biology, Economics and more, from the topic filter, plus AI, Security, Cloud, Apps & Software, Robotics and Science filters.
 • Topic links: send a friend a link such as paperreels.zadcode.com/dentistry and the app opens straight on that topic.
 • Reels with voice: each reel is read aloud, so you can learn hands-free.
 • Ten languages: the app, the reels and the voice in English, Spanish, French, Portuguese, Italian, German, Hindi, Japanese, Chinese and Arabic. A paper that is not translated yet plays in English.
@@ -165,7 +165,7 @@ PaperReels convierte artículos científicos en reels cortos y animados que enti
 Cada día se publican miles de artículos científicos, casi siempre escritos para especialistas. PaperReels elige aquellos de los que todo el mundo habla y los cuenta con palabras sencillas: un gancho, la idea clave, la cifra que importa y por qué importa. Después, tú decides si leer el artículo original.
 
 QUÉ ENCONTRARÁS
-• Un feed vertical: desliza hacia arriba para pasar al siguiente artículo, toca para avanzar entre escenas y mantén pulsado para pausar.
+• Un feed vertical: desliza hacia arriba para pasar al siguiente artículo, desliza de lado para cambiar de escena y toca para pausar.
 • Tres feeds: lo más comentado del mes en alphaXiv, lo que es tendencia hoy en Hugging Face y lo nuevo enviado a arXiv esta semana.
 • Todos los temas de arXiv: Informática, Matemáticas, Física, Estadística, Biología, Economía y mucho más, desde el selector de temas, además de filtros de IA, Seguridad, Nube, Apps y software, Robótica y Ciencia.
 • Enlaces a temas: envía a un amigo un enlace como paperreels.zadcode.com/dentistry y la app se abrirá directamente en ese tema.
@@ -220,7 +220,7 @@ PaperReels transforme les articles scientifiques en reels courts et animés, que
 Chaque jour, des milliers d'articles sont publiés, presque tous écrits pour des spécialistes. PaperReels sélectionne ceux dont tout le monde parle et les raconte simplement : une accroche, l'idée clé, le chiffre qui compte et pourquoi il compte. À vous ensuite de décider si vous lisez l'article original.
 
 CE QUE VOUS Y TROUVEZ
-• Un fil vertical : glissez vers le haut pour passer à l'article suivant, touchez pour avancer d'une scène, maintenez appuyé pour mettre en pause.
+• Un fil vertical : glissez vers le haut pour passer à l'article suivant, glissez sur le côté pour changer de scène, touchez pour mettre en pause.
 • Trois fils : les articles les plus discutés du mois sur alphaXiv, les tendances du jour sur Hugging Face et les nouveautés soumises à arXiv cette semaine.
 • Tous les domaines d'arXiv : informatique, mathématiques, physique, statistiques, biologie, économie et bien d'autres, depuis le sélecteur de sujets, ainsi que des filtres IA, sécurité, cloud, applis et logiciels, robotique et sciences.
 • Des liens vers les sujets : envoyez à un ami un lien comme paperreels.zadcode.com/dentistry, et l'appli s'ouvre directement sur ce sujet.
@@ -275,7 +275,7 @@ O PaperReels transforma artigos científicos em reels curtos e animados que voc�
 Todos os dias, milhares de artigos são publicados, quase sempre escritos para especialistas. O PaperReels escolhe aqueles de que todo mundo está falando e conta cada um em linguagem simples: um gancho, a ideia principal, o número que importa e por que ele importa. Depois, você decide se quer ler o artigo original.
 
 O QUE VOCÊ ENCONTRA
-• Um feed vertical: deslize para cima para ir ao próximo artigo, toque para passar entre as cenas e mantenha pressionado para pausar.
+• Um feed vertical: deslize para cima para ir ao próximo artigo, deslize para o lado para trocar de cena e toque para pausar.
 • Três feeds: os mais comentados do mês no alphaXiv, os destaques do dia no Hugging Face e as novidades enviadas ao arXiv nesta semana.
 • Todas as áreas do arXiv: Ciência da Computação, Matemática, Física, Estatística, Biologia, Economia e muito mais, no seletor de temas, além de filtros de IA, Segurança, Nuvem, Apps e Software, Robótica e Ciência.
 • Links de temas: mande para um amigo um link como paperreels.zadcode.com/dentistry e o app abre direto naquele tema.
@@ -330,7 +330,7 @@ PaperReels trasforma gli articoli scientifici in reel brevi e animati che capisc
 Ogni giorno escono migliaia di articoli, quasi sempre scritti per specialisti. PaperReels sceglie quelli di cui si parla di più e li racconta in modo semplice: un gancio iniziale, l'idea chiave, il numero che conta e perché conta. Poi decidi tu se leggere l'articolo originale.
 
 COSA TROVI
-• Un feed verticale: scorri verso l'alto per passare all'articolo successivo, tocca per avanzare tra le scene e tieni premuto per mettere in pausa.
+• Un feed verticale: scorri verso l'alto per passare all'articolo successivo, scorri di lato per cambiare scena e tocca per mettere in pausa.
 • Tre feed: i più discussi del mese su alphaXiv, le tendenze del giorno su Hugging Face e le novità inviate ad arXiv questa settimana.
 • Tutte le aree di arXiv: Informatica, Matematica, Fisica, Statistica, Biologia, Economia e molto altro, dal selettore degli argomenti, più i filtri IA, Sicurezza, Cloud, App e software, Robotica e Scienza.
 • Link agli argomenti: manda a un amico un link come paperreels.zadcode.com/dentistry e l'app si apre direttamente su quell'argomento.
@@ -385,7 +385,7 @@ PaperReels macht aus wissenschaftlichen Studien kurze, animierte Reels, die du i
 Jeden Tag erscheinen Tausende neue Studien, die meisten davon für Fachleute geschrieben. PaperReels wählt die aus, über die gerade alle sprechen, und erzählt jede in einfachen Worten: ein Aufhänger, die Kernidee, die Zahl, auf die es ankommt, und warum sie wichtig ist. Danach entscheidest du, ob du das Original lesen willst.
 
 DAS ERWARTET DICH
-• Ein vertikaler Feed: nach oben wischen für die nächste Studie, tippen für die nächste Szene, gedrückt halten zum Pausieren.
+• Ein vertikaler Feed: nach oben wischen für die nächste Studie, seitlich wischen für die nächste Szene, tippen zum Pausieren.
 • Drei Feeds: die meistdiskutierten Studien des Monats auf alphaXiv, die Trends des Tages auf Hugging Face und Neues, das diese Woche bei arXiv eingereicht wurde.
 • Alle arXiv-Bereiche: Informatik, Mathematik, Physik, Statistik, Biologie, Wirtschaft und mehr, über die Themenauswahl, dazu Filter für KI, Sicherheit, Cloud, Apps & Software, Robotik und Wissenschaft.
 • Themen-Links: Schick einem Freund einen Link wie paperreels.zadcode.com/dentistry, und die App öffnet sich direkt bei diesem Thema.
@@ -440,7 +440,7 @@ PaperReels रिसर्च पेपर्स को छोटी, एनि�
 हर दिन हज़ारों रिसर्च पेपर प्रकाशित होते हैं, और ज़्यादातर विशेषज्ञों के लिए लिखे जाते हैं। PaperReels उन पेपर्स को चुनता है जिनकी सबसे ज़्यादा चर्चा हो रही है, और हर एक को आसान भाषा में बताता है: एक दिलचस्प शुरुआत, मुख्य विचार, एक अहम आँकड़ा और वह क्यों मायने रखता है। फिर आप तय करें कि असली पेपर पढ़ना है या नहीं।
 
 आपको क्या मिलेगा
-• वर्टिकल स्वाइप फ़ीड: अगले पेपर के लिए ऊपर स्वाइप करें, सीन बदलने के लिए टैप करें, और रोकने के लिए दबाकर रखें।
+• वर्टिकल स्वाइप फ़ीड: अगले पेपर के लिए ऊपर स्वाइप करें, सीन बदलने के लिए दाएँ-बाएँ स्वाइप करें, और रोकने के लिए टैप करें।
 • तीन फ़ीड: alphaXiv पर इस महीने सबसे ज़्यादा चर्चित पेपर, Hugging Face पर आज के ट्रेंडिंग पेपर, और इस हफ़्ते arXiv पर आए नए पेपर।
 • arXiv के सभी विषय: कंप्यूटर साइंस, गणित, भौतिकी, सांख्यिकी, जीवविज्ञान, अर्थशास्त्र और भी बहुत कुछ, विषय चुनने वाली सूची से, साथ ही AI, सिक्योरिटी, क्लाउड, ऐप्स और सॉफ़्टवेयर, रोबोटिक्स और साइंस के फ़िल्टर।
 • विषय के लिंक: किसी दोस्त को paperreels.zadcode.com/dentistry जैसा लिंक भेजें, और ऐप सीधे उसी विषय पर खुलेगा।
@@ -495,7 +495,7 @@ PaperReelsは、研究論文を短いアニメーションのリールに変え�
 毎日、何千本もの論文が発表されていますが、そのほとんどは専門家向けに書かれています。PaperReelsは話題の論文を選び、わかりやすい言葉で紹介します。つかみ、核となるアイデア、注目すべき数字、そしてそれがなぜ重要なのか。元の論文を読むかどうかは、そのあとで決められます。
 
 主な機能
-• 縦スワイプのフィード：上にスワイプで次の論文へ、タップで次の場面へ、長押しで一時停止。
+• 縦スワイプのフィード：上にスワイプで次の論文へ、横にスワイプで場面を切り替え、タップで一時停止。
 • 3つのフィード：alphaXivで今月もっとも話題の論文、Hugging Faceで今日のトレンド、今週arXivに投稿された新着論文。
 • arXivの全分野：コンピュータサイエンス、数学、物理学、統計学、生物学、経済学など。分野選択から選べるほか、AI、セキュリティ、クラウド、アプリとソフトウェア、ロボティクス、サイエンスのフィルターもあります。
 • 分野へのリンク：paperreels.zadcode.com/dentistry のようなリンクを友だちに送ると、アプリがその分野で直接開きます。
@@ -550,7 +550,7 @@ PaperReels 把科研论文变成简短的动画短片，大约 30 秒就能看�
 每天都有成千上万篇论文发表，但大多是写给专业人士看的。PaperReels 挑选大家正在热议的论文，用通俗易懂的语言讲给你听：一个吸引人的开场、核心观点、一个关键数字，以及它为什么重要。看完之后，再决定要不要读原文。
 
 主要功能
-• 竖屏滑动信息流：上滑看下一篇论文，轻点切换场景，长按暂停。
+• 竖屏滑动信息流：上滑看下一篇论文，左右滑动切换场景，轻点暂停。
 • 三个信息流：alphaXiv 本月热议论文、Hugging Face 今日热门论文，以及本周提交到 arXiv 的最新论文。
 • 涵盖 arXiv 全部领域：计算机科学、数学、物理、统计、生物、经济等，可在主题选择器中挑选；另有人工智能、安全、云计算、应用与软件、机器人和科学等筛选。
 • 主题链接：把 paperreels.zadcode.com/dentistry 这样的链接发给朋友，对方打开后会直接进入该主题。
@@ -605,7 +605,7 @@ PaperReels 把科研论文变成简短的动画短片，大约 30 秒就能看�
 تُنشر آلاف الأبحاث كل يوم، ومعظمها مكتوب للمتخصصين. يختار PaperReels الأبحاث التي يتحدث عنها الجميع، ويرويها لك بلغة بسيطة: مدخل يشدّك، والفكرة الأساسية، والرقم الأهم، ولماذا يهم. ثم تقرر أنت إن كنت تريد قراءة البحث الأصلي.
 
 ماذا ستجد
-• موجز عمودي: مرّر لأعلى للانتقال إلى البحث التالي، واضغط للتنقل بين المشاهد، واضغط مطولًا للإيقاف المؤقت.
+• موجز عمودي: مرّر لأعلى للانتقال إلى البحث التالي، ومرّر جانبيًا للتنقل بين المشاهد، واضغط للإيقاف المؤقت.
 • ثلاثة موجزات: الأكثر نقاشًا هذا الشهر على alphaXiv، والأكثر رواجًا اليوم على Hugging Face، والجديد المرسَل إلى arXiv هذا الأسبوع.
 • كل مجالات arXiv: علوم الحاسوب والرياضيات والفيزياء والإحصاء والأحياء والاقتصاد وغيرها، من قائمة اختيار المواضيع، إضافة إلى عوامل تصفية للذكاء الاصطناعي والأمن والحوسبة السحابية والتطبيقات والبرمجيات والروبوتات والعلوم.
 • روابط المواضيع: أرسل لصديقك رابطًا مثل paperreels.zadcode.com/dentistry فيفتح التطبيق مباشرة على ذلك الموضوع.

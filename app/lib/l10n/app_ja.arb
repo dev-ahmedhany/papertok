@@ -364,5 +364,8 @@
   "sciWavePulse": "パルス波",
   "sciWaveDecay": "減衰波",
   "sciWaveChirp": "チャープ",
-  "sciWaveOther": "波"
+  "sciWaveOther": "波",
+  "navHome": "ホーム",
+  "filterTopics": "トピックで絞り込む",
+  "filterTopicsOn": "トピックで絞り込む（現在：{name}）"
 }

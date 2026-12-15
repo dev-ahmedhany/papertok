@@ -6,6 +6,8 @@ import 'package:papertok/accounts/session_store.dart';
 import 'package:papertok/player/voice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/feed_ui.dart';
+
 import 'feed_test.dart' show openFeed, closeFeed;
 import 'support/fake_accounts.dart';
 
@@ -237,6 +239,9 @@ void main() {
     await tester.tap(find.text('Sign out'));
     await settle(tester);
     expect(auth.signedIn, isFalse);
+    // The You tab stays open (signed out now); Home still has For you.
+    expect(find.text('Sign in to PaperReels'), findsOneWidget);
+    await goTab(tester, 0);
     expect(find.text('For you'), findsOneWidget);
     await closeFeed(tester);
   });

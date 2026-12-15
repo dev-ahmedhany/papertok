@@ -3,7 +3,7 @@ PaperReels macht aus wissenschaftlichen Studien kurze, animierte Reels, die du i
 Jeden Tag erscheinen Tausende neue Studien, die meisten davon für Fachleute geschrieben. PaperReels wählt die aus, über die gerade alle sprechen, und erzählt jede in einfachen Worten: ein Aufhänger, die Kernidee, die Zahl, auf die es ankommt, und warum sie wichtig ist. Danach entscheidest du, ob du das Original lesen willst.
 
 DAS ERWARTET DICH
-• Ein vertikaler Feed: nach oben wischen für die nächste Studie, tippen für die nächste Szene, gedrückt halten zum Pausieren.
+• Ein vertikaler Feed: nach oben wischen für die nächste Studie, seitlich wischen für die nächste Szene, tippen zum Pausieren.
 • Drei Feeds: die meistdiskutierten Studien des Monats auf alphaXiv, die Trends des Tages auf Hugging Face und Neues, das diese Woche bei arXiv eingereicht wurde.
 • Alle arXiv-Bereiche: Informatik, Mathematik, Physik, Statistik, Biologie, Wirtschaft und mehr, über die Themenauswahl, dazu Filter für KI, Sicherheit, Cloud, Apps & Software, Robotik und Wissenschaft.
 • Themen-Links: Schick einem Freund einen Link wie paperreels.zadcode.com/dentistry, und die App öffnet sich direkt bei diesem Thema.

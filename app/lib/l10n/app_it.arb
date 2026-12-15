@@ -364,5 +364,8 @@
   "sciWavePulse": "Treno di impulsi",
   "sciWaveDecay": "Onda smorzata",
   "sciWaveChirp": "Chirp",
-  "sciWaveOther": "Onda"
+  "sciWaveOther": "Onda",
+  "navHome": "Home",
+  "filterTopics": "Filtra per argomento",
+  "filterTopicsOn": "Filtra per argomento, ora: {name}"
 }

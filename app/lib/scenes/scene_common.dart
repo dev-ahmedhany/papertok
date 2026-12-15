@@ -91,11 +91,13 @@ class SceneBody extends StatelessWidget {
 
   Widget _padded(bool narrow, bool short) {
     return Padding(
+      // Nothing sits over the top of a reel any more (TikTok layout); the caption, the action
+      // column and the progress line take the bottom.
       padding: EdgeInsets.fromLTRB(
         narrow ? 14 : 28,
-        short ? 72 : 100,
+        short ? 16 : 24,
         narrow ? 14 : 28,
-        short ? 120 : 150,
+        short ? 200 : 235,
       ),
       child: LayoutBuilder(
         // Align fills the free space, so the content is centred vertically (not stuck at the top).

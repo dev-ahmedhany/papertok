@@ -1447,4 +1447,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sciWaveOther => 'Onda';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get filterTopics => 'Filtra per argomento';
+
+  @override
+  String filterTopicsOn(String name) {
+    return 'Filtra per argomento, ora: $name';
+  }
 }

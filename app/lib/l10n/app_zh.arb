@@ -364,5 +364,8 @@
   "sciWavePulse": "脉冲波",
   "sciWaveDecay": "衰减波",
   "sciWaveChirp": "啁啾信号",
-  "sciWaveOther": "波"
+  "sciWaveOther": "波",
+  "navHome": "首页",
+  "filterTopics": "按主题筛选",
+  "filterTopicsOn": "按主题筛选，当前：{name}"
 }

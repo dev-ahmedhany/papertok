@@ -1425,4 +1425,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sciWaveOther => '波';
+
+  @override
+  String get navHome => '首页';
+
+  @override
+  String get filterTopics => '按主题筛选';
+
+  @override
+  String filterTopicsOn(String name) {
+    return '按主题筛选，当前：$name';
+  }
 }

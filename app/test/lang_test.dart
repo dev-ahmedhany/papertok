@@ -17,6 +17,8 @@ import 'package:papertok/player/voice.dart';
 import 'package:papertok/update/app_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/feed_ui.dart';
+
 import 'support/fake_accounts.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
@@ -267,7 +269,7 @@ void main() {
         final prefs = await SharedPreferences.getInstance();
         expect(prefs.getString(LanguageController.prefsKey), 'es');
         final es = lookupAppLocalizations(const Locale('es'));
-        // the sheet is still open, now in Spanish
+        // the You tab is still open, now in Spanish
         expect(find.text(es.language), findsOneWidget);
         expect(find.text('Español'), findsOneWidget);
         // the feed asked again, in Spanish
@@ -278,9 +280,17 @@ void main() {
         }
         expect(auth.api.lang, 'es');
 
-        Navigator.of(tester.element(find.text(es.language))).pop();
+        await goTab(tester, 0); // Home
         await settle(tester);
         expect(find.text(es.feedHot), findsOneWidget);
+        // the 🌐 button in the top row says the language too, and opens the same list
+        expect(find.byTooltip(es.languageRowLabel('Español')), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('language-button')));
+        await settle(tester);
+        await tester.tap(find.byKey(const ValueKey('language-en')));
+        await settle(tester);
+        expect(language.value, 'en');
+        expect(find.text(en.feedHot), findsOneWidget);
         await close(tester);
       },
     );

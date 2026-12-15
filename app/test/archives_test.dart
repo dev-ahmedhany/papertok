@@ -9,6 +9,8 @@ import 'package:papertok/api/client.dart';
 import 'package:papertok/feed/feed_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/feed_ui.dart';
+
 const _json = {'content-type': 'application/json; charset=utf-8'};
 final _fixture = File('../fixtures/sample-feed.json').readAsStringSync();
 
@@ -88,17 +90,23 @@ void main() {
   });
 
   testWidgets(
-    'picker: All topics + archives with reels, picking one filters the feed',
+    'topic row: All, the topics, then the archives with reels; picking one filters the feed',
     (tester) async {
       final f = Fake(_list);
       await open(tester, f);
-      expect(find.text('All topics'), findsOneWidget);
-      expect(find.text('Computer Science'), findsOneWidget);
+      expect(find.byKey(const ValueKey('topics')), findsNothing); // closed
+      await toggleTopics(tester);
+      expect(find.text('All'), findsOneWidget);
       await tester.dragUntilVisible(
-        find.text('Mathematics'),
-        find.byKey(const ValueKey('archives')),
+        find.text('Computer Science'),
+        find.byKey(const ValueKey('topics')),
         const Offset(-100, 0),
       ); // the row scrolls sideways
+      await tester.dragUntilVisible(
+        find.text('Mathematics'),
+        find.byKey(const ValueKey('topics')),
+        const Offset(-100, 0),
+      );
       expect(find.text('Mathematics'), findsOneWidget);
       expect(find.text('Economics'), findsNothing); // 0 reels: hidden
       await tester.ensureVisible(find.text('Mathematics'));
@@ -119,16 +127,29 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('No reels here yet.'), findsNothing);
+      // picking closed the row; the filter button shows a dot and names the topic
+      expect(find.byKey(const ValueKey('topics')), findsNothing);
+      expect(find.byKey(const ValueKey('filter-dot')), findsOneWidget);
       expect(
-        find.byIcon(Icons.check_rounded),
-        findsWidgets,
-      ); // selected has a check, not only colour
+        find.byTooltip('Filter by topic, now: Mathematics'),
+        findsOneWidget,
+      );
+      await toggleTopics(tester);
+      // the row opens scrolled to the picked topic, which has a check (not only colour)
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('topics')),
+          matching: find.byIcon(Icons.check_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Mathematics'), findsWidgets);
       await tester.drag(
-        find.byKey(const ValueKey('archives')),
-        const Offset(600, 0),
+        find.byKey(const ValueKey('topics')),
+        const Offset(2000, 0),
       ); // scroll back to the start
       await tester.pump();
-      await tester.tap(find.text('All topics'));
+      await tester.tap(find.text('All'));
       for (var i = 0; i < 4; i++) {
         await tester.pump(const Duration(milliseconds: 300));
       }
@@ -144,6 +165,14 @@ void main() {
   testWidgets('choosing a feed tab clears the archive', (tester) async {
     final f = Fake(_list);
     await open(tester, f);
+    await toggleTopics(tester);
+    await tester.dragUntilVisible(
+      find.text('Computer Science'),
+      find.byKey(const ValueKey('topics')),
+      const Offset(-100, 0),
+    );
+    await tester.ensureVisible(find.text('Computer Science'));
+    await tester.pump();
     await tester.tap(find.text('Computer Science'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 300));
@@ -174,12 +203,15 @@ void main() {
     tester,
   ) async {
     await open(tester, Fake('{}', status: 500));
-    expect(find.text('All topics'), findsNothing);
+    await toggleTopics(tester);
+    expect(find.text('Computer Science'), findsNothing);
+    expect(find.text('Mathematics'), findsNothing);
     await close(tester);
   });
 
   testWidgets('text scale 2.0: picker does not overflow', (tester) async {
     await open(tester, Fake(_list), scale: 2);
+    await toggleTopics(tester);
     expect(tester.takeException(), isNull);
     await close(tester);
   });
