@@ -301,16 +301,35 @@ def audio_of(text, voice, lang):
     if engine == "supertonic":      # its own front end; default speed and steps, as in the bake-off
         import numpy as np
         tts, style = _engine(engine)
-        wav, _ = tts.synthesize(number_words(for_tts(text, lang), lang), voice_style=style, lang=lang)
+        wav, _ = tts.synthesize(supertonic_text(tts, number_words(for_tts(text, lang), lang)), voice_style=style,
+                                lang=lang)
         return np.asarray(wav, dtype="float32").reshape(-1), tts.sample_rate
     model = _engine(engine) if engine else _k
     return model.create(short_runs(phonemes(for_tts(text, lang), lang)), voice="thorsten" if engine else voice,
                         speed=1.0, is_phonemes=True)
 
 
+def supertonic_text(tts, text):
+    """Supertonic refuses a whole text for one character it has no symbol for (the Arabic semicolon ؛ stopped the
+    first run). ؛ becomes the Arabic comma (the same pause); anything else it cannot say becomes a space."""
+    text = text.replace("؛", "،")
+    check = getattr(getattr(getattr(tts, "model", None), "text_processor", None), "validate_text", None)
+    if check:
+        _, bad = check(text)
+        if bad:
+            text = re.sub(r"\s+", " ", "".join(" " if c in bad else c for c in text)).strip()
+    return text
+
+
 def synth(job):
+    """One clip -> (lang, pid, i, ms). A clip that fails is logged and returns ms None: one bad scene must never
+    stop the run (and with it every other clip and the final save of every language)."""
     lang, pid, i, text, voice, path = job
-    samples, sr = audio_of(text, voice, lang)
+    try:
+        samples, sr = audio_of(text, voice, lang)
+    except Exception as e:      # noqa: BLE001 (any engine error: skip this clip, the next run tries again)
+        print("FAILED", lang, pid, i, f"{type(e).__name__}: {e}"[:300], flush=True)
+        return lang, pid, i, None
     pcm = (samples.clip(-1, 1) * 32767).astype("<i2").tobytes()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     part = path + ".part"   # never a half-written clip at the served path
@@ -457,10 +476,13 @@ def run(en_voice, workers, ids=None, langs=None, executor=None):
         print(lang, st.voice, len(j), "clips to make", flush=True)
         jobs += j                                             # English first
     print(len(jobs), "clips to make", flush=True)
-    t0 = time.time(); done = 0
+    t0 = time.time(); done = 0; failed = []
     if jobs:
         with executor or ProcessPoolExecutor(workers, initializer=_init) as ex:
             for lang, pid, i, ms in ex.map(synth, jobs, chunksize=4):
+                if ms is None:              # not in the index, so its hash is not stored: the next run retries it
+                    failed.append((lang, pid, i))
+                    continue
                 state[lang].done(pid, i, ms); done += 1
                 if done % CHECKPOINT == 0:
                     for st in state.values():
@@ -468,7 +490,8 @@ def run(en_voice, workers, ids=None, langs=None, executor=None):
                     print(done, f"{time.time()-t0:.0f}s", flush=True)
     for st in state.values():                                 # remember what every clip was made from
         st.flush(final=True)
-    print("done", done, f"in {time.time()-t0:.0f}s")
+    print("done", done, f"in {time.time()-t0:.0f}s", f"failed {len(failed)}" if failed else "")
+    run.failed = failed
     return done
 
 
@@ -519,3 +542,4 @@ if __name__ == "__main__":
         print(f"{audio_s:.1f}s audio in {wall:.1f}s ({audio_s / wall:.1f}x real time)")
     else:
         run(sys.argv[2], int(sys.argv[3]), set(sys.argv[4:]) or None)
+        sys.exit(1 if run.failed else 0)        # the unit shows failed; every other clip was still made and saved
