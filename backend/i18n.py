@@ -54,6 +54,21 @@ NOT_MEDICAL = {
     "zh": "不构成医疗建议。",
     "ar": "ليست نصيحة طبية.",
 }
+# Every reel is written and read aloud by AI (the summary by a language model, the voice by a TTS model). Said on
+# every reel, in the reader's language: honest, and the Arabic voice's licence (Supertonic, OpenRAIL-M) requires
+# that machine-made content says so.
+AI_MADE = {
+    "en": "AI summary and voice.",
+    "es": "Resumen y voz con IA.",
+    "fr": "Résumé et voix par IA.",
+    "pt": "Resumo e voz por IA.",
+    "it": "Riassunto e voce con IA.",
+    "de": "Zusammenfassung und Stimme per KI.",
+    "hi": "सारांश और आवाज़ AI से।",
+    "ja": "要約と音声はAIによるものです。",
+    "zh": "摘要和语音由 AI 生成。",
+    "ar": "الملخص والصوت بالذكاء الاصطناعي.",
+}
 
 
 def parse_lang(value) -> str:
@@ -64,15 +79,18 @@ def parse_lang(value) -> str:
     return code if code in LANGUAGES else SOURCE
 
 
-def notice(source: str, health: bool, lang: str) -> str | None:
-    """The line shown under a reel: arXiv = preprint; medRxiv = preprint + not medical advice; a peer-reviewed
-    (OpenAlex) paper in a health interest = not medical advice; anything else = none."""
+def notice(source: str, health: bool, lang: str) -> str:
+    """The line shown under a reel. It always says the summary and the voice are made by AI (AI_MADE), then:
+    arXiv = preprint; medRxiv = preprint + not medical advice; a peer-reviewed (OpenAlex) paper in a health interest
+    = not medical advice; any other peer-reviewed paper = nothing more."""
     lang = lang if lang in LANGUAGES else SOURCE
     if source == "medrxiv":
-        return f"{PREPRINT[lang]} {NOT_MEDICAL[lang]}"
-    if source == "openalex":
-        return NOT_MEDICAL[lang] if health else None
-    return PREPRINT[lang]   # arxiv (the default source)
+        rest = f"{PREPRINT[lang]} {NOT_MEDICAL[lang]}"
+    elif source == "openalex":
+        rest = NOT_MEDICAL[lang] if health else ""
+    else:
+        rest = PREPRINT[lang]   # arxiv (the default source)
+    return f"{AI_MADE[lang]} {rest}".strip()
 
 
 SHORT_FIELD = 16   # labels and values this short are mostly numbers and names: CJK keeps the full limit

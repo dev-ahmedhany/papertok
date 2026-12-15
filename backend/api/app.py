@@ -30,7 +30,7 @@ DATA_DIR = Path(os.environ.get("PAPERTOK_DATA", Path(__file__).resolve().parents
 RATE_LIMIT = int(os.environ.get("PAPERTOK_RATE_LIMIT", "3000"))         # per IP per window
 GLOBAL_LIMIT = int(os.environ.get("PAPERTOK_GLOBAL_LIMIT", "30000"))    # all IPs together (safety cap)
 RATE_WINDOW = 60.0        # seconds
-# The notice under a reel (preprint / not medical advice) comes from backend/i18n.py: fixed, reviewed wording per language.
+# The notice under a reel (AI-made, preprint, not medical advice) comes from backend/i18n.py: fixed wording per language.
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]*$")
 MAX_ID = 64     # longest paper id we accept in a URL; longer ones are 404 before any file is touched
 
@@ -291,8 +291,8 @@ class Store:
               lang: str = i18n.SOURCE) -> dict:
         """What clients get: the stored reel + audio, plus the chaos scene when the switch is on, then every
         scene the client (scene level `sv`) cannot show is swapped for its fallback. Every reel also says where
-        the paper comes from (`source`, `paper_url`) and a `notice` by source: arXiv and medRxiv are preprints, OpenAlex
-        papers in a health interest say "Not medical advice."."""
+        the paper comes from (`source`, `paper_url`) and a `notice`: every reel says its summary and voice are AI-made,
+        then by source: arXiv and medRxiv are preprints, OpenAlex papers in a health interest say "Not medical advice."."""
         reel = self.add_audio(reel)
         if catalog.needs_update(reel, sv):
             reel = catalog.update_reel(reel)

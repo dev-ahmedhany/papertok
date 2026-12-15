@@ -1,4 +1,4 @@
-"""Pre-generate the voice-over of every PaperReels scene with Kokoro, in English and in each translation.
+"""Pre-generate the voice-over of every PaperReels scene, in English and in each translation.
 
   python backend/voice/gen.py all <voice> <workers> [paper_id ...]
       English       reels/<id>.json        -> audio/<id>/<i>.mp3        + audio/index.json         (voice <voice>)
@@ -10,8 +10,10 @@
   python backend/voice/gen.py reel <reel.json> <out dir>      -> <out>/<i>.mp3 + full.mp3 for one reel, any language
 
 Environment: GEN_REELS and GEN_OUT (the data dir's reels/ and audio/), GEN_MODELS (kokoro-v1.0.onnx +
-voices-v1.0.bin), GEN_LANGS (comma list; default: English and every language that has a voice in VOICES),
-GEN_THREADS (onnxruntime threads per worker, default 2). Python packages: backend/voice/requirements.txt.
+voices-v1.0.bin), GEN_MODELS_DE (kokoro-thorsten.onnx + voices-thorsten.npz), GEN_LANGS (comma list; default:
+English and every language that has a voice in VOICES), GEN_THREADS (onnxruntime threads per worker, default 2).
+Supertonic (Arabic) loads its pinned model from its own cache (SUPERTONIC_CACHE_DIR, default ~/.cache/supertonic3).
+Python packages: backend/voice/requirements.txt.
 
 i = the scene's index in the stored reel JSON. What a scene says (speakable), how it is read (for_tts) and the
 hash of each clip (text_hash) come from backend/api/voice.py: the API and this job must agree, to the byte, on
@@ -37,13 +39,18 @@ OUT = os.environ.get("GEN_OUT", os.path.join(ROOT, "backend", "data", "audio"))
 MODELS = os.environ.get("GEN_MODELS", os.path.expanduser("~/zadcode-tts/models"))
 EN = "en"
 
-# The Kokoro voice of each translation, and how its text becomes phonemes. Kokoro v1.0 has no German or Arabic:
-# those wait for the owner's pick from the bake-off (coord/wave9/voices/BAKEOFF.md) and are skipped until then.
-#   es fr it pt hi: espeak-ng through misaki's EspeakG2P (the G2P Kokoro was trained with for these languages)
-#   ja: pyopenjtalk reads the text (kanji, numbers, counters), misaki's cutlet G2P turns the reading into phonemes
-#   zh: misaki's Chinese G2P (jieba + pypinyin + cn2an)
+# The voice of each translation, and how its text becomes phonemes.
+#   es fr it pt hi: Kokoro v1.0, espeak-ng through misaki's EspeakG2P (the G2P Kokoro was trained with)
+#   ja: Kokoro v1.0; pyopenjtalk reads the text (kanji, numbers, counters), misaki's cutlet G2P makes the phonemes
+#   zh: Kokoro v1.0, misaki's Chinese G2P (jieba + pypinyin + cn2an)
+#   de: Thorsten-Voice/Kokoro (a Kokoro-82M fine-tune on the CC0 Thorsten corpus, Apache-2.0) exported to ONNX,
+#       with the German front end it was trained with (de_g2p.py, vendored)
+#   ar: Supertonic 3 (Supertone; code MIT, weights OpenRAIL-M: the app says the voice is AI, i18n.AI_MADE), voice F1;
+#       it reads the Arabic text itself, and English model names in it
 # Picked on 2026-12-14 with a Whisper round trip of one translated reel per language: misaki beat kokoro-onnx's
 # own espeak call (pt, hi; zh was unintelligible without it) and the pyopenjtalk reading fixed Japanese counters.
+# de and ar: the bake-off of 2026-12-14/15 (coord/wave9/voices/BAKEOFF.md): kokoro-thorsten had the lowest German
+# error rate (2.8%); Supertonic was the only Arabic finalist that says English names (GPT-4, AERIS-SLAM) at all.
 VOICES = {
     "es": ("ef_dora", "es"),
     "fr": ("ff_siwis", "fr-fr"),
@@ -52,7 +59,11 @@ VOICES = {
     "hi": ("hf_alpha", "hi"),
     "ja": ("jf_alpha", "ja"),
     "zh": ("zf_xiaobei", "zh"),
+    "de": ("kokoro-thorsten", "de"),
+    "ar": ("supertonic3-F1", "ar"),
 }
+ENGINE = {"de": "kokoro-thorsten", "ar": "supertonic"}      # any other language: Kokoro v1.0
+MODELS_DE = os.environ.get("GEN_MODELS_DE", os.path.expanduser("~/voice-gen/models/kokoro-thorsten"))
 CHECKPOINT = 200        # clips between two saves of the index and hashes (a long run shows progress to the API)
 
 
@@ -101,6 +112,46 @@ def spoken_numbers(text, lang):
     return text
 
 
+# German and Arabic get every number as words before their front end sees it. The German one would read "12. "
+# (a stat value, then its label) as an ordinal and "3.4" as "drei. vier"; Supertonic drops or garbles digits
+# (bake-off: "3.4%" -> "3 TUM 4%", 55.3 -> 55). Measured that way in the bake-off: every number came out right.
+WORDS = {
+    "de": {"point": " Komma ", "percent": " Prozent", "minus": "minus ", "to": " bis ", "less": " kleiner als ",
+           "more": " größer als "},
+    "ar": {"point": " فاصلة ", "percent": " بالمئة", "minus": "سالب ", "to": " إلى ", "less": " أقل من ",
+           "more": " أكثر من "},
+}
+# A number may follow an Arabic letter ("و71" = "and 71"); digits glued to a Latin letter ("GPT4", "x86") or to an
+# @ ("pass@1") are part of a name.
+_NUMBER = re.compile(r"(?<![A-Za-z0-9_.@])([-−](?=\d))?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(\s?%)?")
+
+
+def _int_words(n, lang, year=False):
+    if lang == "de":
+        from backend.voice import de_g2p
+        return de_g2p._year_de(n) if year and 1100 <= n <= 2099 else de_g2p._int_to_de(n)
+    from num2words import num2words
+    return num2words(n, lang="ar").replace(" و ", " و")      # "and" is written joined to the next word
+
+
+def number_words(text, lang):
+    """English-format numbers (the language contract) as words: 1,204 -> one number, 3.4 -> 3 point 4 (digit by
+    digit after the point), 55.3% -> ... percent, -3 -> minus 3, 33.5–46.5 -> ... to ..., p<0.05 -> p less than ...
+    A four-digit number without a thousands separator is read as a year in German (2024, not two thousand ...)."""
+    w = WORDS[lang]
+    text = re.sub(r"(?<=\d)\s*[–—]\s*(?=[-−]?\d)", w["to"], text)
+    text = re.sub(r"\s*(?<![-=<])<(?![-=])\s*(?=[-−]?\.?\d)", w["less"], text)
+    text = re.sub(r"\s*(?<![-=>])>(?![-=])\s*(?=[-−]?\.?\d)", w["more"], text)
+
+    def say(m):
+        sign, whole, frac, pct = m.groups()
+        out = _int_words(int(whole.replace(",", "")), lang, year=len(whole) == 4 and not frac)
+        if frac:
+            out += w["point"] + " ".join(_int_words(int(d), lang) for d in frac)
+        return (w["minus"] if sign else "") + out + (w["percent"] if pct else "")
+    return re.sub(r"[ \t]{2,}", " ", _NUMBER.sub(say, text)).strip()
+
+
 def ja_reading(text):
     """pyopenjtalk's reading of Japanese text in katakana, one word per space: it knows kanji readings, numbers
     and counters (5つ -> イツツ, 3.4% -> サンテンヨンパーセント) far better than cutlet's own dictionary pass."""
@@ -134,6 +185,9 @@ def _g2p_for(lang):
         elif lang == "zh":
             from misaki import zh
             _g2p[lang] = zh.ZHG2P()
+        elif lang == "de":
+            from backend.voice import de_g2p
+            _g2p[lang] = de_g2p.DEG2P()
         else:
             from misaki import espeak
             _g2p[lang] = espeak.EspeakG2P(language=VOICES[lang][1])
@@ -142,6 +196,9 @@ def _g2p_for(lang):
 
 def phonemes(text, lang):
     """Kokoro phonemes for a translated scene (text already through for_tts)."""
+    if lang == "de":
+        # the model's vocabulary has no ʏ: its own inference code writes y (Thorsten-Voice/Kokoro inference.py)
+        return _g2p_for(lang)(number_words(text, lang))[0].replace("ʏ", "y")
     text = spoken_numbers(text, lang)
     g = _g2p_for(lang)
     if lang not in ("ja", "zh"):
@@ -190,14 +247,36 @@ def write_text_if_changed(path, text):
     return True
 
 
-def _init():
-    global _k
+def _threads():
+    return int(os.environ.get("GEN_THREADS", "2"))
+
+
+def _kokoro(model, voices):
     import onnxruntime as ort
     from kokoro_onnx import Kokoro
-    so = ort.SessionOptions(); so.intra_op_num_threads = int(os.environ.get("GEN_THREADS", "2"))
+    so = ort.SessionOptions(); so.intra_op_num_threads = _threads()
     so.inter_op_num_threads = 1
-    sess = ort.InferenceSession(os.path.join(MODELS, "kokoro-v1.0.onnx"), so, providers=["CPUExecutionProvider"])
-    _k = Kokoro.from_session(sess, os.path.join(MODELS, "voices-v1.0.bin"))
+    return Kokoro.from_session(ort.InferenceSession(model, so, providers=["CPUExecutionProvider"]), voices)
+
+
+def _init():
+    global _k
+    _k = _kokoro(os.path.join(MODELS, "kokoro-v1.0.onnx"), os.path.join(MODELS, "voices-v1.0.bin"))
+
+
+_engines = {}       # the German and Arabic models, loaded by a worker the first time it gets such a clip
+
+
+def _engine(name):
+    if name not in _engines:
+        if name == "kokoro-thorsten":
+            _engines[name] = _kokoro(os.path.join(MODELS_DE, "kokoro-thorsten.onnx"),
+                                     os.path.join(MODELS_DE, "voices-thorsten.npz"))
+        else:
+            from supertonic import TTS
+            tts = TTS(model="supertonic-3", intra_op_num_threads=_threads(), inter_op_num_threads=1)
+            _engines[name] = (tts, tts.get_voice_style("F1"))
+    return _engines[name]
 
 
 def short_runs(ps, limit=400):
@@ -218,7 +297,15 @@ def audio_of(text, voice, lang):
     """(float samples, sample rate) for one scene."""
     if lang == EN:      # espeak en-us inside kokoro-onnx, as before the languages (numbers: voice.for_tts)
         return _k.create(for_tts(text), voice=voice, speed=1.0, lang="en-us")
-    return _k.create(short_runs(phonemes(for_tts(text, lang), lang)), voice=voice, speed=1.0, is_phonemes=True)
+    engine = ENGINE.get(lang)
+    if engine == "supertonic":      # its own front end; default speed and steps, as in the bake-off
+        import numpy as np
+        tts, style = _engine(engine)
+        wav, _ = tts.synthesize(number_words(for_tts(text, lang), lang), voice_style=style, lang=lang)
+        return np.asarray(wav, dtype="float32").reshape(-1), tts.sample_rate
+    model = _engine(engine) if engine else _k
+    return model.create(short_runs(phonemes(for_tts(text, lang), lang)), voice="thorsten" if engine else voice,
+                        speed=1.0, is_phonemes=True)
 
 
 def synth(job):
@@ -391,8 +478,8 @@ def reel_audio(path, out):
     lang = r.get("lang") or EN
     voice = voice_of(lang, os.environ.get("PAPERTOK_VOICE", "af_heart"))
     _init()
-    if lang != EN:
-        phonemes("1", lang)                 # load the G2P (Japanese: a large dictionary) before the clock starts
+    if lang != EN:                          # load the model and G2P (Japanese: a large dictionary) before the clock
+        audio_of("1", voice, lang)
     t0 = time.time(); ms = 0; names = []
     for i, s in enumerate(r["scenes"]):
         tx = speakable(s, lang)

@@ -83,7 +83,7 @@ def test_translated_reel_is_served_with_its_own_clips(client, data_dir):
     assert r["lang"] == "es"
     assert r["scenes"][0]["text"].startswith("[es]")
     assert all(s["audio"].startswith(f"audio/es/{EN}/") for s in r["scenes"] if "audio" in s)
-    assert r["notice"] == i18n.PREPRINT["es"]
+    assert r["notice"] == f"{i18n.AI_MADE['es']} {i18n.PREPRINT['es']}"
     clip = r["scenes"][0]["audio"].split("?")[0]
     assert client.get(f"/v1/{clip}").status_code == 200
 
@@ -93,7 +93,7 @@ def test_unvoiced_translation_falls_back_to_english(client, data_dir):
     write_translation(data_dir, EN, "fr")              # no French clips yet
     r = client.get(f"/v1/reel/{EN}?lang=fr").json()
     assert r["lang"] == "en"                            # the app shows an EN badge
-    assert r["notice"] == i18n.PREPRINT["fr"]          # chrome follows the reader's language
+    assert r["notice"] == f"{i18n.AI_MADE['fr']} {i18n.PREPRINT['fr']}"     # chrome follows the reader's language
 
 
 def test_translation_with_a_stale_or_wrong_voice_is_not_complete(client, data_dir):
@@ -171,10 +171,17 @@ def test_numbers_normalise_across_languages():
 
 
 def test_notices_per_source_and_language():
-    assert i18n.notice("arxiv", False, "ar") == i18n.PREPRINT["ar"]
-    assert i18n.notice("medrxiv", False, "de") == f"{i18n.PREPRINT['de']} {i18n.NOT_MEDICAL['de']}"
-    assert i18n.notice("openalex", True, "ja") == i18n.NOT_MEDICAL["ja"]
-    assert i18n.notice("openalex", False, "ja") is None
+    assert i18n.notice("arxiv", False, "ar") == f"{i18n.AI_MADE['ar']} {i18n.PREPRINT['ar']}"
+    assert i18n.notice("medrxiv", False, "de") == f"{i18n.AI_MADE['de']} {i18n.PREPRINT['de']} {i18n.NOT_MEDICAL['de']}"
+    assert i18n.notice("openalex", True, "ja") == f"{i18n.AI_MADE['ja']} {i18n.NOT_MEDICAL['ja']}"
+    assert i18n.notice("openalex", False, "ja") == i18n.AI_MADE["ja"]
+    assert i18n.notice("arxiv", False, "xx") == "AI summary and voice. Preprint, not peer reviewed."
+
+
+def test_every_language_says_the_reel_is_ai_made():
+    for table in (i18n.AI_MADE, i18n.PREPRINT, i18n.NOT_MEDICAL):
+        assert set(table) == set(i18n.LANGUAGES) and all(v.strip() for v in table.values())
+    assert all(any(w in v for w in ("AI", "IA", "KI", "الذكاء الاصطناعي")) for v in i18n.AI_MADE.values())
 
 
 def test_cjk_limits_shrink_prose_but_never_short_number_fields():
