@@ -221,9 +221,9 @@ def test_german_goes_through_its_own_kokoro_with_numbers_as_words(fake_model):
 
 def test_arabic_goes_to_supertonic_with_numbers_as_words(fake_model):
     pytest.importorskip("num2words")
-    samples, sr = gen.audio_of("أفضل نموذج 3.4% (pass@1)", "supertonic3-F1", "ar")
+    samples, sr = gen.audio_of("أفضل نموذج 3.4% (pass@1)؛ ثم", "supertonic3-F1", "ar")
     st, style = gen._engines["supertonic"]
-    assert st.calls == [{"text": "أفضل نموذج ثلاثة فاصلة أربعة بالمئة (pass@1)", "style": "F1", "lang": "ar"}]
+    assert st.calls == [{"text": "أفضل نموذج ثلاثة فاصلة أربعة بالمئة (pass@1)، ثم", "style": "F1", "lang": "ar"}]
     assert (samples.shape, sr) == ((44100,), 44100) and fake_model.calls == []
 
 
@@ -260,6 +260,21 @@ def test_translation_numbers_reach_the_g2p_in_local_format(fake_model):
 def test_very_long_scene_is_cut_into_batches_the_model_accepts(fake_model):
     gen.audio_of(" ".join(["palabra"] * 120), "ef_dora", "es")
     assert all(len(run) <= 400 for run in fake_model.calls[-1]["text"].split(","))
+
+
+def test_a_character_supertonic_cannot_say_becomes_a_space():
+    checker = types.SimpleNamespace(validate_text=lambda t: (False, sorted({c for c in t if c in "☃"})))
+    tts = types.SimpleNamespace(model=types.SimpleNamespace(text_processor=checker))
+    assert gen.supertonic_text(tts, "نجاح ☃ المحاولات؛ ثمانية") == "نجاح المحاولات، ثمانية"
+
+
+def test_a_clip_that_fails_is_reported_not_fatal(monkeypatch, tmp_path, capsys):
+    def boom(text, voice, lang):
+        raise ValueError("Found 1 unsupported character(s)")
+    monkeypatch.setattr(gen, "audio_of", boom)
+    path = tmp_path / "ar" / "x" / "3.mp3"
+    assert gen.synth(("ar", "x", 3, "نص", "supertonic3-F1", str(path))) == ("ar", "x", 3, None)
+    assert not path.exists() and "FAILED ar x 3 ValueError" in capsys.readouterr().out
 
 
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
@@ -396,6 +411,25 @@ def test_bad_translation_files_are_skipped_not_fatal(data):
     pool = FakePool()
     assert gen.run("af_heart", 1, executor=pool) == 12
     assert set(read(data / "audio" / "es" / "index.json")) == {"2612.00001"}
+
+
+class FailingPool(FakePool):
+    """The Spanish scene 1 fails (as synth reports it): every other clip is still made and saved."""
+
+    def map(self, fn, jobs, chunksize=1):
+        for lang, pid, i, ms in super().map(fn, jobs, chunksize):
+            yield lang, pid, i, (None if (lang, i) == ("es", 1) else ms)
+
+
+def test_one_failed_clip_does_not_stop_the_run_and_is_retried(data):
+    assert gen.run("af_heart", 1, executor=FailingPool()) == 11
+    assert gen.run.failed == [("es", "2612.00001", 1)]
+    es = data / "audio" / "es"
+    assert read(es / "index.json") == {"2612.00001": {"0": 1000, "2": 1002}}
+    assert set(read(es / "2612.00001" / "hashes.json")) == {"0", "2"}            # no hash: not "up to date"
+    assert read(data / "audio" / "de" / "index.json")["2612.00001"] == {"0": 1000, "1": 1001, "2": 1002}
+    pool = FakePool()
+    assert gen.run("af_heart", 1, executor=pool) == 1 and pool.jobs == [("es", "2612.00001", 1, "ef_dora")]
 
 
 def test_gen_langs_limits_the_run(data, monkeypatch):
