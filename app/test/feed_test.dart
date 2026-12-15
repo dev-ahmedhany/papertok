@@ -13,6 +13,8 @@ import 'package:papertok/feed/feed_screen.dart';
 import 'package:papertok/player/reel_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/feed_ui.dart';
+
 const _json = {'content-type': 'application/json; charset=utf-8'};
 final _fixture = File('../fixtures/sample-feed.json').readAsStringSync();
 
@@ -84,6 +86,8 @@ void main() {
 
   testWidgets('track chips are loaded from the API', (tester) async {
     await openFeed(tester);
+    expect(find.text('Quantum'), findsNothing); // behind the filter button
+    await toggleTopics(tester);
     expect(find.text('Quantum'), findsOneWidget);
     expect(
       find.text('Security'),
@@ -225,12 +229,16 @@ void main() {
     expect(hook.flagsCollection.isLiveRegion, isTrue);
     for (final label in [
       'Voice off',
-      'Pause',
+      'Like',
       'Save',
       'Share',
       'Saved reels',
       'Read on arXiv',
       'Discuss on alphaXiv',
+      'Filter by topic',
+      'Language: English',
+      'Home',
+      'You (sign in)',
     ]) {
       expect(find.bySemanticsLabel(label), findsWidgets, reason: label);
     }
@@ -238,7 +246,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('Paused pill and swipe-up prompt never overlap', (tester) async {
+  testWidgets('play sign and swipe-up prompt never overlap', (tester) async {
     await openFeed(tester);
     // Jump to the last scene, then pause.
     for (var i = 0; i < 6; i++) {
@@ -247,14 +255,15 @@ void main() {
     }
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight); // end of reel
     await tester.pump(const Duration(milliseconds: 300));
-    // Space would replay a finished reel, so hold (long-press) to show the pill.
+    // Space would replay a finished reel, so hold (long-press) to show the play sign.
     final hold = await tester.startGesture(
       tester.getCenter(find.byType(Scaffold)),
     );
     await tester.pump(const Duration(milliseconds: 800));
+    expect(pausedShown(tester), isTrue);
     final prompt = tester.getRect(find.text('Swipe up for the next paper'));
-    final pill = tester.getRect(find.text('Paused'));
-    expect(prompt.overlaps(pill), isFalse);
+    final sign = tester.getRect(find.byKey(const ValueKey('reel-paused')));
+    expect(prompt.overlaps(sign), isFalse);
     await hold.up();
     await closeFeed(tester);
   });
@@ -271,12 +280,12 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Swipe up for the next paper'), findsNothing);
-    expect(find.text('Paused'), findsNothing);
+    expect(pausedShown(tester), isFalse);
     expect(find.bySemanticsLabel(RegExp('Scene 1 of')), findsWidgets);
     // A second Space now really pauses.
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Paused'), findsOneWidget);
+    expect(pausedShown(tester), isTrue);
     await closeFeed(tester);
   });
 
@@ -300,11 +309,14 @@ void main() {
       }),
     );
     await openFeed(tester, api: api);
+    await toggleTopics(tester);
     await tester.tap(find.text('Quantum'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('No reels here yet.'), findsOneWidget);
     expect(find.byTooltip('Retry loading reels'), findsOneWidget);
-    expect(find.byTooltip('Quantum'), findsOneWidget);
+    // The topic row closed; the filter button names the topic (and shows a dot).
+    expect(find.byTooltip('Filter by topic, now: Quantum'), findsOneWidget);
+    expect(find.byKey(const ValueKey('filter-dot')), findsOneWidget);
     await closeFeed(tester);
   });
 }

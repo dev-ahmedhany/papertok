@@ -6,7 +6,8 @@ import '../theme/theme.dart';
 import 'accounts_api.dart';
 import 'auth_state.dart';
 
-/// The "You" sheet: sign in (optional!) or manage the account, and the UI language.
+/// The "You" sheet: sign in (optional!) or manage the account, and the UI language. The same
+/// content is the You tab of the bottom bar ([AccountSheet.inPage]).
 Future<void> showAccountSheet(
   BuildContext context,
   AuthState auth, {
@@ -36,8 +37,16 @@ String _errorText(AppLocalizations l, Object e) {
 }
 
 class AccountSheet extends StatefulWidget {
-  const AccountSheet({super.key, required this.auth, this.language});
+  const AccountSheet({
+    super.key,
+    required this.auth,
+    this.language,
+    this.inPage = false,
+  });
   final AuthState auth;
+
+  /// Shown as the You tab (a page), not as a sheet: nothing to close after sign-in or sign-out.
+  final bool inPage;
 
   /// Where the Language row stores the choice (tests pass their own; the app uses [appLanguage]).
   final LanguageController? language;
@@ -80,7 +89,12 @@ class _AccountSheetState extends State<AccountSheet> {
   }
 
   void _closeIfSignedIn() {
-    if (auth.signedIn && mounted) Navigator.of(context).pop();
+    if (auth.signedIn && mounted && !widget.inPage) Navigator.of(context).pop();
+  }
+
+  /// After sign-out / delete the sheet closes; the You tab just shows the signed-out state.
+  void _closeSheet() {
+    if (mounted && !widget.inPage) Navigator.of(context).pop();
   }
 
   @override
@@ -369,12 +383,12 @@ class _AccountSheetState extends State<AccountSheet> {
         const SizedBox(height: 18),
         _bigButton(Icons.logout_rounded, l.signOut, () async {
           await _run(auth.signOut);
-          if (mounted) Navigator.of(this.context).pop();
+          _closeSheet();
         }, mirror: true),
         _bigButton(Icons.delete_forever_rounded, l.deleteAccount, () async {
           if (!await _confirmDelete(context)) return;
           await _run(auth.deleteAccount);
-          if (mounted && !auth.signedIn) Navigator.of(this.context).pop();
+          if (!auth.signedIn) _closeSheet();
         }),
         if (_error != null) _errorLine(_error!),
       ],

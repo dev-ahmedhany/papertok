@@ -3,7 +3,7 @@ PaperReels transforme les articles scientifiques en reels courts et animés, que
 Chaque jour, des milliers d'articles sont publiés, presque tous écrits pour des spécialistes. PaperReels sélectionne ceux dont tout le monde parle et les raconte simplement : une accroche, l'idée clé, le chiffre qui compte et pourquoi il compte. À vous ensuite de décider si vous lisez l'article original.
 
 CE QUE VOUS Y TROUVEZ
-• Un fil vertical : glissez vers le haut pour passer à l'article suivant, touchez pour avancer d'une scène, maintenez appuyé pour mettre en pause.
+• Un fil vertical : glissez vers le haut pour passer à l'article suivant, glissez sur le côté pour changer de scène, touchez pour mettre en pause.
 • Trois fils : les articles les plus discutés du mois sur alphaXiv, les tendances du jour sur Hugging Face et les nouveautés soumises à arXiv cette semaine.
 • Tous les domaines d'arXiv : informatique, mathématiques, physique, statistiques, biologie, économie et bien d'autres, depuis le sélecteur de sujets, ainsi que des filtres IA, sécurité, cloud, applis et logiciels, robotique et sciences.
 • Des liens vers les sujets : envoyez à un ami un lien comme paperreels.zadcode.com/dentistry, et l'appli s'ouvre directement sur ce sujet.

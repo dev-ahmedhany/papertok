@@ -364,5 +364,8 @@
   "sciWavePulse": "पल्स तरंग",
   "sciWaveDecay": "क्षीण होती तरंग",
   "sciWaveChirp": "चर्प तरंग",
-  "sciWaveOther": "तरंग"
+  "sciWaveOther": "तरंग",
+  "navHome": "होम",
+  "filterTopics": "विषय से छाँटें",
+  "filterTopicsOn": "विषय से छाँटें, अभी: {name}"
 }

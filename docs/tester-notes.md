@@ -13,8 +13,8 @@ Thank you for testing PaperReels. It turns research papers into short animated r
 
 1. **First open.** Does the app start within a few seconds? Does the first reel load? Is any text cut off?
 2. **Swipe through 10 reels.** Swipe up for the next, down for the previous. Does the voice start? Does the progress bar move? Does it stop when the app goes to the background?
-3. **Controls.** Tap the pause button, the mute button, and the **Paper** button (it opens the original paper). Check the heart, save and share buttons.
-4. **Feeds.** Open **Hot**, **Trending**, **New**, and an archive topic (for example physics or math) from the topics picker. Open **For you** once you have saved or liked a few reels.
+3. **Controls.** Tap the reel to pause and again to play; swipe sideways to change scene. In the column on the right: heart, discuss (alphaXiv), save, share and sound. Tap **Read on …** (it opens the original paper). Tap 🌐 at the top to change the language.
+4. **Feeds.** Open **Hot**, **Trending**, **New**, and an archive topic (for example physics or math) from the topic filter (the button at the top right). Open **For you** once you have saved or liked a few reels.
 5. **Interest links.** Open https://paperreels.zadcode.com/dentistry on the phone. It should open the app (or the web app) set to the dental feed, and show a "Picked for dentists" card. Tap **Remove** and check that the feed goes back to all topics.
 6. **Sign in.** Open the account icon at the top right. Try **email code** (a 6-digit code arrives by email; check spam), and **Sign in with Google** or **Sign in with Apple** if the sheet offers them (which ones show depends on the device). Then sign out and sign in again.
 7. **Saved list.** Save three reels, close the app, reopen it. The saved list should still have them, in the same order.

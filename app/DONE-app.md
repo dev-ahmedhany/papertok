@@ -26,27 +26,34 @@ If the API is down, or the first page of the feed is empty, the app shows the bu
 - why: giant quote mark + "WHY IT MATTERS" + big text
 - outro: pulsing, shimmering call-to-action pill
 
-Player: segmented progress bars, auto-advance by `ms`, tap right/left third = next/previous, long-press or
-Space = pause, end-of-reel "Swipe up" prompt, voice toggle (flutter_tts), Save (shared_preferences), Share (copies link),
-arXiv / alphaXiv buttons (url_launcher). Scene content scales down instead of overflowing on small phones.
+Player (TikTok / Instagram Reels layout, owner's pick 2026-12-15): caption at the bottom start (topic line, title,
+authors, notice, "Read on arXiv"), an action column at the bottom end (like, discuss on alphaXiv, save, share, voice),
+a thin segmented progress line under them. Auto-advance by `ms`; tap = pause / play (big ▶ while paused), swipe
+sideways = next / previous scene (mirrored in Arabic), long-press = hold, Space = pause; end-of-reel "Swipe up" prompt.
+Scene content scales down instead of overflowing on small phones.
+
+Feed screen: ONE top row (🌐 language button · feed tabs · topic filter). The filter opens one row of topic chips
+(All, the computer-science topics, then the arXiv archives); a picked topic gives the filter button a dot and its name
+in the label. Bottom bar Home · Saved · You (the You tab is the account sheet's content as a page).
 
 ## Laptop / projector controls (review #1)
 - Mouse wheel / trackpad: one flick = one reel (event-timestamp based, immune to inertia events and a busy UI thread)
 - Up / Down / PageUp / PageDown = previous / next reel · Left / Right = previous / next scene · Space = pause
-- Mouse drag, touch swipe and tap zones still work
+- Mouse drag and touch swipe still work; a tap pauses
 
 ## Saved screen
-Bookmark icon (top right, next to the feed tabs) opens **Saved**; tapping an item opens that reel full screen
+The **Saved** tab of the bottom bar; tapping an item opens that reel full screen
 (back arrow returns). Reels are fetched by id from `/v1/reel/{id}`, bundled samples are the fallback.
 
-## Track chips
-Loaded from `/v1/tracks`; the fixed list of SPEC §2 is the fallback. Selected chip shows a ✓ (not colour alone).
+## Topic chips
+Behind the filter button. Tracks from `/v1/tracks` (the fixed list of SPEC §2 is the fallback), then the archives with
+reels. Selected chip shows a ✓ (not colour alone); the row opens scrolled to it.
 
 ## Accessibility
 - every scene is a polite live region with its full text; "Scene n of N" is announced; the progress bars expose the same
-- all icon buttons have spoken labels + hover tooltips (`LabelledIconButton`); tap zones are offered as custom actions
-  (Next scene / Previous scene / Pause)
-- state is never colour alone: ✗ / ✓ icons in compare, ✓ on the selected chip, filled vs outline bookmark, "Paused" pill
+- all icon buttons have spoken labels + hover tooltips (`LabelledIconButton`); the gestures are offered as custom
+  actions (Next scene / Previous scene / Pause)
+- state is never colour alone: ✗ / ✓ icons in compare, ✓ on the selected chip, filled vs outline bookmark, the ▶ sign (announced "Paused")
 - reduced motion (`MediaQuery.disableAnimations`) = fades only
 
 ## The planned v1 bug (kept on purpose)

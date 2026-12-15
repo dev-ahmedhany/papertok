@@ -13,6 +13,8 @@ import 'package:papertok/player/voice.dart';
 import 'package:papertok/scenes/hook_scene.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/feed_ui.dart';
+
 /// The reel's language vs the UI language: the "EN" badge, scenes drawn in the reel's language,
 /// and the tap / arrow-key direction in Arabic.
 final Map<String, dynamic> _first =
@@ -141,8 +143,8 @@ void main() {
         expect(Directionality.of(scene), TextDirection.ltr);
         expect(Localizations.localeOf(scene), const Locale('en'));
         final ar = lookupAppLocalizations(const Locale('ar'));
-        final pause = tester.element(find.byTooltip(ar.pause));
-        expect(Directionality.of(pause), TextDirection.rtl);
+        final save = tester.element(find.byTooltip(ar.save));
+        expect(Directionality.of(save), TextDirection.rtl);
         await close(tester);
       },
     );
@@ -159,34 +161,56 @@ void main() {
   });
 
   group('right to left: "next" is on the left', () {
-    testWidgets('Arabic: a tap on the left goes forward, on the right back', (
+    // Swipe sideways = next / previous scene (a tap pauses, like TikTok).
+    Future<void> swipe(WidgetTester tester, double dx) async {
+      await tester.flingFrom(const Offset(195, 300), Offset(dx, 0), 1200);
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    testWidgets('Arabic: a swipe to the right goes forward, to the left back', (
       tester,
     ) async {
       final l = lookupAppLocalizations(const Locale('ar'));
       final n = reelIn('ar').scenes.length;
       await pumpReel(tester, ui: 'ar', reel: reelIn('ar'));
       expect(sceneLabel(l, 1, n), findsWidgets);
-      await tester.tapAt(const Offset(40, 420));
-      await tester.pump(const Duration(milliseconds: 400));
+      await swipe(tester, 160);
       expect(sceneLabel(l, 2, n), findsWidgets);
-      await tester.tapAt(const Offset(370, 420));
-      await tester.pump(const Duration(milliseconds: 400));
+      await swipe(tester, -160);
       expect(sceneLabel(l, 1, n), findsWidgets);
       await close(tester);
     });
 
-    testWidgets('English: a tap on the right goes forward, on the left back', (
+    testWidgets(
+      'English: a swipe to the left goes forward, to the right back',
+      (tester) async {
+        final l = lookupAppLocalizations(const Locale('en'));
+        final n = reelIn('en').scenes.length;
+        await pumpReel(tester, ui: 'en', reel: reelIn('en'));
+        await swipe(tester, -160);
+        expect(sceneLabel(l, 2, n), findsWidgets);
+        await swipe(tester, 160);
+        expect(sceneLabel(l, 1, n), findsWidgets);
+        await close(tester);
+      },
+    );
+
+    testWidgets('a tap pauses, a second tap plays (the scene stays)', (
       tester,
     ) async {
       final l = lookupAppLocalizations(const Locale('en'));
       final n = reelIn('en').scenes.length;
       await pumpReel(tester, ui: 'en', reel: reelIn('en'));
-      await tester.tapAt(const Offset(370, 420));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(sceneLabel(l, 2, n), findsWidgets);
-      await tester.tapAt(const Offset(40, 420));
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tapAt(const Offset(195, 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(pausedShown(tester), isTrue);
       expect(sceneLabel(l, 1, n), findsWidgets);
+      // paused: the scene does not advance however long we wait
+      await tester.pump(const Duration(seconds: 20));
+      expect(sceneLabel(l, 1, n), findsWidgets);
+      await tester.tapAt(const Offset(195, 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(pausedShown(tester), isFalse);
       await close(tester);
     });
 

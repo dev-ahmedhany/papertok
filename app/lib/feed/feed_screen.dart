@@ -19,13 +19,14 @@ import '../interests/link_sources.dart';
 import '../l10n/l10n.dart';
 import '../player/reel_keyboard.dart';
 import '../player/reel_player.dart';
-import '../theme/labelled_icon_button.dart';
 import '../theme/theme.dart';
 import '../update/update_gate.dart';
 import 'saved_screen.dart';
 import 'saved_store.dart';
 
-/// Full-screen vertical PageView of reels, with feed tabs and track chips on top.
+/// Full-screen vertical PageView of reels, laid out like TikTok / Instagram Reels: ONE row on top
+/// (language, feed tabs, topic filter; the filter opens a second row of topic chips), and a bottom
+/// bar Home · Saved · You.
 class FeedScreen extends StatefulWidget {
   const FeedScreen({
     super.key,
@@ -131,6 +132,9 @@ class _FeedScreenState extends State<FeedScreen> {
   List<Reel> _reels = [];
   int? _next;
   int _page = 0;
+  int _nav = 0; // bottom bar: 0 Home (reels), 1 Saved, 2 You
+  int _savedVisits = 0; // the Saved tab reloads its list each time it is opened
+  bool _filtersOpen = false; // the topic chips row under the top row
   bool _loading = true;
   bool _loadingMore = false;
 
@@ -406,13 +410,19 @@ class _FeedScreenState extends State<FeedScreen> {
                 open: widget.openStoreUrl,
                 storeLive: widget.storeLive,
               ),
-              _tabs(l),
-              // Track chips do not filter an interest feed, so they are hidden there.
-              if (!_feed.startsWith(_interestPrefix)) ...[
-                _chips(l),
-                if (_archives.isNotEmpty) _archiveChips(l),
+              if (_nav == 0) ...[
+                _tabs(l),
+                // Topic chips do not filter an interest feed, so the filter is hidden there.
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: _filtersOpen && !_feed.startsWith(_interestPrefix)
+                      ? _topicChips(l)
+                      : const SizedBox(width: double.infinity),
+                ),
               ],
-              if (_api.offline)
+              if (_nav == 0 && _api.offline)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
                   child: Text(
@@ -421,7 +431,143 @@ class _FeedScreenState extends State<FeedScreen> {
                     style: body(12, color: Colors.white54),
                   ),
                 ),
-              Expanded(child: _content()),
+              Expanded(
+                child: switch (_nav) {
+                  1 => SavedScreen(
+                    key: ValueKey('saved-$_savedVisits'),
+                    api: _api,
+                    saved: _saved,
+                    auth: _auth,
+                  ),
+                  2 => _youPage(),
+                  _ => _content(),
+                },
+              ),
+              _bottomBar(l),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The You tab: sign in (optional) or the account, and the language: the sheet's content as a page.
+  Widget _youPage() => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 480),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: AccountSheet(
+          key: const ValueKey('you-page'),
+          auth: _auth,
+          language: widget.language,
+          inPage: true,
+        ),
+      ),
+    ),
+  );
+
+  /// Home · Saved · You, like the bottom bar of TikTok and Instagram. The selected item shows a filled
+  /// icon, bold white text and a bar above it (never colour alone).
+  Widget _bottomBar(AppLocalizations l) {
+    final signedIn = _auth.signedIn;
+    Widget item(
+      int i,
+      IconData off,
+      IconData on,
+      String label,
+      String semantic,
+    ) {
+      final sel = _nav == i;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: sel,
+          label: semantic,
+          excludeSemantics: true,
+          child: Tooltip(
+            message: semantic,
+            child: InkWell(
+              key: ValueKey('nav-$i'),
+              onTap: () {
+                if (sel) return;
+                setState(() {
+                  _nav = i;
+                  if (i == 1) _savedVisits++;
+                });
+              },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: sel ? 20 : 0,
+                      height: 2,
+                      margin: const EdgeInsets.only(bottom: 4),
+                      color: Colors.white,
+                    ),
+                    Icon(
+                      sel ? on : off,
+                      size: 24,
+                      color: sel ? Colors.white : Colors.white60,
+                    ),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: body(
+                          11,
+                          color: sel ? Colors.white : Colors.white60,
+                          weight: sel ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      key: const ValueKey('bottom-bar'),
+      decoration: const BoxDecoration(
+        color: inkBlack,
+        border: Border(top: BorderSide(color: Colors.white12)),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Row(
+            children: [
+              item(
+                0,
+                Icons.home_outlined,
+                Icons.home_rounded,
+                l.navHome,
+                l.navHome,
+              ),
+              item(
+                1,
+                Icons.bookmarks_outlined,
+                Icons.bookmarks_rounded,
+                l.savedTitle,
+                l.savedReels,
+              ),
+              item(
+                2,
+                Icons.account_circle_outlined,
+                Icons.account_circle_rounded,
+                l.youTitle,
+                signedIn ? l.youSignedInAs(_auth.account!.label) : l.youSignIn,
+              ),
             ],
           ),
         ),
@@ -511,9 +657,7 @@ class _FeedScreenState extends State<FeedScreen> {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Row(
         children: [
-          // balances the You + Saved buttons so the tabs stay centred (only when there is room)
-          if (MediaQuery.sizeOf(context).width >= 420)
-            const SizedBox(width: 96),
+          _languageButton(l),
           Expanded(
             // Tabs scroll sideways when they do not fit (small phone, big font): never shrunk to nothing.
             child: LayoutBuilder(
@@ -598,62 +742,191 @@ class _FeedScreenState extends State<FeedScreen> {
               ),
             ),
           ),
-          LabelledIconButton(
-            label: _auth.signedIn
-                ? l.youSignedInAs(_auth.account!.label)
-                : l.youSignIn,
-            icon: Icon(
-              _auth.signedIn
-                  ? Icons.account_circle_rounded
-                  : Icons.account_circle_outlined,
-            ),
-            onPressed: () =>
-                showAccountSheet(context, _auth, language: widget.language),
-          ),
-          LabelledIconButton(
-            label: l.savedReels,
-            icon: const Icon(Icons.bookmarks_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    SavedScreen(api: _api, saved: _saved, auth: _auth),
-              ),
-            ),
-          ),
+          // Interest feeds have no topic filter; an empty box of the same width keeps the tabs centred.
+          if (_feed.startsWith(_interestPrefix))
+            const SizedBox(width: 52)
+          else
+            _filterButton(l),
         ],
       ),
     );
   }
 
-  // Horizontal lists start at the reading side: from the right in Arabic.
-  Widget _chips(AppLocalizations l) => SizedBox(
-    height: 48,
-    child: ListView(
-      key: const ValueKey('tracks'),
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      children: [
-        _chip(l.trackAll, null),
-        for (final t in _tracks) _chip(trackTitle(l, t.id, t.title), t.id),
-      ],
-    ),
-  );
-
-  Widget _archiveChips(AppLocalizations l) => SizedBox(
-    height: 48,
-    child: ListView(
-      key: const ValueKey('archives'),
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      children: [
-        _pill(l.archiveAll, _archive == null, () => _pickArchive(null)),
-        for (final a in _archives)
-          _pill(
-            archiveTitle(l, a.id, a.title),
-            _archive == a.id,
-            () => _pickArchive(a.id),
+  /// 🌐 + "EN": the language, always one tap away (opens the list of the ten languages).
+  Widget _languageButton(AppLocalizations l) {
+    final code = context.langCode;
+    final label = l.languageRowLabel(appLanguages[code] ?? code);
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          key: const ValueKey('language-button'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => showLanguagePicker(context, language: widget.language),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 52, minHeight: 48),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.language_rounded,
+                  size: 20,
+                  color: Colors.white,
+                ),
+                const SizedBox(width: 3),
+                Text(
+                  code.toUpperCase(),
+                  textDirection: TextDirection.ltr,
+                  style: body(12, color: Colors.white, weight: FontWeight.w700),
+                ),
+              ],
+            ),
           ),
-      ],
+        ),
+      ),
+    );
+  }
+
+  String? get _filterName {
+    final l = context.l10n;
+    if (_archive != null) {
+      return archiveTitle(
+        l,
+        _archive!,
+        _archives
+            .where((a) => a.id == _archive)
+            .map((a) => a.title)
+            .firstOrNull,
+      );
+    }
+    if (_track != null) {
+      final t = _tracks.where((t) => t.id == _track).firstOrNull;
+      return trackTitle(l, _track!, t?.title);
+    }
+    return null;
+  }
+
+  /// The topic filter: opens / closes the row of topic chips. While a topic is picked the icon is
+  /// filled and has a dot (shape, not colour alone), and its label names the topic.
+  Widget _filterButton(AppLocalizations l) {
+    final name = _filterName;
+    final label = name == null ? l.filterTopics : l.filterTopicsOn(name);
+    return Semantics(
+      button: true,
+      toggled: _filtersOpen,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          key: const ValueKey('filter-button'),
+          borderRadius: BorderRadius.circular(24),
+          onTap: _toggleTopics,
+          child: SizedBox(
+            width: 52,
+            height: 48,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _filtersOpen ? Colors.white : Colors.transparent,
+                  ),
+                  child: Icon(
+                    name != null
+                        ? Icons.filter_alt_rounded
+                        : Icons.tune_rounded,
+                    size: 22,
+                    color: _filtersOpen ? Colors.black : Colors.white,
+                  ),
+                ),
+                if (name != null)
+                  PositionedDirectional(
+                    top: 8,
+                    end: 9,
+                    child: Container(
+                      key: const ValueKey('filter-dot'),
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF8B5CF6),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 1.5),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The selected chip, so the row opens scrolled to it (not always at "All").
+  final GlobalKey _selectedTopic = GlobalKey();
+
+  void _toggleTopics() {
+    setState(() => _filtersOpen = !_filtersOpen);
+    if (!_filtersOpen) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _selectedTopic.currentContext;
+      if (c != null && c.mounted) {
+        Scrollable.ensureVisible(c, alignment: 0.5);
+      }
+    });
+  }
+
+  /// The ONE row of topics under the top row: All, the computer-science topics (AI, Security, …),
+  /// then the other fields (Mathematics, Physics, …). One pick at a time; picking closes the row.
+  /// Built all at once (about 30 chips, not lazily), so the row can open scrolled to the picked one.
+  /// It starts at the reading side: from the right in Arabic.
+  Widget _topicChips(AppLocalizations l) => SizedBox(
+    height: 48,
+    child: SingleChildScrollView(
+      key: const ValueKey('topics'),
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      child: Row(
+        children: [
+          _pill(l.trackAll, _track == null && _archive == null, () {
+            _track = null;
+            _filtersOpen = false;
+            if (_archive != null) {
+              _pickArchive(null);
+            } else {
+              _reload();
+            }
+          }),
+          for (final t in _tracks)
+            _pill(
+              trackTitle(l, t.id, t.title),
+              _track == t.id && _archive == null,
+              () {
+                _track = t.id;
+                _filtersOpen = false;
+                if (_archive != null) {
+                  _pickArchive(null);
+                } else {
+                  _reload();
+                }
+              },
+            ),
+          for (final a in _archives)
+            _pill(archiveTitle(l, a.id, a.title), _archive == a.id, () {
+              _track = null;
+              _filtersOpen = false;
+              _pickArchive(a.id);
+            }),
+        ],
+      ),
     ),
   );
 
@@ -674,14 +947,10 @@ class _FeedScreenState extends State<FeedScreen> {
     _reload();
   }
 
-  Widget _chip(String label, String? id) => _pill(label, _track == id, () {
-    _track = id;
-    _reload();
-  });
-
   /// A selectable chip: the selected one is white with a check mark (never colour alone).
   Widget _pill(String label, bool on, VoidCallback pick) {
     return Padding(
+      key: on ? _selectedTopic : null,
       padding: const EdgeInsetsDirectional.only(end: 8),
       child: Semantics(
         button: true,
@@ -809,7 +1078,7 @@ class _FeedScreenState extends State<FeedScreen> {
                 '${_feed}_${_track}_${_archive}_${_reels[i].paperId}_${_reels[i].lang}',
               ),
               reel: _reels[i],
-              active: i == _page,
+              active: i == _page && _nav == 0,
               saved: _saved,
               auth: _auth,
               controller: _ctl,

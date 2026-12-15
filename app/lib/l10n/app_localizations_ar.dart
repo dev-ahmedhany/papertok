@@ -1481,4 +1481,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sciWaveOther => 'موجة';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get filterTopics => 'تصفية حسب الموضوع';
+
+  @override
+  String filterTopicsOn(String name) {
+    return 'تصفية حسب الموضوع، الآن: $name';
+  }
 }

@@ -364,5 +364,8 @@
   "sciWavePulse": "موجة نبضية",
   "sciWaveDecay": "موجة متخامدة",
   "sciWaveChirp": "موجة متزايدة التردد",
-  "sciWaveOther": "موجة"
+  "sciWaveOther": "موجة",
+  "navHome": "الرئيسية",
+  "filterTopics": "تصفية حسب الموضوع",
+  "filterTopicsOn": "تصفية حسب الموضوع، الآن: {name}"
 }

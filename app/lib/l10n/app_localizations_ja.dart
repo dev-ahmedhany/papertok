@@ -1425,4 +1425,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sciWaveOther => '波';
+
+  @override
+  String get navHome => 'ホーム';
+
+  @override
+  String get filterTopics => 'トピックで絞り込む';
+
+  @override
+  String filterTopicsOn(String name) {
+    return 'トピックで絞り込む（現在：$name）';
+  }
 }

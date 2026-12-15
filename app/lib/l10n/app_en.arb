@@ -2413,5 +2413,22 @@
   "sciWaveOther": "Wave",
   "@sciWaveOther": {
     "description": "Read by screen readers only (not drawn). Kind of wave (physics/signal term): any other wave."
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Bottom navigation bar: the reels feed (like Home in TikTok or Instagram)."
+  },
+  "filterTopics": "Filter by topic",
+  "@filterTopics": {
+    "description": "Button next to the feed tabs: shows or hides the row of topic chips (AI, Security, Mathematics, ...)."
+  },
+  "filterTopicsOn": "Filter by topic, now: {name}",
+  "@filterTopicsOn": {
+    "description": "Same button while a topic is picked; name is the picked topic.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

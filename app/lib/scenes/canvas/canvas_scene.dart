@@ -105,7 +105,7 @@ class _CanvasBodyState extends State<_CanvasBody>
               size: 360,
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 100, 24, 150),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 235),
               child: ExcludeSemantics(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

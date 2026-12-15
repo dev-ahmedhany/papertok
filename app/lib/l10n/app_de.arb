@@ -364,5 +364,8 @@
   "sciWavePulse": "Pulswelle",
   "sciWaveDecay": "Gedämpfte Welle",
   "sciWaveChirp": "Chirp",
-  "sciWaveOther": "Welle"
+  "sciWaveOther": "Welle",
+  "navHome": "Start",
+  "filterTopics": "Nach Thema filtern",
+  "filterTopicsOn": "Nach Thema filtern, gerade: {name}"
 }

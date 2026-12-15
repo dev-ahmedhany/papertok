@@ -364,5 +364,8 @@
   "sciWavePulse": "Onda de pulsos",
   "sciWaveDecay": "Onda amortiguada",
   "sciWaveChirp": "Señal chirp",
-  "sciWaveOther": "Onda"
+  "sciWaveOther": "Onda",
+  "navHome": "Inicio",
+  "filterTopics": "Filtrar por tema",
+  "filterTopicsOn": "Filtrar por tema, ahora: {name}"
 }

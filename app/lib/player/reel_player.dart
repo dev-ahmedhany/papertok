@@ -18,8 +18,9 @@ class ReelController {
   Object? _owner;
 }
 
-/// One full-screen reel: story-style progress bars, auto-advancing scenes,
-/// tap right/left = next/previous, long-press or space = pause.
+/// One full-screen reel, laid out like TikTok / Instagram Reels: auto-advancing scenes, the caption
+/// at the bottom start, the actions in a column at the bottom end, a thin progress line under them.
+/// Tap = pause / play, swipe sideways = next / previous scene, long-press = hold, space = pause.
 class ReelPlayer extends StatefulWidget {
   const ReelPlayer({
     super.key,
@@ -272,7 +273,7 @@ class _ReelPlayerState extends State<ReelPlayer>
     final l = context.l10n;
     final reel = widget.reel;
     final accent = _accent;
-    // Taps: the third on the reading-start side goes back (the left in English, the right in Arabic).
+    // Swipe sideways = next / previous scene: towards the reading start goes back (right in Arabic).
     final rtl = isRtl(context);
     return Semantics(
       container: true,
@@ -287,10 +288,10 @@ class _ReelPlayerState extends State<ReelPlayer>
         ),
         child: Stack(
           children: [
-            // Scene content, with tap zones.
+            // Scene content: tap = pause / play, swipe sideways = scene, hold = pause while held.
             Positioned.fill(
               child: Semantics(
-                // Screen-reader users get the tap zones as actions.
+                // Screen-reader users get the gestures as actions.
                 customSemanticsActions: {
                   CustomSemanticsAction(label: l.nextScene): _next,
                   CustomSemanticsAction(label: l.previousScene): _prev,
@@ -298,13 +299,15 @@ class _ReelPlayerState extends State<ReelPlayer>
                       _togglePause,
                 },
                 child: GestureDetector(
+                  key: const ValueKey('reel-tap-area'),
                   behavior: HitTestBehavior.opaque,
-                  onTapUp: (d) {
-                    final w = context.size?.width ?? 400;
-                    final back = rtl
-                        ? d.localPosition.dx > w * 2 / 3
-                        : d.localPosition.dx < w / 3;
-                    back ? _prev() : _next();
+                  // TikTok / Instagram Reels: a tap pauses or plays (the play sign below shows it).
+                  onTap: _togglePause,
+                  onHorizontalDragEnd: (d) {
+                    final v = d.primaryVelocity ?? 0;
+                    if (v.abs() < 200) return;
+                    final forward = rtl ? v > 0 : v < 0;
+                    forward ? _next() : _prev();
                   },
                   onLongPressStart: (_) => _setHeld(true),
                   onLongPressEnd: (_) => _setHeld(false),
@@ -327,14 +330,7 @@ class _ReelPlayerState extends State<ReelPlayer>
                 ),
               ),
             ),
-            // Top: progress bars + header.
-            Positioned(
-              top: 8,
-              left: 14,
-              right: 14,
-              child: _topBar(l, reel, accent),
-            ),
-            // Bottom: title, authors, actions.
+            // Bottom: caption (start side), action column (end side), thin progress line.
             Positioned(
               left: 0,
               right: 0,
@@ -342,52 +338,43 @@ class _ReelPlayerState extends State<ReelPlayer>
               child: _footer(l, reel, accent),
             ),
             if (_finished) _swipePrompt(l, accent),
-            if (_held || _paused)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 236, // above the "swipe up" prompt (bottom: 150) so they never overlap
-                child: IgnorePointer(
+            // Paused: a big play sign in the middle, like TikTok (it does not take taps).
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedOpacity(
+                  opacity: _held || _paused ? 1 : 0,
+                  duration: const Duration(milliseconds: 150),
                   child: Semantics(
-                    liveRegion: true,
-                    label: l.paused,
+                    liveRegion: _held || _paused,
+                    label: _held || _paused ? l.paused : null,
                     child: Center(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
+                        key: const ValueKey('reel-paused'),
+                        width: 76,
+                        height: 76,
+                        decoration: const BoxDecoration(
+                          color: Colors.black45,
+                          shape: BoxShape.circle,
                         ),
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.pause_rounded,
-                              size: 18,
-                              color: Colors.white,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              l.paused,
-                              style: body(13, weight: FontWeight.w700),
-                            ),
-                          ],
+                        child: const Icon(
+                          Icons.play_arrow_rounded,
+                          size: 56,
+                          color: Colors.white,
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _topBar(AppLocalizations l, Reel reel, Color accent) {
+  /// "🧪 AI  EN  Hot on alphaXiv #5": the line above the title (like the @name line on TikTok).
+  Widget _badgeLine(AppLocalizations l, Reel reel, Color accent) {
     final badge = reel.upvotes != null
         ? '▲ ${reel.upvotes}'
         : reel.feedRank != null
@@ -396,122 +383,71 @@ class _ReelPlayerState extends State<ReelPlayer>
     final badgeLabel = reel.upvotes != null ? l.upvotes(reel.upvotes!) : badge;
     // The reel is in English while the UI is another language (not translated yet): say so.
     final inEnglish = reel.lang != context.langCode;
-    return Column(
-      children: [
-        Semantics(
-          label: l.sceneOf(_index + 1, _scenes.length),
-          excludeSemantics: true,
-          child: Row(
-            children: [
-              for (var i = 0; i < _scenes.length; i++)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
-                      child: i < _index || _finished
-                          ? _bar(1, accent)
-                          : i == _index
-                          ? AnimatedBuilder(
-                              animation: _progress,
-                              builder: (_, _) => _bar(_progress.value, accent),
-                            )
-                          : _bar(0, accent),
-                    ),
+    return LayoutBuilder(
+      builder: (context, c) {
+        // Too narrow for the text pill (small phone + big font): icon only, label for screen readers.
+        final iconOnly = c.maxWidth < 200;
+        final trackLabel =
+            widget.badgeLabel ??
+            (reel.isArxiv
+                ? trackTitle(l, reel.track)
+                : reel.sourceName ?? l.sourcePaper);
+        return Row(
+          children: [
+            Semantics(
+              label: iconOnly ? trackLabel : null,
+              excludeSemantics: iconOnly,
+              child: Text(reel.emoji, style: const TextStyle(fontSize: 20)),
+            ),
+            const SizedBox(width: 6),
+            // The topic pill may take up to 55% (a long name like the Arabic for "AI");
+            // the rank text gets the rest.
+            if (!iconOnly)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: c.maxWidth * 0.55),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    trackLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: body(12, color: accent, weight: FontWeight.w700),
                   ),
                 ),
+              ),
+            if (inEnglish) ...[
+              const SizedBox(width: 6),
+              _languageBadge(l, reel.lang),
             ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, c) {
-            // Too narrow for the text pill (small phone + big font): icon only, label for screen readers.
-            final iconOnly = c.maxWidth < 300;
-            final trackLabel =
-                widget.badgeLabel ??
-                (reel.isArxiv
-                    ? trackTitle(l, reel.track)
-                    : reel.sourceName ?? l.sourcePaper);
-            return Row(
-              children: [
-                Semantics(
-                  label: iconOnly ? trackLabel : null,
-                  excludeSemantics: iconOnly,
-                  child: Text(reel.emoji, style: const TextStyle(fontSize: 24)),
-                ),
-                const SizedBox(width: 8),
-                // The topic pill may take up to 45% (a long name like the Arabic for "AI");
-                // the rank text gets the rest.
-                if (!iconOnly)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: c.maxWidth * 0.45),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: iconOnly
+                  ? const SizedBox.shrink()
+                  : Semantics(
+                      label: badgeLabel,
+                      excludeSemantics: true,
                       child: Text(
-                        trackLabel,
+                        badge ?? '',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: body(13, color: accent, weight: FontWeight.w700),
+                        style: body(
+                          12,
+                          color: Colors.white70,
+                          weight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                if (inEnglish) ...[
-                  const SizedBox(width: 6),
-                  _languageBadge(l, reel.lang),
-                ],
-                const SizedBox(width: 8),
-                Expanded(
-                  child: iconOnly
-                      ? const SizedBox.shrink()
-                      : Semantics(
-                          label: badgeLabel,
-                          excludeSemantics: true,
-                          child: Text(
-                            badge ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: body(
-                              12,
-                              color: Colors.white70,
-                              weight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                ),
-                ValueListenableBuilder<bool>(
-                  valueListenable: Voice.instance.enabled,
-                  builder: (_, on, _) => LabelledIconButton(
-                    compact: true,
-                    label: on ? l.voiceOn : l.voiceOff,
-                    onPressed: _toggleVoice,
-                    icon: Icon(
-                      on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                      color: on ? accent : Colors.white70,
-                    ),
-                  ),
-                ),
-                LabelledIconButton(
-                  compact: true,
-                  label: _paused ? l.play : l.pause,
-                  onPressed: _togglePause,
-                  icon: Icon(
-                    _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-                    color: Colors.white70,
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -544,24 +480,48 @@ class _ReelPlayerState extends State<ReelPlayer>
   }
 
   Widget _bar(double v, Color accent) => SizedBox(
-    height: 4,
+    height: 3,
     child: LinearProgressIndicator(
       value: v,
-      minHeight: 4,
+      minHeight: 3,
       backgroundColor: Colors.white24,
       valueColor: AlwaysStoppedAnimation(accent),
     ),
   );
 
+  /// The thin line at the very bottom: one segment per scene (the current one fills up).
+  Widget _progressLine(AppLocalizations l, Color accent) => Semantics(
+    label: l.sceneOf(_index + 1, _scenes.length),
+    excludeSemantics: true,
+    child: Row(
+      key: const ValueKey('reel-progress'),
+      children: [
+        for (var i = 0; i < _scenes.length; i++)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1.5),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: i < _index || _finished
+                    ? _bar(1, accent)
+                    : i == _index
+                    ? AnimatedBuilder(
+                        animation: _progress,
+                        builder: (_, _) => _bar(_progress.value, accent),
+                      )
+                    : _bar(0, accent),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
   Widget _footer(AppLocalizations l, Reel reel, Color accent) {
-    final source = reel.sourceName ?? l.sourcePaper;
+    final narrow = MediaQuery.sizeOf(context).width < 330;
+    final side = narrow ? 10.0 : 16.0;
     return Container(
-      padding: EdgeInsets.fromLTRB(
-        MediaQuery.sizeOf(context).width < 330 ? 10 : 18,
-        40,
-        MediaQuery.sizeOf(context).width < 330 ? 10 : 18,
-        14,
-      ),
+      padding: const EdgeInsets.only(top: 40),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -571,147 +531,129 @@ class _ReelPlayerState extends State<ReelPlayer>
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            reel.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textDirection: directionOfLanguage(reel.lang),
-            textAlign: uiStartAlign(context),
-            style: display(18, height: 1.2),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            _authorLine(l, reel),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            // Author names are written in Latin letters (arXiv), whatever the UI language.
-            textDirection: TextDirection.ltr,
-            textAlign: uiStartAlign(context),
-            style: body(13, color: Colors.white60),
-          ),
-          if (reel.notice.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            // Plain readable line (icon + text, not colour alone); read out as "Notice: …".
-            Semantics(
-              label: l.noticeLabel(reel.notice),
-              excludeSemantics: true,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.info_outline_rounded,
-                    size: 15,
-                    color: Colors.white70,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      reel.notice,
-                      style: body(12, color: Colors.white70, height: 1.3),
-                    ),
-                  ),
-                ],
-              ),
+          Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(side, 0, 2, 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(child: _caption(l, reel, accent)),
+                const SizedBox(width: 4),
+                _rail(l, reel, accent),
+              ],
             ),
-          ],
-          const SizedBox(height: 10),
-          LayoutBuilder(
-            builder: (context, c) {
-              // Small phone and/or big font: the two text buttons become icon buttons.
-              final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-              final narrow =
-                  c.maxWidth < 300 || (c.maxWidth < 380 && scale > 1.3);
-              final extras = <Widget>[
-                if (widget.auth != null) _heart(l, reel, accent),
-                ValueListenableBuilder<Set<String>>(
-                  valueListenable: widget.saved,
-                  builder: (_, ids, _) {
-                    final on = ids.contains(reel.paperId);
-                    return _iconAction(
-                      on
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      on ? l.unsave : l.save,
-                      () => widget.saved.toggle(reel.paperId),
-                      on ? accent : Colors.white,
-                    );
-                  },
-                ),
-                _iconAction(
-                  Icons.ios_share_rounded,
-                  l.share,
-                  _share,
-                  Colors.white,
-                ),
-              ];
-              if (narrow) {
-                // Wrap: below ~250 px (browser zoom) the icons go on a second row, never overlap.
-                return Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  runSpacing: 4,
-                  children: [
-                    _action(
-                      Icons.menu_book_rounded,
-                      source,
-                      l.readOn(source),
-                      () => _open(reel.paperLink),
-                      accent,
-                      filled: true,
-                      iconOnly: true,
-                    ),
-                    // alphaXiv only knows arXiv papers.
-                    if (reel.isArxiv)
-                      _action(
-                        Icons.forum_rounded,
-                        'alphaXiv',
-                        l.discussOnAlphaxiv,
-                        () => _open(reel.alphaxivUrl),
-                        accent,
-                        iconOnly: true,
-                      ),
-                    ...extras,
-                  ],
-                );
-              }
-              return Row(
-                children: [
-                  Expanded(
-                    child: _action(
-                      Icons.menu_book_rounded,
-                      source,
-                      l.readOn(source),
-                      () => _open(reel.paperLink),
-                      accent,
-                      filled: true,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (reel.isArxiv) ...[
-                    Expanded(
-                      child: _action(
-                        Icons.forum_rounded,
-                        'alphaXiv',
-                        l.discussOnAlphaxiv,
-                        () => _open(reel.alphaxivUrl),
-                        accent,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  for (var i = 0; i < extras.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 4),
-                    extras[i],
-                  ],
-                ],
-              );
-            },
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(side, 0, side, 6),
+            child: _progressLine(l, accent),
           ),
         ],
       ),
     );
   }
+
+  /// Start side: topic line, title, authors, notice, "Read on arXiv".
+  Widget _caption(AppLocalizations l, Reel reel, Color accent) {
+    final source = reel.sourceName ?? l.sourcePaper;
+    return Column(
+      key: const ValueKey('reel-caption'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _badgeLine(l, reel, accent),
+        const SizedBox(height: 6),
+        Text(
+          reel.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textDirection: directionOfLanguage(reel.lang),
+          textAlign: uiStartAlign(context),
+          style: display(17, height: 1.2),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          _authorLine(l, reel),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          // Author names are written in Latin letters (arXiv), whatever the UI language.
+          textDirection: TextDirection.ltr,
+          textAlign: uiStartAlign(context),
+          style: body(13, color: Colors.white60),
+        ),
+        if (reel.notice.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          // Plain readable line (icon + text, not colour alone); read out as "Notice: …".
+          Semantics(
+            label: l.noticeLabel(reel.notice),
+            excludeSemantics: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 14,
+                  color: Colors.white70,
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    reel.notice,
+                    style: body(11.5, color: Colors.white70, height: 1.3),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 10),
+        _readButton(
+          Icons.menu_book_rounded,
+          l.readOn(source),
+          () => _open(reel.paperLink),
+          accent,
+        ),
+      ],
+    );
+  }
+
+  /// End side, bottom up like TikTok: like, discuss (alphaXiv), save, share, voice.
+  Widget _rail(AppLocalizations l, Reel reel, Color accent) => Column(
+    key: const ValueKey('reel-actions'),
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (widget.auth != null) _heart(l, reel, accent),
+      // alphaXiv only knows arXiv papers.
+      if (reel.isArxiv)
+        _iconAction(
+          Icons.forum_rounded,
+          l.discussOnAlphaxiv,
+          () => _open(reel.alphaxivUrl),
+          Colors.white,
+        ),
+      ValueListenableBuilder<Set<String>>(
+        valueListenable: widget.saved,
+        builder: (_, ids, _) {
+          final on = ids.contains(reel.paperId);
+          return _iconAction(
+            on ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            on ? l.unsave : l.save,
+            () => widget.saved.toggle(reel.paperId),
+            on ? accent : Colors.white,
+          );
+        },
+      ),
+      _iconAction(Icons.ios_share_rounded, l.share, _share, Colors.white),
+      ValueListenableBuilder<bool>(
+        valueListenable: Voice.instance.enabled,
+        builder: (_, on, _) => _iconAction(
+          on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+          on ? l.voiceOn : l.voiceOff,
+          _toggleVoice,
+          on ? Colors.white : Colors.white70,
+        ),
+      ),
+    ],
+  );
 
   /// Like button. Works signed out too (kept on the device; uploaded when the user signs in).
   /// The state shows in the icon shape (filled heart vs outline) and in the label, not by colour alone.
@@ -731,61 +673,51 @@ class _ReelPlayerState extends State<ReelPlayer>
     );
   }
 
-  Widget _action(
+  /// "Read on arXiv": a pill sized to its text (it shrinks the text, never overflows).
+  Widget _readButton(
     IconData icon,
     String label,
-    String semantic,
     VoidCallback onTap,
-    Color accent, {
-    bool filled = false,
-    bool iconOnly = false,
-  }) => Semantics(
+    Color accent,
+  ) => Semantics(
     button: true,
-    label: semantic,
+    label: label,
     excludeSemantics: true,
     onTap: onTap,
     child: Tooltip(
-      message: semantic,
+      message: label,
       child: Material(
-        color: filled ? accent : Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(14),
+        key: const ValueKey('reel-read'),
+        color: accent,
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           onTap: onTap,
-          child: Padding(
-            padding: iconOnly
-                ? const EdgeInsets.all(13) // 24 icon + 26 = a 50 px target
-                : const EdgeInsets.symmetric(vertical: 11),
-            child: iconOnly
-                ? Icon(
-                    icon,
-                    size: 24,
-                    color: filled ? Colors.black : Colors.white,
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        icon,
-                        size: 18,
-                        color: filled ? Colors.black : Colors.white,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            label,
-                            style: body(
-                              14,
-                              color: filled ? Colors.black : Colors.white,
-                              weight: FontWeight.w700,
-                            ),
-                          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48), // tap target
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 18, color: Colors.black),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: body(
+                          14,
+                          color: Colors.black,
+                          weight: FontWeight.w700,
                         ),
                       ),
-                    ],
+                    ),
                   ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -800,13 +732,18 @@ class _ReelPlayerState extends State<ReelPlayer>
   ) => LabelledIconButton(
     label: tooltip,
     onPressed: onTap,
-    icon: Icon(icon, color: color, size: 26),
+    icon: Icon(
+      icon,
+      color: color,
+      size: 32, // + the button's 8 px padding = a 48 px target
+      shadows: const [Shadow(blurRadius: 8, color: Colors.black54)],
+    ),
   );
 
   Widget _swipePrompt(AppLocalizations l, Color accent) => Positioned(
     left: 0,
     right: 0,
-    bottom: 150,
+    bottom: 290, // above the caption and the action column
     child: IgnorePointer(
       child: Semantics(
         liveRegion: true,
