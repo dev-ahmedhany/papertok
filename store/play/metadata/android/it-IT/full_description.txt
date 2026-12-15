@@ -20,7 +20,7 @@ DA DOVE ARRIVANO GLI ARTICOLI
 Titoli, autori e abstract arrivano da arXiv. La classifica dei più discussi arriva da alphaXiv, quella delle tendenze da Hugging Face Daily Papers. PaperReels è un'app indipendente: non è affiliata ad arXiv, alphaXiv o Hugging Face, né approvata da loro.
 
 RIASSUNTI ONESTI
-I reel sono brevi riassunti scritti con l'aiuto dell'IA a partire dall'abstract di ogni articolo. Semplificano e possono contenere errori. Servono a scoprire articoli, non a sostituirne la lettura. I numeri mostrati in un reel vengono dall'abstract: controlla l'articolo originale prima di farci affidamento.
+I reel sono brevi riassunti scritti con l'aiuto dell'IA a partire dall'abstract di ogni articolo. Anche la voce è generata dall'IA (sintesi vocale). Semplificano e possono contenere errori. Servono a scoprire articoli, non a sostituirne la lettura. I numeri mostrati in un reel vengono dall'abstract: controlla l'articolo originale prima di farci affidamento.
 
 I TUOI DATI
 Raccogliamo solo ciò che serve all'app: la tua email (e il tuo nome, se ce lo dai), gli articoli che salvi e che ti piacciono, un token per le notifiche push e i rapporti sugli arresti anomali. Non vendiamo mai dati e non c'è pubblicità. Puoi eliminare l'account e tutti i suoi dati dall'app. Informativa completa: vedi il link all'Informativa sulla privacy in questa pagina.

@@ -20,7 +20,7 @@ WHERE THE PAPERS COME FROM
 Paper titles, authors and abstracts come from arXiv. The "Hot" ranking comes from alphaXiv. The "Trending" ranking comes from Hugging Face Daily Papers. PaperReels is an independent app and is not affiliated with or endorsed by arXiv, alphaXiv or Hugging Face.
 
 HONEST ABOUT THE SUMMARIES
-The reels are short summaries written with the help of AI from each paper's abstract. They simplify, and they can contain mistakes. They are a way to discover papers, not a substitute for reading them. Numbers shown in a reel come from the abstract; check the original paper before relying on them.
+The reels are short summaries written with the help of AI from each paper's abstract. The voice is made by AI too (text-to-speech). They simplify, and they can contain mistakes. They are a way to discover papers, not a substitute for reading them. Numbers shown in a reel come from the abstract; check the original paper before relying on them.
 
 YOUR DATA
 We collect only what the app needs: your email (and name, if you give it), the papers you save and like, a push-notification token, and crash reports. We never sell data and there is no advertising. You can delete your account and all its data inside the app. Full policy: see the Privacy Policy link on this page.
