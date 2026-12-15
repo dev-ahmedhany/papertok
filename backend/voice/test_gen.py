@@ -106,16 +106,41 @@ def test_translation_plan_uses_the_language_in_text_and_hash():
 
 
 def test_languages_wanted():
-    assert gen.langs_wanted("") == ["en", "es", "fr", "it", "pt", "hi", "ja", "zh"]
+    assert gen.langs_wanted("") == ["en", "es", "fr", "it", "pt", "hi", "ja", "zh", "de", "ar"]
     assert gen.langs_wanted("zh, en") == ["en", "zh"]                 # English first
-    assert gen.langs_wanted("de,ar,xx") == []                         # no Kokoro voice (bake-off): never voiced
+    assert gen.langs_wanted("de,ar,xx") == ["de", "ar"]               # unknown codes are dropped
 
 
-def test_every_voice_is_a_translated_language_with_a_kokoro_voice():
+def test_every_translated_language_has_a_voice():
     from backend import i18n
-    assert set(gen.VOICES) <= set(i18n.TRANSLATED)
+    assert set(gen.VOICES) == set(i18n.TRANSLATED)
+    assert set(gen.ENGINE) <= set(gen.VOICES)
     for lang, (name, _) in gen.VOICES.items():
-        assert name[0] == lang[0] or (lang, name[0]) == ("pt", "p"), (lang, name)   # Kokoro: 1st letter = language
+        if lang not in gen.ENGINE:        # Kokoro v1.0: the voice's 1st letter is its language
+            assert name[0] == lang[0] or (lang, name[0]) == ("pt", "p"), (lang, name)
+
+
+def test_german_numbers_are_words_before_the_front_end_sees_them():
+    w = gen.number_words
+    assert w("Bester Wert 3.4%. Von 8 Modellen", "de") == "Bester Wert drei Komma vier Prozent. Von acht Modellen"
+    assert w("12. Monate", "de") == "zwölf. Monate"                       # never an ordinal ("zwölfte")
+    assert w("1,204 Patienten, Jahr 2024, 1984", "de") == \
+        "eintausendzweihundertvier Patienten, Jahr zweitausendvierundzwanzig, neunzehnhundertvierundachtzig"
+    assert w("33.5–46.5% bei p<0.05 und -3 Grad", "de") == \
+        "dreiunddreißig Komma fünf bis sechsundvierzig Komma fünf Prozent bei p kleiner als null Komma null fünf " \
+        "und minus drei Grad"
+    assert w("GPT-4.5 und x86", "de") == "GPT-vier Komma fünf und x86"      # a name keeps its letters
+
+
+def test_arabic_numbers_are_words_before_supertonic_sees_them():
+    pytest.importorskip("num2words")
+    w = gen.number_words
+    assert w("3.4%", "ar") == "ثلاثة فاصلة أربعة بالمئة"
+    assert w("و71 مريضًا", "ar") == "وواحد وسبعون مريضًا"               # after an Arabic prefix letter too
+    assert w("من أصل 29.", "ar") == "من أصل تسعة وعشرون."
+    assert w("1,204", "ar") == "ألف ومئتان وأربعة"
+    assert w("p<0.05", "ar") == "p أقل من صفر فاصلة صفر خمسة"
+    assert w("AERIS-SLAM و GPT4 (pass@1)", "ar") == "AERIS-SLAM و GPT4 (pass@1)"   # names stay for the engine
 
 
 # ---------------------------------------------------------------- text -> phonemes helpers
@@ -160,6 +185,19 @@ class FakeKokoro:
         return np.zeros(36000, dtype="float32"), 24000
 
 
+class FakeSupertonic:
+    """Records the text; returns 1 s of silence at 44.1 kHz in the (1, n) shape the library uses."""
+    sample_rate = 44100
+
+    def __init__(self):
+        self.calls = []
+
+    def synthesize(self, text, voice_style, lang):
+        import numpy as np
+        self.calls.append({"text": text, "style": voice_style, "lang": lang})
+        return np.zeros((1, 44100), dtype="float32"), 1.0
+
+
 @pytest.fixture
 def fake_model(monkeypatch):
     k = FakeKokoro()
@@ -167,8 +205,26 @@ def fake_model(monkeypatch):
     monkeypatch.setattr(gen, "_g2p", {
         "es": lambda t: (f"<es:{t}>", None),
         "ja": lambda t: (f"<ja:{t}>", None),
+        "de": lambda t: (f"<de:{t}ʏ>", None),
     })
+    monkeypatch.setattr(gen, "_engines", {"kokoro-thorsten": FakeKokoro(), "supertonic": (FakeSupertonic(), "F1")})
     return k
+
+
+def test_german_goes_through_its_own_kokoro_with_numbers_as_words(fake_model):
+    gen.audio_of("Tempo 3.4x in 12 Monaten", "kokoro-thorsten", "de")
+    de = gen._engines["kokoro-thorsten"]
+    assert fake_model.calls == []                                        # not the v1.0 model
+    assert de.calls == [{"text": "<de:Tempo drei Komma vier mal in zwölf Monateny>", "voice": "thorsten",
+                         "lang": "en-us", "is_phonemes": True}]             # ʏ -> y, as the model was trained
+
+
+def test_arabic_goes_to_supertonic_with_numbers_as_words(fake_model):
+    pytest.importorskip("num2words")
+    samples, sr = gen.audio_of("أفضل نموذج 3.4% (pass@1)", "supertonic3-F1", "ar")
+    st, style = gen._engines["supertonic"]
+    assert st.calls == [{"text": "أفضل نموذج ثلاثة فاصلة أربعة بالمئة (pass@1)", "style": "F1", "lang": "ar"}]
+    assert (samples.shape, sr) == ((44100,), 44100) and fake_model.calls == []
 
 
 def test_english_goes_through_espeak_with_numbers_as_words(fake_model):
@@ -257,7 +313,7 @@ def data(tmp_path, monkeypatch):
     reels = tmp_path / "reels"
     (reels / "es").mkdir(parents=True)
     (reels / "ja").mkdir()
-    (reels / "de").mkdir()                               # translated, but no Kokoro voice yet
+    (reels / "de").mkdir()
     (reels / "2612.00001.json").write_text(json.dumps(EN_REEL))
     (reels / "es" / "2612.00001.json").write_text(json.dumps(tr("es"), ensure_ascii=False))
     (reels / "ja" / "2612.00001.json").write_text(json.dumps(tr("ja"), ensure_ascii=False))
@@ -273,14 +329,15 @@ def read(p):
 
 def test_run_voices_english_and_every_translation(data):
     pool = FakePool()
-    assert gen.run("af_heart", 1, executor=pool) == 9                 # 3 spoken scenes x en, es, ja
-    assert [j[0] for j in pool.jobs] == ["en"] * 3 + ["es"] * 3 + ["ja"] * 3   # English first
+    assert gen.run("af_heart", 1, executor=pool) == 12                # 3 spoken scenes x en, es, ja, de
+    assert [j[0] for j in pool.jobs] == ["en"] * 3 + ["es"] * 3 + ["ja"] * 3 + ["de"] * 3   # English first
     audio = data / "audio"
     assert read(audio / "index.json") == {"2612.00001": {"0": 1000, "1": 1001, "2": 1002}}
     assert read(audio / "es" / "index.json") == {"2612.00001": {"0": 1000, "1": 1001, "2": 1002}}
     assert (audio / "es" / "voice.txt").read_text().strip() == "ef_dora"
     assert (audio / "ja" / "voice.txt").read_text().strip() == "jf_alpha"
-    assert not (audio / "voice.txt").exists() and not (audio / "de").exists()
+    assert (audio / "de" / "voice.txt").read_text().strip() == "kokoro-thorsten"
+    assert not (audio / "voice.txt").exists() and not (audio / "ar").exists()      # no Arabic translation here
     # English: the old formula; translations: their language and voice
     assert read(audio / "2612.00001" / "hashes.json") == {
         str(i): voice.text_hash(voice.speakable(s), "af_heart") for i, s in enumerate(EN_REEL["scenes"][:3])}
@@ -295,7 +352,7 @@ def test_the_api_serves_what_the_job_made(data):
     from backend.api.app import Store
     gen.run("af_heart", 1, executor=FakePool())
     store = Store(data)
-    for lang, reel in (("en", EN_REEL), ("es", tr("es")), ("ja", tr("ja"))):
+    for lang, reel in (("en", EN_REEL), ("es", tr("es")), ("ja", tr("ja")), ("de", tr("de"))):
         served, complete = store.voiced(reel, lang)
         assert complete, lang
         prefix = "audio" if lang == "en" else f"audio/{lang}"
@@ -337,7 +394,7 @@ def test_bad_translation_files_are_skipped_not_fatal(data):
     (data / "reels" / "es" / "2612.00002.json").write_text("{half a fil")
     (data / "reels" / "es" / "2612.00003.json").write_text(json.dumps({**tr("fr"), "paper_id": "2612.00003"}))
     pool = FakePool()
-    assert gen.run("af_heart", 1, executor=pool) == 9
+    assert gen.run("af_heart", 1, executor=pool) == 12
     assert set(read(data / "audio" / "es" / "index.json")) == {"2612.00001"}
 
 

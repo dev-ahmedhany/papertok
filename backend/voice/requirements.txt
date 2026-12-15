@@ -13,4 +13,8 @@ soundfile==0.14.0
 misaki[ja,zh]==0.9.4
 pyopenjtalk==0.4.1
 unidic==1.1.0
+# Arabic (Supertonic 3, weights fetched once to ~/.cache/supertonic3 at the revision this release pins) and the
+# Arabic number words; German uses Kokoro + the vendored de_g2p.py (models: GEN_MODELS_DE, see gen.py).
+supertonic==1.3.1
+num2words==0.5.14
 pytest
